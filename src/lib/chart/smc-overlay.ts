@@ -19,6 +19,7 @@ import { computeLiquidityMap, type LiquidityMap } from "./liquidity-sweeps";
 import { computeFreshFvgs, FVG_MAX_TOTAL, type FreshFvg } from "./fresh-fvgs";
 import { classifySwingSweep, type SwingSweep } from "./swing-sweep";
 import { classifySwingPriceAction, type SwingPriceAction } from "./swing-price-action";
+import { strongSwingKeys } from "./swing-strength";
 import { computeSwingTradePlan, type SwingTradePlan } from "./swing-trade-plan";
 import { computeEarlyEntry, type EarlyEntry } from "./early-entry";
 import {
@@ -957,12 +958,13 @@ export function computeSmcOverlay(
   const liquidityMap = computeLiquidityMap(fractalBars, forming ? toCandle(forming) : null, fractal.pivots);
   // Wider pool: the chart keeps the newest 2 that survive overlap removal.
   const freshFvgs = computeFreshFvgs(fractalBars, 8);
+  // Only strong swings (leg >= MIN_SWING_DEPTH_ATR from the previous opposite swing) get Sweep / PA.
+  const strongKeys = strongSwingKeys(fractalBars, [...pivotsLabelled, ...livePivots]);
   const priceAction: Record<number, SwingPriceAction> = {};
-  for (const p of [...pivotsLabelled, ...livePivots]) {
-    priceAction[p.t] = classifySwingPriceAction(fractalBars, closedIdx.get(p.t) ?? -1, p.kind, pressure[p.t]);
-  }
   const swingSweeps: Record<number, SwingSweep> = {};
   for (const p of [...pivotsLabelled, ...livePivots]) {
+    if (!strongKeys.has(`${p.kind}:${p.t}`)) continue;
+    priceAction[p.t] = classifySwingPriceAction(fractalBars, closedIdx.get(p.t) ?? -1, p.kind, pressure[p.t]);
     swingSweeps[p.t] = classifySwingSweep(fractalBars, closedIdx.get(p.t) ?? -1, p.kind);
   }
   const swingPlan = computeSwingTradePlan(
