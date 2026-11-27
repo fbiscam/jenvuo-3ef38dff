@@ -1,4 +1,5 @@
-import { describe, expect, it } from "bun:test";
+import { describe, it } from "node:test";
+import { expect } from "./test-expect";
 import { strongSwingKeys } from "./swing-strength";
 
 const bars = Array.from({ length: 30 }, (_, k) => ({ t: k, o: 100, h: 101, l: 99, c: 100 })); // ATR = 2
