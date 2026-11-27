@@ -12,16 +12,16 @@ import { DAILY_DRAWDOWN_PCT } from "@/lib/mt5-licenses";
 export const Route = createFileRoute("/jx-bot")({
   head: () => ({
     meta: [
-      { title: "JX Bot — Jenvu's H1 swing trading bot for MetaTrader 5" },
+      { title: "JX Bot — Jenvu's EUR/USD trading bot for MetaTrader 5" },
       {
         name: "description",
         content:
-          "How JX Bot works: a multi-pair H1 swing bot for MetaTrader 5 with a stop loss on every trade, a news blackout, daily auto-stop and IP licensing.",
+          "How JX Bot works: an EUR/USD M15 swing bot for MetaTrader 5 with a stop loss on every trade, safe trading hours, daily auto-stop and IP licensing.",
       },
-      { property: "og:title", content: "JX Bot — Jenvu's H1 swing trading bot for MetaTrader 5" },
+      { property: "og:title", content: "JX Bot — Jenvu's EUR/USD trading bot for MetaTrader 5" },
       {
         property: "og:description",
-        content: "A multi-pair H1 swing bot for MT5: stop loss on every trade, news pause, daily auto-stop and IP licensing.",
+        content: "An EUR/USD M15 swing bot for MT5: stop loss on every trade, safe hours, daily auto-stop and IP licensing.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -93,12 +93,12 @@ function Hero() {
       </h1>
       <p className="mx-auto mt-6 max-w-[620px] text-[17px] leading-relaxed text-muted-foreground md:text-[20px]">
         <span className="md:hidden">
-          <span className="block">Gold, EUR/USD, BTC for MT5.</span>
-          <span className="block">H1 swing rules and protection.</span>
+          <span className="block">EUR/USD bot for MetaTrader 5.</span>
+          <span className="block">M15 swing rules and protection.</span>
           <span className="block">No need to watch charts all day.</span>
         </span>
         <span className="hidden md:inline">
-          A swing trading bot for MetaTrader 5. It trades Gold, EUR/USD, BTC hourly, follows clear swing-to-swing rules and puts a stop loss
+          An EUR/USD trading bot for MetaTrader 5. It reads EUR/USD only on M15, follows clear swing rules and puts a stop loss
           on every trade, so you don't have to watch the chart all day.
         </span>
       </p>
@@ -122,8 +122,8 @@ function Banner() {
         <div className="relative z-10 max-w-[460px] p-8 md:p-12">
           <h2 className="text-[28px] font-medium tracking-tight text-foreground md:whitespace-nowrap md:text-[32px]">Trades with rules, not feelings</h2>
           <p className="mt-4 text-[16px] leading-relaxed text-muted-foreground">
-            JX Bot waits for a fresh H1 high or low with a Liquidity Sweep or Price Action, enters on the next closed
-            candle, puts the stop loss at the swing wick and exits at the next opposite swing. One trade per pair.
+            JX Bot buys after a higher high and higher low, sells after a lower high and lower low, and only acts on
+            closed candles. One trade per swing, a stop loss and take profit on every order
           </p>
         </div>
         <div className="pointer-events-none absolute -bottom-4 right-6 hidden md:block">
@@ -155,7 +155,7 @@ function Guides() {
 const FAQS = [
   {
     q: "How is JX Bot different?",
-    a: "It places trades itself inside your MetaTrader 5, using fixed swing rules on closed H1 candles, the same swing, Liquidity Sweep and Price Action checks you see in the Jenvu Terminal, with a stop loss and swing exit on every order.",
+    a: "It places trades itself inside your MetaTrader 5, using fixed swing rules on closed M15 candles, with a stop loss and take profit on every order.",
   },
   {
     q: "Who can use JX Bot?",
@@ -171,7 +171,7 @@ const FAQS = [
   },
   {
     q: "Can I use it with The5ers?",
-    a: "The5ers support told us JX Bot looks consistent with their EA rules: a visible hard stop loss on every trade, no martingale, grid, tick scalping or arbitrage, and EUR/USD itself isn't restricted. Rules differ by firm and can change, so check yours first.",
+    a: "The5ers support told us JX Bot looks consistent with their EA rules: a visible hard stop loss on every trade, no martingale, grid, tick scalping or arbitrage, and EUR/USD M15 isn't restricted. Rules differ by firm and can change, so check yours first.",
   },
   {
     q: "What if my VPS IP changes?",
@@ -183,11 +183,11 @@ const FAQS = [
   },
   {
     q: "Does the bot avoid news?",
-    a: `Yes. It opens no new trades from one hour before to one hour after high-impact news, books winners before the release, exits losers near +2 pips and closes everything at a 4.5% daily loss. Friday after 20:00 UTC it stops too.`,
+    a: `It has no news calendar, but it opens no new trades during the London and New York opens, skips spreads above 2 pips and spike candles, and stops at a fixed ${DAILY_DRAWDOWN_PCT}% daily drawdown. For very big events you can turn Algo Trading off for a while.`,
   },
   {
     q: "Can I backtest it first?",
-    a: "Yes. The bot runs in the MT5 Strategy Tester (no IP check there), so you can test it on past H1 data. Test on a demo account before going live.",
+    a: "Yes. The bot supports the MT5 Strategy Tester, so you can test it on past EUR/USD data before running it live.",
   },
 ];
 
@@ -202,7 +202,7 @@ function Closing() {
   return (
     <section className="overflow-hidden px-5 pt-16 text-center">
       <h2 className="text-[34px] font-medium tracking-tight text-foreground md:text-[40px]">Meet your first Bot</h2>
-      <p className="mt-2 text-[16px] text-foreground/80">An H1 swing bot for Gold, EUR/USD and BTC that follows its rules every candle</p>
+      <p className="mt-2 text-[16px] text-foreground/80">An EUR/USD trading bot that follows its rules every candle</p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         <GetBot label="Open JX Bot" />
         <Link to="/contact" className={pillGrey}>

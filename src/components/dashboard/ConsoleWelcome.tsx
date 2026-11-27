@@ -6,6 +6,9 @@ import { useAuthUser } from "@/hooks/useAuthUser";
 import { useCredits } from "@/hooks/useCredits";
 import { highlight } from "@/components/dashboard/CodeHighlight";
 import { PlatformLogo } from "@/components/brand/ProductLogos";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { getBotUsage } from "@/lib/mt5-licenses.functions";
 import { JxFace } from "@/components/jxbot/JxBotFeatures";
 import { useMt5Access } from "@/components/dashboard/Mt5Licenses";
 import { DAILY_DRAWDOWN_PCT, countIpLicenses, dailyTargetLabel, isBotPlan } from "@/lib/mt5-licenses";
@@ -85,11 +88,30 @@ function QuickstartCard({ hasKeys }: { hasKeys: boolean }) {
   );
 }
 
-/** Overview right card: JX Bot (H1 swing EA) status and quick links. */
+/** Sum of today's (UTC) latest per-account bot profit from Bot Usage reports. */
+function useTodayPnl() {
+  const fetchUsage = useServerFn(getBotUsage);
+  const { data } = useQuery({ queryKey: ["bot-usage-overview"], queryFn: () => fetchUsage(), staleTime: 60_000 });
+  const today = new Date().toISOString().slice(0, 10);
+  const latest = new Map<string, { t: string; p: number }>();
+  for (const r of data?.rows ?? []) {
+    if (r.day !== today) continue;
+    const k = r.mt5_account || r.license_id;
+    const cur = latest.get(k);
+    if (!cur || r.updated_at > cur.t) latest.set(k, { t: r.updated_at, p: r.today_profit });
+  }
+  let sum = 0;
+  for (const v of latest.values()) sum += v.p;
+  return sum;
+}
+
+/** Overview right card: JX Bot (EUR/USD M15 EA) today's P&L and quick links. */
 function JxBotCard() {
   const { access } = useMt5Access();
   const plan = access && isBotPlan(access.plan) ? access.plan : "free";
   const used = access ? countIpLicenses(access.licenses) : 0;
+  const pnl = useTodayPnl();
+  const pnlText = `${pnl < 0 ? "-" : "+"}$${Math.abs(pnl).toFixed(2)}`;
   const planName = plan === "free" ? "Free" : plan[0].toUpperCase() + plan.slice(1);
   return (
     <div className="console-card flex min-h-[184px] min-w-0 flex-col p-6">
@@ -97,13 +119,13 @@ function JxBotCard() {
         <JxFace className="h-9 w-9" />
         <div>
           <p className="text-[16px] font-medium text-foreground">JX Bot</p>
-          <p className="text-[13px] text-muted-foreground">H1 swing bot for MT5 · EURUSD, XAUUSD, BTCUSD</p>
+          <p className="text-[13px] text-muted-foreground">EUR/USD M15 bot for MetaTrader 5</p>
         </div>
       </div>
       <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[40px] font-medium leading-none tracking-tight tabular-nums text-foreground">{access ? dailyTargetLabel(plan) : "—"}</p>
-          <p className="mt-2 text-[13px] text-muted-foreground">{planName} daily target · {DAILY_DRAWDOWN_PCT}% drawdown guard</p>
+          <p className="text-[40px] font-medium leading-none tracking-tight tabular-nums text-foreground">{access ? <>{pnlText}<span className="text-muted-foreground"> · {dailyTargetLabel(plan)}</span></> : "—"}</p>
+          <p className="mt-2 text-[13px] text-muted-foreground">Today's P&L · {planName} {dailyTargetLabel(plan)} daily target · {DAILY_DRAWDOWN_PCT}% drawdown guard</p>
         </div>
         <Link to="/dashboard/jx-bot" className="console-pill console-pill-white">Open JX Bot</Link>
       </div>
@@ -112,7 +134,7 @@ function JxBotCard() {
         <Link to="/dashboard/bot-usage" className="font-medium text-foreground underline-offset-4 hover:underline">Bot Usage →</Link>
       </div>
       <p className="mt-4 border-t border-border pt-4 text-[12px] leading-relaxed text-muted-foreground">
-        Fresh H1 high/low + Sweep or Price Action → entry on Candle 1 close, stop loss at the swing wick, exit at the next opposite swing. Profit is not guaranteed.
+        EUR/USD on M15: swing entries on closed candles, 5-pip take profit, 7.5-pip hard stop on every trade. Profit is not guaranteed.
       </p>
     </div>
   );
