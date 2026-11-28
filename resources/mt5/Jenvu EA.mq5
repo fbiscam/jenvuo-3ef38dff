@@ -1,514 +1,798 @@
-// Jenvu EA v6.00 - approved EURUSD M15 source (NOT a customer EX5).
-// Three 0.12-lot hedging positions; original closed-candle MA signal.
-// Native tests execute these predicates/runtime functions, not MT5 fills.
-#property copyright "Jenvu"
-#property link "https://jenvu.com"
-#property version "6.00"
-#property description "EURUSD M15: 3 x 0.12, 15-pip TP, structural SL, +5-pip BE, 4% floor, two-losing-cluster stop."
+//+------------------------------------------------------------------+
+//|                                                     Jenvu EA.mq5 |
+//|                                  Copyright 2026, Jenvu Platform  |
+//|                                           https://www.jenvu.com  |
+//+------------------------------------------------------------------+
+#property copyright   "Copyright 2026, Jenvu Platform"
+#property link        "https://www.jenvu.com"
+#property version     "7.20"
+#property description "Jenvu Institutional M15 EUR/USD Scalp & Trend EA"
+
 #include <Trade\Trade.mqh>
+#include <Trade\PositionInfo.mqh>
+#include <Trade\OrderInfo.mqh>
 
-input string MyIP = "";       // Registered PC/VPS IP (not a license key)
-input long InpMagic = 9244;   // Unique EA order identifier
-// Fixed settings are hidden in Inputs, NOT secret in this readable source.
-const double FixedLot=0.12, TakeProfitPips=15.0;
-const int ClusterSize=3, StructLookback=50;
-const double MinStopPips=7.5, MaxStopPips=8.5;
-const double DailyDrawdownPct=4.0, BETriggerPips=5.0, BELockPips=0.5;
-const double MaxSpreadPips=1.5, MaxEmaDistancePips=15.0;
-const int MaxLossStreak=2, NewsWindowMin=45;
-const double TesterTargetPct=2.0; // explicit offline Pro assumption
-string LicenseUrl="https://jenvu.com/api/public/licenses/validate";
-string ReportUrl="https://jenvu.com/api/public/licenses/report";
-CTrade trade;
-int hMA=INVALID_HANDLE,hRSI=INVALID_HANDLE,hH1Fast=INVALID_HANDLE,hH1Slow=INVALID_HANDLE;
-int hH1RSI=INVALID_HANDLE,hM15Fast=INVALID_HANDLE,hM15Slow=INVALID_HANDLE,hATR=INVALID_HANDLE;
-bool g_licensed=false,g_newsReady=false,g_historyDirty=true,g_historyReady=false,g_initialized=false;
-datetime g_lastBar=0,g_lastNewsLoad=0,g_lastLicense=0,g_lastReport=0;
-datetime g_news[];
-double g_targetPct=0,g_targetUsd=0,g_rangeHigh=0,g_rangeLow=0;
-int g_lossStreak=0,g_clustersToday=0;
-string g_licenseWhy="",g_plan="",g_status="Waiting for fresh M15 candle";
+//--- USER INPUTS (Clean Settings - Only 2 visible to trader)
+input group "=== Jenvu Configuration ==="
+input string   MyIP              = "";        // MyIP (License & Plan Target Sync)
+input ulong    InpMagic          = 9244;      // Magic Number
 
-// BEGIN PURE RULES - compiled directly by native regression tests.
-bool CanEnter(bool tester,bool licensed,bool hasIp) { return tester || (licensed && hasIp); }
-int MaSignal(double close,double ma) { return close>0 && ma>0 ? (close>ma?1:close<ma?-1:0) : 0; }
-bool SessionAllowed(int minute)
-{
- return minute>=0 && minute<1440 && (minute<375 || (minute>=450 && minute<720) || (minute>=810 && minute<1080) || minute>=1380);
-}
-bool WeekendBlocked(int day,int minute) { return day==6 || day==0 || (day==5 && minute>=1080); }
-bool NewsBlockedAt(long now,long release) { return now>=release-2700 && now<=release+2700; }
-bool MustBreak(double peak,double equity) { return peak>0 && equity<=peak*(1.0-DailyDrawdownPct/100.0); }
-double DailyTargetAmount(double start,double pct,double usd) { return start>0 ? (usd>0?usd:start*pct/100.0) : 0; }
-bool MustTakeProfit(double start,double equity,double pct,double usd)
-{
- double target=DailyTargetAmount(start,pct,usd);
- return target>0 && equity-start>=target;
-}
-int NextLossStreak(int streak,double net) { return net<0?streak+1:0; }
-bool LossStop(int streak) { return streak>=MaxLossStreak; }
-bool ExactLotAllowed(double minLot,double maxLot,double step)
-{
- return step>0 && FixedLot>=minLot && FixedLot<=maxLot && MathAbs(FixedLot/step-MathRound(FixedLot/step))<1e-7;
-}
-bool SpreadAllowed(double bid,double ask,double pip)
-{
- return pip>0 && bid>0 && ask>=bid && (ask-bid)/pip<=MaxSpreadPips+1e-8;
-}
-bool RangeAllows(int dir,double price,double low,double high)
-{
- if(high<=low || price<=0)return false;
- double fraction=(price-low)/(high-low);
- return dir==1 ? fraction<0.8-1e-9 : dir==-1 && fraction>0.2+1e-9;
-}
-bool TrendAllows(int dir,double closeH1,double fastH1,double slowH1,double rsiH1,double closeM15,double fastM15,double slowM15)
-{
- if(closeH1<=0 || fastH1<=0 || slowH1<=0 || closeM15<=0 || fastM15<=0 || slowM15<=0)return false;
- return dir==1 ? fastH1>slowH1 && closeH1>fastH1 && closeH1>slowH1 && rsiH1>52 && fastM15>slowM15 && closeM15>slowM15
-               : dir==-1 && fastH1<slowH1 && closeH1<fastH1 && closeH1<slowH1 && rsiH1<48 && fastM15<slowM15 && closeM15<slowM15;
-}
-bool AntiExhaustion(double price,double ema,double rsi,double pip)
-{
- return pip>0 && ema>0 && price>0 && rsi>=30 && rsi<=70 && MathAbs(price-ema)/pip<=MaxEmaDistancePips+1e-8;
-}
-bool CandleQuality(int dir,double open,double close,double high,double low,double atr,double ma)
-{
- double range=high-low,body=MathAbs(close-open);
- if(range<=0 || atr<=0 || ma<=0 || body/range<0.35 || range>2.5*atr)return false;
- if(dir==1)return close>open && (high-MathMax(open,close))/range<0.60 && close-ma<=1.5*atr;
- return dir==-1 && close<open && (MathMin(open,close)-low)/range<0.60 && ma-close<=1.5*atr;
-}
-bool ConfirmedSwingPivot(bool buy,double pivot,double newer1,double newer2,double older1,double older2)
-{
- return pivot>0 && (buy ? pivot<newer1 && pivot<newer2 && pivot<older1 && pivot<older2
-                       : pivot>newer1 && pivot>newer2 && pivot>older1 && pivot>older2);
-}
-bool StopAllowed(int dir,double price,double sl,double pip,double minimum)
-{
- double distance=dir==1?price-sl:dir==-1?sl-price:0;
- return sl>0 && pip>0 && distance>=minimum && distance/pip>=MinStopPips-1e-8 && distance/pip<=MaxStopPips+1e-8;
-}
-bool BETriggered(int dir,double open,double bid,double ask,double pip)
-{
- return pip>0 && (dir==1?(bid-open)/pip:(open-ask)/pip)>=BETriggerPips-1e-8;
-}
-double BEPrice(int dir,double open,double pip) { return open+dir*BELockPips*pip; }
-bool ImprovesStop(int dir,double prior,double next) { return prior==0 || (dir==1?next>prior:next<prior); }
-// END PURE RULES
+//--- INTERNAL HARD-CODED ARCHITECTURE CONSTANTS (Hidden from Trader)
+#define BASE_CAPITAL             2500.0       // Base balance for 0.12 lot scaling
+#define BASE_LOT_PER_ORDER       0.12         // Base lot per order on $2,500
+#define MIN_ACCOUNT_BALANCE      300.0        // Minimum balance required to trade
+#define CLUSTER_ORDERS_COUNT     3            // 3 split orders per signal
 
-double Pip() { return (_Digits==3 || _Digits==5)?_Point*10.0:_Point; }
-// Offline tester assumes broker historical timestamps are UTC. Live uses GMT.
-datetime NowUtc() { return MQLInfoInteger(MQL_TESTER)?TimeCurrent():TimeGMT(); }
-string Scope() { return "JV6_"+IntegerToString(AccountInfoInteger(ACCOUNT_LOGIN))+"_"+IntegerToString(InpMagic)+"_"+_Symbol; }
-string DayKey() { MqlDateTime d;TimeToStruct(NowUtc(),d);return StringFormat("%04d%02d%02d",d.year,d.mon,d.day); }
-string AccountDay(string kind) { return "JV6_"+kind+"_"+IntegerToString(AccountInfoInteger(ACCOUNT_LOGIN))+"_"+DayKey(); }
-string GvLock() { return AccountDay("LOCK"); }
-double DayStart()
-{
- string key=AccountDay("START");
- if(!GlobalVariableCheck(key)) { GlobalVariableSet(key,AccountInfoDouble(ACCOUNT_BALANCE));GlobalVariablesFlush(); }
- return GlobalVariableGet(key);
-}
-double DayPeak()
-{
- string key=AccountDay("PEAK");double start=DayStart(),balance=AccountInfoDouble(ACCOUNT_BALANCE);
- if(!GlobalVariableCheck(key))GlobalVariableSet(key,start);
- double peak=GlobalVariableGet(key);
- if(balance>peak) { peak=balance;GlobalVariableSet(key,peak);GlobalVariablesFlush(); }
- return peak;
-}
-bool DayLocked() { return GlobalVariableCheck(GvLock()); }
-void LockDay(int reason) { GlobalVariableSet(GvLock(),reason);GlobalVariablesFlush(); }
-bool PendingClose() { return GlobalVariableCheck(Scope()+"_CLOSE"); }
-void ArmClose() { GlobalVariableSet(Scope()+"_CLOSE",1);GlobalVariablesFlush(); }
-int OpenCount(bool symbolOnly=false)
-{
- int count=0;
- for(int i=PositionsTotal()-1;i>=0;i--) {
-   if(PositionGetTicket(i)==0 || PositionGetInteger(POSITION_MAGIC)!=InpMagic)continue;
-   if(!symbolOnly || PositionGetString(POSITION_SYMBOL)==_Symbol)count++;
- }
- return count;
-}
-bool AnySymbolPosition()
-{
- for(int i=PositionsTotal()-1;i>=0;i--)if(PositionGetTicket(i)>0 && PositionGetString(POSITION_SYMBOL)==_Symbol)return true;
- return false;
-}
-void CloseAllMine()
-{
- for(int i=PositionsTotal()-1;i>=0;i--) {
-   ulong ticket=PositionGetTicket(i);
-   if(ticket==0 || PositionGetInteger(POSITION_MAGIC)!=InpMagic)continue;
-   trade.SetTypeFillingBySymbol(PositionGetString(POSITION_SYMBOL));
-   if(!trade.PositionClose(ticket) || trade.ResultRetcode()!=TRADE_RETCODE_DONE)
-      Print("Jenvu: close pending ",ticket," retcode ",trade.ResultRetcode());
- }
- trade.SetTypeFillingBySymbol(_Symbol);
-}
-bool EnforceDailyLimits(double start,double equity)
-{
- // Evaluate equity before close retries, signal checks and licensing.
- if(!DayLocked()) {
-   if(MustBreak(DayPeak(),equity))LockDay(2);
-   else if(MustTakeProfit(start,equity,g_targetPct,g_targetUsd))LockDay(1);
- }
- if(!DayLocked())return false;
- CloseAllMine();return true;
-}
+//--- Targets (Pips)
+#define TP1_PIPS                 8.0          // Order 1 Quick Lock
+#define TP2_PIPS                 14.0         // Order 2 Main Target
+#define TP3_PIPS                 20.0         // Order 3 Trend Runner
+#define BREAKEVEN_TRIGGER_PIPS   5.0          // Floating pips to trigger BE
+#define BREAKEVEN_LOCK_PIPS      0.5          // Lock profit buffer on BE
 
-// Lookup only fully confirmed pre-entry pivots. Two newer closed candles
-// must exist BEFORE the signal entry. Never move the stop after opening.
-double PreEntrySwing(bool buy,datetime entryTime)
-{
- int entryShift=iBarShift(_Symbol,PERIOD_M15,entryTime,false);
- if(entryShift<0)return 0;
- int bars=Bars(_Symbol,PERIOD_M15),first=entryShift+3,last=MathMin(first+StructLookback-1,bars-3);
- for(int shift=first;shift<=last;shift++) {
-   double pivot=buy?iLow(_Symbol,PERIOD_M15,shift):iHigh(_Symbol,PERIOD_M15,shift);
-   double n1=buy?iLow(_Symbol,PERIOD_M15,shift-1):iHigh(_Symbol,PERIOD_M15,shift-1);
-   double n2=buy?iLow(_Symbol,PERIOD_M15,shift-2):iHigh(_Symbol,PERIOD_M15,shift-2);
-   double o1=buy?iLow(_Symbol,PERIOD_M15,shift+1):iHigh(_Symbol,PERIOD_M15,shift+1);
-   double o2=buy?iLow(_Symbol,PERIOD_M15,shift+2):iHigh(_Symbol,PERIOD_M15,shift+2);
-   if(ConfirmedSwingPivot(buy,pivot,n1,n2,o1,o2))return pivot;
- }
- return 0;
-}
-bool ReadValue(int handle,double &value)
-{
- double buffer[1];
- if(handle==INVALID_HANDLE || CopyBuffer(handle,0,1,1,buffer)!=1 || !MathIsValidNumber(buffer[0]) || buffer[0]==EMPTY_VALUE)return false;
- value=buffer[0];return true;
-}
-void ReadRange()
-{
- g_rangeHigh=0;g_rangeLow=0;
- if(Bars(_Symbol,PERIOD_M15)<21)return;
- for(int i=1;i<=20;i++) {
-   double hi=iHigh(_Symbol,PERIOD_M15,i),lo=iLow(_Symbol,PERIOD_M15,i);
-   if(hi<=0 || lo<=0 || hi<lo) {g_rangeHigh=0;g_rangeLow=0;return;}
-   if(i==1) {g_rangeHigh=hi;g_rangeLow=lo;}else {g_rangeHigh=MathMax(g_rangeHigh,hi);g_rangeLow=MathMin(g_rangeLow,lo);}
- }
-}
-int ReadSignal()
-{
- // Original v4.09 MA signal was close > SMA10, NOT a fresh MA cross.
- double ma=0,rsi=0,fastH1=0,slowH1=0,rsiH1=0,fastM15=0,slowM15=0,atr=0;
- if(!ReadValue(hMA,ma) || !ReadValue(hRSI,rsi) || !ReadValue(hH1Fast,fastH1) || !ReadValue(hH1Slow,slowH1)
-    || !ReadValue(hH1RSI,rsiH1) || !ReadValue(hM15Fast,fastM15) || !ReadValue(hM15Slow,slowM15) || !ReadValue(hATR,atr)) {g_status="Indicator history unavailable";return 0;}
- double c=iClose(_Symbol,PERIOD_M15,1),o=iOpen(_Symbol,PERIOD_M15,1),hi=iHigh(_Symbol,PERIOD_M15,1),lo=iLow(_Symbol,PERIOD_M15,1);
- int dir=MaSignal(c,ma);
- if(!TrendAllows(dir,iClose(_Symbol,PERIOD_H1,1),fastH1,slowH1,rsiH1,c,fastM15,slowM15)) {g_status="Trend / momentum gate";return 0;}
- if(!AntiExhaustion(c,fastH1,rsi,Pip())) {g_status="EMA distance / RSI gate";return 0;}
- if(!RangeAllows(dir,c,g_rangeLow,g_rangeHigh)) {g_status="High / low range gate";return 0;}
- if(!CandleQuality(dir,o,c,hi,lo,atr,ma)) {g_status="Closed-candle quality gate";return 0;}
- return dir;
-}
+//--- Risk Clamps
+#define STRUCTURAL_SL_BUFFER_PIPS 2.0         // Buffer behind swing high/low
+#define MIN_SL_PIPS              8.0          // Minimum allowed SL
+#define MAX_SL_PIPS              12.0         // Maximum allowed SL (Skip if larger)
+#define MAX_SLIPPAGE_POINTS      10           // 1.0 pip max slippage
+#define MAX_SPREAD_PIPS          1.5          // 1.5 pips spread filter
 
-// Aggregate complete clusters, not individual orders. Entry commissions,
-// swaps, fees and manual/broker exits are attributed by position identifier.
-struct ClusterResult { long id;double net;datetime closed;bool open; };
-struct ClusterPosition { long id;int cluster;double volume; };
-void RefreshClusters()
+//--- Circuit Breakers
+#define HARD_DAILY_LOSS_PCT      4.0          // 4.0% daily equity floor
+#define MAX_CONSECUTIVE_LOSSES   2            // 2 cluster strikes lock the day
+#define COOLDOWN_MINUTES         30           // 30-min pause after cluster close
+
+//--- Entry Filters
+#define EMA_PULLBACK_MAX_PIPS    2.5          // Distance to EMA 20/50 for pullback
+#define MAX_EMA50_DIST_PIPS      15.0         // Anti-exhaustion distance to EMA 50
+#define RANGE_LOOKBACK_BARS      20           // Bars for Top/Bottom 10% range guard
+#define RANGE_FILTER_PCT         10.0         // 10% boundary filter
+
+//--- News Blackout Settings
+#define NEWS_BEFORE_MINUTES      45           // Minutes before red news
+#define NEWS_AFTER_MINUTES       30           // Minutes after red news
+
+//--- GLOBAL STATE VARIABLES
+CTrade         m_trade;
+CPositionInfo  m_position;
+
+int            h_h1_ema20, h_h1_ema50;
+int            h_m15_ema20, h_m15_ema50, h_m15_rsi;
+
+datetime       g_last_bar_time       = 0;
+datetime       g_last_cluster_close  = 0;
+datetime       g_day_locked_date     = 0;
+
+double         g_day_start_balance   = 0.0;
+int            g_consecutive_losses  = 0;
+string         g_hud_day_status      = "Initializing";
+string         g_license_plan        = "Checking...";
+double         g_daily_target_usd    = 10.0;
+bool           g_license_verified    = false;
+datetime       g_last_license_check  = 0;
+
+// Order tracking inside active cluster (Stores accurate Position Tickets)
+ulong          g_ticket_order1       = 0;
+ulong          g_ticket_order2       = 0;
+ulong          g_ticket_order3       = 0;
+double         g_cluster_entry_price = 0.0;
+int            g_cluster_direction   = 0; // +1 = BUY, -1 = SELL
+bool           g_breakeven_applied   = false;
+
+//+------------------------------------------------------------------+
+//| Extract Position Ticket from Trade Deal                          |
+//+------------------------------------------------------------------+
+ulong GetPositionTicketFromDeal(ulong dealTicket)
 {
- if(!g_historyDirty)return;
- g_historyReady=false;
- if(!HistorySelect(0,TimeCurrent()))return;
- ClusterResult clusters[];ClusterPosition positions[];
- int deals=HistoryDealsTotal();
- for(int i=0;i<deals;i++) {
-   ulong ticket=HistoryDealGetTicket(i);
-   if(ticket==0 || HistoryDealGetInteger(ticket,DEAL_ENTRY)!=DEAL_ENTRY_IN || HistoryDealGetInteger(ticket,DEAL_MAGIC)!=InpMagic || HistoryDealGetString(ticket,DEAL_SYMBOL)!=_Symbol)continue;
-   string tag=HistoryDealGetString(ticket,DEAL_COMMENT);
-   if(StringFind(tag,"JV6|")!=0)continue;
-   long id=StringToInteger(StringSubstr(tag,4));if(id<=0)continue;
-   int cluster=-1;
-   for(int j=0;j<ArraySize(clusters);j++)if(clusters[j].id==id) {cluster=j;break;}
-   if(cluster<0) {cluster=ArraySize(clusters);ArrayResize(clusters,cluster+1);clusters[cluster].id=id;clusters[cluster].net=0;clusters[cluster].closed=0;clusters[cluster].open=false;}
-   long positionId=HistoryDealGetInteger(ticket,DEAL_POSITION_ID);bool known=false;
-   for(int j=0;j<ArraySize(positions);j++)if(positions[j].id==positionId) {known=true;break;}
-   if(!known) {int j=ArraySize(positions);ArrayResize(positions,j+1);positions[j].id=positionId;positions[j].cluster=cluster;positions[j].volume=0;}
- }
- for(int i=0;i<deals;i++) {
-   ulong ticket=HistoryDealGetTicket(i);if(ticket==0)continue;
-   long id=HistoryDealGetInteger(ticket,DEAL_POSITION_ID);int index=-1;
-   for(int j=0;j<ArraySize(positions);j++)if(positions[j].id==id) {index=j;break;}
-   if(index<0)continue;
-   int cluster=positions[index].cluster;
-   clusters[cluster].net+=HistoryDealGetDouble(ticket,DEAL_PROFIT)+HistoryDealGetDouble(ticket,DEAL_COMMISSION)+HistoryDealGetDouble(ticket,DEAL_SWAP)+HistoryDealGetDouble(ticket,DEAL_FEE);
-   long entry=HistoryDealGetInteger(ticket,DEAL_ENTRY);
-   if(entry==DEAL_ENTRY_IN)positions[index].volume+=HistoryDealGetDouble(ticket,DEAL_VOLUME);
-   else if(entry==DEAL_ENTRY_OUT || entry==DEAL_ENTRY_OUT_BY) {
-     positions[index].volume-=HistoryDealGetDouble(ticket,DEAL_VOLUME);
-     clusters[cluster].closed=MathMax(clusters[cluster].closed,(datetime)HistoryDealGetInteger(ticket,DEAL_TIME));
+   if(dealTicket > 0 && HistoryDealSelect(dealTicket))
+   {
+      ulong posId = HistoryDealGetInteger(dealTicket, DEAL_POSITION_ID);
+      if(posId > 0) return posId;
    }
- }
- for(int i=0;i<ArraySize(positions);i++)if(positions[i].volume>1e-8)clusters[positions[i].cluster].open=true;
- // Sort by final closing time; history insertion order is not sufficient.
- for(int i=0;i<ArraySize(clusters);i++)for(int j=i+1;j<ArraySize(clusters);j++)if(clusters[j].closed<clusters[i].closed) {ClusterResult tmp=clusters[i];clusters[i]=clusters[j];clusters[j]=tmp;}
- long offset=(long)TimeCurrent()-(long)NowUtc(),utc=(long)NowUtc(),dayStart=utc-utc%86400;
- g_lossStreak=0;g_clustersToday=0;
- for(int i=0;i<ArraySize(clusters);i++) {
-   if(clusters[i].id-offset>=dayStart)g_clustersToday++;
-   if(clusters[i].open || clusters[i].closed==0 || (long)clusters[i].closed-offset<dayStart)continue;
-   g_lossStreak=NextLossStreak(g_lossStreak,clusters[i].net);
-   if(LossStop(g_lossStreak))LockDay(3); // later wins cannot unlock this day
- }
- g_historyDirty=false;g_historyReady=true;
+   return dealTicket;
 }
 
-void LoadNews()
+//+------------------------------------------------------------------+
+//| High-Impact News Blackout Check (MT5 Built-in Calendar)          |
+//+------------------------------------------------------------------+
+bool IsNewsBlackoutTime()
 {
- ArrayResize(g_news,0);g_lastNewsLoad=NowUtc();g_newsReady=false;
- if(MQLInfoInteger(MQL_TESTER)) {g_newsReady=true;return;}
- string currencies[]={"USD","EUR"};bool ok=true;
- for(int c=0;c<2;c++) {
+   datetime nowGMT = TimeGMT();
+   datetime checkFrom = nowGMT - (NEWS_AFTER_MINUTES * 60);
+   datetime checkTo   = nowGMT + (NEWS_BEFORE_MINUTES * 60);
+
    MqlCalendarValue values[];
-   int count=CalendarValueHistory(values,TimeTradeServer()-3600,TimeTradeServer()+3*86400,NULL,currencies[c]);
-   if(count<0) {ok=false;continue;}
-   for(int i=0;i<count;i++) {
-     MqlCalendarEvent event;
-     if(!CalendarEventById(values[i].event_id,event)) {ok=false;continue;}
-     if(event.importance!=CALENDAR_IMPORTANCE_HIGH)continue;
-     // Unspecified/tentative times cannot certify a 45-minute blackout.
-     if(event.time_mode!=CALENDAR_TIMEMODE_DATETIME) {ok=false;continue;}
-     int j=ArraySize(g_news);ArrayResize(g_news,j+1);g_news[j]=values[i].time;
+   // Look for USD high-impact news
+   int count = CalendarValueHistory(values, checkFrom, checkTo, NULL, "USD");
+   for(int i = 0; i < count; i++)
+   {
+      MqlCalendarEvent event;
+      if(CalendarEventById(values[i].event_id, event))
+      {
+         if(event.importance == CALENDAR_IMPORTANCE_HIGH)
+            return true;
+      }
    }
- }
- g_newsReady=ok;
-}
-bool NewsBlocksEntry()
-{
- if(!g_newsReady || NowUtc()-g_lastNewsLoad>3600)return true;
- for(int i=0;i<ArraySize(g_news);i++)if(NewsBlockedAt((long)TimeTradeServer(),(long)g_news[i]))return true;
- return false;
-}
-bool ConfigureDailyTarget(string txt)
-{
- g_targetPct=0; g_targetUsd=0;
- if(StringFind(txt,"\"plan\":\"pro\"")>=0)g_targetPct=2.0;
- else if(StringFind(txt,"\"plan\":\"elite\"")>=0)g_targetPct=4.0;
- else if(StringFind(txt,"\"plan\":\"ultra\"")>=0)g_targetPct=6.0;
- else if(StringFind(txt,"\"plan\":\"free\"")>=0)g_targetUsd=10.0;
- else return false;
- g_plan=g_targetUsd>0?"Free":g_targetPct==2?"Pro":g_targetPct==4?"Elite":"Ultra";
- return true;
+
+   // Look for EUR high-impact news
+   count = CalendarValueHistory(values, checkFrom, checkTo, NULL, "EUR");
+   for(int i = 0; i < count; i++)
+   {
+      MqlCalendarEvent event;
+      if(CalendarEventById(values[i].event_id, event))
+      {
+         if(event.importance == CALENDAR_IMPORTANCE_HIGH)
+            return true;
+      }
+   }
+
+   return false;
 }
 
-bool CheckLicense()
-  {
-   if(MQLInfoInteger(MQL_TESTER)) { g_targetPct=TesterTargetPct; g_targetUsd=0; g_plan="Offline Pro"; Print("Jenvu EA: offline Strategy Tester uses Pro 2% daily target; license check skipped."); return true; }
-   if(StringLen(MyIP)<7 || StringFind(MyIP,"\"")>=0 || StringFind(MyIP,"\\")>=0) return false;
-   g_lastLicense=NowUtc();
-   string acc = IntegerToString(AccountInfoInteger(ACCOUNT_LOGIN));
-   string body = "{\"ip\":\"" + MyIP + "\",\"mt5_account\":\"" + acc + "\"}";
-   char post[], res[]; string hdr;
-   StringToCharArray(body, post, 0, StringLen(body), CP_UTF8);
+//+------------------------------------------------------------------+
+//| Dynamic Lot Calculator with Broker Step Snapping                 |
+//+------------------------------------------------------------------+
+double CalculateDynamicLot()
+{
+   double balance = AccountInfoDouble(ACCOUNT_BALANCE);
+   if(balance < MIN_ACCOUNT_BALANCE)
+      return 0.0;
+
+   double rawLot = (balance / BASE_CAPITAL) * BASE_LOT_PER_ORDER;
+   double step   = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_STEP);
+   double minLot = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MIN);
+   double maxLot = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MAX);
+
+   if(step > 0.0)
+      rawLot = MathFloor(rawLot / step) * step;
+
+   double cleanLot = MathMin(MathMax(rawLot, minLot), maxLot);
+   return NormalizeDouble(cleanLot, 2);
+}
+
+//+------------------------------------------------------------------+
+//| License & Plan Target Sync (Server WebRequest + Secure Cache)    |
+//+------------------------------------------------------------------+
+void CheckLicenseAndUpdatePlan()
+{
+   if(StringLen(MyIP) < 7)
+   {
+      g_license_verified = false;
+      g_license_plan     = "Unregistered (Set MyIP)";
+      g_daily_target_usd = 10.0;
+      return;
+   }
+
+   // Periodic check: once per hour if verified
+   if(g_license_verified && (TimeCurrent() - g_last_license_check) < 3600)
+      return;
+
+   string url = "https://jenvu.com/api/public/licenses/validate";
+   string headers = "Content-Type: application/json\r\n";
+   string postData = StringFormat("{\"ip\":\"%s\",\"account\":%I64u}", MyIP, AccountInfoInteger(ACCOUNT_LOGIN));
+   char post[], result[];
+   string resultHeaders;
+   StringToCharArray(postData, post, 0, WHOLE_ARRAY, CP_UTF8);
+
    ResetLastError();
-   int code = WebRequest("POST", LicenseUrl, "Content-Type: application/json\r\n", 8000, post, res, hdr);
-   if(code == -1) { g_licenseWhy="WebRequest blocked: add https://jenvu.com in Tools > Options > Expert Advisors."; Print("JX Bot: license server not reachable. Add https://jenvu.com in Tools > Options > Expert Advisors > Allow WebRequest."); return false; }
-   string txt = CharArrayToString(res, 0, WHOLE_ARRAY, CP_UTF8);
-   g_licenseWhy="IP not registered on jenvu.com or plan inactive.";
-   bool ok = code==200 && StringFind(txt, "\"valid\":true") >= 0;
-   if(ok)ok=ConfigureDailyTarget(txt);
-   Print("JX Bot license: ", ok ? "VALID" : "INVALID", " (MT5 account ", acc, ")");
-   if(!ok)
-     {
-      if(StringFind(txt, "account_mismatch") >= 0) { g_licenseWhy="IP already used by another MT5 account."; Print("JX Bot: this IP is already used by another MT5 account. One IP = one account."); }
-      else if(StringFind(txt, "ip_mismatch") >= 0) { g_licenseWhy="MyIP does not match this PC/VPS real IP."; Print("JX Bot: MyIP does not match this PC/RDP real IP. Update it on jenvu.com."); }
-      else if(StringFind(txt, "expired") >= 0) { g_licenseWhy="plan expired."; Print("JX Bot: your license has expired. Renew it at jenvu.com."); }
-      else if(StringFind(txt, "not_found") >= 0 || StringFind(txt, "malformed") >= 0) Print("JX Bot: IP not registered. Add this IP on jenvu.com > JX Bot and type it in MyIP.");
-      else Print("JX Bot: license check failed (HTTP ", code, ").");
-     }
-   g_lastLicense = NowUtc();
-   return ok;
-  }
+   int res = WebRequest("POST", url, headers, 3000, post, result, resultHeaders);
 
+   double balance = AccountInfoDouble(ACCOUNT_BALANCE);
 
+   if(res == 200)
+   {
+      string response = CharArrayToString(result, 0, WHOLE_ARRAY, CP_UTF8);
+      g_license_verified = true;
+      g_last_license_check = TimeCurrent();
+
+      if(StringFind(response, "\"plan\":\"ultra\"") >= 0)
+      {
+         g_license_plan = "Ultra 6%";
+         g_daily_target_usd = NormalizeDouble(balance * 0.06, 2);
+      }
+      else if(StringFind(response, "\"plan\":\"elite\"") >= 0)
+      {
+         g_license_plan = "Elite 4%";
+         g_daily_target_usd = NormalizeDouble(balance * 0.04, 2);
+      }
+      else if(StringFind(response, "\"plan\":\"free\"") >= 0)
+      {
+         g_license_plan = "Free ($10)";
+         g_daily_target_usd = 10.0;
+      }
+      else
+      {
+         g_license_plan = "Pro 2%";
+         g_daily_target_usd = NormalizeDouble(balance * 0.02, 2);
+      }
+      if(g_daily_target_usd < 10.0) g_daily_target_usd = 10.0;
+   }
+   else
+   {
+      // 24-Hour Offline Grace Cache (Only for previously verified users)
+      if(g_last_license_check > 0 && (TimeCurrent() - g_last_license_check) < 86400)
+      {
+         g_license_verified = true;
+         Print("Jenvu EA: Licensing server offline. Running on valid 24hr cached license.");
+      }
+      else
+      {
+         // Strict Security: Unverified if never validated
+         g_license_verified = false;
+         g_license_plan     = "Unverified (Server Check Failed)";
+         g_daily_target_usd = 10.0;
+      }
+   }
+}
+
+//+------------------------------------------------------------------+
+//| Day Reset Check (Server Midnight)                                |
+//+------------------------------------------------------------------+
+void CheckDayReset()
+{
+   MqlDateTime dt;
+   TimeCurrent(dt);
+   datetime today = StringToTime(StringFormat("%04d.%02d.%02d 00:00", dt.year, dt.mon, dt.day));
+
+   if(g_day_locked_date != 0 && g_day_locked_date < today)
+   {
+      g_day_locked_date    = 0;
+      g_consecutive_losses = 0;
+      g_day_start_balance  = AccountInfoDouble(ACCOUNT_BALANCE);
+      g_hud_day_status     = "Trading Active";
+   }
+}
+
+//+------------------------------------------------------------------+
+//| Calculate Closed Today Profit for this Magic (Server Midnight)   |
+//+------------------------------------------------------------------+
+double GetTodayClosedProfit()
+{
+   MqlDateTime dt;
+   TimeCurrent(dt);
+   datetime today_start = StringToTime(StringFormat("%04d.%02d.%02d 00:00", dt.year, dt.mon, dt.day));
+
+   HistorySelect(today_start, TimeCurrent());
+   int total_deals = HistoryDealsTotal();
+   double profit = 0.0;
+
+   for(int i = 0; i < total_deals; i++)
+   {
+      ulong ticket = HistoryDealGetTicket(i);
+      if(ticket > 0 && HistoryDealGetInteger(ticket, DEAL_MAGIC) == InpMagic)
+      {
+         if(HistoryDealGetInteger(ticket, DEAL_ENTRY) == DEAL_ENTRY_OUT)
+         {
+            profit += HistoryDealGetDouble(ticket, DEAL_PROFIT);
+            profit += HistoryDealGetDouble(ticket, DEAL_SWAP);
+            profit += HistoryDealGetDouble(ticket, DEAL_COMMISSION);
+         }
+      }
+   }
+   return profit;
+}
+
+//+------------------------------------------------------------------+
+//| Calculate Floating Profit for this Magic Number                  |
+//+------------------------------------------------------------------+
+double GetFloatingProfit()
+{
+   double floating = 0.0;
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+   {
+      if(m_position.SelectByIndex(i))
+      {
+         if(m_position.Magic() == InpMagic && m_position.Symbol() == _Symbol)
+            floating += m_position.Profit() + m_position.Swap();
+      }
+   }
+   return floating;
+}
+
+//+------------------------------------------------------------------+
+//| Count Open Positions for Magic                                   |
+//+------------------------------------------------------------------+
+int CountOpenPositions()
+{
+   int count = 0;
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+   {
+      if(m_position.SelectByIndex(i))
+      {
+         if(m_position.Magic() == InpMagic && m_position.Symbol() == _Symbol)
+            count++;
+      }
+   }
+   return count;
+}
+
+//+------------------------------------------------------------------+
+//| Close All Orders for this Magic Number                           |
+//+------------------------------------------------------------------+
+void CloseAllPositions(string reason)
+{
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+   {
+      if(m_position.SelectByIndex(i))
+      {
+         if(m_position.Magic() == InpMagic && m_position.Symbol() == _Symbol)
+         {
+            m_trade.PositionClose(m_position.Ticket());
+         }
+      }
+   }
+   g_ticket_order1 = 0;
+   g_ticket_order2 = 0;
+   g_ticket_order3 = 0;
+   g_last_cluster_close = TimeCurrent();
+   Print("All Jenvu positions closed: ", reason);
+}
+
+//+------------------------------------------------------------------+
+//| Check Structural SL Clamped (8.0 to 12.0 Pips)                   |
+//+------------------------------------------------------------------+
+double CalculateStructuralSL(int signalType, double entryPrice)
+{
+   double point = SymbolInfoDouble(_Symbol, SYMBOL_POINT);
+   int digits = (int)SymbolInfoInteger(_Symbol, SYMBOL_DIGITS);
+   double pipsFactor = (digits == 3 || digits == 5) ? 10.0 : 1.0;
+   double pipVal = point * pipsFactor;
+
+   MqlRates rates[];
+   ArraySetAsSeries(rates, true);
+   if(CopyRates(_Symbol, PERIOD_M15, 1, 15, rates) < 15)
+      return 0.0;
+
+   double targetSLPrice = 0.0;
+   if(signalType == 1) // BUY
+   {
+      double lowest = rates[0].low;
+      for(int i = 1; i < 15; i++)
+         if(rates[i].low < lowest) lowest = rates[i].low;
+
+      targetSLPrice = lowest - (STRUCTURAL_SL_BUFFER_PIPS * pipVal);
+      double distPips = (entryPrice - targetSLPrice) / pipVal;
+
+      if(distPips < MIN_SL_PIPS)
+         targetSLPrice = entryPrice - (MIN_SL_PIPS * pipVal);
+      else if(distPips > MAX_SL_PIPS)
+         return 0.0; // Skip setup: SL too large!
+   }
+   else if(signalType == -1) // SELL
+   {
+      double highest = rates[0].high;
+      for(int i = 1; i < 15; i++)
+         if(rates[i].high > highest) highest = rates[i].high;
+
+      targetSLPrice = highest + (STRUCTURAL_SL_BUFFER_PIPS * pipVal);
+      double distPips = (targetSLPrice - entryPrice) / pipVal;
+
+      if(distPips < MIN_SL_PIPS)
+         targetSLPrice = entryPrice + (MIN_SL_PIPS * pipVal);
+      else if(distPips > MAX_SL_PIPS)
+         return 0.0; // Skip setup: SL too large!
+   }
+
+   return NormalizeDouble(targetSLPrice, digits);
+}
+
+//+------------------------------------------------------------------+
+//| Dual-Trigger Auto-Breakeven Engine                               |
+//+------------------------------------------------------------------+
 void ManageBreakeven()
 {
- MqlTick tick;if(!SymbolInfoTick(_Symbol,tick))return;
- double minimum=MathMax((double)SymbolInfoInteger(_Symbol,SYMBOL_TRADE_STOPS_LEVEL),(double)SymbolInfoInteger(_Symbol,SYMBOL_TRADE_FREEZE_LEVEL))*_Point;
- for(int i=PositionsTotal()-1;i>=0;i--) {
-   ulong ticket=PositionGetTicket(i);
-   if(ticket==0 || PositionGetInteger(POSITION_MAGIC)!=InpMagic || PositionGetString(POSITION_SYMBOL)!=_Symbol)continue;
-   int dir=PositionGetInteger(POSITION_TYPE)==POSITION_TYPE_BUY?1:-1;
-   double open=PositionGetDouble(POSITION_PRICE_OPEN);
-   string armed=Scope()+"_BE_"+IntegerToString(PositionGetInteger(POSITION_IDENTIFIER));
-   if(BETriggered(dir,open,tick.bid,tick.ask,Pip()) && !GlobalVariableCheck(armed)) {GlobalVariableSet(armed,1);GlobalVariablesFlush();}
-   if(!GlobalVariableCheck(armed))continue;
-   double sl=NormalizeDouble(BEPrice(dir,open,Pip()),_Digits),prior=PositionGetDouble(POSITION_SL),tp=PositionGetDouble(POSITION_TP);
-   if(!ImprovesStop(dir,prior,sl))continue;
-   // If a rejected modification was armed and the quote already crossed
-   // the floor, request close rather than silently discard the protection.
-   if(dir==1?tick.bid<=sl:tick.ask>=sl) {ArmClose();CloseAllMine();return;}
-   if((dir==1?tick.bid-sl:sl-tick.ask)<=minimum)continue; // retry next tick
-   if(!trade.PositionModify(ticket,sl,tp) || trade.ResultRetcode()!=TRADE_RETCODE_DONE)Print("Jenvu: BE modification pending ",ticket);
- }
-}
-void OpenCluster(int dir,datetime bar,double sl)
-{
- // Claim the signal persistently before sending ANY order. Never refill or
- // retry entry after failure/restart; only close retries are allowed.
- string used=Scope()+"_SIGNAL";
- if(GlobalVariableCheck(used) && GlobalVariableGet(used)>=(double)bar)return;
- GlobalVariableSet(used,(double)bar);GlobalVariablesFlush();
- string tag="JV6|"+IntegerToString((long)bar);
- for(int i=0;i<ClusterSize;i++) {
-   MqlTick tick;bool quote=SymbolInfoTick(_Symbol,tick);
-   double price=dir==1?tick.ask:tick.bid;
-   double minimum=(double)SymbolInfoInteger(_Symbol,SYMBOL_TRADE_STOPS_LEVEL)*_Point;
-   if(!quote || !SpreadAllowed(tick.bid,tick.ask,Pip()) || !StopAllowed(dir,price,sl,Pip(),minimum)
-      || !RangeAllows(dir,price,g_rangeLow,g_rangeHigh) || DayLocked() || PendingClose()
-      || EnforceDailyLimits(DayStart(),AccountInfoDouble(ACCOUNT_EQUITY))) {
-     if(i>0) {ArmClose();CloseAllMine();}return;
+   if(CountOpenPositions() == 0 || g_cluster_entry_price <= 0.0)
+      return;
+
+   double point = SymbolInfoDouble(_Symbol, SYMBOL_POINT);
+   int digits = (int)SymbolInfoInteger(_Symbol, SYMBOL_DIGITS);
+   double pipsFactor = (digits == 3 || digits == 5) ? 10.0 : 1.0;
+   double pipVal = point * pipsFactor;
+   double bid = SymbolInfoDouble(_Symbol, SYMBOL_BID);
+   double ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK);
+
+   bool triggerBE = false;
+
+   // Trigger A: Floating profit reaches +5.0 pips
+   if(g_cluster_direction == 1 && (bid - g_cluster_entry_price) >= (BREAKEVEN_TRIGGER_PIPS * pipVal))
+      triggerBE = true;
+   else if(g_cluster_direction == -1 && (g_cluster_entry_price - ask) >= (BREAKEVEN_TRIGGER_PIPS * pipVal))
+      triggerBE = true;
+
+   // Trigger B: Order 1 (TP1) already closed
+   if(g_ticket_order1 > 0 && !PositionSelectByTicket(g_ticket_order1))
+      triggerBE = true;
+
+   if(triggerBE && !g_breakeven_applied)
+   {
+      double stopLevel = SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL) * point;
+      double newSL = 0.0;
+
+      if(g_cluster_direction == 1)
+         newSL = NormalizeDouble(g_cluster_entry_price + (BREAKEVEN_LOCK_PIPS * pipVal), digits);
+      else
+         newSL = NormalizeDouble(g_cluster_entry_price - (BREAKEVEN_LOCK_PIPS * pipVal), digits);
+
+      for(int i = PositionsTotal() - 1; i >= 0; i--)
+      {
+         if(m_position.SelectByIndex(i))
+         {
+            if(m_position.Magic() == InpMagic && m_position.Symbol() == _Symbol)
+            {
+               bool validStop = false;
+               if(g_cluster_direction == 1 && (bid - newSL) > stopLevel) validStop = true;
+               if(g_cluster_direction == -1 && (newSL - ask) > stopLevel) validStop = true;
+
+               if(validStop && MathAbs(m_position.StopLoss() - newSL) > pipVal)
+               {
+                  m_trade.PositionModify(m_position.Ticket(), newSL, m_position.TakeProfit());
+               }
+            }
+         }
+      }
+      g_breakeven_applied = true;
+      Print("Dual Breakeven Activated: SL shifted to Entry + 0.5 pips.");
    }
-   double tp=NormalizeDouble(price+dir*TakeProfitPips*Pip(),_Digits);
-   if(TakeProfitPips*Pip()<minimum) {if(i>0) {ArmClose();CloseAllMine();}return;}
-   bool sent=dir==1?trade.Buy(FixedLot,_Symbol,price,sl,tp,tag):trade.Sell(FixedLot,_Symbol,price,sl,tp,tag);
-   if(!sent || trade.ResultRetcode()!=TRADE_RETCODE_DONE) {
-     g_status="Cluster rejected - closing partial fills";ArmClose();CloseAllMine();g_historyDirty=true;return;
+}
+
+//+------------------------------------------------------------------+
+//| Check Cluster Completion & Update Strike Breaker (Exit Deals)    |
+//+------------------------------------------------------------------+
+void CheckClusterClosedState()
+{
+   static int lastOpenCount = 0;
+   int currentCount = CountOpenPositions();
+
+   if(lastOpenCount > 0 && currentCount == 0)
+   {
+      g_last_cluster_close = TimeCurrent();
+      g_breakeven_applied  = false;
+      g_cluster_entry_price = 0.0;
+
+      datetime windowStart = g_last_cluster_close - 3600;
+      HistorySelect(windowStart, TimeCurrent());
+
+      double clusterNetProfit = 0.0;
+      int closedDealsCount = 0;
+
+      // Scan history specifically for closed exit deals of this cluster
+      for(int i = HistoryDealsTotal() - 1; i >= 0; i--)
+      {
+         ulong ticket = HistoryDealGetTicket(i);
+         if(ticket > 0 && HistoryDealGetInteger(ticket, DEAL_MAGIC) == InpMagic)
+         {
+            if(HistoryDealGetInteger(ticket, DEAL_ENTRY) == DEAL_ENTRY_OUT)
+            {
+               clusterNetProfit += HistoryDealGetDouble(ticket, DEAL_PROFIT);
+               clusterNetProfit += HistoryDealGetDouble(ticket, DEAL_COMMISSION);
+               clusterNetProfit += HistoryDealGetDouble(ticket, DEAL_SWAP);
+               closedDealsCount++;
+               if(closedDealsCount >= CLUSTER_ORDERS_COUNT) break;
+            }
+         }
+      }
+
+      if(clusterNetProfit < 0.0)
+      {
+         g_consecutive_losses++;
+         PrintFormat("Cluster Closed at LOSS. Net: $%.2f | Consecutive Losses: %d/2", clusterNetProfit, g_consecutive_losses);
+         if(g_consecutive_losses >= MAX_CONSECUTIVE_LOSSES)
+         {
+            MqlDateTime dtx; TimeCurrent(dtx);
+            g_day_locked_date = StringToTime(StringFormat("%04d.%02d.%02d 00:00", dtx.year, dtx.mon, dtx.day));
+            g_hud_day_status  = "Max Losses (2-Strike Hit) - Day Locked";
+            Print("2 Consecutive Cluster Losses Hit: Trading locked until next session.");
+         }
+      }
+      else
+      {
+         g_consecutive_losses = 0; // Reset on Net Profit!
+         PrintFormat("Cluster Closed in PROFIT. Net: +$%.2f | Strike Reset to 0.", clusterNetProfit);
+      }
    }
-   // Reconcile actual filled prices: TP is 15 pips from the fill, not the
-   // requested quote; an out-of-band SL after slippage aborts the cluster.
-   bool found=false;
-   for(int j=PositionsTotal()-1;j>=0;j--) {
-     ulong ticket=PositionGetTicket(j);
-     if(ticket==0 || PositionGetInteger(POSITION_MAGIC)!=InpMagic || PositionGetString(POSITION_SYMBOL)!=_Symbol || PositionGetString(POSITION_COMMENT)!=tag)continue;
-     found=true;double fill=PositionGetDouble(POSITION_PRICE_OPEN);
-     double actualTp=NormalizeDouble(fill+dir*TakeProfitPips*Pip(),_Digits);
-     if(!StopAllowed(dir,fill,sl,Pip(),minimum) || MathAbs(PositionGetDouble(POSITION_VOLUME)-FixedLot)>1e-8
-        || (MathAbs(PositionGetDouble(POSITION_TP)-actualTp)>_Point/2 && (!trade.PositionModify(ticket,sl,actualTp) || trade.ResultRetcode()!=TRADE_RETCODE_DONE))) {
-       ArmClose();CloseAllMine();g_historyDirty=true;return;
-     }
-   }
-   if(!found || OpenCount(true)!=i+1) {ArmClose();CloseAllMine();g_historyDirty=true;return;}
- }
- g_historyDirty=true;g_status="Trading - cluster open";
+   lastOpenCount = currentCount;
 }
-void SafetyCycle()
+
+//+------------------------------------------------------------------+
+//| Check Trading Session Windows (Strict UTC via TimeGMT)           |
+//+------------------------------------------------------------------+
+bool IsInActiveSession(MqlDateTime &dt)
 {
- if(EnforceDailyLimits(DayStart(),AccountInfoDouble(ACCOUNT_EQUITY)))return;
- MqlDateTime d;TimeToStruct(NowUtc(),d);
- if(WeekendBlocked(d.day_of_week,d.hour*60+d.min)) {
-   g_status="Weekend flat";
-   if(OpenCount()>0) {ArmClose();CloseAllMine();}
- }
- if(PendingClose()) {
-   CloseAllMine();
-   if(OpenCount()==0) {GlobalVariableDel(Scope()+"_CLOSE");GlobalVariablesFlush();}
-   else return;
- }
- RefreshClusters();
- if(DayLocked()) {CloseAllMine();return;}
- ManageBreakeven();
+   int timeInMin = (dt.hour * 60) + dt.min;
+
+   // Asian: 23:00 - 06:15 UTC
+   if(timeInMin >= (23 * 60) || timeInMin <= (6 * 60 + 15)) return true;
+   // London: 07:30 - 12:00 UTC
+   if(timeInMin >= (7 * 60 + 30) && timeInMin <= (12 * 60)) return true;
+   // New York: 13:30 - 18:00 UTC
+   if(timeInMin >= (13 * 60 + 30) && timeInMin <= (18 * 60)) return true;
+
+   return false;
 }
-void DrawHud()
-{
- string state=g_status;
- if(DayLocked()) {int reason=(int)GlobalVariableGet(GvLock());state=reason==1?"Target reached - paused":reason==2?"4% daily floor - paused":reason==3?"Two losing clusters - paused":"Server stop - paused";}
- MqlDateTime d;TimeToStruct(NowUtc(),d);
- if(!DayLocked() && WeekendBlocked(d.day_of_week,d.hour*60+d.min))state="Weekend flat";
- MqlTick tick;SymbolInfoTick(_Symbol,tick);
- double pnl=AccountInfoDouble(ACCOUNT_EQUITY)-DayStart();
- string text="JENVU EA v6 | EURUSD M15\nLicense: "+(g_licensed?"Verified - "+g_plan:"Refused - "+g_licenseWhy)
-   +StringFormat("\nToday's P&L: %+.2f / %.2f %s\nStatus: %s\nSpread: %.2f pips | Loss clusters: %d/2\n20-candle high / low: %.*f / %.*f",pnl,DailyTargetAmount(DayStart(),g_targetPct,g_targetUsd),AccountInfoString(ACCOUNT_CURRENCY),state,(tick.ask-tick.bid)/Pip(),g_lossStreak,_Digits,g_rangeHigh,_Digits,g_rangeLow);
- Comment(text); // multiline native chart HUD, no website simulation
-}
-void ReportStatus(string event="",string reason="")
-{
- if(MQLInfoInteger(MQL_TESTER) || !g_initialized)return;
- int open=0;double lots=0;
- for(int i=PositionsTotal()-1;i>=0;i--)if(PositionGetTicket(i)>0 && PositionGetInteger(POSITION_MAGIC)==InpMagic) {open++;lots+=PositionGetDouble(POSITION_VOLUME);}
- bool target=DayLocked() && (int)GlobalVariableGet(GvLock())==1;
- string body=StringFormat("{\"ip\":\"%s\",\"mt5_account\":\"%s\",\"symbol\":\"%s\",\"balance\":%.2f,\"equity\":%.2f,\"today_profit\":%.2f,\"trades_today\":%d,\"open_trades\":%d,\"open_lots\":%.2f,\"target_hit\":%s,\"event\":\"%s\",\"reason\":\"%s\"}",MyIP,IntegerToString(AccountInfoInteger(ACCOUNT_LOGIN)),_Symbol,AccountInfoDouble(ACCOUNT_BALANCE),AccountInfoDouble(ACCOUNT_EQUITY),AccountInfoDouble(ACCOUNT_BALANCE)-DayStart(),g_clustersToday,open,lots,target?"true":"false",event,reason);
- char post[],res[];string headers;StringToCharArray(body,post,0,StringLen(body),CP_UTF8);
- int code=WebRequest("POST",ReportUrl,"Content-Type: application/json\r\n",8000,post,res,headers);
- if(code!=200)return;
- string txt=CharArrayToString(res,0,WHOLE_ARRAY,CP_UTF8);
- if(StringFind(txt,"\"valid\":false")>=0) {g_licensed=false;g_licenseWhy="License report refused";}
- if(StringFind(txt,"\"stop\":true")>=0) {if(!DayLocked())LockDay(4);CloseAllMine();}
-}
+
+//+------------------------------------------------------------------+
+//| Expert initialization function (Single & Clean)                  |
+//+------------------------------------------------------------------+
 int OnInit()
 {
- if(_Period!=PERIOD_M15 || StringFind(_Symbol,"EURUSD")<0) {Alert("Jenvu: attach to EURUSD M15 (broker suffix allowed).");return INIT_PARAMETERS_INCORRECT;}
- if(InpMagic<=0 || StringLen(Scope()+"_BE_12345678901234567890")>63)return INIT_PARAMETERS_INCORRECT;
- if(AccountInfoInteger(ACCOUNT_MARGIN_MODE)!=ACCOUNT_MARGIN_MODE_RETAIL_HEDGING) {Alert("Jenvu: three separate orders require a hedging account; netting is not supported.");return INIT_FAILED;}
- if(!ExactLotAllowed(SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_MIN),SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_MAX),SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_STEP))) {Alert("Jenvu: broker cannot execute exactly 0.12 lots. No lot resizing.");return INIT_FAILED;}
- // Plan targets are USD-denominated for Free; do not mislabel other currencies.
- if(AccountInfoString(ACCOUNT_CURRENCY)!="USD") {Alert("Jenvu: this fixed-lot / Free $10 build requires a USD account.");return INIT_FAILED;}
- trade.SetExpertMagicNumber(InpMagic);trade.SetTypeFillingBySymbol(_Symbol);trade.SetAsyncMode(false);
- trade.SetDeviationInPoints(5); // maximum requested tolerance, not a fill guarantee
- bool tester=(bool)MQLInfoInteger(MQL_TESTER);
- if(!tester && (StringLen(MyIP)<7 || StringFind(MyIP,"\"")>=0 || StringFind(MyIP,"\\")>=0)) {Alert("Jenvu: enter your registered IP in MyIP.");return INIT_PARAMETERS_INCORRECT;}
- g_licensed=CheckLicense();
- if(!CanEnter(tester,g_licensed,StringLen(MyIP)>=7)) {Alert("Jenvu: IP NOT VERIFIED - "+g_licenseWhy);Comment("Jenvu License: REFUSED - "+g_licenseWhy);return INIT_FAILED;}
- hMA=iMA(_Symbol,PERIOD_M15,10,0,MODE_SMA,PRICE_CLOSE);hRSI=iRSI(_Symbol,PERIOD_M15,15,PRICE_CLOSE);
- hH1Fast=iMA(_Symbol,PERIOD_H1,50,0,MODE_EMA,PRICE_CLOSE);hH1Slow=iMA(_Symbol,PERIOD_H1,200,0,MODE_EMA,PRICE_CLOSE);
- hH1RSI=iRSI(_Symbol,PERIOD_H1,14,PRICE_CLOSE);hM15Fast=iMA(_Symbol,PERIOD_M15,21,0,MODE_EMA,PRICE_CLOSE);
- hM15Slow=iMA(_Symbol,PERIOD_M15,50,0,MODE_EMA,PRICE_CLOSE);hATR=iATR(_Symbol,PERIOD_M15,14);
- if(hMA==INVALID_HANDLE || hRSI==INVALID_HANDLE || hH1Fast==INVALID_HANDLE || hH1Slow==INVALID_HANDLE || hH1RSI==INVALID_HANDLE || hM15Fast==INVALID_HANDLE || hM15Slow==INVALID_HANDLE || hATR==INVALID_HANDLE)return INIT_FAILED;
- g_initialized=true;g_lastBar=iTime(_Symbol,PERIOD_M15,0);
- DayStart();DayPeak();ReadRange();RefreshClusters();LoadNews();SafetyCycle();DrawHud();EventSetTimer(1);
- if(tester)Print("Jenvu offline tester: Pro 2%; broker timestamps assumed UTC; news NOT replayed. Not a full-rule performance certification.");
- else Alert("Jenvu: IP VERIFIED - "+g_plan+" | EURUSD M15 | magic "+IntegerToString(InpMagic));
- g_lastReport=NowUtc();ReportStatus("start");return INIT_SUCCEEDED;
+   m_trade.SetExpertMagicNumber(InpMagic);
+   m_trade.SetDeviationInPoints(MAX_SLIPPAGE_POINTS);
+   m_trade.SetTypeFillingBySymbol(_Symbol);
+
+   h_h1_ema20  = iMA(_Symbol, PERIOD_H1, 20, 0, MODE_EMA, PRICE_CLOSE);
+   h_h1_ema50  = iMA(_Symbol, PERIOD_H1, 50, 0, MODE_EMA, PRICE_CLOSE);
+   h_m15_ema20 = iMA(_Symbol, PERIOD_M15, 20, 0, MODE_EMA, PRICE_CLOSE);
+   h_m15_ema50 = iMA(_Symbol, PERIOD_M15, 50, 0, MODE_EMA, PRICE_CLOSE);
+   h_m15_rsi   = iRSI(_Symbol, PERIOD_M15, 14, PRICE_CLOSE);
+
+   if(h_h1_ema20 == INVALID_HANDLE || h_h1_ema50 == INVALID_HANDLE ||
+      h_m15_ema20 == INVALID_HANDLE || h_m15_ema50 == INVALID_HANDLE || h_m15_rsi == INVALID_HANDLE)
+   {
+      Print("Error creating indicator handles.");
+      return INIT_FAILED;
+   }
+
+   g_day_start_balance = AccountInfoDouble(ACCOUNT_BALANCE);
+   CheckLicenseAndUpdatePlan();
+
+   EventSetTimer(3);
+   Print("Jenvu Institutional EA v7.20 initialized successfully.");
+   return INIT_SUCCEEDED;
 }
+
+//+------------------------------------------------------------------+
+//| Expert deinitialization function (Single & Clean)                |
+//+------------------------------------------------------------------+
 void OnDeinit(const int reason)
 {
- EventKillTimer();ReportStatus("stop",IntegerToString(reason));
- int handles[]={hMA,hRSI,hH1Fast,hH1Slow,hH1RSI,hM15Fast,hM15Slow,hATR};
- for(int i=0;i<ArraySize(handles);i++)if(handles[i]!=INVALID_HANDLE)IndicatorRelease(handles[i]);
- if(g_initialized)Comment("");
+   EventKillTimer();
+   IndicatorRelease(h_h1_ema20);
+   IndicatorRelease(h_h1_ema50);
+   IndicatorRelease(h_m15_ema20);
+   IndicatorRelease(h_m15_ema50);
+   IndicatorRelease(h_m15_rsi);
+   Comment("");
 }
-void OnTradeTransaction(const MqlTradeTransaction &trans,const MqlTradeRequest &request,const MqlTradeResult &result)
-{
- g_historyDirty=true; // reconstruct idempotently from actual deal history
-}
-void OnTimer()
-{
- SafetyCycle();DrawHud(); // Friday exits work on timer too; failed closes retry
- if(NowUtc()-g_lastNewsLoad>=1800)LoadNews();
- if(NowUtc()-g_lastLicense>=6*3600) {g_licensed=CheckLicense();if(!g_licensed)Alert("Jenvu: license refused - new entries paused. Safety exits remain active.");}
- if(NowUtc()-g_lastReport>=60) {g_lastReport=NowUtc();ReportStatus();}
-}
+
+//+------------------------------------------------------------------+
+//| Main OnTick Execution                                            |
+//+------------------------------------------------------------------+
 void OnTick()
 {
- // Consume the bar immediately, even while locked, unlicensed or closing.
- datetime bar=iTime(_Symbol,PERIOD_M15,0);
- bool fresh=bar>0 && bar!=g_lastBar;if(fresh)g_lastBar=bar;
- bool wasClosing=PendingClose();
- SafetyCycle();
- if(fresh)ReadRange();
- if(!fresh || wasClosing || PendingClose() || DayLocked()) {DrawHud();return;}
- // first observed tick only; never pretend fill == exact historical open
- MqlDateTime d;TimeToStruct(NowUtc(),d);int minute=d.hour*60+d.min;
- if(WeekendBlocked(d.day_of_week,minute))g_status="Weekend flat";
- else if(!SessionAllowed(minute))g_status="Outside entry sessions";
- else if(!CanEnter((bool)MQLInfoInteger(MQL_TESTER),g_licensed,StringLen(MyIP)>=7))g_status="License refused";
- else if(!g_historyReady)g_status="Trade history unavailable";
- else if(AnySymbolPosition())g_status="Cluster / other position already open";
- else if(NewsBlocksEntry())g_status="High-impact news / calendar unavailable";
- else {
-   MqlTick tick;
-   if(!SymbolInfoTick(_Symbol,tick) || !SpreadAllowed(tick.bid,tick.ask,Pip()))g_status="Spread gate";
-   else {
-     int dir=ReadSignal();
-     if(dir!=0) {
-       double price=dir==1?tick.ask:tick.bid;
-       double sl=NormalizeDouble(PreEntrySwing(dir==1,bar),_Digits);
-       double minimum=(double)SymbolInfoInteger(_Symbol,SYMBOL_TRADE_STOPS_LEVEL)*_Point;
-       if(!StopAllowed(dir,price,sl,Pip(),minimum))g_status="Structural SL outside 7.5-8.5 pips";
-       else if(!RangeAllows(dir,price,g_rangeLow,g_rangeHigh))g_status="Executable-price range gate";
-       else OpenCluster(dir,bar,sl);
-     }
+   CheckDayReset();
+
+   // 1. Check Circuit Breaker (Hard Floor 4.0%)
+   double closedToday   = GetTodayClosedProfit();
+   double floating      = GetFloatingProfit();
+   double totalDayNet   = closedToday + floating;
+   double maxDailyLoss  = (g_day_start_balance * HARD_DAILY_LOSS_PCT) / 100.0;
+
+   if(totalDayNet <= -maxDailyLoss)
+   {
+      CloseAllPositions("Hard Daily Loss 4% Floor Reached");
+      MqlDateTime dt; TimeCurrent(dt);
+      g_day_locked_date = StringToTime(StringFormat("%04d.%02d.%02d 00:00", dt.year, dt.mon, dt.day));
+      g_hud_day_status  = "Emergency Stop: 4% Floor Hit";
+      return;
    }
- }
- DrawHud();
+
+   // 2. Check Plan-Wise Daily Profit Target
+   if(totalDayNet >= g_daily_target_usd)
+   {
+      if(CountOpenPositions() > 0)
+         CloseAllPositions("Daily Profit Target Reached");
+
+      MqlDateTime dt; TimeCurrent(dt);
+      g_day_locked_date = StringToTime(StringFormat("%04d.%02d.%02d 00:00", dt.year, dt.mon, dt.day));
+      g_hud_day_status  = StringFormat("Target Reached (+$%.2f) - Locked", totalDayNet);
+      return;
+   }
+
+   // 3. Friday 18:00 UTC Hard Flat (Strict TimeGMT)
+   MqlDateTime dtGMT;
+   TimeGMT(dtGMT);
+   if(dtGMT.day_of_week == 5 && dtGMT.hour >= 18)
+   {
+      if(CountOpenPositions() > 0)
+         CloseAllPositions("Friday 18:00 UTC Weekend Flat");
+      g_hud_day_status = "Weekend Flat (Friday Close)";
+      return;
+   }
+
+   // 4. Manage open positions (Breakeven & Exits)
+   ManageBreakeven();
+   CheckClusterClosedState();
+
+   // If already locked for the day or positions active, return
+   if(g_day_locked_date != 0 || CountOpenPositions() > 0)
+      return;
+
+   // 5. Cooldown Check (30 minutes)
+   if(g_last_cluster_close > 0 && (TimeCurrent() - g_last_cluster_close) < (COOLDOWN_MINUTES * 60))
+   {
+      g_hud_day_status = "Cooldown Active (Anti-Churn)";
+      return;
+   }
+
+   // 6. Balance Check
+   double lotPerOrder = CalculateDynamicLot();
+   if(lotPerOrder <= 0.0)
+   {
+      g_hud_day_status = "Low Balance (<$300)";
+      return;
+   }
+
+   // 7. Session Filter Check (Strict TimeGMT)
+   if(!IsInActiveSession(dtGMT))
+   {
+      g_hud_day_status = "Outside Active Sessions";
+      return;
+   }
+
+   // 8. High-Impact News Blackout Shield
+   if(IsNewsBlackoutTime())
+   {
+      g_hud_day_status = "News Blackout Active (High-Impact)";
+      return;
+   }
+
+   // 9. Spread Gate Check
+   double point = SymbolInfoDouble(_Symbol, SYMBOL_POINT);
+   int digits = (int)SymbolInfoInteger(_Symbol, SYMBOL_DIGITS);
+   double pipsFactor = (digits == 3 || digits == 5) ? 10.0 : 1.0;
+   double pipVal = point * pipsFactor;
+   double currentSpread = (SymbolInfoDouble(_Symbol, SYMBOL_ASK) - SymbolInfoDouble(_Symbol, SYMBOL_BID)) / pipVal;
+
+   if(currentSpread > MAX_SPREAD_PIPS)
+   {
+      g_hud_day_status = StringFormat("Spread High (%.1f > %.1f)", currentSpread, MAX_SPREAD_PIPS);
+      return;
+   }
+
+   // 10. New Bar Guard (Execute strictly on Bar Index 1 close)
+   datetime currentBarTime = iTime(_Symbol, PERIOD_M15, 0);
+   if(currentBarTime == g_last_bar_time)
+      return;
+
+   // --- CHECK ENTRY CONDITIONS ON CLOSED CANDLE 1 ---
+   double h1_ema20[2], h1_ema50[2];
+   double m15_ema20[2], m15_ema50[2], m15_rsi[2];
+   MqlRates ratesM15[25], ratesH1[5];
+
+   if(CopyBuffer(h_h1_ema20, 0, 1, 1, h1_ema20) < 1 || CopyBuffer(h_h1_ema50, 0, 1, 1, h1_ema50) < 1 ||
+      CopyBuffer(h_m15_ema20, 0, 1, 1, m15_ema20) < 1 || CopyBuffer(h_m15_ema50, 0, 1, 1, m15_ema50) < 1 ||
+      CopyBuffer(h_m15_rsi, 0, 1, 1, m15_rsi) < 1 ||
+      CopyRates(_Symbol, PERIOD_M15, 1, 24, ratesM15) < 24 ||
+      CopyRates(_Symbol, PERIOD_H1, 1, 2, ratesH1) < 2)
+   {
+      return;
+   }
+
+   double close1 = ratesM15[0].close;
+   double open1  = ratesM15[0].open;
+   double high1  = ratesM15[0].high;
+   double low1   = ratesM15[0].low;
+   double bodySize  = MathAbs(close1 - open1);
+   double candleRange = high1 - low1;
+
+   // Range Extremes Guard (Top 10% / Bottom 10% of last 20 candles)
+   double highest20 = ratesM15[0].high;
+   double lowest20  = ratesM15[0].low;
+   for(int r = 1; r < RANGE_LOOKBACK_BARS; r++)
+   {
+      if(ratesM15[r].high > highest20) highest20 = ratesM15[r].high;
+      if(ratesM15[r].low < lowest20)   lowest20  = ratesM15[r].low;
+   }
+   double totalRange = highest20 - lowest20;
+   double rangeTop10Bound = highest20 - (totalRange * (RANGE_FILTER_PCT / 100.0));
+   double rangeBot10Bound = lowest20  + (totalRange * (RANGE_FILTER_PCT / 100.0));
+
+   // Anti-Exhaustion RSI & EMA50 distance
+   double distFromM15EMA50 = MathAbs(close1 - m15_ema50[0]) / pipVal;
+   bool antiExhaustion = (distFromM15EMA50 <= MAX_EMA50_DIST_PIPS) && (m15_rsi[0] >= 30.0 && m15_rsi[0] <= 70.0);
+
+   int signal = 0;
+
+   // BUY Signal Logic:
+   bool h1_bullish = (ratesH1[0].close > h1_ema50[0]) && (h1_ema20[0] > h1_ema50[0]);
+   bool m15_pullback_buy = (MathAbs(low1 - m15_ema20[0]) <= (EMA_PULLBACK_MAX_PIPS * pipVal)) ||
+                           (MathAbs(low1 - m15_ema50[0]) <= (EMA_PULLBACK_MAX_PIPS * pipVal));
+   bool strong_bull_body = (close1 > open1) && (candleRange > 0.0) && (bodySize / candleRange >= 0.50);
+   bool not_top_range = (close1 < rangeTop10Bound);
+
+   if(h1_bullish && m15_pullback_buy && strong_bull_body && not_top_range && antiExhaustion)
+      signal = 1;
+
+   // SELL Signal Logic:
+   bool h1_bearish = (ratesH1[0].close < h1_ema50[0]) && (h1_ema20[0] < h1_ema50[0]);
+   bool m15_pullback_sell = (MathAbs(high1 - m15_ema20[0]) <= (EMA_PULLBACK_MAX_PIPS * pipVal)) ||
+                            (MathAbs(high1 - m15_ema50[0]) <= (EMA_PULLBACK_MAX_PIPS * pipVal));
+   bool strong_bear_body = (close1 < open1) && (candleRange > 0.0) && (bodySize / candleRange >= 0.50);
+   bool not_bot_range = (close1 > rangeBot10Bound);
+
+   if(h1_bearish && m15_pullback_sell && strong_bear_body && not_bot_range && antiExhaustion)
+      signal = -1;
+
+   // Execute Cluster if Signal Found
+   if(signal != 0)
+   {
+      double ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK);
+      double bid = SymbolInfoDouble(_Symbol, SYMBOL_BID);
+      double entry = (signal == 1) ? ask : bid;
+
+      double slPrice = CalculateStructuralSL(signal, entry);
+      if(slPrice <= 0.0)
+      {
+         Print("Setup Skipped: Structural SL exceeds 12.0 pips clamp.");
+         g_last_bar_time = currentBarTime;
+         return;
+      }
+
+      double tp1 = (signal == 1) ? NormalizeDouble(entry + (TP1_PIPS * pipVal), digits) : NormalizeDouble(entry - (TP1_PIPS * pipVal), digits);
+      double tp2 = (signal == 1) ? NormalizeDouble(entry + (TP2_PIPS * pipVal), digits) : NormalizeDouble(entry - (TP2_PIPS * pipVal), digits);
+      double tp3 = (signal == 1) ? NormalizeDouble(entry + (TP3_PIPS * pipVal), digits) : NormalizeDouble(entry - (TP3_PIPS * pipVal), digits);
+
+      if(signal == 1)
+      {
+         m_trade.Buy(lotPerOrder, _Symbol, ask, slPrice, tp1, "Jenvu Q-Lock 8p");
+         g_ticket_order1 = GetPositionTicketFromDeal(m_trade.ResultDeal());
+
+         m_trade.Buy(lotPerOrder, _Symbol, ask, slPrice, tp2, "Jenvu Main 14p");
+         g_ticket_order2 = GetPositionTicketFromDeal(m_trade.ResultDeal());
+
+         m_trade.Buy(lotPerOrder, _Symbol, ask, slPrice, tp3, "Jenvu Runner 20p");
+         g_ticket_order3 = GetPositionTicketFromDeal(m_trade.ResultDeal());
+      }
+      else
+      {
+         m_trade.Sell(lotPerOrder, _Symbol, bid, slPrice, tp1, "Jenvu Q-Lock 8p");
+         g_ticket_order1 = GetPositionTicketFromDeal(m_trade.ResultDeal());
+
+         m_trade.Sell(lotPerOrder, _Symbol, bid, slPrice, tp2, "Jenvu Main 14p");
+         g_ticket_order2 = GetPositionTicketFromDeal(m_trade.ResultDeal());
+
+         m_trade.Sell(lotPerOrder, _Symbol, bid, slPrice, tp3, "Jenvu Runner 20p");
+         g_ticket_order3 = GetPositionTicketFromDeal(m_trade.ResultDeal());
+      }
+
+      g_cluster_entry_price = entry;
+      g_cluster_direction   = signal;
+      g_breakeven_applied   = false;
+      PrintFormat("3-Order Cluster Opened: %s @ %.5f | SL: %.5f | Lots: 3x%.2f", (signal==1?"BUY":"SELL"), entry, slPrice, lotPerOrder);
+   }
+
+   g_last_bar_time = currentBarTime;
 }
-double OnTester()
+
+//+------------------------------------------------------------------+
+//| Timer Event for HUD Display & Periodic License Sync              |
+//+------------------------------------------------------------------+
+void OnTimer()
 {
- double count=TesterStatistics(STAT_TRADES),profit=TesterStatistics(STAT_PROFIT),dd=TesterStatistics(STAT_EQUITY_DD);
- PrintFormat("Jenvu MT5 tester: closed orders %.0f | net %.2f | equity DD %.2f | Pro 2%% assumption; UTC broker time assumption; historical news NOT replayed",count,profit,dd);
- return dd>0?profit/dd:profit;
+   CheckLicenseAndUpdatePlan();
+
+   double point = SymbolInfoDouble(_Symbol, SYMBOL_POINT);
+   int digits = (int)SymbolInfoInteger(_Symbol, SYMBOL_DIGITS);
+   double pipsFactor = (digits == 3 || digits == 5) ? 10.0 : 1.0;
+   double pipVal = point * pipsFactor;
+   double spread = (SymbolInfoDouble(_Symbol, SYMBOL_ASK) - SymbolInfoDouble(_Symbol, SYMBOL_BID)) / pipVal;
+
+   double closedToday = GetTodayClosedProfit();
+   double floating    = GetFloatingProfit();
+   double totalDayNet = closedToday + floating;
+   double currentLot  = CalculateDynamicLot();
+
+   string hud = "==========================================\n";
+   hud += "       JENVU INSTITUTIONAL JX BOT (M15)    \n";
+   hud += "==========================================\n";
+   hud += StringFormat(" License Status : %s (Plan: %s)\n", (g_license_verified ? "Verified ✓" : "Unverified ✗"), g_license_plan);
+   hud += StringFormat(" Account Balance: $%.2f | Dynamic Lot: 3x %.2f\n", AccountInfoDouble(ACCOUNT_BALANCE), currentLot);
+   hud += StringFormat(" Today's P&L    : %s$%.2f / $%.2f Target\n", (totalDayNet >= 0 ? "+" : ""), totalDayNet, g_daily_target_usd);
+   hud += StringFormat(" Strike Counter : %d/2 Consecutive Losses\n", g_consecutive_losses);
+   hud += StringFormat(" Day Status     : %s\n", g_hud_day_status);
+   hud += StringFormat(" Live Spread    : %.1f pips (%s)\n", spread, (spread <= MAX_SPREAD_PIPS ? "Normal" : "High"));
+   hud += "==========================================";
+
+   Comment(hud);
 }
+//+------------------------------------------------------------------+
