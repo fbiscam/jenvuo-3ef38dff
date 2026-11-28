@@ -297,3 +297,6 @@
 - [ ] Compile and real-tick MT5/demo verification of the updated EA — requires MetaEditor/MT5; no verified win rate claimed.
 - [x] Add closed + floating equity plan daily targets, persistent stop and close retries; 19 checks pass on the actual EA code.
 - [ ] Repeat seven-day full-rule performance backtest with the target — blocked by unavailable MT5 real ticks, broker specifications and historical news replay; earlier reported profits are not verified baselines.
+
+- [ ] Complete approved EURUSD M15 EA source: three fixed 0.12-lot orders, two-cluster loss stop, 4% daily floor, targets, broker SL/TP + BE, sessions/news/Friday, closed-candle filters, IP/magic-only inputs and HUD; run native rule/runtime tests. Customer binary unchanged.
+- [ ] Compile v6 source and verify real-tick MT5/demo execution before customer distribution — blocked by unavailable MetaEditor/MT5.
