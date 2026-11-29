@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Replace customer download with owner-compiled v7.21 EX5 after owner-confirmed plan, live telemetry and M15-only checks (Nov 29). Original EX5/preset unchanged; flatten nested folders and replace obsolete source-only README with customer installation instructions. Previous 45,900-byte archive preserved at bot-files/archive/JX-Bot-MT5_before-v7.21_20261129T1408.zip; private bucket and signed download verified, exact 57,460-byte ZIP SHA256 2a27eb0cad8c6f1e02b23c31885278ee347a57e246391dffffeef69e4a99d8cb. MT5 execution is owner-confirmed, not independently verified; performance/backtesting not certified. Website/source/permissions unchanged.
+
 - [x] Slightly enlarge the Overview Quickstart footer to 13px on one line and move the five tool logos into API Credit. Signed-in desktop/393px/320px checks confirm loaded logos in one row and no overflow or browser errors; utility test passes and reported line eight is absent. Active-key instruction shortened to fit; full instruction remains in its tooltip. Not published.
 
 - [x] Add aligned provider logos to API-key model choices; expand Code examples to full width with wrapping and no internal scrolling. Signed-in desktop/393px checks passed for loaded logos, model selection, all four examples and copy; utility regression passed and latest build OK. Not published.
