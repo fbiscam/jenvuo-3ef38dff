@@ -213,7 +213,7 @@ export default function ConsoleWelcome({ name: profileName, keysCount }: { name?
         ].map((c) => (
           <div key={c.t} className="flex min-h-[200px] min-w-0 flex-col rounded-[8px] border border-border bg-background p-6">
             <p className="text-[16px] font-medium text-foreground">{c.t}</p>
-            <p className="mt-2 flex-1 text-[14px] leading-relaxed text-muted-foreground">{c.d}</p>
+            <p className="mt-2 flex-1 text-[14px] leading-relaxed text-muted-foreground md:text-[15px]">{c.d}</p>
             <Link to={c.to} className="mt-5 w-fit text-[14px] font-medium text-foreground underline underline-offset-8">{c.l} ↗</Link>
           </div>
         ))}
