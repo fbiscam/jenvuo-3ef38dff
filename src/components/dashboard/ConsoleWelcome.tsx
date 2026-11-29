@@ -11,7 +11,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { getBotUsage } from "@/lib/mt5-licenses.functions";
 import { JxFace } from "@/components/jxbot/JxBotFeatures";
 import { useMt5Access } from "@/components/dashboard/Mt5Licenses";
-import { DAILY_DRAWDOWN_PCT, countIpLicenses, dailyTargetLabel, isBotPlan } from "@/lib/mt5-licenses";
+import { countIpLicenses, dailyTargetLabel, isBotPlan } from "@/lib/mt5-licenses";
 
 const BASE = "https://jenvu.com/api/public/v1";
 
@@ -20,8 +20,10 @@ import pythonLogo from "@/assets/platform-logos/python.svg";
 import nodeLogo from "@/assets/platform-logos/nodejs.svg";
 import curlLogo from "@/assets/platform-logos/curl.svg";
 import langchainLogo from "@/assets/platform-logos/langchain.svg";
-import { SiBinance, SiKucoin, SiOkx, SiTradingview } from "react-icons/si";
-import type { IconType } from "react-icons";
+import tradingViewLogo from "@/assets/tradingview-logo.svg.asset.json";
+import binanceLogo from "@/assets/binance-logo.svg.asset.json";
+import okxLogo from "@/assets/okx-logo.svg.asset.json";
+import kucoinLogo from "@/assets/kucoin-logo.svg.asset.json";
 import metaTraderLogo from "@/assets/metatrader5-logo.png.asset.json";
 
 /** Same logo row as the Platform page. */
@@ -34,13 +36,12 @@ const WORKS_WITH = [
 ];
 
 /** Platform marks under the JX Bot card: same row style as the API credit card. */
-type TradingMark = { name: string; icon?: IconType; logo?: { url: string } };
-const TRADING_PLATFORMS: TradingMark[] = [
-  { name: "TradingView", icon: SiTradingview },
+const TRADING_PLATFORMS = [
+  { name: "TradingView", logo: tradingViewLogo },
   { name: "MetaTrader 5", logo: metaTraderLogo },
-  { name: "Binance", icon: SiBinance },
-  { name: "OKX", icon: SiOkx },
-  { name: "KuCoin", icon: SiKucoin },
+  { name: "Binance", logo: binanceLogo },
+  { name: "OKX", logo: okxLogo },
+  { name: "KuCoin", logo: kucoinLogo },
 ];
 
 const MINI = {
@@ -125,7 +126,6 @@ function JxBotCard() {
   const used = access ? countIpLicenses(access.licenses) : 0;
   const pnl = useTodayPnl();
   const pnlText = `${pnl < 0 ? "-" : "+"}$${Math.abs(pnl).toFixed(2)}`;
-  const planName = plan === "free" ? "Free" : plan[0].toUpperCase() + plan.slice(1);
   return (
     <div className="console-card flex min-h-[184px] min-w-0 flex-col p-6">
       <div className="flex items-center gap-3">
@@ -140,17 +140,16 @@ function JxBotCard() {
         <p className={`text-[40px] font-medium leading-none tracking-tight tabular-nums ${pnl < 0 ? "pl-down" : "pl-up"}`}>{access ? <>{pnlText}<span className="text-muted-foreground"> · {dailyTargetLabel(plan)}</span></> : "—"}</p>
         <Link to="/dashboard/jx-bot" className="console-pill console-pill-white">Open JX Bot</Link>
       </div>
-      <p className="mt-2 text-[13px] text-muted-foreground">Today&apos;s P&amp;L · {planName} {dailyTargetLabel(plan)} daily target · {DAILY_DRAWDOWN_PCT}% drawdown guard</p>
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-[14px]">
         <span className="text-muted-foreground">{access ? `IPs registered: ${used} of ${access.limit}` : "Loading…"}</span>
         <Link to="/dashboard/bot-usage" className="font-medium text-foreground underline-offset-4 hover:underline">Bot Usage →</Link>
       </div>
       <div className="mt-5 grid grid-cols-5 items-center gap-1 border-t border-border pt-4" aria-label="Trading platforms">
-        {TRADING_PLATFORMS.map((p) => { const Icon = p.icon; return (
-          <span key={p.name} className="flex min-w-0 flex-col items-center gap-1.5 whitespace-nowrap text-[9px] font-medium text-foreground sm:text-[11px]">
-            {Icon ? <Icon className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" /> : p.logo ? <img src={new URL(p.logo.url, "https://jenvu.com").href} alt="" aria-hidden="true" className="h-5 w-5 object-contain grayscale sm:h-6 sm:w-6" loading="lazy" /> : null}
+        {TRADING_PLATFORMS.map((p) => (
+          <span key={p.name} title={p.name} className="flex min-w-0 flex-col items-center gap-2 whitespace-nowrap text-[9px] font-medium text-foreground sm:text-[11px]">
+            <img src={p.logo.url} alt={p.name} className="h-6 w-6 object-contain sm:h-7 sm:w-7" loading="lazy" />
             {p.name}
-          </span>); })}
+          </span>))}
       </div>
     </div>
   );
