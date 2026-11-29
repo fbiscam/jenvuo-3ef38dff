@@ -1,14 +1,11 @@
-import { FREE_BOT, MT5_PLANS } from "@/lib/mt5-licenses";
+import { DAILY_DRAWDOWN_PCT, DAILY_TARGET_PCT, FREE_BOT, MT5_PLANS } from "@/lib/mt5-licenses";
 import { FOUNDING_SEATS_PER_MONTH } from "@/lib/founding-seats";
 import { showBuyBlocked } from "@/components/BuyNowButton";
 import SiteHeader from "@/components/SiteHeader";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import * as React from "react";
-import { Check, Minus, Plus, ShieldCheck } from "lucide-react";
+import { Check, Minus, Plus } from "lucide-react";
 
-function ShieldLogo({ className = "" }: { className?: string }) {
-  return <ShieldCheck className={className} strokeWidth={1.75} aria-hidden="true" />;
-}
 import SiteFooter from "@/components/SiteFooter";
 import { useCurrentPlan } from "@/hooks/useCurrentPlan";
 import { useUpgradeLock } from "@/hooks/useUpgradeLock";
@@ -21,7 +18,7 @@ import { PLAN_DAILY_TOKEN_LIMITS } from "@/lib/plan-entitlements";
 import { PLAN_API_RPM } from "@/lib/plan-entitlements";
 import { FREE_PLAN_API_KEYS, FREE_PLAN_CREDIT_USD, PLAN_API_KEYS, TERMINAL_DAILY_HOURS } from "@/lib/free-plan";
 import { MODEL_CATALOG } from "@/lib/model-catalog";
-import { NewsLogo, PlatformLogo, TerminalLogo } from "@/components/brand/ProductLogos";
+import { JxBotLogo, NewsLogo, PlatformLogo, TerminalLogo } from "@/components/brand/ProductLogos";
 import { RELEASES_PER_EVENT } from "@/lib/news-impact";
 import openAiLogo from "@/assets/model-logos/openai.svg";
 import grokLogo from "@/assets/model-logos/grok.svg";
@@ -35,6 +32,7 @@ export const FAQ = [
   ["Is there a free plan?", `Yes. Anyone can sign up and use Jenvu on the Free plan. Multiple accounts are allowed; each email can belong to only one account. Free includes $${FREE_PLAN_CREDIT_USD} API credit every month, ${FREE_PLAN_API_KEYS} API key, ${TERMINAL_DAILY_HOURS.free} hours a day of the Terminal's paid indicators (Fresh sweep, price action, Zone + FVG). Free also includes News. When the day's Terminal time is used up the indicators lock until 00:00 UTC.`],
   ["What do the plans include?", `Every plan includes the Terminal's paid indicators for a set time each day, the Top AI Models and monthly API credit: Free $0 with $${FREE_PLAN_CREDIT_USD} credit and ${TERMINAL_DAILY_HOURS.free} hours a day; Pro $${PLAN_API_CREDIT.pro} credit and ${TERMINAL_DAILY_HOURS.pro} hours; Elite $${PLAN_API_CREDIT.elite} credit and ${TERMINAL_DAILY_HOURS.elite} hours; Ultra $${PLAN_API_CREDIT.ultra} credit, all day. Every plan also includes News: Pro $${TERMINAL_API_PRICE.pro}, Elite $${TERMINAL_API_PRICE.elite}, Ultra $${TERMINAL_API_PRICE.ultra} a month. Plans only: credit top-ups are not sold.`],
   ["Who can use the Terminal?", `Every signed-in user can open the Terminal. Its paid indicators run for a set time each UTC day by plan: Free ${TERMINAL_DAILY_HOURS.free} hours, Pro ${TERMINAL_DAILY_HOURS.pro}, Elite ${TERMINAL_DAILY_HOURS.elite} and Ultra all day. Time counts only while one of them is switched on and the Terminal is open; when it is used up they lock and disappear until 00:00 UTC.`],
+  ["Is JX Bot included?", `Yes. JX Bot for MetaTrader 5 is included on every plan: Free ${FREE_BOT.licenses} IP with a $${FREE_BOT.dailyTargetUsd} daily profit stop; Pro ${MT5_PLANS.pro.licenses} IPs and a ${DAILY_TARGET_PCT.pro}% daily target; Elite ${MT5_PLANS.elite.licenses} IPs and ${DAILY_TARGET_PCT.elite}%; Ultra ${MT5_PLANS.ultra.licenses} IPs and ${DAILY_TARGET_PCT.ultra}%. Every account has a ${DAILY_DRAWDOWN_PCT}% daily drawdown guard. You register your server IP on the site and type it in the bot; live balance and trades appear on Bot Usage. Targets are limits, not promised profit; trading can lose money.`],
   ["Is News Trading free?", `Yes. The News Trading page is free on every plan, including Free. It counts down to the next US high-impact release (NFP, CPI, FOMC, PCE, PPI, GDP) and shows how Gold moved after the same kind of result in the last ${RELEASES_PER_EVENT} real releases. It is a read of past reactions, not a promise of the next move.`],
   ["Can I cancel anytime?", "Yes. Plans are month-to-month with no lock-in. You keep access until the end of the period you already paid for."],
   ["What markets are covered?", "The Terminal covers Gold (XAU/USD), Bitcoin (BTC/USD) and Euro (EUR/USD). "],
@@ -44,9 +42,9 @@ export const Route = createFileRoute("/pricing")({
   head: () => ({
     meta: [
       { title: "Jenvu Pricing — Free, Pro, Elite and Ultra Plans" },
-      { name: "description", content: "Jenvu pricing: Free includes $35 monthly API credit and News. Pro $69, Elite $139 and Ultra $239 add more Terminal time and API credit." },
+      { name: "description", content: "Jenvu pricing: Free includes $35 monthly API credit, JX Bot and News. Pro $69, Elite $139 and Ultra $239 add more Terminal time and API credit." },
       { property: "og:title", content: "Jenvu pricing" },
-      { property: "og:description", content: "Compare Jenvu Free, Pro, Elite and Ultra. Every plan includes the Terminal, News and API credit." },
+      { property: "og:description", content: "Compare Jenvu Free, Pro, Elite and Ultra. Every plan includes the Terminal, JX Bot, News and API credit." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { property: "og:url", content: "https://jenvu.com/pricing" },
@@ -79,6 +77,12 @@ const MODEL_COUNT = MODEL_CATALOG.length;
 
 /** News Trading bullets on every plan card: the page is free for every signed-in account. */
 const NEWS_ITEMS = ["Free on every plan", "Next US news countdown", "Gold UP / DOWN read"];
+
+/** JX Bot bullets per plan card, from the same constants the license server enforces. */
+function botItems(plan: CardKey, ips: number): string[] {
+  const target = plan === "free" ? `$${FREE_BOT.dailyTargetUsd}` : `${DAILY_TARGET_PCT[plan]}%`;
+  return [`${ips} MT5 IP${ips > 1 ? "s" : ""}`, `${target} daily target`, `${DAILY_DRAWDOWN_PCT}% drawdown guard`];
+}
 
 const K = (n: number) => `${n} key${n > 1 ? "s" : ""}`;
 const H = (h: number) => (h >= 24 ? "All day" : `${h}h a day`);
@@ -128,6 +132,18 @@ function buildGroups(): ReadonlyArray<Group> {
       { f: "Zone + FVG with non-overlapping BSL / SSL", v: ALL },
       { f: "Time left shown on the chart", v: ALL },
       { f: "Ask Jenvu on the chart", v: ALL },
+    ],
+  },
+  {
+    title: "JX Bot (MT5)",
+    icon: "bot",
+    rows: [
+      { f: "MT5 IP licenses", v: [String(FREE_BOT.licenses), String(MT5_PLANS.pro.licenses), String(MT5_PLANS.elite.licenses), String(MT5_PLANS.ultra.licenses), "Custom"] },
+      { f: "Daily profit target per account", v: [`$${FREE_BOT.dailyTargetUsd}`, `${DAILY_TARGET_PCT.pro}%`, `${DAILY_TARGET_PCT.elite}%`, `${DAILY_TARGET_PCT.ultra}%`, "Custom"] },
+      { f: `${DAILY_DRAWDOWN_PCT}% daily drawdown guard`, v: ALL },
+      { f: "IP verification, no license key", v: ALL },
+      { f: "Live Bot Usage: balance, trades, ON/OFF log", v: ALL },
+      { f: "Friday auto-flat and news blackout", v: ALL },
     ],
   },
   {
@@ -189,7 +205,7 @@ const CUSTOM: ReadonlyArray<[string, string]> = [
 
 function GroupMark({ icon }: { icon: GroupIcon }) {
   if (icon === "terminal") return <TerminalLogo className="h-[18px] w-[18px]" />;
-  if (icon === "bot") return <ShieldLogo className="h-[18px] w-[18px]" />;
+  if (icon === "bot") return <JxBotLogo className="h-[18px] w-[18px]" />;
   if (icon === "news") return <NewsLogo className="h-[18px] w-[18px]" />;
   if (icon === "platform") return <PlatformLogo className="h-[18px] w-[18px]" />;
   if (icon === "models") {
@@ -396,8 +412,8 @@ function PricingPage() {
 
       {/* HEADER */}
       <section className="mx-auto max-w-[900px] px-5 pb-10 pt-16 text-center sm:px-8 sm:pt-24">
-        <div className="mx-auto flex items-center justify-center gap-3.5" aria-label="Terminal, News Trading and Platform">
-          {([["Terminal", TerminalLogo], ["News Trading", NewsLogo], ["Platform", PlatformLogo]] as const).map(([label, Logo]) => (
+        <div className="mx-auto flex items-center justify-center gap-3.5" aria-label="Terminal, JX Bot, News Trading and Platform">
+          {([["Terminal", TerminalLogo], ["JX Bot", JxBotLogo], ["News Trading", NewsLogo], ["Platform", PlatformLogo]] as const).map(([label, Logo]) => (
             <Logo key={label} className="h-[22px] w-[22px] text-foreground" />
           ))}
         </div>
@@ -456,6 +472,7 @@ function PricingPage() {
               </p>
               <Summary big={plan.big} label={plan.bigLabel} />
               <FeatureList title="Platform & AI" items={plan.features} />
+              <FeatureList title="JX Bot (MT5)" items={botItems(plan.key, plan.ips)} />
               <FeatureList title="News Trading" items={NEWS_ITEMS} />
             </article>
           ))}
@@ -596,7 +613,7 @@ function FeatureList({ title, items, muted }: { title: string; items: string[]; 
   return (
     <div className="mt-6">
       <p className="flex items-center gap-2 border-b border-gc-line pb-2.5 text-[13px] text-gc-ink-muted">
-        {title.startsWith("Scam") ? <ShieldLogo className="h-3.5 w-3.5" /> : title.startsWith("News") ? <NewsLogo className="h-3.5 w-3.5" /> : title.includes("Terminal") ? <TerminalLogo className="h-3.5 w-3.5" /> : <PlatformLogo className="h-3.5 w-3.5" />}
+        {title.startsWith("JX") ? <JxBotLogo className="h-3.5 w-3.5" /> : title.startsWith("News") ? <NewsLogo className="h-3.5 w-3.5" /> : title.includes("Terminal") ? <TerminalLogo className="h-3.5 w-3.5" /> : <PlatformLogo className="h-3.5 w-3.5" />}
         {title}
       </p>
       <ul className="mt-3.5 space-y-2.5 text-[13.5px]">

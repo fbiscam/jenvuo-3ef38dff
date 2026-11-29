@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Restore JX Bot presentation on About, Pricing and related public pages, using current plan constants without changing trading or licensing; verify desktop/mobile and plan tests.
+- [x] Restore JX Bot on Pricing (plan-card bullets, comparison group, FAQ, header mark) and About (product card, mark, FAQ, copy) from shared bot constants; trading/licensing unchanged. Verified 1280/393px, no overflow or runtime errors; build OK.
 
 - [x] Finish Overview JX Bot card: removed the extra P&L/target/guard text and added original colorful TradingView, MT5, Binance, OKX and KuCoin marks through hosted assets. Temporary signed-in test user verified all five loaded without grayscale, removed text, no overflow and no runtime errors at 1153px/393px; build OK. Trading rules and customer package unchanged; not published.
 
