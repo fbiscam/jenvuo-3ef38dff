@@ -144,9 +144,10 @@ function JxBotCard() {
         <span className="text-muted-foreground">{access ? `IPs registered: ${used} of ${access.limit}` : "Loading…"}</span>
         <Link to="/dashboard/bot-usage" className="font-medium text-foreground underline-offset-4 hover:underline">Bot Usage →</Link>
       </div>
-      <div className="mt-5 grid grid-cols-5 items-center gap-1 border-t border-border pt-4" aria-label="Trading platforms">
+      <div className="min-h-5 flex-1" aria-hidden="true" />
+      <div className="grid grid-cols-5 items-center gap-1 border-t border-border pt-4" aria-label="Trading platforms">
         {TRADING_PLATFORMS.map((p) => (
-          <span key={p.name} title={p.name} className="flex min-w-0 flex-col items-center gap-2 whitespace-nowrap text-[9px] font-medium text-foreground sm:text-[11px]">
+          <span key={p.name} title={p.name} className="flex min-w-0 flex-col items-center gap-1.5 whitespace-nowrap text-[9px] font-medium text-foreground sm:text-[11px]">
             <img src={p.logo.url} alt={p.name} className="h-6 w-6 object-contain sm:h-7 sm:w-7" loading="lazy" />
             {p.name}
           </span>))}
@@ -192,10 +193,11 @@ export default function ConsoleWelcome({ name: profileName, keysCount }: { name?
             <span className="text-muted-foreground">{hasKeys ? ` You have ${keysCount} API key${keysCount === 1 ? "" : "s"}` : "Create your first API Key"}</span>
             <Link to="/dashboard/api" className="font-medium text-foreground underline-offset-4 hover:underline">{hasKeys ? "Manage API keys →" : "Create API key →"}</Link>
           </div>
-          <div className="mt-5 grid grid-cols-5 items-center gap-1 border-t border-border pt-4" aria-label="Compatible developer tools">
+          <div className="min-h-5 flex-1" aria-hidden="true" />
+          <div className="grid grid-cols-5 items-center gap-1 border-t border-border pt-4" aria-label="Compatible developer tools">
             {WORKS_WITH.map((w) => (
               <span key={w.name} className="flex min-w-0 flex-col items-center gap-1.5 whitespace-nowrap text-[9px] font-medium text-foreground sm:text-[11px]">
-                <img src={w.logo} alt="" aria-hidden="true" className="h-5 w-5 object-contain sm:h-6 sm:w-6" loading="lazy" />
+                <img src={w.logo} alt="" aria-hidden="true" className="h-6 w-6 object-contain sm:h-7 sm:w-7" loading="lazy" />
                 {w.name}
               </span>
             ))}
