@@ -20,6 +20,9 @@ import pythonLogo from "@/assets/platform-logos/python.svg";
 import nodeLogo from "@/assets/platform-logos/nodejs.svg";
 import curlLogo from "@/assets/platform-logos/curl.svg";
 import langchainLogo from "@/assets/platform-logos/langchain.svg";
+import { SiBinance, SiKucoin, SiOkx, SiTradingview } from "react-icons/si";
+import type { IconType } from "react-icons";
+import metaTraderLogo from "@/assets/metatrader5-logo.png.asset.json";
 
 /** Same logo row as the Platform page. */
 const WORKS_WITH = [
@@ -28,6 +31,16 @@ const WORKS_WITH = [
   { name: "Node.js", logo: nodeLogo },
   { name: "cURL", logo: curlLogo },
   { name: "LangChain", logo: langchainLogo },
+];
+
+/** Platform marks under the JX Bot card: same row style as the API credit card. */
+type TradingMark = { name: string; icon?: IconType; logo?: { url: string } };
+const TRADING_PLATFORMS: TradingMark[] = [
+  { name: "TradingView", icon: SiTradingview },
+  { name: "MetaTrader 5", logo: metaTraderLogo },
+  { name: "Binance", icon: SiBinance },
+  { name: "OKX", icon: SiOkx },
+  { name: "KuCoin", icon: SiKucoin },
 ];
 
 const MINI = {
@@ -127,13 +140,18 @@ function JxBotCard() {
         <p className={`text-[40px] font-medium leading-none tracking-tight tabular-nums ${pnl < 0 ? "pl-down" : "pl-up"}`}>{access ? <>{pnlText}<span className="text-muted-foreground"> · {dailyTargetLabel(plan)}</span></> : "—"}</p>
         <Link to="/dashboard/jx-bot" className="console-pill console-pill-white">Open JX Bot</Link>
       </div>
+      <p className="mt-2 text-[13px] text-muted-foreground">Today&apos;s P&amp;L · {planName} {dailyTargetLabel(plan)} daily target · {DAILY_DRAWDOWN_PCT}% drawdown guard</p>
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-[14px]">
         <span className="text-muted-foreground">{access ? `IPs registered: ${used} of ${access.limit}` : "Loading…"}</span>
         <Link to="/dashboard/bot-usage" className="font-medium text-foreground underline-offset-4 hover:underline">Bot Usage →</Link>
       </div>
-      <p className="mt-4 border-t border-border pt-4 text-[12px] leading-relaxed text-muted-foreground">
-        Today&apos;s P&amp;L · {planName} {dailyTargetLabel(plan)} daily target · {DAILY_DRAWDOWN_PCT}% drawdown guard
-      </p>
+      <div className="mt-5 grid grid-cols-5 items-center gap-1 border-t border-border pt-4" aria-label="Trading platforms">
+        {TRADING_PLATFORMS.map((p) => { const Icon = p.icon; return (
+          <span key={p.name} className="flex min-w-0 flex-col items-center gap-1.5 whitespace-nowrap text-[9px] font-medium text-foreground sm:text-[11px]">
+            {Icon ? <Icon className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" /> : p.logo ? <img src={new URL(p.logo.url, "https://jenvu.com").href} alt="" aria-hidden="true" className="h-5 w-5 object-contain grayscale sm:h-6 sm:w-6" loading="lazy" /> : null}
+            {p.name}
+          </span>); })}
+      </div>
     </div>
   );
 }
