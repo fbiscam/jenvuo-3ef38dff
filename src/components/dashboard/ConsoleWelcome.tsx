@@ -127,13 +127,12 @@ function JxBotCard() {
         <p className={`text-[40px] font-medium leading-none tracking-tight tabular-nums ${pnl < 0 ? "pl-down" : "pl-up"}`}>{access ? <>{pnlText}<span className="text-muted-foreground"> · {dailyTargetLabel(plan)}</span></> : "—"}</p>
         <Link to="/dashboard/jx-bot" className="console-pill console-pill-white">Open JX Bot</Link>
       </div>
-      <p className="mt-2 text-[13px] text-muted-foreground">Today's P&L · {planName} {dailyTargetLabel(plan)} daily target · {DAILY_DRAWDOWN_PCT}% drawdown guard</p>
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-[14px]">
         <span className="text-muted-foreground">{access ? `IPs registered: ${used} of ${access.limit}` : "Loading…"}</span>
         <Link to="/dashboard/bot-usage" className="font-medium text-foreground underline-offset-4 hover:underline">Bot Usage →</Link>
       </div>
       <p className="mt-4 border-t border-border pt-4 text-[12px] leading-relaxed text-muted-foreground">
-        EUR/USD on M15: swing entries on closed candles, 5-pip take profit, 7.5-pip hard stop on every trade. Profit is not guaranteed.
+        Today&apos;s P&amp;L · {planName} {dailyTargetLabel(plan)} daily target · {DAILY_DRAWDOWN_PCT}% drawdown guard
       </p>
     </div>
   );
