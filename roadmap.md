@@ -300,3 +300,9 @@
 
 - [ ] Complete approved EURUSD M15 EA source: three fixed 0.12-lot orders, two-cluster loss stop, 4% daily floor, targets, broker SL/TP + BE, sessions/news/Friday, closed-candle filters, IP/magic-only inputs and HUD; run native rule/runtime tests. Customer binary unchanged.
 - [ ] Compile v6 source and verify real-tick MT5/demo execution before customer distribution — blocked by unavailable MetaEditor/MT5.
+
+## MT5 validation, telemetry and M15-only update (Nov 29)
+- [ ] Accept legacy account payload without weakening IP/account verification.
+- [ ] Restore 60-second balance/equity/trade reports and visible verified plan.
+- [ ] Refuse attachment outside M15; run focused regressions and deliver source.
+- [ ] Compile updated EX5 and verify in MT5 — blocked: MetaEditor/MT5 unavailable here; customer binary must remain unchanged.

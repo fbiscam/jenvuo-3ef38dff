@@ -5,7 +5,7 @@
 //+------------------------------------------------------------------+
 #property copyright   "Copyright 2026, Jenvu Platform"
 #property link        "https://www.jenvu.com"
-#property version     "7.20"
+#property version     "7.21"
 #property description "Jenvu Institutional M15 EUR/USD Scalp & Trend EA"
 
 #include <Trade\Trade.mqh>
@@ -70,6 +70,56 @@ string         g_license_plan        = "Checking...";
 double         g_daily_target_usd    = 10.0;
 bool           g_license_verified    = false;
 datetime       g_last_license_check  = 0;
+datetime       g_last_license_attempt = 0;
+datetime       g_last_report_attempt = 0;
+bool           g_initialized = false;
+bool           g_report_started = false;
+bool           g_target_hit = false;
+
+// Small deterministic predicates also exercised by native regression tests.
+bool IsAllowedChartTimeframe(int timeframe)
+{
+   return timeframe == PERIOD_M15;
+}
+
+bool IsReportDue(long now, long lastAttempt)
+{
+   return lastAttempt == 0 || now - lastAttempt >= 60;
+}
+
+bool CanUseCachedLicense(long now, long lastVerified, bool retryableFailure)
+{
+   return retryableFailure && lastVerified > 0 && now >= lastVerified && now - lastVerified < 86400;
+}
+
+string CompactJson(string value)
+{
+   StringReplace(value, " ", "");
+   StringReplace(value, "\r", "");
+   StringReplace(value, "\n", "");
+   StringReplace(value, "\t", "");
+   return value;
+}
+
+bool JsonTrue(string json, string key)
+{
+   string token = "\"" + key + "\":true";
+   int at = StringFind(json, token);
+   if(at < 0) return false;
+   int end = at + StringLen(token);
+   string delimiter = StringSubstr(json, end, 1);
+   return delimiter == "," || delimiter == "}";
+}
+
+string JsonText(string json, string key)
+{
+   string token = "\"" + key + "\":\"";
+   int start = StringFind(json, token);
+   if(start < 0) return "";
+   start += StringLen(token);
+   int end = StringFind(json, "\"", start);
+   return end < 0 ? "" : StringSubstr(json, start, end - start);
+}
 
 // Order tracking inside active cluster (Stores accurate Position Tickets)
 ulong          g_ticket_order1       = 0;
@@ -158,71 +208,122 @@ void CheckLicenseAndUpdatePlan()
    if(StringLen(MyIP) < 7)
    {
       g_license_verified = false;
-      g_license_plan     = "Unregistered (Set MyIP)";
-      g_daily_target_usd = 10.0;
+      g_license_plan = "Unregistered (Set MyIP)";
       return;
    }
-
-   // Periodic check: once per hour if verified
-   if(g_license_verified && (TimeCurrent() - g_last_license_check) < 3600)
-      return;
+   datetime now = TimeGMT();
+   if(g_last_license_attempt > 0 && now - g_last_license_attempt < 60) return;
+   if(g_license_verified && now - g_last_license_check < 3600) return;
+   g_last_license_attempt = now;
 
    string url = "https://jenvu.com/api/public/licenses/validate";
    string headers = "Content-Type: application/json\r\n";
-   string postData = StringFormat("{\"ip\":\"%s\",\"account\":%I64u}", MyIP, AccountInfoInteger(ACCOUNT_LOGIN));
+   string postData = StringFormat("{\"ip\":\"%s\",\"mt5_account\":\"%I64d\"}", MyIP, AccountInfoInteger(ACCOUNT_LOGIN));
    char post[], result[];
    string resultHeaders;
-   StringToCharArray(postData, post, 0, WHOLE_ARRAY, CP_UTF8);
-
+   int bytes = StringToCharArray(postData, post, 0, WHOLE_ARRAY, CP_UTF8);
+   if(bytes > 0) ArrayResize(post, bytes - 1);
    ResetLastError();
    int res = WebRequest("POST", url, headers, 3000, post, result, resultHeaders);
+   string response = CompactJson(CharArrayToString(result, 0, WHOLE_ARRAY, CP_UTF8));
+   string plan = JsonText(response, "plan");
+   bool knownPlan = plan == "free" || plan == "pro" || plan == "elite" || plan == "ultra";
 
-   double balance = AccountInfoDouble(ACCOUNT_BALANCE);
-
-   if(res == 200)
+   // HTTP 200 alone is NOT a license: the service also returns refusals as 200.
+   if(res == 200 && JsonTrue(response, "valid") && knownPlan)
    {
-      string response = CharArrayToString(result, 0, WHOLE_ARRAY, CP_UTF8);
       g_license_verified = true;
-      g_last_license_check = TimeCurrent();
+      g_last_license_check = now;
+      double base = g_day_start_balance;
+      if(plan == "ultra") { g_license_plan = "Ultra 6%"; g_daily_target_usd = NormalizeDouble(base * 0.06, 2); }
+      else if(plan == "elite") { g_license_plan = "Elite 4%"; g_daily_target_usd = NormalizeDouble(base * 0.04, 2); }
+      else if(plan == "pro") { g_license_plan = "Pro 2%"; g_daily_target_usd = NormalizeDouble(base * 0.02, 2); }
+      else { g_license_plan = "Free ($10)"; g_daily_target_usd = 10.0; }
+      return;
+   }
 
-      if(StringFind(response, "\"plan\":\"ultra\"") >= 0)
-      {
-         g_license_plan = "Ultra 6%";
-         g_daily_target_usd = NormalizeDouble(balance * 0.06, 2);
-      }
-      else if(StringFind(response, "\"plan\":\"elite\"") >= 0)
-      {
-         g_license_plan = "Elite 4%";
-         g_daily_target_usd = NormalizeDouble(balance * 0.04, 2);
-      }
-      else if(StringFind(response, "\"plan\":\"free\"") >= 0)
-      {
-         g_license_plan = "Free ($10)";
-         g_daily_target_usd = 10.0;
-      }
-      else
-      {
-         g_license_plan = "Pro 2%";
-         g_daily_target_usd = NormalizeDouble(balance * 0.02, 2);
-      }
-      if(g_daily_target_usd < 10.0) g_daily_target_usd = 10.0;
-   }
-   else
+   // Grace is only for transport/service outages, never for revoked/mismatched licenses.
+   bool retryable = res == -1 || res >= 500 || (res == 200 && JsonText(response, "reason") == "server_error");
+   if(CanUseCachedLicense((long)now, (long)g_last_license_check, retryable))
    {
-      // 24-Hour Offline Grace Cache (Only for previously verified users)
-      if(g_last_license_check > 0 && (TimeCurrent() - g_last_license_check) < 86400)
-      {
-         g_license_verified = true;
-         Print("Jenvu EA: Licensing server offline. Running on valid 24hr cached license.");
-      }
-      else
-      {
-         // Strict Security: Unverified if never validated
-         g_license_verified = false;
-         g_license_plan     = "Unverified (Server Check Failed)";
-         g_daily_target_usd = 10.0;
-      }
+      g_license_verified = true;
+      Print("Jenvu EA: Licensing service unavailable. Previously verified session uses 24-hour grace.");
+      return;
    }
+   g_license_verified = false;
+   string reason = JsonText(response, "reason");
+   if(reason == "") reason = "Invalid response / WebRequest failed";
+   g_license_plan = "Refused: " + reason;
+   g_last_license_check = 0;
+}
+
+// Live account telemetry: validated license + caller IP authorize every report.
+void SendBotReport(string event = "", string reason = "")
+{
+   if(!g_license_verified) return;
+   datetime now = TimeGMT();
+   if(event == "" && !IsReportDue((long)now, (long)g_last_report_attempt)) return;
+   g_last_report_attempt = now;
+
+   double openLots = 0.0;
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+      if(m_position.SelectByIndex(i) && m_position.Magic() == InpMagic && m_position.Symbol() == _Symbol)
+         openLots += m_position.Volume();
+
+   // Count owned entry orders once, not each partial fill.
+   MqlDateTime utc; TimeGMT(utc);
+   utc.hour = 0; utc.min = 0; utc.sec = 0;
+   datetime utcStart = StructToTime(utc);
+   datetime serverStart = utcStart + (TimeCurrent() - TimeGMT());
+   HistorySelect(serverStart, TimeCurrent());
+   ulong seenOrders[];
+   int tradesToday = 0;
+   for(int i = 0; i < HistoryDealsTotal(); i++)
+   {
+      ulong deal = HistoryDealGetTicket(i);
+      if(deal == 0 || HistoryDealGetInteger(deal, DEAL_MAGIC) != InpMagic ||
+         HistoryDealGetString(deal, DEAL_SYMBOL) != _Symbol ||
+         HistoryDealGetInteger(deal, DEAL_ENTRY) != DEAL_ENTRY_IN) continue;
+      ulong order = (ulong)HistoryDealGetInteger(deal, DEAL_ORDER);
+      bool duplicate = false;
+      for(int j = 0; j < tradesToday; j++) if(seenOrders[j] == order) duplicate = true;
+      if(!duplicate) { ArrayResize(seenOrders, tradesToday + 1); seenOrders[tradesToday++] = order; }
+   }
+   double balance = AccountInfoDouble(ACCOUNT_BALANCE);
+   double equity = AccountInfoDouble(ACCOUNT_EQUITY);
+   double dayNet = equity - g_day_start_balance;
+   string effectiveEvent = event;
+   if(effectiveEvent == "" && !g_report_started) effectiveEvent = "start";
+   string payload = StringFormat("{\"ip\":\"%s\",\"mt5_account\":\"%I64d\",\"symbol\":\"%s\",\"balance\":%.2f,\"equity\":%.2f,\"today_profit\":%.2f,\"trades_today\":%d,\"open_trades\":%d,\"open_lots\":%.8f,\"target_hit\":%s,\"event\":\"%s\",\"reason\":\"%s\"}",
+      MyIP, AccountInfoInteger(ACCOUNT_LOGIN), _Symbol, balance, equity, dayNet,
+      tradesToday, CountOpenPositions(), openLots, (g_target_hit ? "true" : "false"), effectiveEvent, reason);
+   char post[], result[];
+   string responseHeaders;
+   int bytes = StringToCharArray(payload, post, 0, WHOLE_ARRAY, CP_UTF8);
+   if(bytes > 0) ArrayResize(post, bytes - 1);
+   int status = WebRequest("POST", "https://jenvu.com/api/public/licenses/report", "Content-Type: application/json\r\n", 3000, post, result, responseHeaders);
+   string response = CompactJson(CharArrayToString(result, 0, WHOLE_ARRAY, CP_UTF8));
+   if(status == 200 && JsonTrue(response, "valid"))
+      g_report_started = effectiveEvent != "stop";
+   else
+      PrintFormat("Jenvu live report not accepted (HTTP %d). Check WebRequest permission and connection.", status);
+}
+
+string StopReason(int reason)
+{
+   switch(reason)
+   {
+      case REASON_REMOVE: return "remove";
+      case REASON_RECOMPILE: return "recompile";
+      case REASON_CHARTCHANGE: return "chartchange";
+      case REASON_CHARTCLOSE: return "chartclose";
+      case REASON_PARAMETERS: return "parameters";
+      case REASON_ACCOUNT: return "account";
+      case REASON_TEMPLATE: return "template";
+      case REASON_INITFAILED: return "initfailed";
+      case REASON_CLOSE: return "close";
+   }
+   return "remove";
 }
 
 //+------------------------------------------------------------------+
@@ -237,6 +338,7 @@ void CheckDayReset()
    if(g_day_locked_date != 0 && g_day_locked_date < today)
    {
       g_day_locked_date    = 0;
+      g_target_hit = false;
       g_consecutive_losses = 0;
       g_day_start_balance  = AccountInfoDouble(ACCOUNT_BALANCE);
       g_hud_day_status     = "Trading Active";
@@ -515,6 +617,12 @@ bool IsInActiveSession(MqlDateTime &dt)
 //+------------------------------------------------------------------+
 int OnInit()
 {
+   if(!IsAllowedChartTimeframe((int)_Period))
+   {
+      Alert("Jenvu EA: Sirf EUR/USD M15 (15 Minutes) chart par attach karein.");
+      Print("Jenvu initialization refused: chart timeframe must be M15.");
+      return INIT_FAILED;
+   }
    m_trade.SetExpertMagicNumber(InpMagic);
    m_trade.SetDeviationInPoints(MAX_SLIPPAGE_POINTS);
    m_trade.SetTypeFillingBySymbol(_Symbol);
@@ -535,8 +643,19 @@ int OnInit()
    g_day_start_balance = AccountInfoDouble(ACCOUNT_BALANCE);
    CheckLicenseAndUpdatePlan();
 
-   EventSetTimer(3);
-   Print("Jenvu Institutional EA v7.20 initialized successfully.");
+   if(!g_license_verified)
+   {
+      Alert("Jenvu EA license: ", g_license_plan, ". MyIP aur https://jenvu.com WebRequest permission check karein.");
+      return INIT_FAILED;
+   }
+   if(!EventSetTimer(3)) return INIT_FAILED;
+   g_initialized = true;
+   g_hud_day_status = "Trading Active";
+   g_last_bar_time = iTime(_Symbol, PERIOD_M15, 0);
+   Alert("Jenvu EA: License verified. Plan: ", g_license_plan);
+   SendBotReport("start");
+   OnTimer();
+   Print("Jenvu Institutional EA v7.21 initialized successfully.");
    return INIT_SUCCEEDED;
 }
 
@@ -545,6 +664,8 @@ int OnInit()
 //+------------------------------------------------------------------+
 void OnDeinit(const int reason)
 {
+   if(g_initialized) SendBotReport("stop", StopReason(reason));
+   g_initialized = false;
    EventKillTimer();
    IndicatorRelease(h_h1_ema20);
    IndicatorRelease(h_h1_ema50);
@@ -579,6 +700,7 @@ void OnTick()
    // 2. Check Plan-Wise Daily Profit Target
    if(totalDayNet >= g_daily_target_usd)
    {
+      g_target_hit = true;
       if(CountOpenPositions() > 0)
          CloseAllPositions("Daily Profit Target Reached");
 
@@ -606,6 +728,12 @@ void OnTick()
    // If already locked for the day or positions active, return
    if(g_day_locked_date != 0 || CountOpenPositions() > 0)
       return;
+
+   if(!g_license_verified)
+   {
+      g_hud_day_status = "License Refused - New Entries Locked";
+      return;
+   }
 
    // 5. Cooldown Check (30 minutes)
    if(g_last_cluster_close > 0 && (TimeCurrent() - g_last_cluster_close) < (COOLDOWN_MINUTES * 60))
@@ -770,6 +898,7 @@ void OnTick()
 void OnTimer()
 {
    CheckLicenseAndUpdatePlan();
+   SendBotReport();
 
    double point = SymbolInfoDouble(_Symbol, SYMBOL_POINT);
    int digits = (int)SymbolInfoInteger(_Symbol, SYMBOL_DIGITS);

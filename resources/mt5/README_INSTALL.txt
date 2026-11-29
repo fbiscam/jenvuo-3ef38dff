@@ -1,108 +1,53 @@
-JX BOT v4.09 — OWNER SOURCE PACKAGE
-==========================================
-This contains MQL5 source, not a compiled EX5. Customer downloads are not
-replaced by this package. Compile and test it in MetaEditor/MT5 first.
+JENVU EA v7.21 — OWNER SOURCE PACKAGE (EX5 NAHI)
+================================================
+Is package mein updated MQ5 source hai; naya compiled EX5 nahi hai.
+Yahan MetaEditor/MT5 available nahi tha. Native checks MT5 compilation,
+real-tick backtest ya live profitability certify nahi karte.
+Customer download ko is source package se replace nahi kiya gaya.
 
-APPROVED CHANGES
-v4.09 (new)
-- FVG removed from the bot: Trap Shield entry filter and FVG profit guard
-  are both OFF. FVGs no longer block entries or close trades early.
-- Hard stop: a basket closes at 7.5 pips against its average price.
-- Exhaustion guard: no SELL when the last 12 M15 candles fell 25+ pips and
-  RSI < 25; no BUY when they rose 25+ pips and RSI > 75.
-- TP 5 pips, lot 0.05 per $1,000 and the 4.7% daily drawdown are unchanged.
+IS UPDATE MEIN
+- Sirf M15 chart par attachment; dusre timeframe par Alert + INIT_FAILED.
+- H1 trend data background mein; H1 chart kholna zaroori nahi.
+- License request mein canonical mt5_account; service legacy account bhi
+  accept karti hai. Real caller IP aur account binding checks barqarar.
+- HTTP 200 ko verified nahi maana: valid:true + known plan zaroori hai.
+  Refusal par Pro default nahi dikhaya jata aur nayi entries blocked hain.
+- Har 60 seconds account number, balance, equity, day P&L, owned open
+  trades/lots aur start/stop session website ko bheje jate hain.
+- Verified plan par attach Alert aur chart HUD.
+- 24-hour grace sirf pehle verified running session ke service outage par;
+  explicit refusal par grace nahi. Yeh cache memory mein hai, disk par nahi.
+- Inputs: MyIP aur InpMagic. Trading settings ka full redesign nahi hua.
 
-v4.08 (older notes below)
-- 5-pip EA-managed basket TP for ALL trades, BUY and SELL alike.
-- FVG entry buffer reduced to 0.2 M15 ATR. Supply/demand buffer remains
-  1.0 ATR; its existing logic is unchanged.
-- FVG-only profit guard: an executable quote touching/crossing an ACTIVE
-  opposing FVG arms the guard only at >=3.5 pips profit. An armed trade
-  requests a close if profit returns to <=2 pips. Breaking through the
-  FVG can still reach 5-pip TP. Supply/demand alone never arms this guard.
-- Arming persists per position across restarts; triggered closes retry.
-  It is a virtual profit floor, NOT a broker stop or guaranteed +2 fill.
-  Before arming, ordinary pullbacks do not trigger this new exit.
-  Existing independent exits still apply. No opposite-direction entry
-  or new FVG entry strategy is added.
-v4.07 (new)
-- Layer 1 Trap Shield: no SELL when price is inside or within 1 M15 ATR
-  above an active bullish FVG or demand zone; no BUY inside or within
-  1 ATR below an active bearish FVG or supply zone. Scans the last 20
-  closed M15 candles; a zone dies once a candle closes through it.
-  FVG and zones are checked separately. The shield only removes entries.
-- Layer 2 Local invalidation: anchor = high (sell) / low (buy) of the 5
-  closed M15 candles before entry. Exit when a closed M15 candle has a
-  >=50% body and closes >=0.1 ATR beyond it. Wicks never count. No fixed
-  pip stop. The old swing exit still runs; whichever confirms first.
-v4.06
-- Each signal opens ONE consolidated order (ClusterSize = 1).
-- Total exposure stays equivalent to the old three BaseLot orders:
-  BaseLot still uses 0.05 lot per $1,000; one order uses 3 x BaseLot,
-  normalized to the broker's per-order maximum. Example: at $1,000,
-  three 0.05 orders become one 0.15 order, not one 0.05 order.
-  If capped by the broker, exposure may be lower; no extra order is added.
-  Fewer tickets do NOT guarantee commission savings: per-lot commission
-  is normally similar at the same total volume; check the broker's tariff.
-- NO Level 2, averaging, recovery additions or refilling a partial cluster.
-- Confirmed M15 structure invalidation applies equally in profit and loss.
-- Last CLOSED M15 candle must be opposite the basket, have a real body
-  of at least 50% of its range, close at least 0.2 ATR(14) beyond the most
-  recent confirmed swing BEFORE ENTRY. No EMA50 confirmation delays exits.
-- Swing low (buy) / high (sell) must be strictly lower / higher than TWO
-  candles on each side, all fully closed before entry. Search the newest
-  50 pre-entry pivot candidates; no confirmed pivot means no structure exit.
-  The anchor never moves to post-entry candles. Other protections still run.
-  0.2 ATR is a variable volatility buffer, NOT a fixed 2.5–3 pips.
-- The entry candle is eligible once it closes; no extra full-candle wait.
-- A wick alone, a small body or a close inside the swing does not qualify.
-- Old standalone engulfing/H1-flip exits no longer close valid pullbacks.
-- Once invalidation is confirmed, closing is retried on subsequent ticks
-  until all owned positions of that side are gone. No same-bar re-entry.
+WINDOWS PAR COMPILE
+1. ZIP ko extract karein. MT5/MetaEditor installed hona chahiye.
+2. Compile.cmd double-click karein. Agar poocha jaye, apne broker ke MT5
+   folder se metaeditor64.exe select karein.
+3. Script naya Jenvu EA.ex5 aur MetaEditor-compile.log banayegi.
+   Zero errors aur naya EX5 dono zaroori hain; warnings bhi review karein.
+4. Agar script fail ho: MetaEditor mein Jenvu EA.mq5 khol kar F7 dabayein
+   aur compilation log share karein. Purana v7.20 EX5 naya build nahi hai.
 
-UNCHANGED
-- Original MA signals and every existing entry filter unchanged.
-- EUR/USD M15; BaseLot rate unchanged; magic 9244. TP is now 5 pips.
-- All-day Auto Break-Even, legacy Pre-Session Break-Even and Trailing Step
-  are OFF. No new hard stop-loss or fixed-dollar loss cutoff is added.
-- 4.7% peak-closed-balance daily drawdown guard; plan targets Pro 2%,
-  Elite 4%, Ultra 6%, received from the website.
-- PKT new-entry hours: 04:00–11:15 and 12:30–17:00; NY fully OFF.
-- Existing session, news, Friday and dynamic profit protections remain.
-  IMPORTANT: session/news/Friday and the existing money-based dynamic
-  profit lock can still close green trades independently of structure.
-  Those existing protections and the existing percent loss-cut are unchanged.
-- Existing licensing and minute-by-minute website reporting unchanged.
+DEMO VERIFICATION — LIVE/CUSTOMER USE SE PEHLE
+- Website changes publish hone ke baad live jenvu.com ko naya code milega.
+- MT5 Options > Expert Advisors > WebRequest URLs mein https://jenvu.com.
+- Purane bot instances ko safely remove karein; open trades ka khayal rakhein.
+- Naya EX5 MQL5/Experts mein copy karein; EUR/USD M15 demo chart par
+  attach karein. MyIP website ke registered public IP jaisa ho.
+- InpMagic apne bot ka number rakhein; Algo Trading enable karein.
+- Alert/HUD par License verified aur sahi plan (Ultra account: Ultra 6%)
+  confirm karein. WebRequest failure ko verified nahi maana jana chahiye.
+- 60–90 seconds baad JX Bot par account number aur Bot Usage par Running,
+  balance, equity aur open trades/lots ka real readback check karein.
+- EA remove karke OFF reason check karein; internet loss mein ~3 minutes
+  baad website OFF samajhti hai, turant nahi.
+- H1/M5 chart par attach karke refusal check karein.
+- IP mismatch, revoked license, restart aur failed requests test karein.
 
-COMPILE / INSTALL
-1. In MetaEditor, open Source Code/Jenvu EA.mq5 and press F7.
-2. Require zero compile errors. Copy the resulting EX5 to MQL5/Experts.
-3. Add https://jenvu.com to MT5 Options > Expert Advisors > WebRequest URLs.
-4. Register your PC/RDP IP on the JX Bot page, then enter it in MyIP.
-5. Attach to EURUSD M15, enable Algo Trading. The preset is optional:
-   it contains only MyIP, lotSize and magic; protection defaults are built
-   into this source. Enter MyIP after loading if you choose the preset.
-6. Remove old bot instances before attaching this build. Prefer replacing
-   the old version only when its open baskets have been closed safely.
-
-VALIDATION BEFORE LIVE USE
-Run Strategy Tester (Ctrl+R), EURUSD M15, Every tick based on real ticks.
-Verify both sides reach 5-pip TP, distant FVGs no longer block at 1 ATR,
-FVG touches below 3.5 pips do not arm, and armed pullbacks request close
-at 2 pips. Test restart persistence, rejected closes and price gaps.
-Test both buy/sell reversals, profit/loss baskets, small pullbacks, spread
-spikes and attempted recovery after an adverse 20–25-pip move. Confirm
-there are no recovery additions, and check the Experts/Journal close logs.
-Then forward-test on demo. News filtering and website calls are skipped
-in the tester; live session/news behavior needs demo verification too.
-OnTester prints profit, trades, win rate, profit factor and drawdown.
-
-LIMITATIONS
-This is candle-close confirmation, not a prediction or a fixed dollar stop.
-An exit can wait up to 15 minutes for a candle to close. A qualifying
-reversal can later recover; no filter perfectly separates reversals and
-pullbacks. Loss/profit at execution depends on lot size, spread, slippage,
-gaps, ticks, connectivity and broker execution. Neither a $12–$18 maximum
-loss nor prevention of a $75 loss is guaranteed. Positions use EA-managed
-exits, not broker-side SL/TP; the terminal must stay online.
-Native predicate regressions are not an MT5 compile or trading backtest.
+ABHI UNVERIFIED
+Is updated EA ko MetaEditor mein compile ya MT5 mein run nahi kiya gaya.
+News calendar, UTC rollover, cluster strike accounting, SL/TP execution,
+broker stop/volume rules aur restart protection ko owner demo/real-tick
+MT5 tests mein verify kare. Yeh package complete trading audit ka proof nahi.
+Offline Strategy Tester licensing bypass is version mein add nahi kiya.
+$200/week, zero-loss ya koi win rate guaranteed/verified nahi hai.

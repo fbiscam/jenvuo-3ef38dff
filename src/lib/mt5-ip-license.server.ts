@@ -26,7 +26,8 @@ export async function findLicenseByIp(db: any, ip: string) {
 /** Shared by validate + report: check the bot's IP/account and lock the first account in. */
 export async function checkBotByIp(body: any, headers: Headers): Promise<{ r: ValidateResult; lic: any; account: string }> {
   const enteredIp = normalizeIp(String(body?.ip ?? "").slice(0, 45));
-  const account = String(body?.mt5_account ?? "").trim().slice(0, 20);
+  // Current EAs send mt5_account; v7.20 sent account. Canonical wins if both exist.
+  const account = String(body?.mt5_account ?? body?.account ?? "").trim().slice(0, 20);
   const pre = evaluateIpLicense(enteredIp, enteredIp, account, { mt5_account: enteredIp, revoked_at: null }, null);
   if (!pre.valid && pre.reason === "malformed") return { r: pre, lic: null, account };
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
