@@ -156,12 +156,13 @@ function StartMenu() {
   );
 }
 
-const WORKS_WITH = [
-  { name: "OpenAI SDK", logo: openaiLogo },
+/** `mono` marks black-only marks that must flip to white on the black site theme. */
+const WORKS_WITH: { name: string; logo: string; mono?: boolean }[] = [
+  { name: "OpenAI SDK", logo: openaiLogo, mono: true },
   { name: "Python", logo: pythonLogo },
   { name: "Node.js", logo: nodeLogo },
-  { name: "cURL", logo: curlLogo },
-  { name: "LangChain", logo: langchainLogo },
+  { name: "cURL", logo: curlLogo, mono: true },
+  { name: "LangChain", logo: langchainLogo, mono: true },
 ];
 
 function Hero() {
@@ -181,7 +182,7 @@ function Hero() {
       <div className="mx-auto mt-8 flex max-w-4xl flex-wrap items-center justify-center gap-x-8 gap-y-6 sm:gap-x-12">
         {WORKS_WITH.map((w) => (
           <span key={w.name} className="inline-flex items-center gap-2.5 text-lg font-semibold tracking-tight text-gc-ink sm:text-2xl">
-            <img src={w.logo} alt="" aria-hidden="true" className="h-7 w-7 object-contain sm:h-8 sm:w-8" loading="lazy" />
+            <img src={w.logo} alt="" aria-hidden="true" className={`h-7 w-7 object-contain sm:h-8 sm:w-8 ${w.mono ? "dark:invert" : ""}`} loading="lazy" />
             {w.name}
           </span>
         ))}

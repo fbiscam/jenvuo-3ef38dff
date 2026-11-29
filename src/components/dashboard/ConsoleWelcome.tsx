@@ -26,21 +26,21 @@ import okxLogo from "@/assets/okx-logo.svg.asset.json";
 import kucoinLogo from "@/assets/kucoin-logo.svg.asset.json";
 import metaTraderLogo from "@/assets/metatrader5-logo.png.asset.json";
 
-/** Same logo row as the Platform page. */
-const WORKS_WITH = [
-  { name: "OpenAI SDK", logo: openaiLogo },
+/** Same logo row as the Platform page. `mono` marks black-only marks that must flip to white on the black theme. */
+const WORKS_WITH: { name: string; logo: string; mono?: boolean }[] = [
+  { name: "OpenAI SDK", logo: openaiLogo, mono: true },
   { name: "Python", logo: pythonLogo },
   { name: "Node.js", logo: nodeLogo },
-  { name: "cURL", logo: curlLogo },
-  { name: "LangChain", logo: langchainLogo },
+  { name: "cURL", logo: curlLogo, mono: true },
+  { name: "LangChain", logo: langchainLogo, mono: true },
 ];
 
-/** Platform marks under the JX Bot card: same row style as the API credit card. */
-const TRADING_PLATFORMS = [
+/** Platform marks under the JX Bot card: same row style as the API credit card. `mono` = black-only mark that flips to white on the black theme. */
+const TRADING_PLATFORMS: { name: string; logo: { url: string }; mono?: boolean }[] = [
   { name: "TradingView", logo: tradingViewLogo },
   { name: "MetaTrader 5", logo: metaTraderLogo },
   { name: "Binance", logo: binanceLogo },
-  { name: "OKX", logo: okxLogo },
+  { name: "OKX", logo: okxLogo, mono: true },
   { name: "KuCoin", logo: kucoinLogo },
 ];
 
@@ -148,7 +148,7 @@ function JxBotCard() {
       <div className="grid grid-cols-5 items-center gap-1 border-t border-border pt-4" aria-label="Trading platforms">
         {TRADING_PLATFORMS.map((p) => (
           <span key={p.name} title={p.name} className="flex min-w-0 flex-col items-center gap-1.5 whitespace-nowrap text-[9px] font-medium text-foreground sm:text-[11px]">
-            <img src={p.logo.url} alt={p.name} className="h-6 w-6 object-contain sm:h-7 sm:w-7" loading="lazy" />
+            <img src={p.logo.url} alt={p.name} className={`h-6 w-6 object-contain sm:h-7 sm:w-7 ${p.mono ? "dark:invert" : ""}`} loading="lazy" />
             {p.name}
           </span>))}
       </div>
@@ -197,7 +197,7 @@ export default function ConsoleWelcome({ name: profileName, keysCount }: { name?
           <div className="grid grid-cols-5 items-center gap-1 border-t border-border pt-4" aria-label="Compatible developer tools">
             {WORKS_WITH.map((w) => (
               <span key={w.name} className="flex min-w-0 flex-col items-center gap-1.5 whitespace-nowrap text-[9px] font-medium text-foreground sm:text-[11px]">
-                <img src={w.logo} alt="" aria-hidden="true" className="h-6 w-6 object-contain sm:h-7 sm:w-7" loading="lazy" />
+                <img src={w.logo} alt="" aria-hidden="true" className={`h-6 w-6 object-contain sm:h-7 sm:w-7 ${w.mono ? "dark:invert" : ""}`} loading="lazy" />
                 {w.name}
               </span>
             ))}
