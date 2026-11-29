@@ -27,10 +27,10 @@ const db = {
   rpc: async () => ({ data: { state: "none" }, error: null }),
 };
 mock.module("@/integrations/supabase/client.server", () => ({ supabaseAdmin: db }));
-const { checkBotByIp } = await import("./mt5-ip-license.server");
+const { checkBotByIp } = await import("../src/lib/mt5-ip-license.server");
 const headers = new Headers({ "cf-connecting-ip": IP });
-const { Route: validateRoute } = await import("../routes/api/public/licenses/validate");
-const { Route: reportRoute } = await import("../routes/api/public/licenses/report");
+const { Route: validateRoute } = await import("../src/routes/api/public/licenses/validate");
+const { Route: reportRoute } = await import("../src/routes/api/public/licenses/report");
 type Handler = (context: { request: Request }) => Promise<Response>;
 type ApiOptions = { server: { handlers: { POST: Handler } } };
 const validate = (validateRoute.options as unknown as ApiOptions).server.handlers.POST;
