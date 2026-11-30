@@ -1,5 +1,7 @@
 # Roadmap
 
+
+- [x] Replace customer download with owner-compiled v7.24 EX5 (2-step milestone guard) on Nov 30. 3-file ZIP 60,896 bytes SHA256 be5ea90b5ba4e3a0d894d22c29ac7f7ecfe0251cb9d99d07848f473064214726, signed download matches. v7.22 backed up at bot-files/archive/JX-Bot-MT5_v7.22_20261130.zip. MT5 execution not independently verified.
 - [x] Complete v7.23: removed entry breakeven and unused state only; preserved other trading rules. Twelve source/native regressions pass; inspected three-file source/preset/README ZIP delivered. Not MetaEditor-compiled or MT5-tested.
 - [ ] Replace customer EX5 with v7.23 — blocked by owner MetaEditor compilation and MT5 testing; keep v7.22 customer download unchanged.
 
