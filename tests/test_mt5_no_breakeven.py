@@ -1,4 +1,4 @@
-"""v7.23 source/native regressions, not MetaEditor compilation or MT5 testing."""
+"""v7.24 source/native regressions, not MetaEditor compilation or MT5 testing."""
 import pathlib
 import re
 import shutil
@@ -19,11 +19,30 @@ class NoBreakeven(unittest.TestCase):
         self.assertIsNotNone(match, name)
         return float(match.group(1))
 
-    def test_no_entry_stop_modifications_remain(self):
-        for token in ("ManageBreakeven", "BREAKEVEN_", "g_breakeven_applied",
-                      "g_cluster_entry_price", "g_cluster_direction", "PositionModify",
-                      "TRADE_ACTION_SLTP"):
+    def test_no_early_five_pip_breakeven(self):
+        for token in ("ManageBreakeven", "BREAKEVEN_", "g_breakeven_applied", "5.0 pips"):
             self.assertNotIn(token, self.source)
+
+    def test_milestone_guard_levels(self):
+        self.assertEqual(self.constant("STEP1_LOCK_PIPS"), 0.5)
+        self.assertEqual(self.constant("STEP2_LOCK_PIPS"), 8.0)
+        g = self.source[self.source.index("void ManageProfitGuard()"):]
+        g = g[:g.index("//+---")]
+        self.assertIn("!IsTicketOpen(g_ticket_order1)) || pips >= TP1_PIPS", g)
+        self.assertIn("!IsTicketOpen(g_ticket_order2)) || pips >= TP2_PIPS", g)
+        self.assertIn("LockPositionsAt(STEP1_LOCK_PIPS)", g)
+        self.assertIn("LockPositionsAt(STEP2_LOCK_PIPS)", g)
+        self.assertIn("ManageProfitGuard();\n   CheckClusterClosedState();", self.source)
+
+    def test_guard_never_loosens_and_checks_stops_level(self):
+        f = self.source[self.source.index("bool LockPositionsAt("):self.source.index("double BestClusterPips()")]
+        self.assertIn("sl >= newSL) continue;", f)
+        self.assertIn("sl <= newSL) continue;", f)
+        self.assertIn("SYMBOL_TRADE_STOPS_LEVEL", f)
+        self.assertIn("InpMagic", f)
+
+    def test_flags_reset_per_cluster(self):
+        self.assertEqual(self.source.count("g_step2_lock_applied = false;"), 3)
 
     def test_three_order_targets_preserved(self):
         self.assertEqual(self.constant("CLUSTER_ORDERS_COUNT"), 3)

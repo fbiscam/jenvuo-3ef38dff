@@ -5,7 +5,7 @@
 //+------------------------------------------------------------------+
 #property copyright   "Copyright 2026, Jenvu Platform"
 #property link        "https://www.jenvu.com"
-#property version     "7.23"
+#property version     "7.24"
 #property description "Jenvu Institutional M15 EUR/USD Scalp & Trend EA"
 
 #include <Trade\Trade.mqh>
@@ -27,6 +27,10 @@ input ulong    InpMagic          = 9244;      // Magic Number
 #define TP1_PIPS                 8.0          // Order 1 Quick Lock
 #define TP2_PIPS                 14.0         // Order 2 Main Target
 #define TP3_PIPS                 20.0         // Order 3 Trend Runner
+
+//--- 2-Step Milestone Profit Guard (no early 5-pip breakeven)
+#define STEP1_LOCK_PIPS          0.5          // After TP1: SL of Orders 2+3 -> Entry +0.5 pips
+#define STEP2_LOCK_PIPS          8.0          // After TP2: SL of Order 3 -> Entry +8.0 pips
 
 //--- Risk Clamps
 #define STRUCTURAL_SL_BUFFER_PIPS 2.0         // Buffer behind swing high/low
@@ -123,6 +127,8 @@ string JsonText(string json, string key)
 ulong          g_ticket_order1       = 0;
 ulong          g_ticket_order2       = 0;
 ulong          g_ticket_order3       = 0;
+bool           g_step1_be_applied    = false;
+bool           g_step2_lock_applied  = false;
 
 //+------------------------------------------------------------------+
 //| Extract Position Ticket from Trade Deal                          |
@@ -423,6 +429,8 @@ void CloseAllPositions(string reason)
    g_ticket_order1 = 0;
    g_ticket_order2 = 0;
    g_ticket_order3 = 0;
+   g_step1_be_applied   = false;
+   g_step2_lock_applied = false;
    g_last_cluster_close = TimeCurrent();
    Print("All Jenvu positions closed: ", reason);
 }
@@ -476,6 +484,100 @@ double CalculateStructuralSL(int signalType, double entryPrice)
 }
 
 //+------------------------------------------------------------------+
+//| 2-Step Milestone Profit Guard                                    |
+//| Step 1: TP1 (+8p) reached -> remaining SL to Entry +0.5p         |
+//| Step 2: TP2 (+14p) reached -> runner SL to Entry +8.0p           |
+//| SL only ever moves in the profit direction; retried until it     |
+//| passes the broker stops level.                                   |
+//+------------------------------------------------------------------+
+bool IsTicketOpen(ulong ticket)
+{
+   return ticket > 0 && PositionSelectByTicket(ticket);
+}
+
+bool LockPositionsAt(double lockPips)
+{
+   double point = SymbolInfoDouble(_Symbol, SYMBOL_POINT);
+   int digits = (int)SymbolInfoInteger(_Symbol, SYMBOL_DIGITS);
+   double pipVal = point * ((digits == 3 || digits == 5) ? 10.0 : 1.0);
+   double minGap = (double)SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL) * point;
+   double bid = SymbolInfoDouble(_Symbol, SYMBOL_BID);
+   double ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK);
+   bool allDone = true;
+
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+   {
+      if(!m_position.SelectByIndex(i)) continue;
+      if(m_position.Magic() != InpMagic || m_position.Symbol() != _Symbol) continue;
+
+      double open = m_position.PriceOpen();
+      double sl   = m_position.StopLoss();
+      double tp   = m_position.TakeProfit();
+      bool isBuy  = (m_position.PositionType() == POSITION_TYPE_BUY);
+      double newSL = NormalizeDouble(isBuy ? open + lockPips * pipVal : open - lockPips * pipVal, digits);
+
+      // Never loosen: skip when existing SL is already at or beyond the lock
+      if(isBuy  && sl > 0.0 && sl >= newSL) continue;
+      if(!isBuy && sl > 0.0 && sl <= newSL) continue;
+
+      // Broker stops level: new SL must sit far enough from current price
+      if(isBuy  && (bid - newSL) <= minGap) { allDone = false; continue; }
+      if(!isBuy && (newSL - ask) <= minGap) { allDone = false; continue; }
+
+      if(!m_trade.PositionModify(m_position.Ticket(), newSL, tp))
+         allDone = false;
+   }
+   return allDone;
+}
+
+double BestClusterPips()
+{
+   double point = SymbolInfoDouble(_Symbol, SYMBOL_POINT);
+   int digits = (int)SymbolInfoInteger(_Symbol, SYMBOL_DIGITS);
+   double pipVal = point * ((digits == 3 || digits == 5) ? 10.0 : 1.0);
+   double best = -1000.0;
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+   {
+      if(!m_position.SelectByIndex(i)) continue;
+      if(m_position.Magic() != InpMagic || m_position.Symbol() != _Symbol) continue;
+      double pips = (m_position.PositionType() == POSITION_TYPE_BUY)
+                    ? (SymbolInfoDouble(_Symbol, SYMBOL_BID) - m_position.PriceOpen()) / pipVal
+                    : (m_position.PriceOpen() - SymbolInfoDouble(_Symbol, SYMBOL_ASK)) / pipVal;
+      if(pips > best) best = pips;
+   }
+   return best;
+}
+
+void ManageProfitGuard()
+{
+   if(CountOpenPositions() == 0) return;
+   double pips = BestClusterPips();
+
+   // Step 1: Order 1 closed at TP1 (others still open) or price reached +8 pips
+   if(!g_step1_be_applied &&
+      ((g_ticket_order1 > 0 && !IsTicketOpen(g_ticket_order1)) || pips >= TP1_PIPS))
+   {
+      if(LockPositionsAt(STEP1_LOCK_PIPS))
+      {
+         g_step1_be_applied = true;
+         Print("Profit Guard Step 1: TP1 reached, remaining SL -> Entry +0.5 pips.");
+      }
+   }
+
+   // Step 2: Order 2 closed at TP2 (runner still open) or price reached +14 pips
+   if(!g_step2_lock_applied &&
+      ((g_ticket_order2 > 0 && !IsTicketOpen(g_ticket_order2)) || pips >= TP2_PIPS))
+   {
+      if(LockPositionsAt(STEP2_LOCK_PIPS))
+      {
+         g_step1_be_applied   = true;
+         g_step2_lock_applied = true;
+         Print("Profit Guard Step 2: TP2 reached, runner SL -> Entry +8.0 pips.");
+      }
+   }
+}
+
+//+------------------------------------------------------------------+
 //| Check Cluster Completion & Update Strike Breaker (Exit Deals)    |
 //+------------------------------------------------------------------+
 void CheckClusterClosedState()
@@ -486,6 +588,8 @@ void CheckClusterClosedState()
    if(lastOpenCount > 0 && currentCount == 0)
    {
       g_last_cluster_close = TimeCurrent();
+      g_step1_be_applied   = false;
+      g_step2_lock_applied = false;
 
       HistorySelect(TimeCurrent() - 86400, TimeCurrent());
 
@@ -591,7 +695,7 @@ int OnInit()
    Alert("Jenvu EA: License verified. Plan: ", g_license_plan);
    SendBotReport("start");
    OnTimer();
-   Print("Jenvu Institutional EA v7.23 initialized successfully.");
+   Print("Jenvu Institutional EA v7.24 initialized successfully.");
    return INIT_SUCCEEDED;
 }
 
@@ -657,7 +761,8 @@ void OnTick()
       return;
    }
 
-   // 4. Track cluster exits; original structural SL and tier TPs stay unchanged
+   // 4. 2-Step Milestone Profit Guard, then track cluster exits
+   ManageProfitGuard();
    CheckClusterClosedState();
 
    // If already locked for the day or positions active, return
@@ -819,6 +924,8 @@ void OnTick()
          g_ticket_order3 = GetPositionTicketFromDeal(m_trade.ResultDeal());
       }
 
+      g_step1_be_applied   = false;
+      g_step2_lock_applied = false;
       g_hud_day_status = "In Active Trade (Cluster)";
       PrintFormat("3-Order Cluster Opened: %s @ %.5f | SL: %.5f | Lots: 3x%.2f", (signal==1?"BUY":"SELL"), entry, slPrice, lotPerOrder);
    }

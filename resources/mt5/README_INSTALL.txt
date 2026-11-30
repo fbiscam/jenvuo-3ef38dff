@@ -1,4 +1,4 @@
-JENVU EA v7.23 — OWNER SOURCE PACKAGE (EX5 NAHI)
+JENVU EA v7.24 — OWNER SOURCE PACKAGE (EX5 NAHI)
 ================================================
 Is package mein updated MQ5 source hai; naya compiled EX5 nahi hai.
 Yahan MetaEditor/MT5 available nahi tha. Native checks MT5 compilation,
@@ -23,7 +23,7 @@ WINDOWS COMPILATION
 1. Extract the ZIP: Jenvu EA.mq5, Jenvu EURUSD 15M.set, README_INSTALL.txt only.
 2. Open Jenvu EA.mq5 in Windows MetaEditor and press F7.
 3. Confirm zero errors and review warnings; the output is Jenvu EA.ex5.
-4. Demo-test v7.23, then send the compiled EX5 for customer release.
+4. Demo-test v7.24, then send the compiled EX5 for customer release.
    The existing customer v7.22 download remains unchanged until then.
 
 V7.23 CHANGE
