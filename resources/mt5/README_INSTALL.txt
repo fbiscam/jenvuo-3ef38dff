@@ -1,4 +1,4 @@
-JENVU EA v7.22 — OWNER SOURCE PACKAGE (EX5 NAHI)
+JENVU EA v7.23 — OWNER SOURCE PACKAGE (EX5 NAHI)
 ================================================
 Is package mein updated MQ5 source hai; naya compiled EX5 nahi hai.
 Yahan MetaEditor/MT5 available nahi tha. Native checks MT5 compilation,
@@ -19,14 +19,21 @@ IS UPDATE MEIN
   explicit refusal par grace nahi. Yeh cache memory mein hai, disk par nahi.
 - Inputs: MyIP aur InpMagic. Trading settings ka full redesign nahi hua.
 
-WINDOWS PAR COMPILE
-1. ZIP ko extract karein. MT5/MetaEditor installed hona chahiye.
-2. Compile.cmd double-click karein. Agar poocha jaye, apne broker ke MT5
-   folder se metaeditor64.exe select karein.
-3. Script naya Jenvu EA.ex5 aur MetaEditor-compile.log banayegi.
-   Zero errors aur naya EX5 dono zaroori hain; warnings bhi review karein.
-4. Agar script fail ho: MetaEditor mein Jenvu EA.mq5 khol kar F7 dabayein
-   aur compilation log share karein. Purana v7.20 EX5 naya build nahi hai.
+WINDOWS COMPILATION
+1. Extract the ZIP: Jenvu EA.mq5, Jenvu EURUSD 15M.set, README_INSTALL.txt only.
+2. Open Jenvu EA.mq5 in Windows MetaEditor and press F7.
+3. Confirm zero errors and review warnings; the output is Jenvu EA.ex5.
+4. Demo-test v7.23, then send the compiled EX5 for customer release.
+   The existing customer v7.22 download remains unchanged until then.
+
+V7.23 CHANGE
+- Entry breakeven is completely removed: neither +5 pips nor TP1 moves SL.
+- Original structural SL remains: minimum 8 pips; reject setups above 12 pips.
+- Three orders keep 8 / 14 / 20 pip TPs. H1 trend filter remains internal.
+- Existing 2-loss lock, 4.0% daily loss floor, 30-minute cooldown, sessions,
+  news shield, Friday 18:00 UTC flat, license and telemetry are unchanged.
+- Emergency/day-target/Friday exits still close trades before SL/TP when due.
+- Removing breakeven can increase losses; profits and fills are not guaranteed.
 
 DEMO VERIFICATION — LIVE/CUSTOMER USE SE PEHLE
 - Website changes publish hone ke baad live jenvu.com ko naya code milega.

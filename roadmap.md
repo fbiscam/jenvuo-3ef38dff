@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Complete v7.23: removed entry breakeven and unused state only; preserved other trading rules. Twelve source/native regressions pass; inspected three-file source/preset/README ZIP delivered. Not MetaEditor-compiled or MT5-tested.
+- [ ] Replace customer EX5 with v7.23 — blocked by owner MetaEditor compilation and MT5 testing; keep v7.22 customer download unchanged.
+
 - [x] Restore JX Bot on Pricing (plan-card bullets, comparison group, FAQ, header mark) and About (product card, mark, FAQ, copy) from shared bot constants; trading/licensing unchanged. Verified 1280/393px, no overflow or runtime errors; build OK.
 
 - [x] Finish Overview JX Bot card: removed the extra P&L/target/guard text and added original colorful TradingView, MT5, Binance, OKX and KuCoin marks through hosted assets. Temporary signed-in test user verified all five loaded without grayscale, removed text, no overflow and no runtime errors at 1153px/393px; build OK. Trading rules and customer package unchanged; not published.

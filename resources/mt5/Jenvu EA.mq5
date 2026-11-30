@@ -5,7 +5,7 @@
 //+------------------------------------------------------------------+
 #property copyright   "Copyright 2026, Jenvu Platform"
 #property link        "https://www.jenvu.com"
-#property version     "7.22"
+#property version     "7.23"
 #property description "Jenvu Institutional M15 EUR/USD Scalp & Trend EA"
 
 #include <Trade\Trade.mqh>
@@ -27,8 +27,6 @@ input ulong    InpMagic          = 9244;      // Magic Number
 #define TP1_PIPS                 8.0          // Order 1 Quick Lock
 #define TP2_PIPS                 14.0         // Order 2 Main Target
 #define TP3_PIPS                 20.0         // Order 3 Trend Runner
-#define BREAKEVEN_TRIGGER_PIPS   5.0          // Floating pips to trigger BE
-#define BREAKEVEN_LOCK_PIPS      0.5          // Lock profit buffer on BE
 
 //--- Risk Clamps
 #define STRUCTURAL_SL_BUFFER_PIPS 2.0         // Buffer behind swing high/low
@@ -125,9 +123,6 @@ string JsonText(string json, string key)
 ulong          g_ticket_order1       = 0;
 ulong          g_ticket_order2       = 0;
 ulong          g_ticket_order3       = 0;
-double         g_cluster_entry_price = 0.0;
-int            g_cluster_direction   = 0; // +1 = BUY, -1 = SELL
-bool           g_breakeven_applied   = false;
 
 //+------------------------------------------------------------------+
 //| Extract Position Ticket from Trade Deal                          |
@@ -481,65 +476,6 @@ double CalculateStructuralSL(int signalType, double entryPrice)
 }
 
 //+------------------------------------------------------------------+
-//| Dual-Trigger Auto-Breakeven Engine                               |
-//+------------------------------------------------------------------+
-void ManageBreakeven()
-{
-   if(CountOpenPositions() == 0 || g_cluster_entry_price <= 0.0)
-      return;
-
-   double point = SymbolInfoDouble(_Symbol, SYMBOL_POINT);
-   int digits = (int)SymbolInfoInteger(_Symbol, SYMBOL_DIGITS);
-   double pipsFactor = (digits == 3 || digits == 5) ? 10.0 : 1.0;
-   double pipVal = point * pipsFactor;
-   double bid = SymbolInfoDouble(_Symbol, SYMBOL_BID);
-   double ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK);
-
-   bool triggerBE = false;
-
-   // Trigger A: Floating profit reaches +5.0 pips
-   if(g_cluster_direction == 1 && (bid - g_cluster_entry_price) >= (BREAKEVEN_TRIGGER_PIPS * pipVal))
-      triggerBE = true;
-   else if(g_cluster_direction == -1 && (g_cluster_entry_price - ask) >= (BREAKEVEN_TRIGGER_PIPS * pipVal))
-      triggerBE = true;
-
-   // Trigger B: Order 1 (TP1) already closed
-   if(g_ticket_order1 > 0 && !PositionSelectByTicket(g_ticket_order1))
-      triggerBE = true;
-
-   if(triggerBE && !g_breakeven_applied)
-   {
-      double stopLevel = SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL) * point;
-      double newSL = 0.0;
-
-      if(g_cluster_direction == 1)
-         newSL = NormalizeDouble(g_cluster_entry_price + (BREAKEVEN_LOCK_PIPS * pipVal), digits);
-      else
-         newSL = NormalizeDouble(g_cluster_entry_price - (BREAKEVEN_LOCK_PIPS * pipVal), digits);
-
-      for(int i = PositionsTotal() - 1; i >= 0; i--)
-      {
-         if(m_position.SelectByIndex(i))
-         {
-            if(m_position.Magic() == InpMagic && m_position.Symbol() == _Symbol)
-            {
-               bool validStop = false;
-               if(g_cluster_direction == 1 && (bid - newSL) > stopLevel) validStop = true;
-               if(g_cluster_direction == -1 && (newSL - ask) > stopLevel) validStop = true;
-
-               if(validStop && MathAbs(m_position.StopLoss() - newSL) > pipVal)
-               {
-                  m_trade.PositionModify(m_position.Ticket(), newSL, m_position.TakeProfit());
-               }
-            }
-         }
-      }
-      g_breakeven_applied = true;
-      Print("Dual Breakeven Activated: SL shifted to Entry + 0.5 pips.");
-   }
-}
-
-//+------------------------------------------------------------------+
 //| Check Cluster Completion & Update Strike Breaker (Exit Deals)    |
 //+------------------------------------------------------------------+
 void CheckClusterClosedState()
@@ -550,8 +486,6 @@ void CheckClusterClosedState()
    if(lastOpenCount > 0 && currentCount == 0)
    {
       g_last_cluster_close = TimeCurrent();
-      g_breakeven_applied  = false;
-      g_cluster_entry_price = 0.0;
 
       HistorySelect(TimeCurrent() - 86400, TimeCurrent());
 
@@ -657,7 +591,7 @@ int OnInit()
    Alert("Jenvu EA: License verified. Plan: ", g_license_plan);
    SendBotReport("start");
    OnTimer();
-   Print("Jenvu Institutional EA v7.22 initialized successfully.");
+   Print("Jenvu Institutional EA v7.23 initialized successfully.");
    return INIT_SUCCEEDED;
 }
 
@@ -723,8 +657,7 @@ void OnTick()
       return;
    }
 
-   // 4. Manage open positions (Breakeven & Exits)
-   ManageBreakeven();
+   // 4. Track cluster exits; original structural SL and tier TPs stay unchanged
    CheckClusterClosedState();
 
    // If already locked for the day or positions active, return
@@ -886,9 +819,6 @@ void OnTick()
          g_ticket_order3 = GetPositionTicketFromDeal(m_trade.ResultDeal());
       }
 
-      g_cluster_entry_price = entry;
-      g_cluster_direction   = signal;
-      g_breakeven_applied   = false;
       g_hud_day_status = "In Active Trade (Cluster)";
       PrintFormat("3-Order Cluster Opened: %s @ %.5f | SL: %.5f | Lots: 3x%.2f", (signal==1?"BUY":"SELL"), entry, slPrice, lotPerOrder);
    }
