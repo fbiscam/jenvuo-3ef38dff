@@ -5,7 +5,7 @@
 //+------------------------------------------------------------------+
 #property copyright   "Copyright 2026, Jenvu Platform"
 #property link        "https://www.jenvu.com"
-#property version     "7.21"
+#property version     "7.22"
 #property description "Jenvu Institutional M15 EUR/USD Scalp & Trend EA"
 
 #include <Trade\Trade.mqh>
@@ -291,7 +291,7 @@ void SendBotReport(string event = "", string reason = "")
    }
    double balance = AccountInfoDouble(ACCOUNT_BALANCE);
    double equity = AccountInfoDouble(ACCOUNT_EQUITY);
-   double dayNet = equity - g_day_start_balance;
+   double dayNet = GetTodayClosedProfit() + GetFloatingProfit();
    string effectiveEvent = event;
    if(effectiveEvent == "" && !g_report_started) effectiveEvent = "start";
    string payload = StringFormat("{\"ip\":\"%s\",\"mt5_account\":\"%I64d\",\"symbol\":\"%s\",\"balance\":%.2f,\"equity\":%.2f,\"today_profit\":%.2f,\"trades_today\":%d,\"open_trades\":%d,\"open_lots\":%.8f,\"target_hit\":%s,\"event\":\"%s\",\"reason\":\"%s\"}",
@@ -332,7 +332,7 @@ string StopReason(int reason)
 void CheckDayReset()
 {
    MqlDateTime dt;
-   TimeCurrent(dt);
+   TimeGMT(dt);
    datetime today = StringToTime(StringFormat("%04d.%02d.%02d 00:00", dt.year, dt.mon, dt.day));
 
    if(g_day_locked_date != 0 && g_day_locked_date < today)
@@ -351,8 +351,10 @@ void CheckDayReset()
 double GetTodayClosedProfit()
 {
    MqlDateTime dt;
-   TimeCurrent(dt);
-   datetime today_start = StringToTime(StringFormat("%04d.%02d.%02d 00:00", dt.year, dt.mon, dt.day));
+   datetime gmtNow = TimeGMT();
+   TimeToStruct(gmtNow, dt);
+   datetime gmtMidnight = StringToTime(StringFormat("%04d.%02d.%02d 00:00", dt.year, dt.mon, dt.day));
+   datetime today_start = TimeCurrent() - (gmtNow - gmtMidnight); // 00:00 UTC in server time
 
    HistorySelect(today_start, TimeCurrent());
    int total_deals = HistoryDealsTotal();
@@ -551,8 +553,7 @@ void CheckClusterClosedState()
       g_breakeven_applied  = false;
       g_cluster_entry_price = 0.0;
 
-      datetime windowStart = g_last_cluster_close - 3600;
-      HistorySelect(windowStart, TimeCurrent());
+      HistorySelect(TimeCurrent() - 86400, TimeCurrent());
 
       double clusterNetProfit = 0.0;
       int closedDealsCount = 0;
@@ -561,7 +562,8 @@ void CheckClusterClosedState()
       for(int i = HistoryDealsTotal() - 1; i >= 0; i--)
       {
          ulong ticket = HistoryDealGetTicket(i);
-         if(ticket > 0 && HistoryDealGetInteger(ticket, DEAL_MAGIC) == InpMagic)
+         if(ticket > 0 && HistoryDealGetInteger(ticket, DEAL_MAGIC) == InpMagic &&
+            HistoryDealGetString(ticket, DEAL_SYMBOL) == _Symbol)
          {
             if(HistoryDealGetInteger(ticket, DEAL_ENTRY) == DEAL_ENTRY_OUT)
             {
@@ -580,7 +582,7 @@ void CheckClusterClosedState()
          PrintFormat("Cluster Closed at LOSS. Net: $%.2f | Consecutive Losses: %d/2", clusterNetProfit, g_consecutive_losses);
          if(g_consecutive_losses >= MAX_CONSECUTIVE_LOSSES)
          {
-            MqlDateTime dtx; TimeCurrent(dtx);
+            MqlDateTime dtx; TimeGMT(dtx);
             g_day_locked_date = StringToTime(StringFormat("%04d.%02d.%02d 00:00", dtx.year, dtx.mon, dtx.day));
             g_hud_day_status  = "Max Losses (2-Strike Hit) - Day Locked";
             Print("2 Consecutive Cluster Losses Hit: Trading locked until next session.");
@@ -655,7 +657,7 @@ int OnInit()
    Alert("Jenvu EA: License verified. Plan: ", g_license_plan);
    SendBotReport("start");
    OnTimer();
-   Print("Jenvu Institutional EA v7.21 initialized successfully.");
+   Print("Jenvu Institutional EA v7.22 initialized successfully.");
    return INIT_SUCCEEDED;
 }
 
@@ -691,7 +693,7 @@ void OnTick()
    if(totalDayNet <= -maxDailyLoss)
    {
       CloseAllPositions("Hard Daily Loss 4% Floor Reached");
-      MqlDateTime dt; TimeCurrent(dt);
+      MqlDateTime dt; TimeGMT(dt);
       g_day_locked_date = StringToTime(StringFormat("%04d.%02d.%02d 00:00", dt.year, dt.mon, dt.day));
       g_hud_day_status  = "Emergency Stop: 4% Floor Hit";
       return;
@@ -704,7 +706,7 @@ void OnTick()
       if(CountOpenPositions() > 0)
          CloseAllPositions("Daily Profit Target Reached");
 
-      MqlDateTime dt; TimeCurrent(dt);
+      MqlDateTime dt; TimeGMT(dt);
       g_day_locked_date = StringToTime(StringFormat("%04d.%02d.%02d 00:00", dt.year, dt.mon, dt.day));
       g_hud_day_status  = StringFormat("Target Reached (+$%.2f) - Locked", totalDayNet);
       return;
@@ -776,6 +778,7 @@ void OnTick()
       g_hud_day_status = StringFormat("Spread High (%.1f > %.1f)", currentSpread, MAX_SPREAD_PIPS);
       return;
    }
+   g_hud_day_status = "Trading Active (Scanning M15)";
 
    // 10. New Bar Guard (Execute strictly on Bar Index 1 close)
    datetime currentBarTime = iTime(_Symbol, PERIOD_M15, 0);
@@ -886,6 +889,7 @@ void OnTick()
       g_cluster_entry_price = entry;
       g_cluster_direction   = signal;
       g_breakeven_applied   = false;
+      g_hud_day_status = "In Active Trade (Cluster)";
       PrintFormat("3-Order Cluster Opened: %s @ %.5f | SL: %.5f | Lots: 3x%.2f", (signal==1?"BUY":"SELL"), entry, slPrice, lotPerOrder);
    }
 

@@ -1,4 +1,4 @@
-JENVU EA v7.21 — OWNER SOURCE PACKAGE (EX5 NAHI)
+JENVU EA v7.22 — OWNER SOURCE PACKAGE (EX5 NAHI)
 ================================================
 Is package mein updated MQ5 source hai; naya compiled EX5 nahi hai.
 Yahan MetaEditor/MT5 available nahi tha. Native checks MT5 compilation,
