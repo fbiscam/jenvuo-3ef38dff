@@ -1,9 +1,11 @@
 # Roadmap
 
+- [x] Replace customer download with owner-compiled v8.00 H1 EX5 (Dec 1). Flat 3-file ZIP (EX5, H1 preset, customer README) 63,902 bytes SHA256 6212bb5c321caba12a91f0461f251e8ae57b439f270ef87b1589e4e05bc3e02e; signed download matches. v7.24 backed up at bot-files/archive/JX-Bot-MT5_v7.24_20261201.zip. EX5 behaviour not independently verified.
+
 
 - [x] Replace customer download with owner-compiled v7.24 EX5 (2-step milestone guard) on Nov 30. 3-file ZIP 60,896 bytes SHA256 a37dc4b84cb1c66ae112b2a5bab9575b3a16cfc2fc202f4026719889d1eede12 (59,899 bytes) with customer install README replacing the owner-source README; signed download matches. v7.22 backed up at bot-files/archive/JX-Bot-MT5_v7.22_20261130.zip. MT5 execution not independently verified.
 - [x] Complete v7.23: removed entry breakeven and unused state only; preserved other trading rules. Twelve source/native regressions pass; inspected three-file source/preset/README ZIP delivered. Not MetaEditor-compiled or MT5-tested.
-- [ ] Replace customer EX5 with v7.23 — blocked by owner MetaEditor compilation and MT5 testing; keep v7.22 customer download unchanged.
+- [x] Superseded: customer EX5 is now v8.00.
 
 - [x] Restore JX Bot on Pricing (plan-card bullets, comparison group, FAQ, header mark) and About (product card, mark, FAQ, copy) from shared bot constants; trading/licensing unchanged. Verified 1280/393px, no overflow or runtime errors; build OK.
 
