@@ -11,4 +11,4 @@
 - EA license state must be visible to the trader: MT5 Alert on attach (verified / reason refused) and an on-chart License label; missing MyIP or failed check refuses to attach. Silent Journal-only logs made users think IP was never checked.
 - Validation requires valid:true plus a known plan, never HTTP 200 alone; only service outages permit previously verified session grace. Both API paths accept the old account field with canonical mt5_account precedence so the old binary remains compatible without bypassing IP binding.
 - Report once per minute with start/stop events, balance/equity and owned trades; refuse non-H1 or unsupported-symbol attachment before network calls so wrong charts never start sessions.
-- Setups whose wick SL is wider than the per-symbol max (EURUSD 20 pips, Gold $8, BTC $600) are skipped, never clamped: a tighter fake SL would sit inside the swing.
+- No maximum SL distance (owner choice): SL always sits behind the swing candle wick and 1.5% risk sizing shrinks the lot; a max clamp skipped every Gold/BTC setup.
