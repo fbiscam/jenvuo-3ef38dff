@@ -200,6 +200,12 @@ bool ShouldExitOnSwing(bool positionIsBuy, int swing)
 {
    return (positionIsBuy && swing == 1) || (!positionIsBuy && swing == -1);
 }
+// Plan daily target: % of the UTC day-start balance; Free is a fixed $10.
+double DailyTargetUsd(double pct, double dayStartBalance)
+{
+   if(pct <= 0.0) return 10.0;
+   return MathFloor(dayStartBalance * pct + 0.5) / 100.0;
+}
 // END PURE PREDICATES
 
 //===================================================================
@@ -221,6 +227,7 @@ double         g_day_start_balance   = 0.0;
 string         g_hud_day_status      = "Initializing";
 string         g_license_plan        = "Checking...";
 double         g_daily_target_usd    = 10.0;
+double         g_daily_target_pct    = 0.0;    // 0 = fixed USD (Free)
 bool           g_license_verified    = false;
 datetime       g_last_license_check  = 0;
 datetime       g_last_license_attempt = 0;
@@ -258,15 +265,6 @@ string JsonText(string json, string key)
    return end < 0 ? "" : StringSubstr(json, start, end - start);
 }
 
-// Order tracking inside active cluster (Stores accurate Position Tickets)
-ulong          g_ticket_order1       = 0;
-ulong          g_ticket_order2       = 0;
-ulong          g_ticket_order3       = 0;
-bool           g_step1_be_applied    = false;
-bool           g_step2_lock_applied  = false;
-
-//+------------------------------------------------------------------+
-//| Extract Position Ticket from Trade Deal                          |
 //+------------------------------------------------------------------+
 //| License & Plan Target Sync (Server WebRequest + Secure Cache)    |
 //+------------------------------------------------------------------+
@@ -301,11 +299,11 @@ void CheckLicenseAndUpdatePlan()
    {
       g_license_verified = true;
       g_last_license_check = now;
-      double base = g_day_start_balance;
-      if(plan == "ultra") { g_license_plan = "Ultra 6%"; g_daily_target_usd = NormalizeDouble(base * 0.06, 2); }
-      else if(plan == "elite") { g_license_plan = "Elite 4%"; g_daily_target_usd = NormalizeDouble(base * 0.04, 2); }
-      else if(plan == "pro") { g_license_plan = "Pro 2%"; g_daily_target_usd = NormalizeDouble(base * 0.02, 2); }
-      else { g_license_plan = "Free ($10)"; g_daily_target_usd = 10.0; }
+      if(plan == "ultra") { g_license_plan = "Ultra 6%"; g_daily_target_pct = 6.0; }
+      else if(plan == "elite") { g_license_plan = "Elite 4%"; g_daily_target_pct = 4.0; }
+      else if(plan == "pro") { g_license_plan = "Pro 2%"; g_daily_target_pct = 2.0; }
+      else { g_license_plan = "Free ($10)"; g_daily_target_pct = 0.0; }
+      g_daily_target_usd = DailyTargetUsd(g_daily_target_pct, g_day_start_balance);
       return;
    }
 
@@ -392,9 +390,6 @@ string StopReason(int reason)
    }
    return "remove";
 }
-
-//+------------------------------------------------------------------+
-//| Day Reset Check (Server Midnight)                                |
 
 //===================================================================
 // SYMBOL SETUP (3 pairs only)
@@ -506,6 +501,7 @@ void CheckDayReset()
    }
    g_day_start_balance = GlobalVariableGet(balKey);
    if(g_day_start_balance <= 0.0) g_day_start_balance = AccountInfoDouble(ACCOUNT_BALANCE);
+   g_daily_target_usd = DailyTargetUsd(g_daily_target_pct, g_day_start_balance);
    if(!IsDayLocked()) g_target_hit = false;
 }
 

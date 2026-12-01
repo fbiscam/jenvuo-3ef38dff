@@ -1,60 +1,43 @@
-JENVU EA v7.24 — OWNER SOURCE PACKAGE (EX5 NAHI)
-================================================
-Is package mein updated MQ5 source hai; naya compiled EX5 nahi hai.
-Yahan MetaEditor/MT5 available nahi tha. Native checks MT5 compilation,
-real-tick backtest ya live profitability certify nahi karte.
-Customer download ko is source package se replace nahi kiya gaya.
+JENVU EA v8.00 — H1 SWING ENGINE — OWNER SOURCE PACKAGE (EX5 NAHI)
+==================================================================
+Is package mein sirf MQ5 source, preset aur yeh README hai. Compiled EX5 nahi.
+MetaEditor yahan available nahi; logic checks MT5 compile ya backtest nahi hain.
+Customer download (v7.24) tab tak nahi badlega jab tak aap compile + demo test na karein.
 
-IS UPDATE MEIN
-- Sirf M15 chart par attachment; dusre timeframe par Alert + INIT_FAILED.
-- H1 trend data background mein; H1 chart kholna zaroori nahi.
-- License request mein canonical mt5_account; service legacy account bhi
-  accept karti hai. Real caller IP aur account binding checks barqarar.
-- HTTP 200 ko verified nahi maana: valid:true + known plan zaroori hai.
-  Refusal par Pro default nahi dikhaya jata aur nayi entries blocked hain.
-- Har 60 seconds account number, balance, equity, day P&L, owned open
-  trades/lots aur start/stop session website ko bheje jate hain.
-- Verified plan par attach Alert aur chart HUD.
-- 24-hour grace sirf pehle verified running session ke service outage par;
-  explicit refusal par grace nahi. Yeh cache memory mein hai, disk par nahi.
-- Inputs: MyIP aur InpMagic. Trading settings ka full redesign nahi hua.
+KYA HAI
+- Sirf H1 chart, sirf EURUSD / XAUUSD / BTCUSD (GOLD naam bhi chalega).
+  Koi aur timeframe ya pair: Alert + attach refused.
+- High/Low: Bar 2 pichli 7 candles se upar/neeche, Bar 1 close hote hi confirm
+  (Bar 1 reverse close kare). Pichle opposite swing se kam az kam 1.2 ATR.
+- Entry: Liquidity sweep (10 candles ka high/low liya, wapas andar close) YA
+  Price action (Pin rejection / Engulfing / Strong reversal, 55% control).
+  Dono mein se ek kaafi hai. Entry agli candle ke open par, 1 hi order.
+- SL: wick ke peeche — EUR 2 pips, Gold $0.50, BTC $20. Minimum fasla EUR 8 pips,
+  Gold $2.50, BTC $150 (broker stops level + spread bhi dekhta hai).
+- Exit: BUY agle swing HIGH par band, SELL agle swing LOW par band.
+  Broker par 3R emergency TP bhi lagta hai (VPS/net band ho to).
+- Lot: balance ka 1.5% risk SL tak. Broker minimum lot zyada risk de to trade skip.
+- Day (UTC): plan target (Free $10, Pro 2%, Elite 4%, Ultra 6%), 4.5% loss breaker,
+  lagataar 2 loss = din lock. Lock sab Jenvu charts (same account + magic) par.
+- News: USD (EURUSD par EUR bhi) high-impact se 45 min pehle / 30 min baad entry band.
+- Friday 20:00 UTC se Sunday 22:00 UTC: positions flat, entry band.
+- License: MyIP + website check, har minute live report, chart HUD.
+- Inputs: MyIP, InpMagic.
 
-WINDOWS COMPILATION
-1. Extract the ZIP: Jenvu EA.mq5, Jenvu EURUSD 15M.set, README_INSTALL.txt only.
-2. Open Jenvu EA.mq5 in Windows MetaEditor and press F7.
-3. Confirm zero errors and review warnings; the output is Jenvu EA.ex5.
-4. Demo-test v7.24, then send the compiled EX5 for customer release.
-   The existing customer v7.22 download remains unchanged until then.
+WINDOWS COMPILE
+1. ZIP extract karein. MetaEditor mein Jenvu EA.mq5 kholein, F7 dabayein.
+2. Zero errors confirm karein; Jenvu EA.ex5 banegi.
+3. MT5 > Options > Expert Advisors > WebRequest URLs: https://jenvu.com
 
-V7.23 CHANGE
-- Entry breakeven is completely removed: neither +5 pips nor TP1 moves SL.
-- Original structural SL remains: minimum 8 pips; reject setups above 12 pips.
-- Three orders keep 8 / 14 / 20 pip TPs. H1 trend filter remains internal.
-- Existing 2-loss lock, 4.0% daily loss floor, 30-minute cooldown, sessions,
-  news shield, Friday 18:00 UTC flat, license and telemetry are unchanged.
-- Emergency/day-target/Friday exits still close trades before SL/TP when due.
-- Removing breakeven can increase losses; profits and fills are not guaranteed.
+DEMO TEST — LIVE SE PEHLE
+- Purana M15 bot hata dein (open trades ka khayal rakhein).
+- EURUSD, XAUUSD, BTCUSD teeno H1 charts par attach karein, MyIP daalein.
+- M15 / dusre pair par attach karke refusal check karein.
+- Strategy Tester: H1, "Every tick based on real ticks"; entries, SL, swing exit
+  aur 3R TP Journal mein dekhein. Tester mein license/news alag behave karte hain.
+- 60–90 sec baad Bot Usage par Running, balance aur trades check karein.
 
-DEMO VERIFICATION — LIVE/CUSTOMER USE SE PEHLE
-- Website changes publish hone ke baad live jenvu.com ko naya code milega.
-- MT5 Options > Expert Advisors > WebRequest URLs mein https://jenvu.com.
-- Purane bot instances ko safely remove karein; open trades ka khayal rakhein.
-- Naya EX5 MQL5/Experts mein copy karein; EUR/USD M15 demo chart par
-  attach karein. MyIP website ke registered public IP jaisa ho.
-- InpMagic apne bot ka number rakhein; Algo Trading enable karein.
-- Alert/HUD par License verified aur sahi plan (Ultra account: Ultra 6%)
-  confirm karein. WebRequest failure ko verified nahi maana jana chahiye.
-- 60–90 seconds baad JX Bot par account number aur Bot Usage par Running,
-  balance, equity aur open trades/lots ka real readback check karein.
-- EA remove karke OFF reason check karein; internet loss mein ~3 minutes
-  baad website OFF samajhti hai, turant nahi.
-- H1/M5 chart par attach karke refusal check karein.
-- IP mismatch, revoked license, restart aur failed requests test karein.
-
-ABHI UNVERIFIED
-Is updated EA ko MetaEditor mein compile ya MT5 mein run nahi kiya gaya.
-News calendar, UTC rollover, cluster strike accounting, SL/TP execution,
-broker stop/volume rules aur restart protection ko owner demo/real-tick
-MT5 tests mein verify kare. Yeh package complete trading audit ka proof nahi.
-Offline Strategy Tester licensing bypass is version mein add nahi kiya.
-$200/week, zero-loss ya koi win rate guaranteed/verified nahi hai.
+ZAROORI
+Pichle 7-din ke results hourly-data simulation thay, MT5 verified nahi.
+Koi win rate, profit ya "no loss" guaranteed nahi. Spread, slippage aur broker
+execution nateeja badal sakte hain.
