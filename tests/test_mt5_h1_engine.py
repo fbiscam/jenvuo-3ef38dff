@@ -93,6 +93,12 @@ class H1Engine(unittest.TestCase):
                      "#define NEWS_BEFORE_MINUTES      45", "#define NEWS_AFTER_MINUTES       30"):
             self.assertIn(line, self.source)
 
+    def test_max_sl_clamp_skips_wide_setups(self):
+        for v in ("g_max_sl = 0.0020;", "g_max_sl = 8.00;", "g_max_sl = 600.0;"):
+            self.assertIn(v, self.source)
+        body = self.source[self.source.index("double risk = MathAbs(entry - sl);"):]
+        self.assertLess(body.index("risk > g_max_sl"), body.index("RiskLot("))
+
     def test_chart_gate_before_network(self):
         init = self.source[self.source.index("int OnInit()"):]
         self.assertLess(init.index("SymbolKind(_Symbol)"), init.index("CheckLicenseAndUpdatePlan()"))

@@ -217,6 +217,7 @@ CPositionInfo  m_position;
 int            g_symbol_kind         = -1;   // 0 EURUSD, 1 XAUUSD, 2 BTCUSD
 double         g_sl_buffer           = 0.0;  // price distance behind the wick
 double         g_min_sl              = 0.0;  // minimum SL distance (price)
+double         g_max_sl              = 0.0;  // maximum SL distance (price): wider setups are skipped
 double         g_pip                 = 0.0;
 datetime       g_last_bar_time       = 0;
 double         g_last_swing_high     = 0.0;
@@ -406,9 +407,9 @@ int SymbolKind(string sym)
 
 void SetupSymbolRules()
 {
-   if(g_symbol_kind == 0) { g_pip = 0.0001; g_sl_buffer = 0.0002; g_min_sl = 0.0008; }
-   if(g_symbol_kind == 1) { g_pip = 0.10;   g_sl_buffer = 0.50;   g_min_sl = 2.50;   }
-   if(g_symbol_kind == 2) { g_pip = 1.0;    g_sl_buffer = 20.0;   g_min_sl = 150.0;  }
+   if(g_symbol_kind == 0) { g_pip = 0.0001; g_sl_buffer = 0.0002; g_min_sl = 0.0008; g_max_sl = 0.0020; }
+   if(g_symbol_kind == 1) { g_pip = 0.10;   g_sl_buffer = 0.50;   g_min_sl = 2.50;   g_max_sl = 8.00;   }
+   if(g_symbol_kind == 2) { g_pip = 1.0;    g_sl_buffer = 20.0;   g_min_sl = 150.0;  g_max_sl = 600.0;  }
 }
 
 string SwingName(int swing, double price)
@@ -649,6 +650,7 @@ void ProcessClosedCandle()
    if(buy ? entry <= price : entry >= price) { g_last_signal_text += " (price already past wick)"; return; }
    double sl = NormalizeDouble(StopPrice(buy, price, entry, g_sl_buffer, minDist), _Digits);
    double risk = MathAbs(entry - sl);
+   if(g_max_sl > 0.0 && risk > g_max_sl) { g_last_signal_text += " (SL exceeds max clamp)"; return; }
    double tp = NormalizeDouble(buy ? entry + risk * HARD_TP_R : entry - risk * HARD_TP_R, _Digits);
    double lots = RiskLot(buy, entry, sl);
    if(lots <= 0.0) { g_last_signal_text += " (lot below broker minimum / low balance)"; return; }
