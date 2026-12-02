@@ -32,6 +32,8 @@ export const Route = createFileRoute("/_authenticated/dashboard/bot-usage")({
 
 const usd = (n: number) => `${n < 0 ? "-" : ""}$${Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const ONLINE_MS = 3 * 60 * 1000;
+// Pairs grid: EA reports once a minute, so green needs a report in the last 2 minutes (one late report won't flicker).
+const PAIR_LIVE_MS = 2 * 60 * 1000;
 
 function BotUsagePage() {
   const load = useServerFn(getBotUsage);
@@ -62,6 +64,15 @@ function BotUsagePage() {
   // Live: each EA report is pushed straight onto the screen from the realtime event (no server round-trip);
   // a quiet background reload then confirms it, and the timed refresh is only a fallback that skips hidden tabs.
   const { data, isFetching, refetch } = useQuery({ queryKey: ["bot-usage"], queryFn: () => load(), refetchInterval: 20_000, refetchIntervalInBackground: false, refetchOnWindowFocus: true });
+  // Pairs grid re-checks every minute: reload the reports and re-test how fresh each one is.
+  const [pairNow, setPairNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setPairNow(Date.now());
+      void refetch();
+    }, 60_000);
+    return () => window.clearInterval(id);
+  }, [refetch]);
   useEffect(() => {
     let channel: ReturnType<typeof supabase.channel> | null = null;
     let cancelled = false;
@@ -338,7 +349,7 @@ function BotUsagePage() {
           <table className="w-full min-w-[520px] table-fixed text-left">
             <thead>
               <tr className="border-b border-border">
-                <th className="py-2.5 pr-3 text-[13px] font-normal text-muted-foreground">Account</th>
+                <th className="w-[170px] py-2.5 pr-3 text-[13px] font-normal text-muted-foreground">Account</th>
                 {BOT_PAIRS.map((p) => (
                   <th key={p.asset} className="w-[150px] px-3 py-2.5 text-center">
                     <span className="inline-flex items-center gap-2 text-[13px] font-normal text-foreground">
@@ -352,7 +363,7 @@ function BotUsagePage() {
             </thead>
             <tbody>
               {[...view.latestList].sort((x, y) => String(x.mt5_account).localeCompare(String(y.mt5_account))).map((r) => {
-                const live = Date.now() - Date.parse(r.updated_at) < ONLINE_MS && !(data?.sessions ?? []).find((x) => x.mt5_account === r.mt5_account)?.ended_at;
+                const live = Math.max(pairNow, Date.now()) - Date.parse(r.updated_at) < PAIR_LIVE_MS && !(data?.sessions ?? []).find((x) => x.mt5_account === r.mt5_account)?.ended_at;
                 const runAsset = live ? pairAsset(r.symbol) : null;
                 return (
                   <tr key={r.mt5_account} className="border-b border-border last:border-0">
@@ -365,7 +376,7 @@ function BotUsagePage() {
                         <td key={p.asset} className="px-3 py-3 text-center">
                           <span
                             aria-label={on ? `Running on ${p.label}` : `Not running on ${p.label}`}
-                            className={`inline-flex h-6 w-6 items-center justify-center rounded-full ${on ? "bg-emerald-500 text-white" : "bg-neutral-200 text-neutral-400 dark:bg-neutral-700 dark:text-neutral-400"}`}
+                            className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-none ${on ? "bg-emerald-500 text-white" : "bg-neutral-200 text-neutral-400 dark:bg-neutral-700 dark:text-neutral-400"}`}
                           >
                             <Check className="h-3.5 w-3.5" strokeWidth={3} />
                           </span>
