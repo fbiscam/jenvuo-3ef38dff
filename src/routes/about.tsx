@@ -46,7 +46,7 @@ const products = [
 ]
 const workspaceMarks = [['Terminal', TerminalLogo], ['News Trading', NewsLogo], ['JX Bot', JxBotLogo], ['Platform', PlatformLogo]] as const
 const benefits = [
-  { icon: Layers, title: 'One connected workspace', text: 'Terminal, JX Bot, News and API, with your account and plan in one place with top models you need.' },
+  { icon: Layers, title: 'One connected workspace', text: 'Terminal, JX Bot, News and API, with your account and plan in one place with top models.' },
   { icon: ShieldCheck, title: 'Limits you can see', text: 'Clear plan allowances for API keys, daily tokens and Terminal indicator hours with daily limits.' },
   { icon: Users, title: 'A team in your corner', text: 'Account help, product guides and a Founding Program for one time 30 day Pro or Elite plan.' },
   { icon: Newspaper, title: 'News Trading, always free', text: 'Follow the next US high-impact release, with countdowns and beat-or-miss context every plan.' },
