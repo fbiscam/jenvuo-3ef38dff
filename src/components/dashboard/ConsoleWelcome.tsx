@@ -141,7 +141,7 @@ function JxBotCard() {
         <Link to="/dashboard/jx-bot" className="console-pill console-pill-white">Open JX Bot</Link>
       </div>
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-[14px]">
-        <span className="text-muted-foreground">{access ? `IPs registered: ${used} of ${access.limit}` : "Loading…"}</span>
+        <span className="text-muted-foreground">{access ? `  IPs registered: ${used} of ${access.limit}` : "Loading…"}</span>
         <Link to="/dashboard/bot-usage" className="font-medium text-foreground underline-offset-4 hover:underline">Bot Usage →</Link>
       </div>
       <div className="min-h-5 flex-1" aria-hidden="true" />
