@@ -1,14 +1,14 @@
 # Roadmap
 
 ## Terminal two-candle parity and v8.02 release
-- [ ] Apply the EA's Candle-1/Candle-2 sweep/price-action confirmation to Terminal swing tags; preserve other tools and access rules.
-- [ ] Verify chart regressions and prepare an inspected flat customer v8.02 package.
-- [ ] Replace customer download after owner confirms zero-error compile and MT5 demo testing; binary header alone is not verification.
+- [x] Apply the EA's Candle-1/Candle-2 sweep/price-action confirmation to Terminal swing tags; preserve other tools and access rules. Shared EA reaction predicates already applied; completed regression alignment for first confirmation, 55% control, original-wick retake and two-candle expiry.
+- [x] Verify chart regressions and prepare an inspected flat customer v8.02 package. 176 chart/licensing tests and 23 native MQL checks pass; preview build OK. Browser module confirms Candle-2 engulfing/sweep after neutral Candle 1; signed-in temporary test account rendered real Terminal candles without runtime errors.
+- [x] Replace customer download after owner confirmed both compilation and MT5 testing. Owner EX5/preset unchanged; obsolete source-only README replaced by customer installation guide. Private signed/UI download matches 68,523-byte ZIP SHA256 5a9fc703bb536597a7185778fc07a28aee5308c38990d95aec6a627bf0b7f6a0. v8.00 preserved at bot-files/archive/JX-Bot-MT5_v8.00_20261202.zip. MT5 execution is owner-confirmed, not independently certified; Terminal changes require site publishing to reach the public site.
 
 ## Current H1 source update
 - [x] Add Candle-1/Candle-2 entry window, original-wick invalidation and persistent one-entry-per-swing guard; preserve exits, risk and licensing.
 - [x] Run native MQL regression checks and deliver inspected v8.02 source/preset/README ZIP; 23 native H1 checks and 34 licensing tests pass. Corrected two invalid fixtures (insufficient seller control and a genuinely new swing after retake); production entry rules unchanged. Customer EX5 unchanged.
-- [ ] Compile and demo-test v8.02 — blocked by owner MetaEditor/MT5 verification.
+- [x] Compile and demo-test v8.02 — owner confirmed both checks and supplied EX5; not independently MetaEditor/MT5-tested here.
 
 - [x] Replace customer download with owner-compiled v8.00 H1 EX5 (Dec 1). Flat 3-file ZIP (EX5, H1 preset, customer README) 63,902 bytes SHA256 6212bb5c321caba12a91f0461f251e8ae57b439f270ef87b1589e4e05bc3e02e; signed download matches. v7.24 backed up at bot-files/archive/JX-Bot-MT5_v7.24_20261201.zip. EX5 behaviour not independently verified.
 

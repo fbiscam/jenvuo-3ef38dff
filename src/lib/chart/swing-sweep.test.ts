@@ -30,29 +30,28 @@ describe("classifySwingSweep", () => {
     b.push(bar(13, 99.4, 101.2, 99.2, 101));
     expect(classifySwingSweep(b, 12, "low").status).toBe("confirmed");
   });
-  test("no move within 5 candles = failed (no move)", () => {
+  test("no move within two valid reaction candles expires", () => {
     const b = base();
     b.push(bar(12, 100.5, 103, 100, 100.6));
-    for (let k = 13; k <= 17; k++) b.push(bar(k, 100.6, 101, 100.2, 100.7));
+    for (let k = 13; k <= 14; k++) b.push(bar(k, 100.6, 101, 100.2, 100.5));
     const r = classifySwingSweep(b, 12, "high");
-    expect(r.status).toBe("failed");
-    expect(r.text).toBe("Sweep, no move");
+    expect(r.status).toBe("none");
   });
   test("move on the 2nd candle still confirms", () => {
     const b = base();
     b.push(bar(12, 100.5, 103, 100, 100.6));
-    b.push(bar(13, 100.6, 101, 100.2, 100.7));
+    b.push(bar(13, 100.6, 101, 100.2, 100.5));
     b.push(bar(14, 100.7, 100.8, 99, 99.5));
     expect(classifySwingSweep(b, 12, "high").status).toBe("confirmed");
   });
-  test("move on the 4th candle = late move, not no move", () => {
+  test("move after Candle 2 never revives an expired swing", () => {
     const b = base();
     b.push(bar(12, 100.5, 103, 100, 100.6));
-    b.push(bar(13, 100.6, 101, 100.2, 100.7));
-    b.push(bar(14, 100.7, 101, 100.2, 100.7));
-    b.push(bar(15, 100.7, 101, 100.2, 100.7));
+    b.push(bar(13, 100.6, 101, 100.2, 100.5));
+    b.push(bar(14, 100.5, 101, 100.2, 100.5));
+    b.push(bar(15, 100.5, 101, 100.2, 100.5));
     b.push(bar(16, 100.7, 100.8, 99, 99.5));
-    expect(classifySwingSweep(b, 12, "high").status).toBe("late");
+    expect(classifySwingSweep(b, 12, "high").status).toBe("none");
   });
   test("next-candle reclaim that already closes past the body confirms", () => {
     const b = base();
@@ -80,6 +79,7 @@ describe("classifySwingSweep", () => {
     const b = base();
     b.push(bar(12, 100.5, 101.1, 100, 100.6));
     b.push(bar(13, 100.6, 100.8, 98.5, 99));
+    b.push(bar(14, 99, 100, 98.5, 99));
     expect(classifySwingSweep(b, 12, "high").status).toBe("none");
   });
   test("close back above the swept level after reclaim = re-accepted fakeout", () => {
@@ -88,7 +88,7 @@ describe("classifySwingSweep", () => {
     b.push(bar(13, 100.6, 101.8, 100.4, 101.5));
     b.push(bar(14, 101.5, 101.6, 98.5, 99));
     const r = classifySwingSweep(b, 12, "high");
-    expect(r.text).toBe("Sweep failed (re-accepted)");
+    expect(r.status).toBe("none");
   });
   test("tiny-body drift below the body is not a confirmation", () => {
     const b = base();

@@ -1,5 +1,5 @@
 /** Jenvu EA closed-candle rules. Entry evidence is evaluated when available,
- * never backdated to the pivot or Candle 1. Hourly simulation is not an MT5 backtest. */
+ * never backdated to the pivot or before the reaction closes. Hourly simulation is not an MT5 backtest. */
 import { computeSmcOverlay, computeLivePivots } from "./smc-overlay";
 import { classifySwingPriceAction } from "./swing-price-action";
 import { classifySwingSweep } from "./swing-sweep";
@@ -38,8 +38,8 @@ export function confirmedSwings(bars: Bar[], symbol: string): Signal[] {
 
 export function entryAllowed(priceAction: boolean, sweep: boolean) { return priceAction || sweep; }
 
-/** Same strict gates as drawn Terminal tags. PA needs 3 closed reaction candles;
- * strong sweep needs its full 5-candle hold. No look-ahead or old-signal queue. */
+/** Same gates as drawn Terminal tags: first qualifying Candle-1/Candle-2 reaction.
+ * No look-ahead or old-signal queue. */
 export function confirmedEntries(bars: Bar[], symbol: string): Signal[] {
   const out: Signal[] = [], seen = new Set<string>();
   for (let n = 10; n <= bars.length; n++) {

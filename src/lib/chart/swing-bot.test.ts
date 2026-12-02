@@ -20,12 +20,13 @@ describe('Jenvu EA approved rules',()=> {
    const r=simulate(['A','B','C'].map(symbol=>({spec:spec(symbol),bars:setup})),[],2500);
    assert.equal(new Set(r.trades.map(t=>t.symbol)).size,3);
  });
- it('never backdates settled evidence to Candle 1 and keeps the wick SL',()=> {
+ it('emits Candle-1 evidence only after that candle closes and keeps the wick SL',()=> {
    const raw=confirmedSwings(setup,'X').find(s=>s.dir===-1);
    const entries=confirmedEntries(setup,'X').filter(s=>s.dir===-1);
    assert.ok(raw);assert.equal(entries.length,1);const s=entries[0];assert.ok(s);
-   assert.ok(s.at>=raw.at+2*H);assert.equal(s.sl,14);
-   assert.equal(confirmedEntries(setup.slice(0,22),'X').filter(s=>s.dir===-1).length,0);
+   assert.equal(s.at,t0+22*H);assert.equal(s.at,raw.at);assert.equal(s.sl,14);
+   assert.equal(confirmedEntries(setup.slice(0,21),'X').filter(s=>s.dir===-1).length,0);
+   assert.equal(confirmedEntries(setup.slice(0,22),'X').filter(s=>s.dir===-1).length,1);
  });
  it('future candles cannot change an already emitted entry',()=> {
    const a=confirmedEntries(setup,'X');const last=setup.at(-1);assert.ok(last);
