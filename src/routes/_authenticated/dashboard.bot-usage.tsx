@@ -14,6 +14,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { UsageTabs } from "@/components/dashboard/UsageTabs";
 import { AssetLogo, type ChartAsset } from "@/components/terminal/terminal-assets";
 import euFlag from "@/assets/watchlist/flag-eu.svg";
+import { BOT_PAIR_REFRESH_MS, isBotPairRunning, mergePairHeartbeats, type PairHeartbeats } from "@/lib/bot-pair-status";
 
 export const Route = createFileRoute("/_authenticated/dashboard/bot-usage")({
   head: () => ({
@@ -32,8 +33,6 @@ export const Route = createFileRoute("/_authenticated/dashboard/bot-usage")({
 
 const usd = (n: number) => `${n < 0 ? "-" : ""}$${Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const ONLINE_MS = 3 * 60 * 1000;
-// Pairs grid: EA reports once a minute, so green needs a report in the last 2 minutes (one late report won't flicker).
-const PAIR_LIVE_MS = 2 * 60 * 1000;
 
 function BotUsagePage() {
   const load = useServerFn(getBotUsage);
@@ -63,16 +62,19 @@ function BotUsagePage() {
   };
   // Live: each EA report is pushed straight onto the screen from the realtime event (no server round-trip);
   // a quiet background reload then confirms it, and the timed refresh is only a fallback that skips hidden tabs.
-  const { data, isFetching, refetch } = useQuery({ queryKey: ["bot-usage"], queryFn: () => load(), refetchInterval: 20_000, refetchIntervalInBackground: false, refetchOnWindowFocus: true });
+  const { data, isFetching, refetch } = useQuery({ queryKey: ["bot-usage"], queryFn: () => load(), refetchInterval: BOT_PAIR_REFRESH_MS, refetchIntervalInBackground: false, refetchOnWindowFocus: true });
+  const [pairHeartbeats, setPairHeartbeats] = useState<PairHeartbeats>({});
+  useEffect(() => {
+    setPairHeartbeats((previous) => mergePairHeartbeats(previous, data?.rows ?? []));
+  }, [data?.rows]);
   // Pairs grid re-checks every minute: reload the reports and re-test how fresh each one is.
   const [pairNow, setPairNow] = useState(() => Date.now());
   useEffect(() => {
     const id = window.setInterval(() => {
-      setPairNow(Date.now());
-      void refetch();
-    }, 60_000);
+      if (document.visibilityState !== "hidden") setPairNow(Date.now());
+    }, BOT_PAIR_REFRESH_MS);
     return () => window.clearInterval(id);
-  }, [refetch]);
+  }, []);
   useEffect(() => {
     let channel: ReturnType<typeof supabase.channel> | null = null;
     let cancelled = false;
@@ -91,6 +93,8 @@ function BotUsagePage() {
           trades_today: Number(n.trades_today ?? 0), open_trades: Number(n.open_trades ?? 0), open_lots: Number(n.open_lots ?? 0),
           target_hit: !!n.target_hit, updated_at: n.updated_at,
         };
+        // The report table may alternate symbols for one account: do not turn its other fresh pairs off.
+        setPairHeartbeats((previous) => mergePairHeartbeats(previous, [row]));
         qc.setQueryData<Usage>(["bot-usage"], (old) => {
           if (!old) return old;
           const i = old.rows.findIndex((r) => r.license_id === row.license_id && r.day === row.day);
@@ -344,7 +348,6 @@ function BotUsagePage() {
       {/* Supported pairs */}
       <h2 className="mt-10 text-[20px] font-medium text-foreground">Pairs</h2>
       <section className="console-card mt-3 p-4 sm:p-5">
-        <p className="text-[14px] text-muted-foreground">JX Bot runs only on these pairs, on the H1 chart. A green tick shows where each account is running now.</p>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[520px] table-fixed text-left">
             <thead>
@@ -363,22 +366,20 @@ function BotUsagePage() {
             </thead>
             <tbody>
               {[...view.latestList].sort((x, y) => String(x.mt5_account).localeCompare(String(y.mt5_account))).map((r) => {
-                const live = Math.max(pairNow, Date.now()) - Date.parse(r.updated_at) < PAIR_LIVE_MS && !(data?.sessions ?? []).find((x) => x.mt5_account === r.mt5_account)?.ended_at;
-                const runAsset = live ? pairAsset(r.symbol) : null;
                 return (
                   <tr key={r.mt5_account} className="border-b border-border last:border-0">
                     <td className="py-3 pr-3 text-[14px]">
                       <span className="text-foreground">MT5 {r.mt5_account}</span>
                     </td>
                     {BOT_PAIRS.map((p) => {
-                      const on = runAsset === p.asset;
+                      const on = isBotPairRunning(pairHeartbeats, r.mt5_account, p.asset, data?.sessions ?? [], Math.max(pairNow, Date.now()));
                       return (
                         <td key={p.asset} className="px-3 py-3 text-center">
                           <span
                             aria-label={on ? `Running on ${p.label}` : `Not running on ${p.label}`}
-                            className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-none ${on ? "bg-emerald-500 text-white" : "bg-neutral-200 text-neutral-400 dark:bg-neutral-700 dark:text-neutral-400"}`}
+                            className={`inline-flex h-6 w-6 shrink-0 animate-none items-center justify-center rounded-full transition-none ${on ? "bg-gc-success text-primary-foreground" : "bg-muted text-gc-ink-muted"}`}
                           >
-                            <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                            <Check className="h-3.5 w-3.5 animate-none transition-none" strokeWidth={3} />
                           </span>
                         </td>
                       );
@@ -572,7 +573,7 @@ function OnOffBadge({ on }: { on: boolean }) {
 
 const localTime = (iso: string) =>
   new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit" });
-const BOT_PAIRS: { asset: ChartAsset; label: string }[] = [
+const BOT_PAIRS: { asset: "XAUUSD" | "EURUSD" | "BTCUSD"; label: string }[] = [
   { asset: "XAUUSD", label: "XAU/USD" },
   { asset: "EURUSD", label: "EUR/USD" },
   { asset: "BTCUSD", label: "BTC/USD" },

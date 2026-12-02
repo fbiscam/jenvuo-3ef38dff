@@ -1,5 +1,9 @@
 # Roadmap
 
+## Stable Bot Usage pair ticks
+- [ ] Keep each account/pair tick fixed and independently green while its own reports remain fresh; check every minute, grey when stopped.
+- [ ] Run pair-status and utility regressions and verify the available live page; inspect the reported utility error without unrelated changes.
+
 ## Terminal two-candle parity and v8.02 release
 - [x] Apply the EA's Candle-1/Candle-2 sweep/price-action confirmation to Terminal swing tags; preserve other tools and access rules. Shared EA reaction predicates already applied; completed regression alignment for first confirmation, 55% control, original-wick retake and two-candle expiry.
 - [x] Verify chart regressions and prepare an inspected flat customer v8.02 package. 176 chart/licensing tests and 23 native MQL checks pass; preview build OK. Browser module confirms Candle-2 engulfing/sweep after neutral Candle 1; signed-in temporary test account rendered real Terminal candles without runtime errors.
