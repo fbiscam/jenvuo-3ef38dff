@@ -1,13 +1,14 @@
 # Roadmap
 
 ## v8.04 Gold balance-scaled lots
+- [x] Release uploaded v8.04 after owner confirmed zero-error MetaEditor compilation and MT5 demo testing (2 Dec 2026). Flat EX5/preset/customer guide ZIP is 78,030 bytes; signed download SHA256 5404523c6023d02ea020d6c8ad5251b668a87b26355fbb83252d8ce4f9fb7899 matches exactly. EX5 SHA256 2b80ce39d9922fca7cd50f61a68ee291705f563ef8b73b96bae4a58625677ad3 and preset unchanged. Prior v8.02 backed up and verified at bot-files/archive/JX-Bot-MT5_v8.02_20261202.zip. Binary behavior is owner-tested, not independently certified here; no website/source/permission changes.
 - [x] Change only XAUUSD sizing to 0.03 per $2,500 balance, preserve broker limits and other pairs; 56 native sizing/H1/partial/accounting and 35 licensing/utility checks pass, including Gold sizing through +$2 partial, 0.02 runner, entry SL and unchanged TP. Prepare inspected v8.04 source/preset/README ZIP; customer download unchanged.
-- [ ] MetaEditor compilation / MT5 demo verification and customer release — require owner compilation, testing and explicit release permission; customer download must remain unchanged.
+- [x] MetaEditor compilation / MT5 demo verification and customer release — owner confirmed both checks and explicitly authorized replacement; uploaded v8.04 is now the customer download.
 
 ## v8.03 balanced partial profit and pair isolation
 - [x] Remove label-only swing closes; EURUSD +7 pips, XAUUSD +$2, BTCUSD +$150: close 50% once and move remaining SL to entry, retaining 3R TP and daily/weekend guards.
 - [x] Isolate account/server/symbol/magic accounting and locks; count completed positions rather than partial deals for loss streaks. 46 actual-source native checks and 44 licensing/utility tests pass; inspected source/preset/README v8.03 ZIP prepared. Customer download and live MT5 settings unchanged; no MetaEditor/MT5 verification here.
-- [ ] Owner MetaEditor compilation and MT5 demo verification required before any customer EX5 replacement.
+- [x] Superseded by owner-compiled/demo-tested v8.04 customer release; standalone v8.03 was not distributed.
 
 ## Stable Bot Usage pair ticks
 - [x] Keep each account/pair tick fixed and independently green while its own reports remain fresh; check every minute, grey when stopped. Retain independently observed symbol heartbeats instead of moving the account's single green tick between symbols; fixed columns and nonanimated icons preserved.
