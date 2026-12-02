@@ -1,5 +1,10 @@
 # Roadmap
 
+## Terminal two-candle parity and v8.02 release
+- [ ] Apply the EA's Candle-1/Candle-2 sweep/price-action confirmation to Terminal swing tags; preserve other tools and access rules.
+- [ ] Verify chart regressions and prepare an inspected flat customer v8.02 package.
+- [ ] Replace customer download after owner confirms zero-error compile and MT5 demo testing; binary header alone is not verification.
+
 ## Current H1 source update
 - [x] Add Candle-1/Candle-2 entry window, original-wick invalidation and persistent one-entry-per-swing guard; preserve exits, risk and licensing.
 - [x] Run native MQL regression checks and deliver inspected v8.02 source/preset/README ZIP; 23 native H1 checks and 34 licensing tests pass. Corrected two invalid fixtures (insufficient seller control and a genuinely new swing after retake); production entry rules unchanged. Customer EX5 unchanged.

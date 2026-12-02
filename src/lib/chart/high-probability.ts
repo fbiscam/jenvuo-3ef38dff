@@ -12,11 +12,11 @@ import { LIQ_STRONG_SWEEP } from "./liquidity-sweeps";
 export const LIQ_HIGH_CONFIDENCE = Math.max(LIQ_STRONG_SWEEP, 80);
 
 /** Reversal side must hold at least this share of control for a drawn price-action mark. */
-export const PA_MIN_REVERSAL_SHARE = 60;
+export const PA_MIN_REVERSAL_SHARE = 55;
 
 /**
- * Reversal pattern printed, the reversal side clearly controls the swing (≥60%),
- * the move held, and every reaction candle has closed (verdict can't flip later).
+ * Reversal pattern printed, the reversal side controls the swing (≥55%),
+ * the original wick held, and Candle 1 or Candle 2 confirmed (first evidence is frozen).
  */
 export function isHighProbabilityPriceAction(pa: SwingPriceAction | undefined | null): boolean {
   return (
@@ -32,7 +32,7 @@ export function isHighProbabilityPriceAction(pa: SwingPriceAction | undefined | 
 
 /** Strong fresh-swing sweep confirmed within 2 candles that stayed rejected for the whole window. */
 export function isHighProbabilitySweep(sw: SwingSweep | undefined | null): boolean {
-  return !!sw && sw.status === "confirmed" && sw.strong === true && sw.held === true;
+  return !!sw && sw.status === "confirmed" && sw.held === true;
 }
 
 /** Pool sweep that held on the next closed candle and scored as strong. */
