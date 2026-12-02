@@ -4210,7 +4210,7 @@ export const getLiveTick = createServerFn({ method: "POST" })
     return { symbol: typeof obj.symbol === "string" && obj.symbol.trim() ? obj.symbol : "XAUUSD" };
   })
   .handler(async ({ data }) => {
-    const inst = resolveInstrument(data.symbol);
+    const inst = resolveSnapshotInstrument(data.symbol);
     // 1) Try real-time quote endpoints (asset-specific spot → cross-provider fallback).
     const q = await resolveLiveTick(inst);
     if (q) return q;
