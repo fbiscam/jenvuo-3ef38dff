@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Bot, Calendar, Download, Lock, RefreshCw, Trash2 } from "lucide-react";
+import { Bot, Calendar, Check, Download, Lock, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { ProfitBars, StackedBars } from "@/components/dashboard/ConsoleBars";
 import { deleteBotAccount, getBotUsage, type BotReportRow, type BotSessionRow } from "@/lib/mt5-licenses.functions";
@@ -333,15 +333,51 @@ function BotUsagePage() {
       {/* Supported pairs */}
       <h2 className="mt-10 text-[20px] font-medium text-foreground">Pairs</h2>
       <section className="console-card mt-3 p-4 sm:p-5">
-        <p className="text-[14px] text-muted-foreground">JX Bot runs only on these pairs, on the H1 chart.</p>
-        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
-          {BOT_PAIRS.map((p) => (
-            <div key={p.asset} className="flex items-center gap-3 border border-border px-3 py-2.5">
-              <AssetLogo asset={p.asset} size={24} />
-              <span className="min-w-0 truncate text-[14px] text-foreground">{p.label}</span>
-              <span className="ml-auto shrink-0 rounded-full border border-border px-2 py-0.5 text-[12px] text-muted-foreground">H1</span>
-            </div>
-          ))}
+        <p className="text-[14px] text-muted-foreground">JX Bot runs only on these pairs, on the H1 chart. A green tick shows where each account is running now.</p>
+        <div className="mt-3 overflow-x-auto">
+          <table className="w-full min-w-[520px] text-left">
+            <thead>
+              <tr className="border-b border-border">
+                <th className="py-2.5 pr-3 text-[13px] font-normal text-muted-foreground">Account</th>
+                {BOT_PAIRS.map((p) => (
+                  <th key={p.asset} className="px-3 py-2.5 text-center">
+                    <span className="inline-flex items-center gap-2 text-[13px] font-normal text-foreground">
+                      <AssetLogo asset={p.asset} size={20} />
+                      {p.label}
+                      <span className="rounded-full border border-border px-1.5 text-[11px] text-muted-foreground">H1</span>
+                    </span>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {Array.from({ length: Math.max(4, view.latestList.length) }, (_, i) => {
+                const r = view.latestList[i];
+                const live = !!r && Date.now() - Date.parse(r.updated_at) < ONLINE_MS && !(data?.sessions ?? []).find((x) => x.mt5_account === r.mt5_account)?.ended_at;
+                const runAsset = live && r ? pairAsset(r.symbol) : null;
+                return (
+                  <tr key={r?.mt5_account ?? `slot-${i}`} className="border-b border-border last:border-0">
+                    <td className="py-3 pr-3 text-[14px]">
+                      {r ? <span className="text-foreground">MT5 {r.mt5_account}</span> : <span className="text-muted-foreground">Account {i + 1} · not added</span>}
+                    </td>
+                    {BOT_PAIRS.map((p) => {
+                      const on = runAsset === p.asset;
+                      return (
+                        <td key={p.asset} className="px-3 py-3 text-center">
+                          <span
+                            aria-label={on ? `Running on ${p.label}` : `Not running on ${p.label}`}
+                            className={`inline-flex h-6 w-6 items-center justify-center rounded-full ${on ? "bg-emerald-500 text-white" : "bg-neutral-900 text-neutral-500 dark:bg-neutral-800"}`}
+                          >
+                            <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                          </span>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       </section>
 
