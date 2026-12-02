@@ -68,14 +68,13 @@ type FooterGroup = { label: string; links: FooterLink[] };
 const SOCIAL = {
   x: "https://x.com/itsjenvu",
   facebook: "https://www.facebook.com/jenvucompany/",
-  whatsapp: "https://whatsapp.com/channel/0029VbB4UDs3bbV9jWIhxN3T",
+  instagram: "https://www.instagram.com/jenvucompany/",
 };
 
 /* xAI-style footer: brand block on the left, five two-tier link columns on the right. */
 const columns: FooterGroup[][] = [
   [
     { label: "Products", links: [
-      { to: "/products", label: "Ask Jenvu" },
       { to: "/dashboard/terminal", label: "Jenvu Terminal" },
       { to: "/jx-bot", label: "JX Bot" },
       { to: "/models", label: "Models" },
@@ -133,7 +132,7 @@ const columns: FooterGroup[][] = [
     { label: "Social", links: [
       { to: "", href: SOCIAL.x, label: "X" },
       { to: "", href: SOCIAL.facebook, label: "Facebook" },
-      { to: "", href: SOCIAL.whatsapp, label: "WhatsApp" },
+      { to: "", href: SOCIAL.instagram, label: "Instagram" },
     ] },
   ],
 ];
