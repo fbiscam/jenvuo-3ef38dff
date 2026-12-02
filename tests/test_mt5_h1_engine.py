@@ -103,7 +103,11 @@ int main(int argc,char**argv){assert(argc==2);string rule=argv[1];reset();
  }else if(rule=="delayed_engulf"){
   inputBars=pause();assert(DetectSwing(inputBars)==1);assert(PriceActionVerdict(inputBars,true)==0);assert(SweepVerdict(inputBars,true)==0);
   ProcessClosedCandle();assert(orders==0);long swingTime=inputBars.t[2];assert(g_pending_swing_time==swingTime);
-  inputBars=next(inputBars,{9.8,9.9,8.8,9.0});assert(DetectSwingAt(inputBars,3)==1);assert(PriceActionVerdict(inputBars,true,3)==2);
+  inputBars=next(inputBars,{9.8,9.9,8.8,9.0});assert(DetectSwingAt(inputBars,3)==1);
+  // Engulfing alone is insufficient: this close has only 51.43% seller control.
+  assert(PriceActionVerdict(inputBars,true,3)==0);
+  inputBars.l[1]=8.7;inputBars.c[1]=8.8; // 55.56% sellers, now above the 55% gate
+  assert(PriceActionVerdict(inputBars,true,3)==2);
   ProcessClosedCandle();assert(orders==1);assert(g_last_traded_swing_time==swingTime);assert(std::fabs(lastSL-10.7)<1e-9);
  }else if(rule=="delayed_strong"){
   inputBars=pause();ProcessClosedCandle();inputBars=next(inputBars,{9.2,9.3,7.8,8.0});
@@ -118,7 +122,15 @@ int main(int argc,char**argv){assert(argc==2);string rule=argv[1];reset();
   ProcessClosedCandle();assert(orders==0);assert(g_pending_swing==0);
  }else if(rule=="pause_wick_retake"){
   inputBars=pause();inputBars.h[1]=10.6;ProcessClosedCandle();assert(g_pending_swing==0);
-  inputBars=next(inputBars,{9.8,9.9,8.8,9.0});ProcessClosedCandle();assert(orders==0);
+  // Avoid confirming the retaking candle as an entirely new swing.
+  inputBars=next(inputBars,{10.0,10.1,9.7,9.8});assert(DetectSwing(inputBars)==0);
+  ProcessClosedCandle();assert(orders==0);
+ }else if(rule=="retake_new_swing"){
+  inputBars=pause();inputBars.h[1]=10.6;long invalidatedTime=inputBars.t[2];
+  ProcessClosedCandle();assert(g_pending_swing==0);assert(orders==0);
+  inputBars=next(inputBars,{9.8,9.9,8.8,9.0});assert(DetectSwing(inputBars)==1);
+  ProcessClosedCandle();assert(orders==1);assert(g_last_traded_swing_time==inputBars.t[2]);
+  assert(g_last_traded_swing_time!=invalidatedTime);assert(std::fabs(lastSL-10.8)<1e-9);
  }else if(rule=="expires"){
   inputBars=pause();ProcessClosedCandle();inputBars=next(inputBars,{9.7,9.9,9.5,9.6});
   ProcessClosedCandle();assert(orders==0);assert(g_pending_swing==0);
@@ -228,7 +240,7 @@ def flow_test(rule):
     return check
 
 for rule in ("fast_no_duplicate", "delayed_engulf", "delayed_strong", "delayed_sweep",
-             "wick_retake", "pause_wick_retake", "expires", "restart_guard", "refused_order",
+             "wick_retake", "pause_wick_retake", "retake_new_swing", "expires", "restart_guard", "refused_order",
              "blocked_no_queue", "buy_delayed", "closed_only", "shifted_left", "delayed_duplicate",
              "sweep_failed_reclaim"):
     setattr(H1Engine, "test_flow_" + rule, flow_test(rule))

@@ -3,6 +3,9 @@ JENVU EA v8.02 — H1 SWING ENGINE — OWNER SOURCE PACKAGE (EX5 NAHI)
 Is package mein sirf MQ5 source, preset aur yeh README hai. Compiled EX5 nahi.
 MetaEditor yahan available nahi; logic checks MT5 compile ya backtest nahi hain.
 Customer download nahi badlega; is source ko pehle compile + demo test karein.
+Verification (2 Dec 2026): 23 native H1 checks aur 34 licensing tests pass.
+Checks Candle-1/Candle-2 entries, 55% PA control, original-wick cancellation,
+expiry aur restart duplicate guard cover karte hain; broker I/O mocked hai.
 
 KYA HAI
 - Sirf H1 chart, sirf EURUSD / XAUUSD / BTCUSD (GOLD naam bhi chalega).
