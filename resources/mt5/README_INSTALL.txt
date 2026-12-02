@@ -1,11 +1,10 @@
-JENVU EA v8.02 — H1 SWING ENGINE — OWNER SOURCE PACKAGE (EX5 NAHI)
+JENVU EA v8.03 — H1 SWING ENGINE — OWNER SOURCE PACKAGE (EX5 NAHI)
 ==================================================================
 Is package mein sirf MQ5 source, preset aur yeh README hai. Compiled EX5 nahi.
 MetaEditor yahan available nahi; logic checks MT5 compile ya backtest nahi hain.
 Customer download nahi badlega; is source ko pehle compile + demo test karein.
-Verification (2 Dec 2026): 23 native H1 checks aur 34 licensing tests pass.
-Checks Candle-1/Candle-2 entries, 55% PA control, original-wick cancellation,
-expiry aur restart duplicate guard cover karte hain; broker I/O mocked hai.
+Verification (2 Dec 2026): 46 native H1/partial/accounting checks + 44 licensing/utility checks pass.
+Native checks mein broker I/O mocked hai; yeh MT5 execution certify nahi karte.
 
 KYA HAI
 - Sirf H1 chart, sirf EURUSD / XAUUSD / BTCUSD (GOLD naam bhi chalega).
@@ -27,15 +26,37 @@ KYA HAI
 - SL: wick ke peeche — EUR 2 pips, Gold $0.50, BTC $20. Minimum fasla EUR 8 pips,
   Gold $2.50, BTC $150 (broker stops level + spread bhi dekhta hai).
   Maximum SL cap nahi; delayed entry ka SL bhi original swing wick ke peeche.
-- Exit: BUY agle swing HIGH par band, SELL agle swing LOW par band.
-  Broker par 3R emergency TP bhi lagta hai (VPS/net band ho to).
+- Exit: sirf HH/LH/HL/LL label banne par market close NAHI hoti.
+  Original wick SL aur original 3R broker TP rehte hain; daily/weekend guards bhi.
+- Partial profit: EURUSD +7 pips, Gold +$2.00 price move, BTC +$150 price move
+  par original lot ka 50% ek baar close, phir bachi position ka SL entry par.
+  BUY ke liye BID, SELL ke liye ASK se threshold check hota hai, har tick par.
+  0.28 lot -> 0.14 close + 0.14 runner. Broker step ki wajah se exact half mumkin
+  na ho to close neeche round hota hai (0.03 -> 0.01 close, 0.02 runner).
+  Minimum lot ko do valid hisson mein split nahi kar sakta to partial skip;
+  original SL/TP preserve rehte hain (misal 0.01, minimum/step 0.01).
+  SL sirf confirmed volume reduction ke baad entry par; stops/freeze reject karein
+  to retry. Restart par completed partial repeat nahi. Better manual SL loosen nahi.
+  Sirf armed trigger kaafi nahi: failed partial ke baad price threshold se neeche
+  aa jaye to loss/retracement mein partial nahi karega, threshold ka wait karega.
+  Entry SL gross breakeven hai, net no-loss guarantee nahi (costs/gaps/slippage).
+  Partial profit + runner ka total purane full-lot 3R profit se kam ho sakta hai.
+  VPS/net band ho to partial/SL update nahi chalegi; broker SL/TP rehte hain.
 - Lot: balance ka 1.5% risk SL tak. Broker minimum lot zyada risk de to trade skip.
 - Day (UTC): plan target (Free $10, Pro 2%, Elite 4%, Ultra 6%), 4.5% loss breaker,
-  lagataar 2 loss = din lock. Lock sab Jenvu charts (same account + magic) par.
+  lagataar 2 fully closed losing positions = din lock. Partial deals alag losses nahi.
+  Account/server/symbol/magic alag: EUR loss BTC/Gold ka lock ya P&L nahi badalta.
+  Day caps har pair ke apne closed + floating profit par; multiple pairs ka combined
+  account loss is per-pair guard se zyada ho sakta hai. Prop account limit certify nahi.
 - News: USD (EURUSD par EUR bhi) high-impact se 45 min pehle / 30 min baad entry band.
 - Friday 20:00 UTC se Sunday 22:00 UTC: positions flat, entry band.
 - License: MyIP + website check, har minute live report, chart HUD.
-- Inputs: MyIP, InpMagic.
+- Inputs: MyIP, InpMagic. Purana default 9244 retained taake existing trade orphan na ho.
+  Flat charts par recommended EUR 9244 / Gold 9245 / BTC 9246. Same magic bhi ho
+  to symbol isolation hai. OPEN TRADE ke dauran magic change na karein: EA us purane
+  magic ki trade manage nahi karega. Live MT5 settings is source update se nahi badalti.
+  Naye state keys purane shared day-lock import nahi karte. Saaf UTC day-start par,
+  sab positions flat hon tab version/magic switch karein; midday baseline reset se bachein.
 
 WINDOWS COMPILE
 1. ZIP extract karein. MetaEditor mein Jenvu EA.mq5 kholein, F7 dabayein.
@@ -46,9 +67,14 @@ DEMO TEST — LIVE SE PEHLE
 - Purana M15 bot hata dein (open trades ka khayal rakhein).
 - EURUSD, XAUUSD, BTCUSD teeno H1 charts par attach karein, MyIP daalein.
 - M15 / dusre pair par attach karke refusal check karein.
-- Strategy Tester: H1, "Every tick based on real ticks"; entries, SL, swing exit
-  aur 3R TP Journal mein dekhein. Tester mein license/news alag behave karte hain.
+- Strategy Tester: H1, "Every tick based on real ticks"; entries, wick SL, partial close
+  aur remaining entry SL / unchanged 3R TP Journal mein dekhein. Tester mein license/news alag behave karte hain.
+- Har pair mein threshold se pehle partial na ho; threshold par half, entry SL aur
+  unchanged TP ho. BUY/Sell, odd/minimum lots, netting/hedging, rejected requests
+  aur reconnect/restart ke baad duplicate partial na ho. Bare opposite swing trade
+  band na kare. Same magic par dusre pair ka loss/target apni position close na kare.
 - 60–90 sec baad Bot Usage par Running, balance aur trades check karein.
+  Website account total dikha sakti hai; backend/account aggregation yahan nahi badli.
 - Candle 1 entry ke baad Candle 2 duplicate na ho; neutral Candle 1 ke baad valid
   Candle 2 par ek entry ho; wick retake / no confirmation par entry na ho.
   Reattach ke baad traded swing dobara execute na ho. Native checks broker

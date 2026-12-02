@@ -1,4 +1,4 @@
-"""v8.02 H1 swing engine: the EA's actual MQL predicates compiled natively.
+"""v8.03 H1 swing engine: the EA's actual MQL predicates compiled natively.
 These are logic checks only, NOT a MetaEditor compile, MT5 backtest or profit proof."""
 import pathlib
 import re
@@ -31,8 +31,7 @@ int main(){
   assert(near(StopPrice(true,1.0850,1.0870,0.0002,0.0008),1.0848));
   assert(near(StopPrice(true,1.0868,1.0870,0.0002,0.0008),1.0862));
   assert(near(StopPrice(false,1.0900,1.0880,0.0002,0.0008),1.0902));
-  assert(ShouldExitOnSwing(true,1)); assert(!ShouldExitOnSwing(true,-1));
-  assert(ShouldExitOnSwing(false,-1)); assert(!ShouldExitOnSwing(false,1));
+
   assert(!IsWeekendBlock(5,19)); assert(IsWeekendBlock(5,20)); assert(IsWeekendBlock(6,10));
   assert(IsWeekendBlock(0,21)); assert(!IsWeekendBlock(0,22)); assert(!IsWeekendBlock(1,0));
   assert(!DailyLossHit(-112.49,2500)); assert(DailyLossHit(-112.5,2500));
@@ -52,6 +51,9 @@ struct MqlDateTime {int day_of_week=1; int hour=10;};
 struct CPositionInfo {};
 const string _Symbol="EURUSD"; const int _Digits=5; const double _Point=0.00001;
 const int SYMBOL_ASK=1, SYMBOL_BID=2, SYMBOL_TRADE_STOPS_LEVEL=3;
+const int ACCOUNT_MARGIN_MODE=4, ACCOUNT_MARGIN_MODE_RETAIL_HEDGING=2;
+static long AccountInfoInteger(int){return ACCOUNT_MARGIN_MODE_RETAIL_HEDGING;}
+static bool PositionSelect(string){return false;}
 const unsigned TRADE_RETCODE_DONE=10009, TRADE_RETCODE_DONE_PARTIAL=10010, TRADE_RETCODE_PLACED=10008;
 static double quote=9.0, lastSL=0, lastTP=0; static int opened=0, orders=0, exits=0;
 static unsigned response=TRADE_RETCODE_DONE; static bool requestOK=true;
@@ -142,9 +144,13 @@ int main(int argc,char**argv){assert(argc==2);string rule=argv[1];reset();
   inputBars=fast();response=10019;ProcessClosedCandle();assert(orders==1);assert(g_last_traded_swing_time==0);
   assert(!GlobalVariableCheck(TradedSwingKey()));assert(g_pending_swing==0);
  }else if(rule=="blocked_no_queue"){
-  inputBars=fast();opened=1; // closes on HIGH, so use an existing SELL to block entry
-  opened=-1;ProcessClosedCandle();assert(orders==0);assert(g_pending_swing==0);opened=0;
+  inputBars=fast();opened=1; // an opposite swing must never close the existing BUY
+  ProcessClosedCandle();assert(opened==1);assert(exits==0);assert(orders==0);assert(g_pending_swing==0);opened=0;
   inputBars=next(inputBars,{9.5,9.6,8.8,9});ProcessClosedCandle();assert(orders==0);
+ }else if(rule=="sell_no_label_exit"){
+  inputBars=fast();for(int i=0;i<inputBars.n;i++){double o=inputBars.o[i],h=inputBars.h[i],l=inputBars.l[i],c=inputBars.c[i];
+   inputBars.o[i]=20-o;inputBars.h[i]=20-l;inputBars.l[i]=20-h;inputBars.c[i]=20-c;}
+  opened=-1;assert(DetectSwing(inputBars)==-1);ProcessClosedCandle();assert(opened==-1);assert(exits==0);assert(orders==0);
  }else if(rule=="buy_delayed"){
   inputBars=pause();for(int i=0;i<inputBars.n;i++){double o=inputBars.o[i],h=inputBars.h[i],l=inputBars.l[i],c=inputBars.c[i];
    inputBars.o[i]=20-o;inputBars.h[i]=20-l;inputBars.l[i]=20-h;inputBars.c[i]=20-c;}
@@ -178,7 +184,7 @@ class H1Engine(unittest.TestCase):
         cls.temp = tempfile.TemporaryDirectory()
         root = pathlib.Path(cls.temp.name)
         cpp = root / "engine.cpp"
-        cpp.write_text("#include <cassert>\n#include <cmath>\n#include <vector>\n#include <array>\n#include <algorithm>\n"
+        cpp.write_text("#include <cassert>\n#include <cmath>\n#include <vector>\n#include <array>\n#include <algorithm>\n#include <string>\nusing string=std::string;\n"
                        "#define PERIOD_H1 16385\n"
                        "double MathMax(double a,double b){return std::max(a,b);}\n"
                        "double MathMin(double a,double b){return std::min(a,b);}\n"
@@ -191,7 +197,7 @@ class H1Engine(unittest.TestCase):
         prefix = cpp.read_text().split(pure)[0]
         state = s[s.index("CTrade         m_trade;"):s.index("string CompactJson")]
         swing_name = s[s.index("string SwingName("):s.index("bool LoadBars(")]
-        flow = s[s.index("// Separate symbol-scoped key:"):s.index("// MT5 EVENTS")]
+        flow = s[s.index("// GvKey scopes"):s.index("// MT5 EVENTS")]
         flow_cpp.write_text(prefix + "#include <string>\n#include <map>\n#include <cstdarg>\n#include <cstdio>\n" +
                             pure + FLOW_STUBS + state + swing_name + flow + FLOW_CHECKS)
         cls.flow_binary = root / "flow"
@@ -210,8 +216,8 @@ class H1Engine(unittest.TestCase):
     def test_license_needs_valid_and_known_plan(self):
         self.assertIn('res == 200 && JsonTrue(response, "valid") && knownPlan', self.source)
 
-    def test_single_order_no_cluster_no_breakeven(self):
-        for token in ("CLUSTER", "g_ticket_order", "Breakeven", "TP1_PIPS"):
+    def test_single_entry_order_no_cluster(self):
+        for token in ("CLUSTER", "g_ticket_order", "TP1_PIPS"):
             self.assertNotIn(token, self.source)
         self.assertEqual(self.source.count("m_trade.Buy("), 1)
         self.assertEqual(self.source.count("m_trade.Sell("), 1)
@@ -241,7 +247,7 @@ def flow_test(rule):
 
 for rule in ("fast_no_duplicate", "delayed_engulf", "delayed_strong", "delayed_sweep",
              "wick_retake", "pause_wick_retake", "retake_new_swing", "expires", "restart_guard", "refused_order",
-             "blocked_no_queue", "buy_delayed", "closed_only", "shifted_left", "delayed_duplicate",
+             "blocked_no_queue", "sell_no_label_exit", "buy_delayed", "closed_only", "shifted_left", "delayed_duplicate",
              "sweep_failed_reclaim"):
     setattr(H1Engine, "test_flow_" + rule, flow_test(rule))
 

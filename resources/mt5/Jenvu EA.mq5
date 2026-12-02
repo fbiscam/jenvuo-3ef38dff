@@ -5,8 +5,8 @@
 //+------------------------------------------------------------------+
 #property copyright   "Copyright 2026, Jenvu Platform"
 #property link        "https://www.jenvu.com"
-#property version     "8.02"
-#property description "Jenvu H1 Swing Engine: Terminal high/low + liquidity sweep / price action, swing-to-swing exit (EURUSD, XAUUSD, BTCUSD)"
+#property version     "8.03"
+#property description "Jenvu H1 Swing Engine: Terminal high/low + liquidity sweep / price action, balanced partial profit + protected runner (EURUSD, XAUUSD, BTCUSD)"
 
 #include <Trade\Trade.mqh>
 #include <Trade\PositionInfo.mqh>
@@ -17,7 +17,7 @@ input string   MyIP              = "";        // MyIP (License & Plan Target Syn
 input ulong    InpMagic          = 9244;      // Magic Number
 
 //--- INTERNAL CONSTANTS (Terminal 1:1 values, hidden from trader)
-#define EA_VERSION               "8.02"
+#define EA_VERSION               "8.03"
 #define SWING_LEFT_BARS          7            // swing candle (bar 2) beats the 7 closed bars before it (bars 3..9)
 #define SWEEP_LOOKBACK           10           // sweep takes the extreme of the 10 candles before the swing
 #define SWEEP_MIN_DEPTH          0.1          // wick must poke >= 0.1 x avg range past the level
@@ -94,7 +94,7 @@ double JAtr(const JBars &b, int i)
    return cnt > 0 ? sum / cnt : 0.0;
 }
 
-// The original Candle-1 swing confirmation stays identical for entries and exits.
+// Candle-1 swing confirmation is for entry detection only, never a bare-label exit.
 // Index 2 beats 3..9; index 3 beats 4..10 (its first reaction is index 2).
 int DetectSwingAt(const JBars &b, int swingBar)
 {
@@ -225,11 +225,39 @@ double StopPrice(bool buy, double extreme, double entry, double buffer, double m
    return sl;
 }
 
-// Swing-to-swing exit: BUY closes on the next swing HIGH, SELL on the next swing LOW.
-bool ShouldExitOnSwing(bool positionIsBuy, int swing)
+// Fixed price distances, not interchangeable "pips" across different contracts.
+double PartialTriggerDistance(int kind)
 {
-   return (positionIsBuy && swing == 1) || (!positionIsBuy && swing == -1);
+   if(kind == 0) return 0.0007; // EURUSD: 7 pips
+   if(kind == 1) return 2.0;    // Gold: $2 price move
+   if(kind == 2) return 150.0;  // BTC: $150 price move
+   return 0.0;
 }
+
+bool PartialTriggerHit(bool buy, double entry, double executablePrice, double distance)
+{
+   return distance > 0.0 && (buy ? executablePrice - entry : entry - executablePrice) >= distance - 1e-10;
+}
+
+// Round down the close, never silently close the entire small position.
+double PartialCloseLots(double original, double minimum, double step)
+{
+   if(minimum <= 0.0 || step <= 0.0) return 0.0;
+   double close = MathFloor((original * 0.5 + 1e-10) / step) * step;
+   if(close < minimum - 1e-10 || original - close < minimum - 1e-10) return 0.0;
+   return close;
+}
+
+bool OwnedDeal(long magic, string symbol, long expectedMagic, string expectedSymbol)
+{
+   return magic == expectedMagic && symbol == expectedSymbol;
+}
+
+bool CanSetEntryStop(bool buy, double entry, double quote, double minimumDistance)
+{
+   return minimumDistance >= 0.0 && (buy ? quote - entry : entry - quote) > minimumDistance;
+}
+
 // Plan daily target: % of the UTC day-start balance; Free is a fixed $10.
 double DailyTargetUsd(double pct, double dayStartBalance)
 {
@@ -506,7 +534,7 @@ bool IsNewsBlackoutTime()
 }
 
 //===================================================================
-// DAY ACCOUNTING (UTC day, all Jenvu charts of this account + magic)
+// DAY ACCOUNTING (UTC day, isolated account + symbol + magic)
 //===================================================================
 datetime UtcDayStart()
 {
@@ -522,7 +550,11 @@ datetime ServerTimeOfUtcDayStart()
 
 string GvKey(string what)
 {
-   return StringFormat("JENVU_%s_%I64d_%I64u", what, AccountInfoInteger(ACCOUNT_LOGIN), InpMagic);
+   // Short symbol/server/magic hash keeps MT5 names under its 63-character limit.
+   string scope = AccountInfoString(ACCOUNT_SERVER) + ":" + _Symbol + ":" + (string)InpMagic;
+   uint hash = 2166136261;
+   for(int i = 0; i < StringLen(scope); i++) hash = (hash ^ StringGetCharacter(scope, i)) * 16777619;
+   return StringFormat("JV_%I64d_%u_%s", AccountInfoInteger(ACCOUNT_LOGIN), hash, what);
 }
 
 void CheckDayReset()
@@ -560,25 +592,51 @@ double GetTodayClosedProfit()
    for(int i = 0; i < HistoryDealsTotal(); i++)
    {
       ulong t = HistoryDealGetTicket(i);
-      if(t == 0 || HistoryDealGetInteger(t, DEAL_MAGIC) != (long)InpMagic) continue;
-      if(HistoryDealGetInteger(t, DEAL_ENTRY) != DEAL_ENTRY_OUT) continue;
-      profit += HistoryDealGetDouble(t, DEAL_PROFIT) + HistoryDealGetDouble(t, DEAL_SWAP) + HistoryDealGetDouble(t, DEAL_COMMISSION);
+      if(t == 0 || !OwnedDeal(HistoryDealGetInteger(t, DEAL_MAGIC), HistoryDealGetString(t, DEAL_SYMBOL), (long)InpMagic, _Symbol)) continue;
+      // Include opening commissions, exit costs, swaps and realized partial profit.
+      profit += HistoryDealGetDouble(t, DEAL_PROFIT) + HistoryDealGetDouble(t, DEAL_SWAP) +
+                HistoryDealGetDouble(t, DEAL_COMMISSION) + HistoryDealGetDouble(t, DEAL_FEE);
    }
    return profit;
 }
 
-// Losing closes in a row today (newest first), across every Jenvu chart.
+bool PositionIdentifierOpen(ulong identifier)
+{
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+      if(m_position.SelectByIndex(i) && (ulong)m_position.Identifier() == identifier) return true;
+   return false;
+}
+
+// Count fully closed trades, not each partial fill/close. Sum the complete position lifetime.
 int ConsecutiveLossesToday()
 {
-   HistorySelect(ServerTimeOfUtcDayStart(), TimeCurrent() + 60);
-   int losses = 0;
+   if(!HistorySelect(0, TimeCurrent() + 60)) return 0;
+   ulong seen[];
+   int seenCount = 0, losses = 0;
+   datetime dayStart = ServerTimeOfUtcDayStart();
    for(int i = HistoryDealsTotal() - 1; i >= 0; i--)
    {
       ulong t = HistoryDealGetTicket(i);
-      if(t == 0 || HistoryDealGetInteger(t, DEAL_MAGIC) != (long)InpMagic) continue;
-      if(HistoryDealGetInteger(t, DEAL_ENTRY) != DEAL_ENTRY_OUT) continue;
-      double net = HistoryDealGetDouble(t, DEAL_PROFIT) + HistoryDealGetDouble(t, DEAL_SWAP) + HistoryDealGetDouble(t, DEAL_COMMISSION);
+      if(t == 0 || !OwnedDeal(HistoryDealGetInteger(t, DEAL_MAGIC), HistoryDealGetString(t, DEAL_SYMBOL), (long)InpMagic, _Symbol)) continue;
+      long entry = HistoryDealGetInteger(t, DEAL_ENTRY);
+      if(entry != DEAL_ENTRY_OUT && entry != DEAL_ENTRY_OUT_BY) continue;
+      if(HistoryDealGetInteger(t, DEAL_TIME) < dayStart) break;
+      ulong identifier = (ulong)HistoryDealGetInteger(t, DEAL_POSITION_ID);
+      bool duplicate = false;
+      for(int k = 0; k < seenCount; k++) if(seen[k] == identifier) duplicate = true;
+      if(duplicate || PositionIdentifierOpen(identifier)) continue;
+      ArrayResize(seen, seenCount + 1); seen[seenCount++] = identifier;
+      double net = 0.0;
+      for(int k = 0; k < HistoryDealsTotal(); k++)
+      {
+         ulong d = HistoryDealGetTicket(k);
+         if((ulong)HistoryDealGetInteger(d, DEAL_POSITION_ID) != identifier ||
+            !OwnedDeal(HistoryDealGetInteger(d, DEAL_MAGIC), HistoryDealGetString(d, DEAL_SYMBOL), (long)InpMagic, _Symbol)) continue;
+         net += HistoryDealGetDouble(d, DEAL_PROFIT) + HistoryDealGetDouble(d, DEAL_SWAP) +
+                HistoryDealGetDouble(d, DEAL_COMMISSION) + HistoryDealGetDouble(d, DEAL_FEE);
+      }
       if(net < 0.0) losses++; else break;
+      if(losses >= MAX_CONSECUTIVE_LOSSES) break;
    }
    return losses;
 }
@@ -587,7 +645,7 @@ double GetFloatingProfit()
 {
    double f = 0.0;
    for(int i = PositionsTotal() - 1; i >= 0; i--)
-      if(m_position.SelectByIndex(i) && m_position.Magic() == InpMagic)
+      if(m_position.SelectByIndex(i) && m_position.Magic() == InpMagic && m_position.Symbol() == _Symbol)
          f += m_position.Profit() + m_position.Swap();
    return f;
 }
@@ -620,6 +678,118 @@ void CloseAllPositions(string reason)
 }
 
 //===================================================================
+// PARTIAL PROFIT: once per position; durable intent, confirmed fill, then entry SL
+//===================================================================
+// Reconstruct volume from broker history on first observation, including old v8.02 trades.
+double OriginalPositionVolume(ulong identifier, double current)
+{
+   if(!HistorySelectByPosition(identifier)) return current;
+   double volume = 0.0;
+   for(int i = 0; i < HistoryDealsTotal(); i++)
+   {
+      ulong d = HistoryDealGetTicket(i);
+      if(HistoryDealGetInteger(d, DEAL_ENTRY) == DEAL_ENTRY_IN &&
+         OwnedDeal(HistoryDealGetInteger(d, DEAL_MAGIC), HistoryDealGetString(d, DEAL_SYMBOL), (long)InpMagic, _Symbol))
+         volume += HistoryDealGetDouble(d, DEAL_VOLUME);
+   }
+   return MathMax(volume, current);
+}
+
+// Ticket-targeted opposite deal reduces both hedging and netting positions.
+// No blind opposite order: position identity, volume and ownership are checked again.
+bool ReducePosition(ulong ticket, double volume)
+{
+   if(!m_position.SelectByTicket(ticket) || m_position.Magic() != InpMagic || m_position.Symbol() != _Symbol ||
+      volume <= 0.0 || volume >= m_position.Volume()) return false;
+   MqlTradeRequest request = {};
+   MqlTradeResult result = {};
+   bool buy = m_position.PositionType() == POSITION_TYPE_BUY;
+   request.action = TRADE_ACTION_DEAL;
+   request.position = ticket;
+   request.symbol = _Symbol;
+   request.magic = InpMagic;
+   request.volume = volume;
+   request.type = buy ? ORDER_TYPE_SELL : ORDER_TYPE_BUY;
+   request.price = SymbolInfoDouble(_Symbol, buy ? SYMBOL_BID : SYMBOL_ASK);
+   request.deviation = MAX_SLIPPAGE_POINTS;
+   request.comment = "Jenvu 50% profit lock";
+   long filling = SymbolInfoInteger(_Symbol, SYMBOL_FILLING_MODE);
+   if((filling & SYMBOL_FILLING_FOK) != 0) request.type_filling = ORDER_FILLING_FOK;
+   else if((filling & SYMBOL_FILLING_IOC) != 0) request.type_filling = ORDER_FILLING_IOC;
+   else if(SymbolInfoInteger(_Symbol, SYMBOL_TRADE_EXEMODE) != SYMBOL_TRADE_EXECUTION_MARKET)
+      request.type_filling = ORDER_FILLING_RETURN;
+   else return false;
+   bool sent = OrderSend(request, result);
+   if(!sent || (result.retcode != TRADE_RETCODE_DONE && result.retcode != TRADE_RETCODE_DONE_PARTIAL))
+      PrintFormat("Jenvu partial retry needed: %u %s", result.retcode, result.comment);
+   return sent && (result.retcode == TRADE_RETCODE_DONE || result.retcode == TRADE_RETCODE_DONE_PARTIAL);
+}
+
+void ManagePartialProfit()
+{
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+   {
+      if(!m_position.SelectByIndex(i) || m_position.Magic() != InpMagic || m_position.Symbol() != _Symbol) continue;
+      ulong ticket = m_position.Ticket();
+      ulong identifier = (ulong)m_position.Identifier();
+      bool buy = m_position.PositionType() == POSITION_TYPE_BUY;
+      double entry = m_position.PriceOpen();
+      double currentVolume = m_position.Volume();
+      double minimum = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MIN);
+      double step = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_STEP);
+      string prefix = "P" + (string)identifier;
+      string volumeKey = GvKey(prefix + "V"), armedKey = GvKey(prefix + "A");
+      string doneKey = GvKey(prefix + "D"), retryKey = GvKey(prefix + "T");
+      if(!GlobalVariableCheck(volumeKey))
+      {
+         GlobalVariableSet(volumeKey, OriginalPositionVolume(identifier, currentVolume));
+         GlobalVariablesFlush();
+      }
+      double original = GlobalVariableGet(volumeKey);
+      double closeLots = PartialCloseLots(original, minimum, step);
+      if(closeLots <= 0.0) continue; // broker cannot leave a legal runner: preserve original SL
+      double remaining = original - closeLots;
+      double quote = SymbolInfoDouble(_Symbol, buy ? SYMBOL_BID : SYMBOL_ASK);
+      bool armed = GlobalVariableCheck(armedKey);
+      if(!armed && PartialTriggerHit(buy, entry, quote, PartialTriggerDistance(g_symbol_kind)))
+      {
+         GlobalVariableSet(armedKey, 1.0); GlobalVariablesFlush(); armed = true;
+      }
+      if(!armed) continue;
+      if(!GlobalVariableCheck(doneKey))
+      {
+         if(currentVolume > remaining + step * 0.1)
+         {
+            // A failed send waits for the threshold again; never close a losing retracement.
+            if(!PartialTriggerHit(buy, entry, quote, PartialTriggerDistance(g_symbol_kind))) continue;
+            datetime now = TimeCurrent();
+            if(GlobalVariableCheck(retryKey) && now - (datetime)GlobalVariableGet(retryKey) < 3) continue;
+            GlobalVariableSet(retryKey, (double)now); GlobalVariablesFlush();
+            double needed = MathFloor((currentVolume - remaining + 1e-10) / step) * step;
+            if(needed < minimum - 1e-10 || !ReducePosition(ticket, needed)) continue;
+            if(!m_position.SelectByTicket(ticket)) continue;
+            currentVolume = m_position.Volume();
+         }
+         // Broker volume readback confirms the partial; a restart reconciles instead of closing twice.
+         if(currentVolume > remaining + step * 0.1) continue;
+         GlobalVariableSet(doneKey, 1.0); GlobalVariablesFlush();
+         Print("Jenvu partial confirmed: ", _Symbol, " | remaining ", currentVolume);
+      }
+      if(!m_position.SelectByTicket(ticket)) continue;
+      double sl = m_position.StopLoss();
+      // Never loosen a manually improved stop; preserve the original 3R TP.
+      if(sl > 0.0 && (buy ? sl >= entry : sl <= entry)) continue;
+      quote = SymbolInfoDouble(_Symbol, buy ? SYMBOL_BID : SYMBOL_ASK);
+      double clearance = MathMax(SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL),
+                                 SymbolInfoInteger(_Symbol, SYMBOL_TRADE_FREEZE_LEVEL)) * _Point;
+      if(!CanSetEntryStop(buy, entry, quote, clearance)) continue;
+      if(!m_trade.PositionModify(ticket, NormalizeDouble(entry, _Digits), m_position.TakeProfit()) ||
+         m_trade.ResultRetcode() != TRADE_RETCODE_DONE)
+         PrintFormat("Jenvu entry SL retry needed: %u", m_trade.ResultRetcode());
+   }
+}
+
+//===================================================================
 // LOT SIZE: 1.5% true dollar risk to the SL
 //===================================================================
 double RiskLot(bool buy, double entry, double sl)
@@ -640,10 +810,10 @@ double RiskLot(bool buy, double entry, double sl)
 }
 
 //===================================================================
-// NEW H1 CANDLE: exit on opposite swing, then entry on sweep / price action
+// NEW H1 CANDLE: entries only; exits use broker SL/TP and explicit risk guards
 //===================================================================
-// Separate symbol-scoped key: shared day locks must not mix swing identities.
-string TradedSwingKey() { return GvKey("SWING_" + _Symbol); }
+// GvKey scopes every persistent state to account/server/symbol/magic.
+string TradedSwingKey() { return GvKey("SWING"); }
 
 bool TrySwingEntry(const JBars &b, int swing, int swingBar, string label, double depth)
 {
@@ -663,6 +833,8 @@ bool TrySwingEntry(const JBars &b, int swing, int swingBar, string label, double
       (sweepTxt != "" && paTxt != "" ? " + " : "") + paTxt;
 
    if(IsDayLocked() || !g_license_verified || CountOpenPositions() > 0) return false;
+   if(AccountInfoInteger(ACCOUNT_MARGIN_MODE) != ACCOUNT_MARGIN_MODE_RETAIL_HEDGING && PositionSelect(_Symbol))
+   { g_last_signal_text += " (netting symbol already occupied)"; return false; }
    MqlDateTime utc; TimeGMT(utc);
    if(IsWeekendBlock(utc.day_of_week, utc.hour)) { g_last_signal_text += " (weekend block)"; return false; }
    if(IsNewsBlackoutTime()) { g_last_signal_text += " (news blackout)"; return false; }
@@ -721,11 +893,7 @@ void ProcessClosedCandle()
       g_last_swing_text = StringFormat("%s @ %s", label, DoubleToString(price, _Digits));
       if(high) g_last_swing_high = price; else g_last_swing_low = price;
 
-      // Exits remain original Candle-1 detection; delayed entry does not redraw/re-exit the swing.
-      int dir = OpenDirection();
-      if(dir != 0 && ShouldExitOnSwing(dir == 1, swing))
-         CloseAllPositions("Next swing " + label + " appeared (swing-to-swing exit)");
-
+      // A HH/LH/HL/LL label alone never closes an existing trade.
       int sweep = SweepVerdict(b, high);
       int pa = PriceActionVerdict(b, high);
       if(sweep == 0 && pa == 0)
@@ -825,11 +993,14 @@ void OnTick()
    else if(ConsecutiveLossesToday() >= MAX_CONSECUTIVE_LOSSES)
    {
       LockDay("2 losses in a row - locked until 00:00 UTC");
+      CloseAllPositions("2 losses in a row");
    }
 
    MqlDateTime utc; TimeGMT(utc);
    if(IsWeekendBlock(utc.day_of_week, utc.hour) && CountOpenPositions() > 0)
       CloseAllPositions("Friday 20:00 UTC weekend flat");
+
+   if(!IsDayLocked() && !IsWeekendBlock(utc.day_of_week, utc.hour)) ManagePartialProfit();
 
    datetime bar = iTime(_Symbol, PERIOD_H1, 0);
    if(bar != 0 && bar != g_last_bar_time)
@@ -841,7 +1012,7 @@ void OnTick()
    if(IsDayLocked()) return;
    if(!g_license_verified) g_hud_day_status = "License refused - new entries locked";
    else if(IsWeekendBlock(utc.day_of_week, utc.hour)) g_hud_day_status = "Weekend shield (no entries)";
-   else if(CountOpenPositions() > 0) g_hud_day_status = "In trade - holding until opposite swing";
+   else if(CountOpenPositions() > 0) g_hud_day_status = "In trade - partial profit / entry SL / 3R runner";
    else g_hud_day_status = "Scanning H1 for fresh high/low";
 }
 

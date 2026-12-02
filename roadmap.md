@@ -1,5 +1,10 @@
 # Roadmap
 
+## v8.03 balanced partial profit and pair isolation
+- [x] Remove label-only swing closes; EURUSD +7 pips, XAUUSD +$2, BTCUSD +$150: close 50% once and move remaining SL to entry, retaining 3R TP and daily/weekend guards.
+- [x] Isolate account/server/symbol/magic accounting and locks; count completed positions rather than partial deals for loss streaks. 46 actual-source native checks and 44 licensing/utility tests pass; inspected source/preset/README v8.03 ZIP prepared. Customer download and live MT5 settings unchanged; no MetaEditor/MT5 verification here.
+- [ ] Owner MetaEditor compilation and MT5 demo verification required before any customer EX5 replacement.
+
 ## Stable Bot Usage pair ticks
 - [x] Keep each account/pair tick fixed and independently green while its own reports remain fresh; check every minute, grey when stopped. Retain independently observed symbol heartbeats instead of moving the account's single green tick between symbols; fixed columns and nonanimated icons preserved.
 - [x] Seven pair-status/utility regressions pass; latest build OK and reported utility line eight is absent. Temporary signed-in test account verified desktop/mobile page without overflow or runtime errors; browser sample-report checks confirm independent freshness/expiry. Real MT5 account ticks could not be visually verified because requester has no app account and the test account has no bot reports. No backend or EA changes.
