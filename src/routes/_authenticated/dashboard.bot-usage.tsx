@@ -335,12 +335,12 @@ function BotUsagePage() {
       <section className="console-card mt-3 p-4 sm:p-5">
         <p className="text-[14px] text-muted-foreground">JX Bot runs only on these pairs, on the H1 chart. A green tick shows where each account is running now.</p>
         <div className="mt-3 overflow-x-auto">
-          <table className="w-full min-w-[520px] text-left">
+          <table className="w-full min-w-[520px] table-fixed text-left">
             <thead>
               <tr className="border-b border-border">
                 <th className="py-2.5 pr-3 text-[13px] font-normal text-muted-foreground">Account</th>
                 {BOT_PAIRS.map((p) => (
-                  <th key={p.asset} className="px-3 py-2.5 text-center">
+                  <th key={p.asset} className="w-[150px] px-3 py-2.5 text-center">
                     <span className="inline-flex items-center gap-2 text-[13px] font-normal text-foreground">
                       <AssetLogo asset={p.asset} size={20} />
                       {p.label}
@@ -351,14 +351,13 @@ function BotUsagePage() {
               </tr>
             </thead>
             <tbody>
-              {Array.from({ length: Math.max(4, view.latestList.length) }, (_, i) => {
-                const r = view.latestList[i];
-                const live = !!r && Date.now() - Date.parse(r.updated_at) < ONLINE_MS && !(data?.sessions ?? []).find((x) => x.mt5_account === r.mt5_account)?.ended_at;
-                const runAsset = live && r ? pairAsset(r.symbol) : null;
+              {[...view.latestList].sort((x, y) => String(x.mt5_account).localeCompare(String(y.mt5_account))).map((r) => {
+                const live = Date.now() - Date.parse(r.updated_at) < ONLINE_MS && !(data?.sessions ?? []).find((x) => x.mt5_account === r.mt5_account)?.ended_at;
+                const runAsset = live ? pairAsset(r.symbol) : null;
                 return (
-                  <tr key={r?.mt5_account ?? `slot-${i}`} className="border-b border-border last:border-0">
+                  <tr key={r.mt5_account} className="border-b border-border last:border-0">
                     <td className="py-3 pr-3 text-[14px]">
-                      {r ? <span className="text-foreground">MT5 {r.mt5_account}</span> : <span className="text-muted-foreground">Account {i + 1} · not added</span>}
+                      <span className="text-foreground">MT5 {r.mt5_account}</span>
                     </td>
                     {BOT_PAIRS.map((p) => {
                       const on = runAsset === p.asset;
@@ -366,7 +365,7 @@ function BotUsagePage() {
                         <td key={p.asset} className="px-3 py-3 text-center">
                           <span
                             aria-label={on ? `Running on ${p.label}` : `Not running on ${p.label}`}
-                            className={`inline-flex h-6 w-6 items-center justify-center rounded-full ${on ? "bg-emerald-500 text-white" : "bg-neutral-900 text-neutral-500 dark:bg-neutral-800"}`}
+                            className={`inline-flex h-6 w-6 items-center justify-center rounded-full ${on ? "bg-emerald-500 text-white" : "bg-neutral-200 text-neutral-400 dark:bg-neutral-700 dark:text-neutral-400"}`}
                           >
                             <Check className="h-3.5 w-3.5" strokeWidth={3} />
                           </span>
