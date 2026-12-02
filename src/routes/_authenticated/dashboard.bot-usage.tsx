@@ -12,6 +12,7 @@ import { dailyTarget, isMt5Plan, sessionEndCause, sharedTargetStatus } from "@/l
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { UsageTabs } from "@/components/dashboard/UsageTabs";
+import { AssetLogo, type ChartAsset } from "@/components/terminal/terminal-assets";
 import euFlag from "@/assets/watchlist/flag-eu.svg";
 
 export const Route = createFileRoute("/_authenticated/dashboard/bot-usage")({
@@ -329,6 +330,21 @@ function BotUsagePage() {
       <h2 className="mt-10 text-[20px] font-medium text-foreground">Trades</h2>
       <LiveTrades rows={view.latestList} sessions={data?.sessions ?? []} />
 
+      {/* Supported pairs */}
+      <h2 className="mt-10 text-[20px] font-medium text-foreground">Pairs</h2>
+      <section className="console-card mt-3 p-4 sm:p-5">
+        <p className="text-[14px] text-muted-foreground">JX Bot runs only on these pairs, on the H1 chart.</p>
+        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+          {BOT_PAIRS.map((p) => (
+            <div key={p.asset} className="flex items-center gap-3 border border-border px-3 py-2.5">
+              <AssetLogo asset={p.asset} size={24} />
+              <span className="min-w-0 truncate text-[14px] text-foreground">{p.label}</span>
+              <span className="ml-auto shrink-0 rounded-full border border-border px-2 py-0.5 text-[12px] text-muted-foreground">H1</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* Accounts */}
       <h2 className="mt-10 text-[20px] font-medium text-foreground">Accounts</h2>
       <section className="console-card mt-3 p-4 sm:p-5">
@@ -356,7 +372,13 @@ function BotUsagePage() {
                 const block = data?.deleteBlock?.[r.mt5_account] ?? null;
                 return (
                   <tr key={r.license_id}>
-                    <td className="py-2.5 text-foreground">{r.mt5_account}<span className="ml-2 text-muted-foreground">{r.symbol}</span></td>
+                    <td className="py-2.5 text-foreground">
+                      <span className="inline-flex items-center gap-2">
+                        {pairAsset(r.symbol) ? <AssetLogo asset={pairAsset(r.symbol)!} size={18} /> : null}
+                        <span>{r.mt5_account}</span>
+                        <span className="text-muted-foreground">{r.symbol}</span>
+                      </span>
+                    </td>
                     <td className="py-2.5">
                       <span className={`inline-flex items-center gap-1.5 ${online ? "text-foreground" : "text-muted-foreground"}`}>
                         <span className={`h-1.5 w-1.5 rounded-full ${online ? "bg-emerald-600" : "bg-muted-foreground"}`} />
@@ -504,6 +526,13 @@ function OnOffBadge({ on }: { on: boolean }) {
 
 const localTime = (iso: string) =>
   new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit" });
+const BOT_PAIRS: { asset: ChartAsset; label: string }[] = [
+  { asset: "XAUUSD", label: "XAU/USD" },
+  { asset: "EURUSD", label: "EUR/USD" },
+  { asset: "BTCUSD", label: "BTC/USD" },
+];
+const pairAsset = (s: string): ChartAsset | null =>
+  /XAU|GOLD/i.test(s) ? "XAUUSD" : /BTC/i.test(s) ? "BTCUSD" : /EURUSD/i.test(s) ? "EURUSD" : null;
 const symbolLabel = (s: string) => (/EURUSD/i.test(s) || !s ? "EUR/USD" : s);
 
 /** Exness-style live positions table, one row per account (the bot reports account totals, not single trades). */
