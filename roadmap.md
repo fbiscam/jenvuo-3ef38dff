@@ -1,5 +1,10 @@
 # Roadmap
 
+## Current H1 source update
+- [ ] Add Candle-1/Candle-2 entry window, original-wick invalidation and persistent one-entry-per-swing guard; preserve exits, risk and licensing.
+- [ ] Run native MQL regression checks and deliver inspected v8.02 source/preset/README ZIP; do not replace customer EX5.
+- [ ] Compile and demo-test v8.02 — blocked by owner MetaEditor/MT5 verification.
+
 - [x] Replace customer download with owner-compiled v8.00 H1 EX5 (Dec 1). Flat 3-file ZIP (EX5, H1 preset, customer README) 63,902 bytes SHA256 6212bb5c321caba12a91f0461f251e8ae57b439f270ef87b1589e4e05bc3e02e; signed download matches. v7.24 backed up at bot-files/archive/JX-Bot-MT5_v7.24_20261201.zip. EX5 behaviour not independently verified.
 
 

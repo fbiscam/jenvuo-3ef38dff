@@ -5,7 +5,7 @@
 //+------------------------------------------------------------------+
 #property copyright   "Copyright 2026, Jenvu Platform"
 #property link        "https://www.jenvu.com"
-#property version     "8.00"
+#property version     "8.02"
 #property description "Jenvu H1 Swing Engine: Terminal high/low + liquidity sweep / price action, swing-to-swing exit (EURUSD, XAUUSD, BTCUSD)"
 
 #include <Trade\Trade.mqh>
@@ -17,7 +17,7 @@ input string   MyIP              = "";        // MyIP (License & Plan Target Syn
 input ulong    InpMagic          = 9244;      // Magic Number
 
 //--- INTERNAL CONSTANTS (Terminal 1:1 values, hidden from trader)
-#define EA_VERSION               "8.00"
+#define EA_VERSION               "8.02"
 #define SWING_LEFT_BARS          7            // swing candle (bar 2) beats the 7 closed bars before it (bars 3..9)
 #define SWEEP_LOOKBACK           10           // sweep takes the extreme of the 10 candles before the swing
 #define SWEEP_MIN_DEPTH          0.1          // wick must poke >= 0.1 x avg range past the level
@@ -46,6 +46,7 @@ struct JBars
    double h[BARS_NEEDED];
    double l[BARS_NEEDED];
    double c[BARS_NEEDED];
+   long   t[BARS_NEEDED]; // broker candle open time: stable identity, never the bar index
    int    n;
 };
 
@@ -93,51 +94,76 @@ double JAtr(const JBars &b, int i)
    return cnt > 0 ? sum / cnt : 0.0;
 }
 
-// Candle-1 swing (Terminal live label): +1 = swing HIGH at bar 2, -1 = swing LOW at bar 2, 0 = none.
-// Bar 2 beats bars 3..9 (equality allowed on the left), bar 1 stays inside and closes reversing.
-int DetectSwing(const JBars &b)
+// The original Candle-1 swing confirmation stays identical for entries and exits.
+// Index 2 beats 3..9; index 3 beats 4..10 (its first reaction is index 2).
+int DetectSwingAt(const JBars &b, int swingBar)
 {
-   if(b.n < 2 + SWING_LEFT_BARS + 1) return 0;
-   bool isHigh = b.h[1] < b.h[2] && b.c[1] < b.c[2];
-   bool isLow  = b.l[1] > b.l[2] && b.c[1] > b.c[2];
-   for(int k = 3; k <= 2 + SWING_LEFT_BARS; k++)
+   if((swingBar != 2 && swingBar != 3) || b.n < swingBar + SWING_LEFT_BARS + 1) return 0;
+   int first = swingBar - 1;
+   bool isHigh = b.h[first] < b.h[swingBar] && b.c[first] < b.c[swingBar];
+   bool isLow  = b.l[first] > b.l[swingBar] && b.c[first] > b.c[swingBar];
+   for(int k = swingBar + 1; k <= swingBar + SWING_LEFT_BARS; k++)
    {
-      if(b.h[k] > b.h[2]) isHigh = false;
-      if(b.l[k] < b.l[2]) isLow = false;
+      if(b.h[k] > b.h[swingBar]) isHigh = false;
+      if(b.l[k] < b.l[swingBar]) isLow = false;
    }
    if(isHigh && !isLow) return 1;
    if(isLow && !isHigh) return -1;
    return 0;
 }
 
+int DetectSwing(const JBars &b) { return DetectSwingAt(b, 2); }
+
+// Every reaction candle must preserve the original wick. Forming candle is never read.
+bool ReactionWickIntact(const JBars &b, bool high, int swingBar)
+{
+   if((swingBar != 2 && swingBar != 3) || b.n <= swingBar) return false;
+   for(int k = 1; k < swingBar; k++)
+      if(high ? b.h[k] >= b.h[swingBar] : b.l[k] <= b.l[swingBar]) return false;
+   return true;
+}
+
+bool CanTradeSwing(long swingTime, long lastTradedTime)
+{
+   return swingTime > 0 && swingTime > lastTradedTime;
+}
+
+// Only Candle 2 of a previously observed, untraded, no-confluence swing can retry.
+bool DelayedSwingEligible(const JBars &b, int swing, long pendingTime, long lastTradedTime)
+{
+   if(b.n <= 3 || swing == 0 || pendingTime != b.t[3]) return false;
+   return CanTradeSwing(b.t[3], lastTradedTime) && DetectSwingAt(b, 3) == swing &&
+          ReactionWickIntact(b, swing == 1, 3);
+}
+
 // Fresh-swing sweep on the swing candle (bar 2) with bar 1 as the move candle.
 // 0 = no sweep, 1 = Sweep confirmed, 2 = Sweep strong.
-int SweepVerdict(const JBars &b, bool high)
+int SweepVerdict(const JBars &b, bool high, int swingBar = 2)
 {
-   if(b.n < 3 + SWEEP_LOOKBACK) return 0;
+   if((swingBar != 2 && swingBar != 3) || b.n < swingBar + 1 + SWEEP_LOOKBACK) return 0;
+   if(!ReactionWickIntact(b, high, swingBar)) return 0;
    double level = high ? -1e100 : 1e100;
    double avgRange = 0.0;
-   for(int k = 3; k < 3 + SWEEP_LOOKBACK; k++)
+   for(int k = swingBar + 1; k < swingBar + 1 + SWEEP_LOOKBACK; k++)
    {
       level = high ? MathMax(level, b.h[k]) : MathMin(level, b.l[k]);
       avgRange += b.h[k] - b.l[k];
    }
    avgRange /= SWEEP_LOOKBACK;
-   bool took = high ? b.h[2] > level : b.l[2] < level;
+   bool took = high ? b.h[swingBar] > level : b.l[swingBar] < level;
    if(!took) return 0;
-   double depth = high ? b.h[2] - level : level - b.l[2];
+   double depth = high ? b.h[swingBar] - level : level - b.l[swingBar];
    if(depth < avgRange * SWEEP_MIN_DEPTH) return 0;
 
-   double body = MathAbs(b.c[2] - b.o[2]);
-   double rejWick = high ? b.h[2] - MathMax(b.o[2], b.c[2]) : MathMin(b.o[2], b.c[2]) - b.l[2];
+   double body = MathAbs(b.c[swingBar] - b.o[swingBar]);
+   double rejWick = high ? b.h[swingBar] - MathMax(b.o[swingBar], b.c[swingBar]) : MathMin(b.o[swingBar], b.c[swingBar]) - b.l[swingBar];
    bool strongWick = rejWick >= MathMax(body, avgRange * 0.05) * SWEEP_WICK_BODY_RATIO;
-   bool swingInside = high ? b.c[2] < level : b.c[2] > level;
-   bool bar1Inside  = high ? b.c[1] < level : b.c[1] > level;
-   if(!swingInside && !bar1Inside) return 0;     // broke out, no reclaim
-   if(swingInside && !bar1Inside) return 0;      // re-accepted beyond the level
-   if(high ? b.c[1] > b.h[2] : b.c[1] < b.l[2]) return 0; // failed
+   bool swingInside = high ? b.c[swingBar] < level : b.c[swingBar] > level;
+   // Reclaim must exist by the first reaction; any later re-acceptance cancels it.
+   for(int k = swingBar - 1; k >= 1; k--)
+      if(high ? b.c[k] >= level : b.c[k] <= level) return 0;
 
-   double bodyEdge = high ? MathMin(b.o[2], b.c[2]) : MathMax(b.o[2], b.c[2]);
+   double bodyEdge = high ? MathMin(b.o[swingBar], b.c[swingBar]) : MathMax(b.o[swingBar], b.c[swingBar]);
    double clear = high ? bodyEdge - b.c[1] : b.c[1] - bodyEdge;
    bool displaced = MathAbs(b.c[1] - b.o[1]) >= avgRange * SWEEP_MIN_CONFIRM_BODY;
    if(clear < avgRange * SWEEP_MIN_CLEAR || !displaced) return 0;
@@ -146,17 +172,18 @@ int SweepVerdict(const JBars &b, bool high)
 
 // Price action at the swing candle (bar 2) with reaction candle bar 1.
 // 0 = none, 1 = Pin rejection, 2 = Engulfing, 3 = Strong reversal. Needs reversal-side control.
-int PriceActionVerdict(const JBars &b, bool high)
+int PriceActionVerdict(const JBars &b, bool high, int swingBar = 2)
 {
-   if(b.n < 18) return 0;
-   double atr = JAtr(b, 2);
-   double range = b.h[2] - b.l[2];
-   double body = MathAbs(b.c[2] - b.o[2]);
-   double rejWick = high ? b.h[2] - MathMax(b.o[2], b.c[2]) : MathMin(b.o[2], b.c[2]) - b.l[2];
+   if((swingBar != 2 && swingBar != 3) || b.n < swingBar + 16) return 0;
+   if(!ReactionWickIntact(b, high, swingBar)) return 0;
+   double atr = JAtr(b, swingBar);
+   double range = b.h[swingBar] - b.l[swingBar];
+   double body = MathAbs(b.c[swingBar] - b.o[swingBar]);
+   double rejWick = high ? b.h[swingBar] - MathMax(b.o[swingBar], b.c[swingBar]) : MathMin(b.o[swingBar], b.c[swingBar]) - b.l[swingBar];
 
-   // Who controls the swing + reaction candle (close position inside the range).
+   // OHLC close-position control proxy, NOT centralized volume/order flow.
    double buy = 0.0, total = 0.0;
-   for(int k = 1; k <= 2; k++)
+   for(int k = 1; k <= swingBar; k++)
    {
       double r = b.h[k] - b.l[k];
       if(r <= 0.0) continue;
@@ -167,17 +194,20 @@ int PriceActionVerdict(const JBars &b, bool high)
    double buyersPct = buy / total * 100.0;
    bool control = high ? buyersPct <= 100.0 - PA_CONTROL_PCT : buyersPct >= PA_CONTROL_PCT;
    if(!control) return 0;
-   if(high ? b.c[1] > b.h[2] : b.c[1] < b.l[2]) return 0; // extreme re-taken
+   if(high ? b.c[1] >= b.c[swingBar] : b.c[1] <= b.c[swingBar]) return 0;
 
-   if(range > 0.0 && rejWick >= PA_PIN_WICK_BODY * body && rejWick >= 0.5 * range) return 1;
+   // Do not reuse an old pin as fresh Candle-2 confirmation.
+   if(swingBar == 2 && range > 0.0 && rejWick >= PA_PIN_WICK_BODY * body && rejWick >= 0.5 * range) return 1;
 
+   // Candle 2 engulfs the pause candle; Candle 1 engulfs the swing candle.
+   int previous = 2;
+   double previousBody = MathAbs(b.c[previous] - b.o[previous]);
    double nBody = MathAbs(b.c[1] - b.o[1]);
    bool engulf = high
-      ? (b.c[1] < b.o[1] && b.c[1] < MathMin(b.o[2], b.c[2]) && b.o[1] >= MathMax(b.o[2], b.c[2]) - 0.1 * atr && nBody >= body)
-      : (b.c[1] > b.o[1] && b.c[1] > MathMax(b.o[2], b.c[2]) && b.o[1] <= MathMin(b.o[2], b.c[2]) + 0.1 * atr && nBody >= body);
+      ? (b.c[1] < b.o[1] && b.c[1] < MathMin(b.o[previous], b.c[previous]) && b.o[1] >= MathMax(b.o[previous], b.c[previous]) - 0.1 * atr && nBody >= previousBody)
+      : (b.c[1] > b.o[1] && b.c[1] > MathMax(b.o[previous], b.c[previous]) && b.o[1] <= MathMin(b.o[previous], b.c[previous]) + 0.1 * atr && nBody >= previousBody);
    if(engulf) return 2;
-
-   if(high ? b.c[1] < b.l[2] - PA_DISPLACEMENT_ATR * atr : b.c[1] > b.h[2] + PA_DISPLACEMENT_ATR * atr) return 3;
+   if(high ? b.c[1] < b.l[swingBar] - PA_DISPLACEMENT_ATR * atr : b.c[1] > b.h[swingBar] + PA_DISPLACEMENT_ATR * atr) return 3;
    return 0;
 }
 
@@ -220,6 +250,11 @@ double         g_min_sl              = 0.0;  // minimum SL distance (price)
 double         g_max_sl              = 0.0;  // 0 = no maximum: SL always sits behind the swing candle wick
 double         g_pip                 = 0.0;
 datetime       g_last_bar_time       = 0;
+datetime       g_last_traded_swing_time = 0;
+datetime       g_pending_swing_time = 0;
+int            g_pending_swing = 0;
+double         g_pending_depth = 0.0;
+string         g_pending_label = "";
 double         g_last_swing_high     = 0.0;
 double         g_last_swing_low      = 0.0;
 string         g_last_swing_text     = "Waiting for first H1 swing";
@@ -428,7 +463,7 @@ bool LoadBars(int shift, JBars &b)
    int got = CopyRates(_Symbol, PERIOD_H1, shift, BARS_NEEDED, r);
    if(got < 20) { b.n = 0; return false; }
    b.n = got;
-   for(int i = 0; i < got; i++) { b.o[i] = r[i].open; b.h[i] = r[i].high; b.l[i] = r[i].low; b.c[i] = r[i].close; }
+   for(int i = 0; i < got; i++) { b.o[i] = r[i].open; b.h[i] = r[i].high; b.l[i] = r[i].low; b.c[i] = r[i].close; b.t[i] = (long)r[i].time; }
    return true;
 }
 
@@ -607,59 +642,114 @@ double RiskLot(bool buy, double entry, double sl)
 //===================================================================
 // NEW H1 CANDLE: exit on opposite swing, then entry on sweep / price action
 //===================================================================
-void ProcessClosedCandle()
+// Separate symbol-scoped key: shared day locks must not mix swing identities.
+string TradedSwingKey() { return GvKey("SWING_" + _Symbol); }
+
+bool TrySwingEntry(const JBars &b, int swing, int swingBar, string label, double depth)
 {
-   JBars b;
-   if(!LoadBars(0, b)) return;
-   int swing = DetectSwing(b);
-   if(swing == 0) return;
-
    bool high = swing == 1;
-   double price = high ? b.h[2] : b.l[2];
-   string label = SwingName(swing, price);
-   double opposite = high ? g_last_swing_low : g_last_swing_high;
-   double atr = JAtr(b, 2);
-   double depth = opposite > 0.0 ? (high ? price - opposite : opposite - price) : 0.0;
-   g_last_swing_text = StringFormat("%s @ %s", label, DoubleToString(price, _Digits));
-   if(high) g_last_swing_high = price; else g_last_swing_low = price;
-
-   // 1) EXIT: BUY closes on the new swing HIGH, SELL on the new swing LOW.
-   int dir = OpenDirection();
-   if(dir != 0 && ShouldExitOnSwing(dir == 1, swing))
-      CloseAllPositions("Next swing " + label + " appeared (swing-to-swing exit)");
-
-   // 2) ENTRY confluence
-   int sweep = SweepVerdict(b, high);
-   int pa = PriceActionVerdict(b, high);
+   if(GlobalVariableCheck(TradedSwingKey()))
+      g_last_traded_swing_time = (datetime)GlobalVariableGet(TradedSwingKey());
+   if(!CanTradeSwing(b.t[swingBar], (long)g_last_traded_swing_time))
+   { g_last_signal_text = label + ": swing already traded"; return false; }
+   int sweep = SweepVerdict(b, high, swingBar);
+   int pa = PriceActionVerdict(b, high, swingBar);
+   if(sweep == 0 && pa == 0) return false;
+   if(!SwingDeepEnough(depth, JAtr(b, swingBar)))
+   { g_last_signal_text = label + ": swing too small (chop)"; return false; }
    string sweepTxt = sweep == 2 ? "Sweep strong" : sweep == 1 ? "Sweep confirmed" : "";
    string paTxt = pa == 1 ? "Pin rejection" : pa == 2 ? "Engulfing" : pa == 3 ? "Strong reversal" : "";
-   if(sweep == 0 && pa == 0) { g_last_signal_text = label + ": no sweep / price action"; return; }
-   if(!SwingDeepEnough(depth, atr)) { g_last_signal_text = label + ": swing too small (chop)"; return; }
-   g_last_signal_text = label + ": " + sweepTxt + (sweepTxt != "" && paTxt != "" ? " + " : "") + paTxt;
+   g_last_signal_text = label + (swingBar == 2 ? " Candle 1: " : " Candle 2: ") + sweepTxt +
+      (sweepTxt != "" && paTxt != "" ? " + " : "") + paTxt;
 
-   if(IsDayLocked() || !g_license_verified || CountOpenPositions() > 0) return;
+   if(IsDayLocked() || !g_license_verified || CountOpenPositions() > 0) return false;
    MqlDateTime utc; TimeGMT(utc);
-   if(IsWeekendBlock(utc.day_of_week, utc.hour)) { g_last_signal_text += " (weekend block)"; return; }
-   if(IsNewsBlackoutTime()) { g_last_signal_text += " (news blackout)"; return; }
+   if(IsWeekendBlock(utc.day_of_week, utc.hour)) { g_last_signal_text += " (weekend block)"; return false; }
+   if(IsNewsBlackoutTime()) { g_last_signal_text += " (news blackout)"; return false; }
 
    bool buy = !high;
+   double price = high ? b.h[swingBar] : b.l[swingBar];
    double entry = buy ? SymbolInfoDouble(_Symbol, SYMBOL_ASK) : SymbolInfoDouble(_Symbol, SYMBOL_BID);
    double spread = SymbolInfoDouble(_Symbol, SYMBOL_ASK) - SymbolInfoDouble(_Symbol, SYMBOL_BID);
    double stopsLevel = SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL) * _Point;
    double minDist = MathMax(g_min_sl, stopsLevel + spread);
-   if(buy ? entry <= price : entry >= price) { g_last_signal_text += " (price already past wick)"; return; }
+   if(buy ? entry <= price : entry >= price) { g_last_signal_text += " (price already past wick)"; return false; }
    double sl = NormalizeDouble(StopPrice(buy, price, entry, g_sl_buffer, minDist), _Digits);
    double risk = MathAbs(entry - sl);
-   if(g_max_sl > 0.0 && risk > g_max_sl) { g_last_signal_text += " (SL exceeds max clamp)"; return; }
+   if(g_max_sl > 0.0 && risk > g_max_sl) { g_last_signal_text += " (SL exceeds max clamp)"; return false; }
    double tp = NormalizeDouble(buy ? entry + risk * HARD_TP_R : entry - risk * HARD_TP_R, _Digits);
    double lots = RiskLot(buy, entry, sl);
-   if(lots <= 0.0) { g_last_signal_text += " (lot below broker minimum / low balance)"; return; }
+   if(lots <= 0.0) { g_last_signal_text += " (lot below broker minimum / low balance)"; return false; }
 
    bool ok = buy ? m_trade.Buy(lots, _Symbol, 0.0, sl, tp, "Jenvu H1 " + label)
                  : m_trade.Sell(lots, _Symbol, 0.0, sl, tp, "Jenvu H1 " + label);
-   if(ok) PrintFormat("Jenvu %s %.2f lots | %s | SL %s | TP(3R) %s", buy ? "BUY" : "SELL", lots, g_last_signal_text,
-                      DoubleToString(sl, _Digits), DoubleToString(tp, _Digits));
-   else   PrintFormat("Jenvu order refused: %d %s", m_trade.ResultRetcode(), m_trade.ResultRetcodeDescription());
+   uint result = m_trade.ResultRetcode();
+   if(ok && (result == TRADE_RETCODE_DONE || result == TRADE_RETCODE_DONE_PARTIAL || result == TRADE_RETCODE_PLACED))
+   {
+      // Accepted orders (including partial fills) consume the swing, not rejected requests.
+      g_last_traded_swing_time = (datetime)b.t[swingBar];
+      GlobalVariableSet(TradedSwingKey(), (double)g_last_traded_swing_time);
+      GlobalVariablesFlush();
+      PrintFormat("Jenvu %s %.2f lots | %s | SL %s | TP(3R) %s", buy ? "BUY" : "SELL", lots, g_last_signal_text,
+                  DoubleToString(sl, _Digits), DoubleToString(tp, _Digits));
+      return true;
+   }
+   PrintFormat("Jenvu order refused: %d %s", result, m_trade.ResultRetcodeDescription());
+   return false;
+}
+
+void ProcessClosedCandle()
+{
+   JBars b;
+   if(!LoadBars(0, b)) return;
+   // Consume the old window now: it cannot survive beyond Candle 2 or queue a blocked signal.
+   int pending = g_pending_swing;
+   long pendingTime = (long)g_pending_swing_time;
+   double pendingDepth = g_pending_depth;
+   string pendingLabel = g_pending_label;
+   g_pending_swing = 0;
+   g_pending_swing_time = 0;
+
+   int swing = DetectSwing(b);
+   if(swing != 0)
+   {
+      bool high = swing == 1;
+      double price = high ? b.h[2] : b.l[2];
+      string label = SwingName(swing, price);
+      double opposite = high ? g_last_swing_low : g_last_swing_high;
+      double depth = opposite > 0.0 ? (high ? price - opposite : opposite - price) : 0.0;
+      g_last_swing_text = StringFormat("%s @ %s", label, DoubleToString(price, _Digits));
+      if(high) g_last_swing_high = price; else g_last_swing_low = price;
+
+      // Exits remain original Candle-1 detection; delayed entry does not redraw/re-exit the swing.
+      int dir = OpenDirection();
+      if(dir != 0 && ShouldExitOnSwing(dir == 1, swing))
+         CloseAllPositions("Next swing " + label + " appeared (swing-to-swing exit)");
+
+      int sweep = SweepVerdict(b, high);
+      int pa = PriceActionVerdict(b, high);
+      if(sweep == 0 && pa == 0)
+      {
+         g_last_signal_text = label + ": Candle 1 no sweep / price action; waiting Candle 2";
+         if(SwingDeepEnough(depth, JAtr(b, 2)))
+         {
+            g_pending_swing = swing;
+            g_pending_swing_time = (datetime)b.t[2];
+            g_pending_depth = depth; // anchor depth to the original opposite swing
+            g_pending_label = label;
+         }
+      }
+      else if(TrySwingEntry(b, swing, 2, label, depth)) return;
+   }
+
+   if(pending == 0) return;
+   if(GlobalVariableCheck(TradedSwingKey()))
+      g_last_traded_swing_time = (datetime)GlobalVariableGet(TradedSwingKey());
+   if(!DelayedSwingEligible(b, pending, pendingTime, (long)g_last_traded_swing_time))
+   { g_last_signal_text = pendingLabel + ": Candle 2 cancelled (wick / duplicate / expired)"; return; }
+   if(SweepVerdict(b, pending == 1, 3) == 0 && PriceActionVerdict(b, pending == 1, 3) == 0)
+   { g_last_signal_text = pendingLabel + ": Candle 2 no confirmation; setup expired"; return; }
+   TrySwingEntry(b, pending, 3, pendingLabel, pendingDepth);
 }
 
 //===================================================================
@@ -679,6 +769,8 @@ int OnInit()
       return INIT_FAILED;
    }
    SetupSymbolRules();
+   if(GlobalVariableCheck(TradedSwingKey()))
+      g_last_traded_swing_time = (datetime)GlobalVariableGet(TradedSwingKey());
    m_trade.SetExpertMagicNumber(InpMagic);
    m_trade.SetDeviationInPoints(MAX_SLIPPAGE_POINTS);
    m_trade.SetTypeFillingBySymbol(_Symbol);

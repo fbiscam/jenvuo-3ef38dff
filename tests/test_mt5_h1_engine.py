@@ -1,4 +1,4 @@
-"""v8.00 H1 swing engine: the EA's actual MQL predicates compiled natively.
+"""v8.02 H1 swing engine: the EA's actual MQL predicates compiled natively.
 These are logic checks only, NOT a MetaEditor compile, MT5 backtest or profit proof."""
 import pathlib
 import re
@@ -11,7 +11,7 @@ SOURCE = pathlib.Path(__file__).resolve().parents[1] / "resources/mt5/Jenvu EA.m
 
 CHECKS = r'''
 static JBars mk(std::vector<std::array<double,4>> rows){ JBars b; b.n=(int)rows.size();
-  for(int i=0;i<b.n;i++){b.o[i]=rows[i][0];b.h[i]=rows[i][1];b.l[i]=rows[i][2];b.c[i]=rows[i][3];} return b; }
+  for(int i=0;i<b.n;i++){b.o[i]=rows[i][0];b.h[i]=rows[i][1];b.l[i]=rows[i][2];b.c[i]=rows[i][3];b.t[i]=100000-i*3600;} return b; }
 static bool near(double a,double b){return std::fabs(a-b)<1e-9;}
 int main(){
   // series order: 0 forming, 1 confirmation candle, 2 swing candle, 3.. history
@@ -45,6 +45,114 @@ int main(){
   return 0; }
 '''
 
+# Native mocks for broker I/O only; production ProcessClosedCandle/TrySwingEntry run unchanged.
+FLOW_STUBS = r"""
+using string=std::string; using datetime=long;
+struct MqlDateTime {int day_of_week=1; int hour=10;};
+struct CPositionInfo {};
+const string _Symbol="EURUSD"; const int _Digits=5; const double _Point=0.00001;
+const int SYMBOL_ASK=1, SYMBOL_BID=2, SYMBOL_TRADE_STOPS_LEVEL=3;
+const unsigned TRADE_RETCODE_DONE=10009, TRADE_RETCODE_DONE_PARTIAL=10010, TRADE_RETCODE_PLACED=10008;
+static double quote=9.0, lastSL=0, lastTP=0; static int opened=0, orders=0, exits=0;
+static unsigned response=TRADE_RETCODE_DONE; static bool requestOK=true;
+static std::map<string,double> globals;
+struct CTrade {
+ bool Buy(double,string,double,double sl,double tp,string){orders++;lastSL=sl;lastTP=tp;if(requestOK&&response==TRADE_RETCODE_DONE)opened=1;return requestOK;}
+ bool Sell(double,string,double,double sl,double tp,string){orders++;lastSL=sl;lastTP=tp;if(requestOK&&response==TRADE_RETCODE_DONE)opened=-1;return requestOK;}
+ unsigned ResultRetcode(){return response;} string ResultRetcodeDescription(){return "mock";}
+};
+static JBars inputBars;
+static bool LoadBars(int,JBars &b){b=inputBars;return true;}
+static bool GlobalVariableCheck(string k){return globals.count(k)>0;}
+static double GlobalVariableGet(string k){return globals.at(k);}
+static void GlobalVariableSet(string k,double v){globals[k]=v;}
+static void GlobalVariablesFlush(){}
+static string GvKey(string k){return "JENVU_"+k+"_123_9244";}
+static bool IsDayLocked(){return false;}
+static void TimeGMT(MqlDateTime &d){d.day_of_week=1;d.hour=10;}
+static bool IsNewsBlackoutTime(){return false;}
+static int CountOpenPositions(){return opened==0?0:1;}
+static int OpenDirection(){return opened;}
+static void CloseAllPositions(string){opened=0;exits++;}
+static double SymbolInfoDouble(string,int){return quote;}
+static long SymbolInfoInteger(string,int){return 0;}
+static double NormalizeDouble(double v,int){return v;}
+static double RiskLot(bool,double,double){return 0.1;}
+static string DoubleToString(double v,int){return std::to_string(v);}
+template<class... Args> static void PrintFormat(string,Args...){}
+static string StringFormat(const char *fmt,...){char buf[512];va_list a;va_start(a,fmt);vsnprintf(buf,sizeof(buf),fmt,a);va_end(a);return buf;}
+"""
+
+FLOW_CHECKS = r"""
+static JBars mk(std::vector<std::array<double,4>> rows){JBars b;b.n=rows.size();
+ for(int i=0;i<b.n;i++){b.o[i]=rows[i][0];b.h[i]=rows[i][1];b.l[i]=rows[i][2];b.c[i]=rows[i][3];b.t[i]=100000-i*3600;}return b;}
+static JBars next(JBars b,std::array<double,4> reaction){
+ for(int i=b.n-1;i>0;i--){b.o[i]=b.o[i-1];b.h[i]=b.h[i-1];b.l[i]=b.l[i-1];b.c[i]=b.c[i-1];b.t[i]=b.t[i-1];}
+ b.t[0]+=3600;b.o[1]=reaction[0];b.h[1]=reaction[1];b.l[1]=reaction[2];b.c[1]=reaction[3];return b;}
+static void reset(){globals.clear();orders=0;opened=0;exits=0;response=TRADE_RETCODE_DONE;requestOK=true;
+ g_last_traded_swing_time=0;g_pending_swing=0;g_pending_swing_time=0;g_last_swing_high=12;g_last_swing_low=7;
+ g_license_verified=true;g_min_sl=0.1;g_sl_buffer=0.2;quote=9.0;}
+static JBars fast(){std::vector<std::array<double,4>> rows(30,{9.4,10,9,9.5});
+ rows[0]={9,9.1,8.9,9};rows[1]={9.5,9.6,8.9,9};rows[2]={9.6,11,9.4,9.5};return mk(rows);}
+static JBars pause(){std::vector<std::array<double,4>> rows(30,{9.4,10,9,9.5});
+ rows[0]={9.7,9.9,9.5,9.7};rows[1]={9.8,9.9,9.5,9.7};rows[2]={9.5,10.5,8.5,9.8};return mk(rows);}
+int main(int argc,char**argv){assert(argc==2);string rule=argv[1];reset();
+ if(rule=="fast_no_duplicate"){
+  inputBars=fast();ProcessClosedCandle();assert(orders==1);assert(g_last_traded_swing_time==inputBars.t[2]);
+  assert(std::fabs(lastSL-11.2)<1e-9);opened=0;inputBars=next(inputBars,{9.5,9.6,8.8,9});ProcessClosedCandle();assert(orders==1);
+ }else if(rule=="delayed_engulf"){
+  inputBars=pause();assert(DetectSwing(inputBars)==1);assert(PriceActionVerdict(inputBars,true)==0);assert(SweepVerdict(inputBars,true)==0);
+  ProcessClosedCandle();assert(orders==0);long swingTime=inputBars.t[2];assert(g_pending_swing_time==swingTime);
+  inputBars=next(inputBars,{9.8,9.9,8.8,9.0});assert(DetectSwingAt(inputBars,3)==1);assert(PriceActionVerdict(inputBars,true,3)==2);
+  ProcessClosedCandle();assert(orders==1);assert(g_last_traded_swing_time==swingTime);assert(std::fabs(lastSL-10.7)<1e-9);
+ }else if(rule=="delayed_strong"){
+  inputBars=pause();ProcessClosedCandle();inputBars=next(inputBars,{9.2,9.3,7.8,8.0});
+  assert(PriceActionVerdict(inputBars,true,3)==3);ProcessClosedCandle();assert(orders==1);
+ }else if(rule=="delayed_sweep"){
+  inputBars=pause();inputBars.o[2]=10.1;inputBars.c[2]=10.1; // no pin, first small body does not displace
+  assert(SweepVerdict(inputBars,true)==0);ProcessClosedCandle();assert(orders==0);
+  inputBars=next(inputBars,{9.7,9.8,8.8,9.0});assert(SweepVerdict(inputBars,true,3)==1);
+  ProcessClosedCandle();assert(orders==1);
+ }else if(rule=="wick_retake"){
+  inputBars=pause();ProcessClosedCandle();inputBars=next(inputBars,{9.8,10.6,8.8,9.0});
+  ProcessClosedCandle();assert(orders==0);assert(g_pending_swing==0);
+ }else if(rule=="pause_wick_retake"){
+  inputBars=pause();inputBars.h[1]=10.6;ProcessClosedCandle();assert(g_pending_swing==0);
+  inputBars=next(inputBars,{9.8,9.9,8.8,9.0});ProcessClosedCandle();assert(orders==0);
+ }else if(rule=="expires"){
+  inputBars=pause();ProcessClosedCandle();inputBars=next(inputBars,{9.7,9.9,9.5,9.6});
+  ProcessClosedCandle();assert(orders==0);assert(g_pending_swing==0);
+  inputBars=next(inputBars,{9.8,9.9,8.8,9.0});ProcessClosedCandle();assert(orders==0);
+ }else if(rule=="restart_guard"){
+  inputBars=fast();ProcessClosedCandle();assert(orders==1);opened=0;g_last_traded_swing_time=0;
+  assert(!TrySwingEntry(inputBars,1,2,"LH",4));assert(orders==1);assert(g_last_traded_swing_time==inputBars.t[2]);
+ }else if(rule=="refused_order"){
+  inputBars=fast();response=10019;ProcessClosedCandle();assert(orders==1);assert(g_last_traded_swing_time==0);
+  assert(!GlobalVariableCheck(TradedSwingKey()));assert(g_pending_swing==0);
+ }else if(rule=="blocked_no_queue"){
+  inputBars=fast();opened=1; // closes on HIGH, so use an existing SELL to block entry
+  opened=-1;ProcessClosedCandle();assert(orders==0);assert(g_pending_swing==0);opened=0;
+  inputBars=next(inputBars,{9.5,9.6,8.8,9});ProcessClosedCandle();assert(orders==0);
+ }else if(rule=="buy_delayed"){
+  inputBars=pause();for(int i=0;i<inputBars.n;i++){double o=inputBars.o[i],h=inputBars.h[i],l=inputBars.l[i],c=inputBars.c[i];
+   inputBars.o[i]=20-o;inputBars.h[i]=20-l;inputBars.l[i]=20-h;inputBars.c[i]=20-c;}
+  g_last_swing_high=13;g_last_swing_low=8;quote=11;ProcessClosedCandle();assert(g_pending_swing==-1);
+  inputBars=next(inputBars,{10.2,11.2,10.1,11});ProcessClosedCandle();assert(orders==1);assert(opened==1);assert(std::fabs(lastSL-9.3)<1e-9);
+ }else if(rule=="closed_only"){
+  inputBars=pause();ProcessClosedCandle();inputBars=next(inputBars,{9.8,9.9,8.8,9.0});inputBars.h[0]=100;inputBars.l[0]=0;
+  ProcessClosedCandle();assert(orders==1);
+ }else if(rule=="shifted_left"){
+  inputBars=next(pause(),{9.8,9.9,8.8,9});assert(DetectSwingAt(inputBars,3)==1);
+  inputBars.h[10]=10.6;assert(DetectSwingAt(inputBars,3)==0);
+ }else if(rule=="delayed_duplicate"){
+  inputBars=pause();ProcessClosedCandle();globals[TradedSwingKey()]=inputBars.t[2];
+  inputBars=next(inputBars,{9.8,9.9,8.8,9});ProcessClosedCandle();assert(orders==0);
+ }else if(rule=="sweep_failed_reclaim"){
+  inputBars=pause();inputBars=next(inputBars,{10.2,10.3,8.8,9});inputBars.c[2]=10.1;
+  assert(SweepVerdict(inputBars,true,3)==0);
+ }else {assert(false);}return 0;}
+"""
+
 
 class H1Engine(unittest.TestCase):
     @classmethod
@@ -67,6 +175,15 @@ class H1Engine(unittest.TestCase):
         binary = root / "engine"
         subprocess.run([compiler, "-std=c++17", str(cpp), "-o", str(binary)], check=True)
         cls.binary = binary
+        flow_cpp = root / "flow.cpp"
+        prefix = cpp.read_text().split(pure)[0]
+        state = s[s.index("CTrade         m_trade;"):s.index("string CompactJson")]
+        swing_name = s[s.index("string SwingName("):s.index("bool LoadBars(")]
+        flow = s[s.index("// Separate symbol-scoped key:"):s.index("// MT5 EVENTS")]
+        flow_cpp.write_text(prefix + "#include <string>\n#include <map>\n#include <cstdarg>\n#include <cstdio>\n" +
+                            pure + FLOW_STUBS + state + swing_name + flow + FLOW_CHECKS)
+        cls.flow_binary = root / "flow"
+        subprocess.run([compiler, "-std=c++17", str(flow_cpp), "-o", str(cls.flow_binary)], check=True)
 
     @classmethod
     def tearDownClass(cls):
@@ -102,6 +219,19 @@ class H1Engine(unittest.TestCase):
         init = self.source[self.source.index("int OnInit()"):]
         self.assertLess(init.index("SymbolKind(_Symbol)"), init.index("CheckLicenseAndUpdatePlan()"))
         self.assertLess(init.index("IsAllowedChartTimeframe"), init.index("CheckLicenseAndUpdatePlan()"))
+
+
+# One independently runnable native test for each rule; no markup/copy/snapshot assertions.
+def flow_test(rule):
+    def check(self):
+        subprocess.run([str(self.flow_binary), rule], check=True)
+    return check
+
+for rule in ("fast_no_duplicate", "delayed_engulf", "delayed_strong", "delayed_sweep",
+             "wick_retake", "pause_wick_retake", "expires", "restart_guard", "refused_order",
+             "blocked_no_queue", "buy_delayed", "closed_only", "shifted_left", "delayed_duplicate",
+             "sweep_failed_reclaim"):
+    setattr(H1Engine, "test_flow_" + rule, flow_test(rule))
 
 
 if __name__ == "__main__":
