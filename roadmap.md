@@ -1,8 +1,8 @@
 # Roadmap
 
 ## Stable Bot Usage pair ticks
-- [ ] Keep each account/pair tick fixed and independently green while its own reports remain fresh; check every minute, grey when stopped.
-- [ ] Run pair-status and utility regressions and verify the available live page; inspect the reported utility error without unrelated changes.
+- [x] Keep each account/pair tick fixed and independently green while its own reports remain fresh; check every minute, grey when stopped. Retain independently observed symbol heartbeats instead of moving the account's single green tick between symbols; fixed columns and nonanimated icons preserved.
+- [x] Seven pair-status/utility regressions pass; latest build OK and reported utility line eight is absent. Temporary signed-in test account verified desktop/mobile page without overflow or runtime errors; browser sample-report checks confirm independent freshness/expiry. Real MT5 account ticks could not be visually verified because requester has no app account and the test account has no bot reports. No backend or EA changes.
 
 ## Terminal two-candle parity and v8.02 release
 - [x] Apply the EA's Candle-1/Candle-2 sweep/price-action confirmation to Terminal swing tags; preserve other tools and access rules. Shared EA reaction predicates already applied; completed regression alignment for first confirmation, 55% control, original-wick retake and two-candle expiry.
