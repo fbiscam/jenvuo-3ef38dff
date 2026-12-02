@@ -1,4 +1,4 @@
-"""Execute v8.03 production partial/UTC accounting against native broker I/O mocks.
+"""Execute production sizing/partial/UTC accounting against native broker I/O mocks.
 Not a MetaEditor compile, real-tick MT5 test, or trading performance validation.
 """
 import pathlib
@@ -26,6 +26,10 @@ double MathFloor(double a){return std::floor(a);}
 const int DEAL_MAGIC=1,DEAL_ENTRY=2,DEAL_POSITION_ID=3,DEAL_TIME=4,DEAL_PROFIT=5,DEAL_SWAP=6,DEAL_COMMISSION=7,DEAL_FEE=8,DEAL_VOLUME=9,DEAL_SYMBOL=10;
 const int DEAL_ENTRY_IN=0,DEAL_ENTRY_OUT=1,DEAL_ENTRY_OUT_BY=3;
 const int SYMBOL_BID=1,SYMBOL_ASK=2,SYMBOL_VOLUME_MIN=3,SYMBOL_VOLUME_STEP=4,SYMBOL_FILLING_MODE=5,SYMBOL_TRADE_EXEMODE=6,SYMBOL_TRADE_STOPS_LEVEL=7,SYMBOL_TRADE_FREEZE_LEVEL=8;
+const int SYMBOL_VOLUME_MAX=9,ACCOUNT_BALANCE=100;
+static double balance=2500,maxLot=100,oneLotLoss=1000; static int profitCalculations=0;
+static double AccountInfoDouble(int){return balance;}
+static bool OrderCalcProfit(int,string,double,double,double,double &result){profitCalculations++;result=-oneLotLoss;return true;}
 const int POSITION_TYPE_BUY=0,POSITION_TYPE_SELL=1,TRADE_ACTION_DEAL=1,ORDER_TYPE_BUY=0,ORDER_TYPE_SELL=1,SYMBOL_FILLING_FOK=1,SYMBOL_FILLING_IOC=2,ORDER_FILLING_FOK=0,ORDER_FILLING_IOC=1,ORDER_FILLING_RETURN=2,SYMBOL_TRADE_EXECUTION_MARKET=2;
 const uint TRADE_RETCODE_DONE=10009,TRADE_RETCODE_DONE_PARTIAL=10010;
 static string _Symbol="EURUSD"; static ulong InpMagic=9244; static int _Digits=5; static double _Point=.00001;
@@ -61,7 +65,7 @@ static long HistoryDealGetInteger(ulong t,int f){auto&d=deal(t);if(f==DEAL_MAGIC
 static double HistoryDealGetDouble(ulong t,int f){auto&d=deal(t);if(f==DEAL_PROFIT)return d.profit;if(f==DEAL_COMMISSION)return d.commission;if(f==DEAL_SWAP)return d.swap;if(f==DEAL_FEE)return d.fee;return d.volume;}
 static string HistoryDealGetString(ulong t,int){return deal(t).symbol;}
 static long TimeCurrent(){return now;} static long ServerTimeOfUtcDayStart(){return 86400;}
-static double SymbolInfoDouble(string,int f){if(f==SYMBOL_BID)return bid;if(f==SYMBOL_ASK)return ask;if(f==SYMBOL_VOLUME_MIN)return minLot;return step;}
+static double SymbolInfoDouble(string,int f){if(f==SYMBOL_BID)return bid;if(f==SYMBOL_ASK)return ask;if(f==SYMBOL_VOLUME_MIN)return minLot;if(f==SYMBOL_VOLUME_MAX)return maxLot;return step;}
 static long SymbolInfoInteger(string,int f){if(f==SYMBOL_FILLING_MODE)return SYMBOL_FILLING_FOK;if(f==SYMBOL_TRADE_STOPS_LEVEL)return stops;if(f==SYMBOL_TRADE_FREEZE_LEVEL)return freeze;return SYMBOL_TRADE_EXECUTION_MARKET;}
 static bool GlobalVariableCheck(string k){return gv.count(k);}
 static double GlobalVariableGet(string k){return gv.at(k);}
@@ -104,6 +108,16 @@ int main(int argc,char**argv){assert(argc==2);string rule=argv[1]; positions.pus
  else if(rule=="overnight_costs"){positions.clear();deals[0].time=80000;deals[0].commission=-10;deals.push_back({2,11,9244,DEAL_ENTRY_OUT,91000,"EURUSD",7});assert(ConsecutiveLossesToday()==1);}
  else if(rule=="scoped_day_locks"){LockDay("target reached");assert(IsDayLocked());_Symbol="BTCUSD";assert(!IsDayLocked());_Symbol="XAUUSD";assert(!IsDayLocked());_Symbol="EURUSD";InpMagic=9245;assert(!IsDayLocked());InpMagic=9244;account=124;assert(!IsDayLocked());account=123;server="Other-Broker";assert(!IsDayLocked());server="Broker-Demo";assert(IsDayLocked());}
  else if(rule=="key_length"){account=9223372036854775807L;InpMagic=18446744073709551615UL;_Symbol="EURUSD-very-long-broker-suffix";assert(GvKey("P18446744073709551615V").size()<=63);}
+ else if(rule=="gold_2500"){g_symbol_kind=1;assert(near(RiskLot(true,4000,3975),.03));assert(profitCalculations==0);}
+ else if(rule=="gold_5000"){g_symbol_kind=1;balance=5000;assert(near(RiskLot(false,4000,4050),.06));}
+ else if(rule=="gold_wide_sl"){g_symbol_kind=1;assert(near(RiskLot(true,4000,3995),.03));assert(near(RiskLot(true,4000,3950),.03));}
+ else if(rule=="gold_round_down"){g_symbol_kind=1;balance=3750;assert(near(RiskLot(true,4000,3975),.04));}
+ else if(rule=="gold_small_account"){g_symbol_kind=1;balance=500;assert(near(RiskLot(true,4000,3975),0));balance=1000;assert(near(RiskLot(true,4000,3975),.01));}
+ else if(rule=="gold_low_balance"){g_symbol_kind=1;balance=299;minLot=.001;step=.001;assert(near(RiskLot(true,4000,3975),0));}
+ else if(rule=="gold_broker_max"){g_symbol_kind=1;balance=100000;maxLot=.055;assert(near(RiskLot(true,4000,3975),.05));}
+ else if(rule=="gold_invalid_limits"){g_symbol_kind=1;step=0;assert(near(RiskLot(true,4000,3975),0));step=.01;minLot=0;assert(near(RiskLot(true,4000,3975),0));minLot=.01;maxLot=.005;assert(near(RiskLot(true,4000,3975),0));}
+ else if(rule=="other_sizing_unchanged"){for(int kind:{0,2}){g_symbol_kind=kind;assert(near(RiskLot(true,4000,3975),.03));oneLotLoss=250;assert(near(RiskLot(false,4000,4050),.15));oneLotLoss=1000;}assert(profitCalculations==4);}
+ else if(rule=="gold_sizing_to_partial"){g_symbol_kind=1;_Symbol="XAUUSDm";positions[0].symbol=_Symbol;deals[0].symbol=_Symbol;positions[0].entry=4000;positions[0].sl=3975;positions[0].tp=4075;positions[0].volume=RiskLot(true,4000,3975);deals[0].volume=positions[0].volume;bid=4001.99;ask=4002.01;ManagePartialProfit();assert(closes==0&&modifies==0);bid=4002;ManagePartialProfit();assert(closes==1&&modifies==1);assert(near(positions[0].volume,.02));assert(near(positions[0].sl,4000));assert(near(positions[0].tp,4075));ManagePartialProfit();assert(closes==1&&modifies==1);}
  else {assert(false);}return 0;}
 '''
 
@@ -121,9 +135,10 @@ class PartialProfit(unittest.TestCase):
         keys = keys.replace('(string)InpMagic', 'std::to_string(InpMagic)').replace('%I64d', '%ld')
         locks = s[s.index('bool IsDayLocked()'):s.index('double GetTodayClosedProfit()')]
         partial = s[s.index('double OriginalPositionVolume('):s.index('// LOT SIZE:')]
+        sizing = s[s.index('double RiskLot('):s.index('// NEW H1 CANDLE:')]
         cls.temp = tempfile.TemporaryDirectory()
         cpp = pathlib.Path(cls.temp.name) / 'partial.cpp'
-        cpp.write_text(STUBS + pure + state + keys + locks + accounting + partial.replace("(string)identifier", "std::to_string(identifier)") + CHECKS)
+        cpp.write_text(STUBS + pure + state + keys + locks + accounting + partial.replace("(string)identifier", "std::to_string(identifier)") + sizing + CHECKS)
         cls.binary = pathlib.Path(cls.temp.name) / 'partial'
         compiler = shutil.which('g++') or shutil.which('clang++')
         if not compiler:
@@ -145,7 +160,9 @@ for rule in ('eur_threshold', 'gold_threshold', 'btc_threshold', 'half_then_entr
              'not_before_trigger', 'sell_executable_ask', 'small_lot', 'odd_lot',
              'failed_partial', 'partial_fill', 'restart_after_fill', 'entry_sl_retry',
              'broker_freeze', 'improved_sl', 'other_pair_magic', 'profit_isolation',
-             'partial_not_loss', 'completed_position_net', 'two_losses_isolated', 'overnight_costs', 'scoped_day_locks', 'key_length'):
+             'partial_not_loss', 'completed_position_net', 'two_losses_isolated', 'overnight_costs', 'scoped_day_locks', 'key_length',
+             'gold_2500', 'gold_5000', 'gold_wide_sl', 'gold_round_down', 'gold_small_account',
+             'gold_low_balance', 'gold_broker_max', 'gold_invalid_limits', 'other_sizing_unchanged', 'gold_sizing_to_partial'):
     setattr(PartialProfit, 'test_' + rule, check_rule(rule))
 
 if __name__ == '__main__':

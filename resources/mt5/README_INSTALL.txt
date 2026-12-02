@@ -1,9 +1,9 @@
-JENVU EA v8.03 — H1 SWING ENGINE — OWNER SOURCE PACKAGE (EX5 NAHI)
+JENVU EA v8.04 — H1 SWING ENGINE — OWNER SOURCE PACKAGE (EX5 NAHI)
 ==================================================================
 Is package mein sirf MQ5 source, preset aur yeh README hai. Compiled EX5 nahi.
 MetaEditor yahan available nahi; logic checks MT5 compile ya backtest nahi hain.
 Customer download nahi badlega; is source ko pehle compile + demo test karein.
-Verification (2 Dec 2026): 46 native H1/partial/accounting checks + 44 licensing/utility checks pass.
+Verification (2 Dec 2026): 56 native sizing/H1/partial/accounting + 35 licensing/utility checks pass.
 Native checks mein broker I/O mocked hai; yeh MT5 execution certify nahi karte.
 
 KYA HAI
@@ -42,7 +42,15 @@ KYA HAI
   Entry SL gross breakeven hai, net no-loss guarantee nahi (costs/gaps/slippage).
   Partial profit + runner ka total purane full-lot 3R profit se kam ho sakta hai.
   VPS/net band ho to partial/SL update nahi chalegi; broker SL/TP rehte hain.
-- Lot: balance ka 1.5% risk SL tak. Broker minimum lot zyada risk de to trade skip.
+- Gold lot: (balance / 2500) x 0.03, broker step ke mutabiq neeche round.
+  $2,500 -> 0.03; $5,000 -> 0.06; $3,750 -> 0.04 (0.01 step).
+  $2,500 par +$2 price move: 0.01 close, 0.02 runner, phir entry SL.
+  Broker minimum/step alag hon to split alag ya skip ho sakta hai; guaranteed nahi.
+  Minimum se chhota lot force-up nahi hota; balance <$300 par entry band.
+  Broker maximum bhi step ke mutabiq neeche round hota hai.
+  Gold ka lot wick distance se nahi ghatega: wide SL par dollar loss zyada,
+  1.5% risk cap Gold par NAHI. Daily breaker gap/slippage ko guarantee nahi karta.
+  EURUSD/BTCUSD: purana 1.5% balance risk SL tak; sizing unchanged.
 - Day (UTC): plan target (Free $10, Pro 2%, Elite 4%, Ultra 6%), 4.5% loss breaker,
   lagataar 2 fully closed losing positions = din lock. Partial deals alag losses nahi.
   Account/server/symbol/magic alag: EUR loss BTC/Gold ka lock ya P&L nahi badalta.
@@ -73,6 +81,9 @@ DEMO TEST — LIVE SE PEHLE
   unchanged TP ho. BUY/Sell, odd/minimum lots, netting/hedging, rejected requests
   aur reconnect/restart ke baad duplicate partial na ho. Bare opposite swing trade
   band na kare. Same magic par dusre pair ka loss/target apni position close na kare.
+- Gold demo: $2,500 par 0.03, $5,000 par 0.06 lot; wide wick se Gold lot na badle.
+  0.01 broker step par 0.03 trade ka +$2 threshold: 0.01 close + 0.02 runner,
+  entry SL aur original TP. Broker margin/volume rejection Journal mein check karein.
 - 60–90 sec baad Bot Usage par Running, balance aur trades check karein.
   Website account total dikha sakti hai; backend/account aggregation yahan nahi badli.
 - Candle 1 entry ke baad Candle 2 duplicate na ho; neutral Candle 1 ke baad valid

@@ -5,7 +5,7 @@
 //+------------------------------------------------------------------+
 #property copyright   "Copyright 2026, Jenvu Platform"
 #property link        "https://www.jenvu.com"
-#property version     "8.03"
+#property version     "8.04"
 #property description "Jenvu H1 Swing Engine: Terminal high/low + liquidity sweep / price action, balanced partial profit + protected runner (EURUSD, XAUUSD, BTCUSD)"
 
 #include <Trade\Trade.mqh>
@@ -17,7 +17,7 @@ input string   MyIP              = "";        // MyIP (License & Plan Target Syn
 input ulong    InpMagic          = 9244;      // Magic Number
 
 //--- INTERNAL CONSTANTS (Terminal 1:1 values, hidden from trader)
-#define EA_VERSION               "8.03"
+#define EA_VERSION               "8.04"
 #define SWING_LEFT_BARS          7            // swing candle (bar 2) beats the 7 closed bars before it (bars 3..9)
 #define SWEEP_LOOKBACK           10           // sweep takes the extreme of the 10 candles before the swing
 #define SWEEP_MIN_DEPTH          0.1          // wick must poke >= 0.1 x avg range past the level
@@ -28,7 +28,8 @@ input ulong    InpMagic          = 9244;      // Magic Number
 #define PA_DISPLACEMENT_ATR      0.3          // strong reversal: close >= 0.3 ATR past the swing candle
 #define PA_CONTROL_PCT           55.0         // buyers (low) / sellers (high) control share
 #define MIN_SWING_DEPTH_ATR      1.2          // leg from previous opposite swing >= 1.2 x ATR(14)
-#define RISK_PCT                 1.5          // true dollar risk per trade (% of balance)
+#define RISK_PCT                 1.5          // EURUSD/BTCUSD dollar risk (% of balance); Gold uses balance-scaled lots
+#define GOLD_LOTS_PER_2500       0.03         // XAUUSD only: proportional balance sizing, independent of wick distance
 #define HARD_TP_R                3.0          // broker-side emergency TP (R multiples)
 #define MIN_ACCOUNT_BALANCE      300.0
 #define MAX_SLIPPAGE_POINTS      30
@@ -790,12 +791,23 @@ void ManagePartialProfit()
 }
 
 //===================================================================
-// LOT SIZE: 1.5% true dollar risk to the SL
+// LOT SIZE: Gold 0.03 per 2500 balance; EURUSD/BTCUSD retain 1.5% SL risk
 //===================================================================
 double RiskLot(bool buy, double entry, double sl)
 {
    double balance = AccountInfoDouble(ACCOUNT_BALANCE);
    if(balance < MIN_ACCOUNT_BALANCE) return 0.0;
+   if(g_symbol_kind == 1)
+   {
+      double step = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_STEP);
+      double minLot = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MIN);
+      double maxLot = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MAX);
+      if(step <= 0.0 || minLot <= 0.0 || maxLot < minLot) return 0.0;
+      double scaled = (balance / 2500.0) * GOLD_LOTS_PER_2500;
+      double lots = NormalizeDouble(MathFloor((MathMin(scaled, maxLot) + 1e-10) / step) * step, 8);
+      if(lots < minLot - 1e-10) return 0.0; // never force a small account's volume up
+      return lots;
+   }
    double lossOneLot = 0.0;
    if(!OrderCalcProfit(buy ? ORDER_TYPE_BUY : ORDER_TYPE_SELL, _Symbol, 1.0, entry, sl, lossOneLot)) return 0.0;
    lossOneLot = MathAbs(lossOneLot);
@@ -1042,6 +1054,9 @@ void OnTimer()
    hud += StringFormat(" Last signal    : %s\n", g_last_signal_text);
    hud += StringFormat(" Position       : %s\n", pos);
    hud += StringFormat(" Today's P&L    : $%+.2f | Target $%.2f | Loss guard %.1f%%\n", dayNet, g_daily_target_usd, DAILY_LOSS_PCT);
-   hud += StringFormat(" Balance        : $%.2f | Risk %.1f%% per trade\n", AccountInfoDouble(ACCOUNT_BALANCE), RISK_PCT);
+   if(g_symbol_kind == 1)
+      hud += StringFormat(" Balance        : $%.2f | Gold lot: %.2f per $2500 (SL-dependent risk)\n", AccountInfoDouble(ACCOUNT_BALANCE), GOLD_LOTS_PER_2500);
+   else
+      hud += StringFormat(" Balance        : $%.2f | Risk %.1f%% per trade\n", AccountInfoDouble(ACCOUNT_BALANCE), RISK_PCT);
    Comment(hud);
 }

@@ -1,5 +1,9 @@
 # Roadmap
 
+## v8.04 Gold balance-scaled lots
+- [x] Change only XAUUSD sizing to 0.03 per $2,500 balance, preserve broker limits and other pairs; 56 native sizing/H1/partial/accounting and 35 licensing/utility checks pass, including Gold sizing through +$2 partial, 0.02 runner, entry SL and unchanged TP. Prepare inspected v8.04 source/preset/README ZIP; customer download unchanged.
+- [ ] MetaEditor compilation / MT5 demo verification and customer release — require owner compilation, testing and explicit release permission; customer download must remain unchanged.
+
 ## v8.03 balanced partial profit and pair isolation
 - [x] Remove label-only swing closes; EURUSD +7 pips, XAUUSD +$2, BTCUSD +$150: close 50% once and move remaining SL to entry, retaining 3R TP and daily/weekend guards.
 - [x] Isolate account/server/symbol/magic accounting and locks; count completed positions rather than partial deals for loss streaks. 46 actual-source native checks and 44 licensing/utility tests pass; inspected source/preset/README v8.03 ZIP prepared. Customer download and live MT5 settings unchanged; no MetaEditor/MT5 verification here.
