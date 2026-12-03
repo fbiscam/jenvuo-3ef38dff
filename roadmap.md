@@ -1,5 +1,10 @@
 # Roadmap
 
+## v8.06 per-tick dollar profit ladder
+- [ ] Add durable full-lot +$5→entry SL, $10→$5 / $15→$10 / $20→$15 ladder, continuing in $5 steps on EURUSD/XAUUSD/BTCUSD; preserve H1 entries, sizing, 3R TP and existing guards.
+- [ ] Run actual-source native regression checks and prepare owner source package; customer v8.05 stays unchanged until owner compilation/demo verification.
+- [x] Owner clarified initial SL remains behind wick, no invented fixed maximum; newly approved +$5 profit moves SL to entry (Dec 3, 07:43 UTC), superseding no-breakeven preference.
+
 ## Status refresh repair
 - [x] Ensure one-minute polling and manual refresh produce fresh scans, refresh on tab return, show exact scan time and retain truthful unknown states. Twelve tests pass; browser manual scan changed 02:16:36 → 02:16:46, automatic scan → 02:17:47 UTC with no runtime errors; build OK. Public site needs publishing.
 

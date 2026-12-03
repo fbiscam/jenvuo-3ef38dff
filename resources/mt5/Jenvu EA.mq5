@@ -5,8 +5,8 @@
 //+------------------------------------------------------------------+
 #property copyright   "Copyright 2026, Jenvu Platform"
 #property link        "https://www.jenvu.com"
-#property version     "8.05"
-#property description "Jenvu H1 Swing Engine: Terminal high/low + liquidity sweep / price action, full-lot profit-only H1 trailing (EURUSD, XAUUSD, BTCUSD)"
+#property version     "8.06"
+#property description "Jenvu H1 Swing Engine: full-lot dollar profit ladder + profit-only H1 trailing (EURUSD, XAUUSD, BTCUSD)"
 
 #include <Trade\Trade.mqh>
 #include <Trade\PositionInfo.mqh>
@@ -17,7 +17,10 @@ input string   MyIP              = "";        // MyIP (License & Plan Target Syn
 input ulong    InpMagic          = 9244;      // Magic Number
 
 //--- INTERNAL CONSTANTS (Terminal 1:1 values, hidden from trader)
-#define EA_VERSION               "8.05"
+#define EA_VERSION               "8.06"
+#define PROFIT_LADDER_START_USD   10.0
+#define PROFIT_LADDER_STEP_USD    5.0
+#define ENTRY_SL_TRIGGER_USD     5.0
 #define SWING_LEFT_BARS          7            // swing candle (bar 2) beats the 7 closed bars before it (bars 3..9)
 #define SWEEP_LOOKBACK           10           // sweep takes the extreme of the 10 candles before the swing
 #define SWEEP_MIN_DEPTH          0.1          // wick must poke >= 0.1 x avg range past the level
@@ -250,11 +253,15 @@ double CandleTrailPrice(bool buy, double low, double high, double buffer, double
               : -MathFloor((-raw + tickSize * 1e-8) / tickSize) * tickSize;
 }
 
-bool CanImproveTrail(bool buy, double entry, double currentSL, double candidate, double tickSize)
+bool CanImproveTrail(bool buy, double entry, double currentSL, double candidate, double tickSize, bool allowEntry = false)
 {
    if(candidate <= 0.0 || tickSize <= 0.0) return false;
-   // Strictly beyond entry, never an entry/breakeven stop, never loosen a better SL.
-   if(buy ? candidate <= entry + tickSize * 0.1 : candidate >= entry - tickSize * 0.1) return false;
+   // H1 trail remains strictly profitable; only the approved +$5 ladder allows entry.
+   if(allowEntry)
+   {
+      if(buy ? candidate < entry - tickSize * 0.1 : candidate > entry + tickSize * 0.1) return false;
+   }
+   else if(buy ? candidate <= entry + tickSize * 0.1 : candidate >= entry - tickSize * 0.1) return false;
    return currentSL <= 0.0 || (buy ? candidate > currentSL + tickSize * 0.1
                                   : candidate < currentSL - tickSize * 0.1);
 }
@@ -265,6 +272,24 @@ bool CanSubmitTrail(bool buy, double currentSL, double candidate, double quote, 
    if((buy ? quote - candidate : candidate - quote) <= clearance) return false;
    // Brokers can freeze modification of an existing stop too.
    return currentSL <= 0.0 || (buy ? quote - currentSL : currentSL - quote) > clearance;
+}
+
+// Full-lot protection, not a partial booking. Thresholds use observed net USD.
+double ProfitLadderFloor(double netUsd)
+{
+   if(netUsd < ENTRY_SL_TRIGGER_USD) return -1.0; // not armed
+   if(netUsd < PROFIT_LADDER_START_USD) return 0.0; // entry SL, not net cash breakeven
+   return MathFloor(netUsd / PROFIT_LADDER_STEP_USD) * PROFIT_LADDER_STEP_USD - PROFIT_LADDER_STEP_USD;
+}
+
+bool ProfitFloorHit(double netUsd, double floorUsd)
+{
+   return floorUsd > 0.0 && netUsd <= floorUsd;
+}
+
+bool EntryStopHit(bool buy, double entry, double quote)
+{
+   return entry > 0.0 && quote > 0.0 && (buy ? quote <= entry : quote >= entry);
 }
 
 bool OwnedDeal(long magic, string symbol, long expectedMagic, string expectedSymbol)
@@ -313,6 +338,7 @@ datetime       g_last_report_attempt = 0;
 bool           g_initialized         = false;
 bool           g_report_started      = false;
 bool           g_target_hit          = false;
+string         g_profit_ladder_text  = "Waiting for +$5 net / entry SL";
 
 string CompactJson(string value)
 {
@@ -692,6 +718,157 @@ void CloseAllPositions(string reason)
 }
 
 //===================================================================
+// DOLLAR LADDER: +$5 entry SL, durable net floors and full-close fallback; no partial
+//===================================================================
+// OrderCalcProfit and position P&L use the account deposit currency, not always USD.
+// Use only a fresh broker FX quote; never treat EUR/GBP/etc as dollars.
+double AccountUnitsPerUsd()
+{
+   string currency = AccountInfoString(ACCOUNT_CURRENCY);
+   if(currency == "USD") return 1.0;
+   for(int i = 0; i < SymbolsTotal(false); i++)
+   {
+      string symbol = SymbolName(i, false);
+      string base = SymbolInfoString(symbol, SYMBOL_CURRENCY_BASE);
+      string profit = SymbolInfoString(symbol, SYMBOL_CURRENCY_PROFIT);
+      bool direct = base == "USD" && profit == currency;
+      bool inverse = base == currency && profit == "USD";
+      if(!direct && !inverse) continue;
+      if(!SymbolSelect(symbol, true)) continue;
+      MqlTick tick;
+      if(!SymbolInfoTick(symbol, tick) || tick.time <= 0 || TimeCurrent() < tick.time || TimeCurrent() - tick.time > 120) continue;
+      if(direct && tick.bid > 0.0) return tick.bid;
+      if(inverse && tick.ask > 0.0) return 1.0 / tick.ask;
+   }
+   return 0.0;
+}
+
+// Include already booked position-lifetime charges/profit and current swap once.
+// Unknown future closing commission/slippage cannot be guaranteed or pre-booked.
+bool PositionBookedNet(ulong identifier, double &booked)
+{
+   booked = 0.0;
+   if(!HistorySelectByPosition(identifier)) return false;
+   for(int i = 0; i < HistoryDealsTotal(); i++)
+   {
+      ulong deal = HistoryDealGetTicket(i);
+      if(deal == 0 || (ulong)HistoryDealGetInteger(deal, DEAL_POSITION_ID) != identifier ||
+         !OwnedDeal(HistoryDealGetInteger(deal, DEAL_MAGIC), HistoryDealGetString(deal, DEAL_SYMBOL), (long)InpMagic, _Symbol)) continue;
+      booked += HistoryDealGetDouble(deal, DEAL_PROFIT) + HistoryDealGetDouble(deal, DEAL_SWAP) +
+                HistoryDealGetDouble(deal, DEAL_COMMISSION) + HistoryDealGetDouble(deal, DEAL_FEE);
+   }
+   return true;
+}
+
+// Invert the broker's actual contract calculation, then round toward more protection.
+double ProfitFloorStop(bool buy, double entry, double quote, double volume, double grossTarget, double tickSize)
+{
+   if(entry <= 0.0 || quote <= 0.0 || volume <= 0.0 || grossTarget <= 0.0 || tickSize <= 0.0 ||
+      (buy ? quote <= entry : quote >= entry)) return 0.0;
+   int orderType = buy ? ORDER_TYPE_BUY : ORDER_TYPE_SELL;
+   double available = 0.0;
+   if(!OrderCalcProfit((ENUM_ORDER_TYPE)orderType, _Symbol, volume, entry, quote, available) || available < grossTarget) return 0.0;
+   double left = 0.0, right = MathAbs(quote - entry);
+   for(int n = 0; n < 60; n++)
+   {
+      double distance = (left + right) * 0.5;
+      double value = 0.0;
+      if(!OrderCalcProfit((ENUM_ORDER_TYPE)orderType, _Symbol, volume, entry, buy ? entry + distance : entry - distance, value)) return 0.0;
+      if(value >= grossTarget) right = distance; else left = distance;
+   }
+   double raw = buy ? entry + right : entry - right;
+   double candidate = buy ? -MathFloor((-raw + tickSize * 1e-8) / tickSize) * tickSize
+                          : MathFloor((raw + tickSize * 1e-8) / tickSize) * tickSize;
+   double verified = 0.0;
+   if(!OrderCalcProfit((ENUM_ORDER_TYPE)orderType, _Symbol, volume, entry, candidate, verified)) return 0.0;
+   if(verified + 1e-8 < grossTarget) candidate += buy ? tickSize : -tickSize;
+   return NormalizeDouble(candidate, _Digits);
+}
+
+void ManageProfitLadder()
+{
+   double freshRate = AccountUnitsPerUsd();
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+   {
+      if(!m_position.SelectByIndex(i) || m_position.Magic() != InpMagic || m_position.Symbol() != _Symbol) continue;
+      ulong ticket = m_position.Ticket(), identifier = (ulong)m_position.Identifier();
+      string prefix = "L" + (string)identifier;
+      string floorKey = GvKey(prefix + "F"), closeKey = GvKey(prefix + "C");
+      string rateKey = GvKey(prefix + "R"), retryKey = GvKey(prefix + "T");
+      string bookedKey = GvKey(prefix + "N");
+      double floorUsd = GlobalVariableCheck(floorKey) ? GlobalVariableGet(floorKey) : -1.0;
+      bool closing = GlobalVariableCheck(closeKey) && GlobalVariableGet(closeKey) > 0.0;
+      // A triggered exit survives restart/recovery even if history/FX is unavailable.
+      double booked = 0.0;
+      bool historyReady = PositionBookedNet(identifier, booked);
+      if(!historyReady && GlobalVariableCheck(bookedKey)) booked = GlobalVariableGet(bookedKey);
+      bool costsReady = historyReady || GlobalVariableCheck(bookedKey);
+      double rate = freshRate > 0.0 ? freshRate : GlobalVariableCheck(rateKey) ? GlobalVariableGet(rateKey) : 0.0;
+      if(!closing && (rate <= 0.0 || !costsReady))
+      { g_profit_ladder_text = "Ladder waiting for broker FX / position costs"; continue; }
+      // History selection does not select a position; re-read ownership and identity.
+      if(!m_position.SelectByTicket(ticket) || m_position.Magic() != InpMagic || m_position.Symbol() != _Symbol ||
+         (ulong)m_position.Identifier() != identifier) continue;
+      double costs = booked + m_position.Swap();
+      double netUsd = rate > 0.0 ? (m_position.Profit() + costs) / rate : 0.0;
+      // Stale FX can enforce an existing floor using the last saved rate, not arm a new one.
+      double nextFloor = freshRate > 0.0 && historyReady ? ProfitLadderFloor(netUsd) : -1.0;
+      if(!closing && nextFloor > floorUsd)
+      {
+         floorUsd = nextFloor;
+         GlobalVariableSet(floorKey, floorUsd);
+         GlobalVariableSet(rateKey, rate);
+         GlobalVariableSet(bookedKey, booked);
+         GlobalVariablesFlush(); // intent is durable BEFORE attempting broker protection
+      }
+      if(floorUsd < 0.0 && !closing) continue;
+      bool buy = m_position.PositionType() == POSITION_TYPE_BUY;
+      double entry = m_position.PriceOpen(), sl = m_position.StopLoss();
+      double quote = SymbolInfoDouble(_Symbol, buy ? SYMBOL_BID : SYMBOL_ASK);
+      if(!closing && (floorUsd == 0.0 ? EntryStopHit(buy, entry, quote) : ProfitFloorHit(netUsd, floorUsd)))
+      {
+         closing = true;
+         GlobalVariableSet(closeKey, 1.0); GlobalVariablesFlush();
+      }
+      if(closing)
+      {
+         g_profit_ladder_text = "Profit floor touched / full-close retry";
+         if(!m_trade.PositionClose(ticket) || m_trade.ResultRetcode() != TRADE_RETCODE_DONE)
+            PrintFormat("Jenvu profit ladder full-close retry: %u", m_trade.ResultRetcode());
+         continue; // never abandon a triggered exit because profit recovered
+      }
+      g_profit_ladder_text = floorUsd == 0.0 ? "Entry SL armed at +$5 / costs may cause net loss" :
+         StringFormat("Protecting +$%.2f net target / full lot", floorUsd);
+      if(historyReady && booked != GlobalVariableGet(bookedKey))
+      { GlobalVariableSet(bookedKey, booked); GlobalVariablesFlush(); }
+      double tickSize = SymbolInfoDouble(_Symbol, SYMBOL_TRADE_TICK_SIZE);
+      if(tickSize <= 0.0) continue;
+      // Avoid repeating inversion when the broker already has equal/better protection.
+      double protectedGross = 0.0;
+      if(sl > 0.0 && (buy ? sl >= entry : sl <= entry))
+      {
+         if(floorUsd == 0.0) continue;
+         if(OrderCalcProfit(buy ? ORDER_TYPE_BUY : ORDER_TYPE_SELL, _Symbol, m_position.Volume(), entry, sl, protectedGross) &&
+            protectedGross + costs >= floorUsd * rate - 1e-8) continue;
+      }
+      double candidate = floorUsd == 0.0
+         ? NormalizeDouble(buy ? -MathFloor((-entry + tickSize * 1e-8) / tickSize) * tickSize
+                               : MathFloor((entry + tickSize * 1e-8) / tickSize) * tickSize, _Digits)
+         : ProfitFloorStop(buy, entry, quote, m_position.Volume(), floorUsd * rate - costs, tickSize);
+      if(!CanImproveTrail(buy, entry, sl, candidate, tickSize, floorUsd == 0.0)) continue;
+      double clearance = MathMax(SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL),
+                                 SymbolInfoInteger(_Symbol, SYMBOL_TRADE_FREEZE_LEVEL)) * _Point;
+      if(!CanSubmitTrail(buy, sl, candidate, quote, clearance)) continue;
+      datetime now = TimeCurrent();
+      if(GlobalVariableCheck(retryKey) && now - (datetime)GlobalVariableGet(retryKey) < 1) continue;
+      GlobalVariableSet(retryKey, (double)now); GlobalVariablesFlush();
+      if(!m_trade.PositionModify(ticket, candidate, m_position.TakeProfit()) || m_trade.ResultRetcode() != TRADE_RETCODE_DONE)
+         PrintFormat("Jenvu profit ladder SL retry: %u", m_trade.ResultRetcode());
+      else Print("Jenvu profit ladder: ", _Symbol, " | USD floor ", floorUsd, " | SL ", candidate);
+   }
+}
+
+//===================================================================
 // FULL-LOT H1 TRAIL: durable activation and best closed-candle candidate, no partial/BE
 //===================================================================
 void ManageCandleTrail()
@@ -970,7 +1147,11 @@ void OnTick()
    if(IsWeekendBlock(utc.day_of_week, utc.hour) && CountOpenPositions() > 0)
       CloseAllPositions("Friday 20:00 UTC weekend flat");
 
-   if(!IsDayLocked() && !IsWeekendBlock(utc.day_of_week, utc.hour)) ManageCandleTrail();
+   if(!IsDayLocked() && !IsWeekendBlock(utc.day_of_week, utc.hour))
+   {
+      ManageProfitLadder(); // every tick, independently of H1 candle confirmation
+      ManageCandleTrail();  // can only improve, never loosen the ladder's broker SL
+   }
 
    datetime bar = iTime(_Symbol, PERIOD_H1, 0);
    if(bar != 0 && bar != g_last_bar_time)
@@ -982,7 +1163,7 @@ void OnTick()
    if(IsDayLocked()) return;
    if(!g_license_verified) g_hud_day_status = "License refused - new entries locked";
    else if(IsWeekendBlock(utc.day_of_week, utc.hour)) g_hud_day_status = "Weekend shield (no entries)";
-   else if(CountOpenPositions() > 0) g_hud_day_status = "In trade - full lot / profit-only H1 trail / original 3R TP";
+   else if(CountOpenPositions() > 0) g_hud_day_status = "In trade - full lot / USD ladder + H1 trail / original 3R TP";
    else g_hud_day_status = "Scanning H1 for fresh high/low";
 }
 
@@ -1011,6 +1192,7 @@ void OnTimer()
    hud += StringFormat(" Last swing     : %s\n", g_last_swing_text);
    hud += StringFormat(" Last signal    : %s\n", g_last_signal_text);
    hud += StringFormat(" Position       : %s\n", pos);
+   hud += StringFormat(" Profit ladder  : %s\n", CountOpenPositions() > 0 ? g_profit_ladder_text : "Flat / waits for +$5 net");
    hud += StringFormat(" Today's P&L    : $%+.2f | Target $%.2f | Loss guard %.1f%%\n", dayNet, g_daily_target_usd, DAILY_LOSS_PCT);
    if(g_symbol_kind == 1 || g_symbol_kind == 2)
       hud += StringFormat(" Balance        : $%.2f | Balance-scaled lot: %.2f per $2500 (SL-dependent risk)\n", AccountInfoDouble(ACCOUNT_BALANCE), g_symbol_kind == 1 ? GOLD_LOTS_PER_2500 : BTC_LOTS_PER_2500);
