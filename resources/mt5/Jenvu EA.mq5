@@ -5,8 +5,8 @@
 //+------------------------------------------------------------------+
 #property copyright   "Copyright 2026, Jenvu Platform"
 #property link        "https://www.jenvu.com"
-#property version     "8.04"
-#property description "Jenvu H1 Swing Engine: Terminal high/low + liquidity sweep / price action, balanced partial profit + protected runner (EURUSD, XAUUSD, BTCUSD)"
+#property version     "8.05"
+#property description "Jenvu H1 Swing Engine: Terminal high/low + liquidity sweep / price action, full-lot profit-only H1 trailing (EURUSD, XAUUSD, BTCUSD)"
 
 #include <Trade\Trade.mqh>
 #include <Trade\PositionInfo.mqh>
@@ -17,7 +17,7 @@ input string   MyIP              = "";        // MyIP (License & Plan Target Syn
 input ulong    InpMagic          = 9244;      // Magic Number
 
 //--- INTERNAL CONSTANTS (Terminal 1:1 values, hidden from trader)
-#define EA_VERSION               "8.04"
+#define EA_VERSION               "8.05"
 #define SWING_LEFT_BARS          7            // swing candle (bar 2) beats the 7 closed bars before it (bars 3..9)
 #define SWEEP_LOOKBACK           10           // sweep takes the extreme of the 10 candles before the swing
 #define SWEEP_MIN_DEPTH          0.1          // wick must poke >= 0.1 x avg range past the level
@@ -28,8 +28,9 @@ input ulong    InpMagic          = 9244;      // Magic Number
 #define PA_DISPLACEMENT_ATR      0.3          // strong reversal: close >= 0.3 ATR past the swing candle
 #define PA_CONTROL_PCT           55.0         // buyers (low) / sellers (high) control share
 #define MIN_SWING_DEPTH_ATR      1.2          // leg from previous opposite swing >= 1.2 x ATR(14)
-#define RISK_PCT                 1.5          // EURUSD/BTCUSD dollar risk (% of balance); Gold uses balance-scaled lots
+#define RISK_PCT                 1.5          // EURUSD dollar risk (% of balance); Gold/BTC use balance-scaled lots
 #define GOLD_LOTS_PER_2500       0.03         // XAUUSD only: proportional balance sizing, independent of wick distance
+#define BTC_LOTS_PER_2500        0.05         // BTCUSD: proportional balance sizing, independent of wick distance
 #define HARD_TP_R                3.0          // broker-side emergency TP (R multiples)
 #define MIN_ACCOUNT_BALANCE      300.0
 #define MAX_SLIPPAGE_POINTS      30
@@ -226,37 +227,49 @@ double StopPrice(bool buy, double extreme, double entry, double buffer, double m
    return sl;
 }
 
-// Fixed price distances, not interchangeable "pips" across different contracts.
-double PartialTriggerDistance(int kind)
+// Activation distances are price moves, not account profit or interchangeable pips.
+double TrailTriggerDistance(int kind)
 {
-   if(kind == 0) return 0.0007; // EURUSD: 7 pips
-   if(kind == 1) return 2.0;    // Gold: $2 price move
-   if(kind == 2) return 150.0;  // BTC: $150 price move
+   if(kind == 0) return 0.0012; // EURUSD: 12 pips
+   if(kind == 1) return 3.0;    // Gold: $3 price move
+   if(kind == 2) return 200.0;  // BTC: $200 price move
    return 0.0;
 }
 
-bool PartialTriggerHit(bool buy, double entry, double executablePrice, double distance)
+bool TrailTriggerHit(bool buy, double entry, double quote, double distance)
 {
-   return distance > 0.0 && (buy ? executablePrice - entry : entry - executablePrice) >= distance - 1e-10;
+   return distance > 0.0 && (buy ? quote - entry : entry - quote) >= distance - 1e-10;
 }
 
-// Round down the close, never silently close the entire small position.
-double PartialCloseLots(double original, double minimum, double step)
+// Round away from the candle wick to the broker's actual trade tick grid.
+double CandleTrailPrice(bool buy, double low, double high, double buffer, double tickSize)
 {
-   if(minimum <= 0.0 || step <= 0.0) return 0.0;
-   double close = MathFloor((original * 0.5 + 1e-10) / step) * step;
-   if(close < minimum - 1e-10 || original - close < minimum - 1e-10) return 0.0;
-   return close;
+   if(tickSize <= 0.0 || buffer < 0.0 || low <= 0.0 || high < low) return 0.0;
+   double raw = buy ? low - buffer : high + buffer;
+   return buy ? MathFloor((raw + tickSize * 1e-8) / tickSize) * tickSize
+              : -MathFloor((-raw + tickSize * 1e-8) / tickSize) * tickSize;
+}
+
+bool CanImproveTrail(bool buy, double entry, double currentSL, double candidate, double tickSize)
+{
+   if(candidate <= 0.0 || tickSize <= 0.0) return false;
+   // Strictly beyond entry, never an entry/breakeven stop, never loosen a better SL.
+   if(buy ? candidate <= entry + tickSize * 0.1 : candidate >= entry - tickSize * 0.1) return false;
+   return currentSL <= 0.0 || (buy ? candidate > currentSL + tickSize * 0.1
+                                  : candidate < currentSL - tickSize * 0.1);
+}
+
+bool CanSubmitTrail(bool buy, double currentSL, double candidate, double quote, double clearance)
+{
+   if(quote <= 0.0 || clearance < 0.0) return false;
+   if((buy ? quote - candidate : candidate - quote) <= clearance) return false;
+   // Brokers can freeze modification of an existing stop too.
+   return currentSL <= 0.0 || (buy ? quote - currentSL : currentSL - quote) > clearance;
 }
 
 bool OwnedDeal(long magic, string symbol, long expectedMagic, string expectedSymbol)
 {
    return magic == expectedMagic && symbol == expectedSymbol;
-}
-
-bool CanSetEntryStop(bool buy, double entry, double quote, double minimumDistance)
-{
-   return minimumDistance >= 0.0 && (buy ? quote - entry : entry - quote) > minimumDistance;
 }
 
 // Plan daily target: % of the UTC day-start balance; Free is a fixed $10.
@@ -679,55 +692,16 @@ void CloseAllPositions(string reason)
 }
 
 //===================================================================
-// PARTIAL PROFIT: once per position; durable intent, confirmed fill, then entry SL
+// FULL-LOT H1 TRAIL: durable activation and best closed-candle candidate, no partial/BE
 //===================================================================
-// Reconstruct volume from broker history on first observation, including old v8.02 trades.
-double OriginalPositionVolume(ulong identifier, double current)
+void ManageCandleTrail()
 {
-   if(!HistorySelectByPosition(identifier)) return current;
-   double volume = 0.0;
-   for(int i = 0; i < HistoryDealsTotal(); i++)
-   {
-      ulong d = HistoryDealGetTicket(i);
-      if(HistoryDealGetInteger(d, DEAL_ENTRY) == DEAL_ENTRY_IN &&
-         OwnedDeal(HistoryDealGetInteger(d, DEAL_MAGIC), HistoryDealGetString(d, DEAL_SYMBOL), (long)InpMagic, _Symbol))
-         volume += HistoryDealGetDouble(d, DEAL_VOLUME);
-   }
-   return MathMax(volume, current);
-}
-
-// Ticket-targeted opposite deal reduces both hedging and netting positions.
-// No blind opposite order: position identity, volume and ownership are checked again.
-bool ReducePosition(ulong ticket, double volume)
-{
-   if(!m_position.SelectByTicket(ticket) || m_position.Magic() != InpMagic || m_position.Symbol() != _Symbol ||
-      volume <= 0.0 || volume >= m_position.Volume()) return false;
-   MqlTradeRequest request = {};
-   MqlTradeResult result = {};
-   bool buy = m_position.PositionType() == POSITION_TYPE_BUY;
-   request.action = TRADE_ACTION_DEAL;
-   request.position = ticket;
-   request.symbol = _Symbol;
-   request.magic = InpMagic;
-   request.volume = volume;
-   request.type = buy ? ORDER_TYPE_SELL : ORDER_TYPE_BUY;
-   request.price = SymbolInfoDouble(_Symbol, buy ? SYMBOL_BID : SYMBOL_ASK);
-   request.deviation = MAX_SLIPPAGE_POINTS;
-   request.comment = "Jenvu 50% profit lock";
-   long filling = SymbolInfoInteger(_Symbol, SYMBOL_FILLING_MODE);
-   if((filling & SYMBOL_FILLING_FOK) != 0) request.type_filling = ORDER_FILLING_FOK;
-   else if((filling & SYMBOL_FILLING_IOC) != 0) request.type_filling = ORDER_FILLING_IOC;
-   else if(SymbolInfoInteger(_Symbol, SYMBOL_TRADE_EXEMODE) != SYMBOL_TRADE_EXECUTION_MARKET)
-      request.type_filling = ORDER_FILLING_RETURN;
-   else return false;
-   bool sent = OrderSend(request, result);
-   if(!sent || (result.retcode != TRADE_RETCODE_DONE && result.retcode != TRADE_RETCODE_DONE_PARTIAL))
-      PrintFormat("Jenvu partial retry needed: %u %s", result.retcode, result.comment);
-   return sent && (result.retcode == TRADE_RETCODE_DONE || result.retcode == TRADE_RETCODE_DONE_PARTIAL);
-}
-
-void ManagePartialProfit()
-{
+   datetime closedBar = iTime(_Symbol, PERIOD_H1, 1);
+   if(closedBar <= 0) return;
+   double low = iLow(_Symbol, PERIOD_H1, 1);
+   double high = iHigh(_Symbol, PERIOD_H1, 1);
+   double tickSize = SymbolInfoDouble(_Symbol, SYMBOL_TRADE_TICK_SIZE);
+   if(tickSize <= 0.0 || low <= 0.0 || high < low) return;
    for(int i = PositionsTotal() - 1; i >= 0; i--)
    {
       if(!m_position.SelectByIndex(i) || m_position.Magic() != InpMagic || m_position.Symbol() != _Symbol) continue;
@@ -735,75 +709,59 @@ void ManagePartialProfit()
       ulong identifier = (ulong)m_position.Identifier();
       bool buy = m_position.PositionType() == POSITION_TYPE_BUY;
       double entry = m_position.PriceOpen();
-      double currentVolume = m_position.Volume();
-      double minimum = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MIN);
-      double step = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_STEP);
-      string prefix = "P" + (string)identifier;
-      string volumeKey = GvKey(prefix + "V"), armedKey = GvKey(prefix + "A");
-      string doneKey = GvKey(prefix + "D"), retryKey = GvKey(prefix + "T");
-      if(!GlobalVariableCheck(volumeKey))
-      {
-         GlobalVariableSet(volumeKey, OriginalPositionVolume(identifier, currentVolume));
-         GlobalVariablesFlush();
-      }
-      double original = GlobalVariableGet(volumeKey);
-      double closeLots = PartialCloseLots(original, minimum, step);
-      if(closeLots <= 0.0) continue; // broker cannot leave a legal runner: preserve original SL
-      double remaining = original - closeLots;
       double quote = SymbolInfoDouble(_Symbol, buy ? SYMBOL_BID : SYMBOL_ASK);
-      bool armed = GlobalVariableCheck(armedKey);
-      if(!armed && PartialTriggerHit(buy, entry, quote, PartialTriggerDistance(g_symbol_kind)))
+      string prefix = "H" + (string)identifier;
+      string armedKey = GvKey(prefix + "A"), barKey = GvKey(prefix + "B");
+      string targetKey = GvKey(prefix + "S"), retryKey = GvKey(prefix + "T");
+      if(!GlobalVariableCheck(armedKey))
       {
-         GlobalVariableSet(armedKey, 1.0); GlobalVariablesFlush(); armed = true;
+         if(!TrailTriggerHit(buy, entry, quote, TrailTriggerDistance(g_symbol_kind))) continue;
+         GlobalVariableSet(armedKey, 1.0); GlobalVariablesFlush();
       }
-      if(!armed) continue;
-      if(!GlobalVariableCheck(doneKey))
+      // Never derive a profit stop from a pre-entry candle or a forming H1 candle.
+      if(closedBar + PeriodSeconds(PERIOD_H1) <= (datetime)m_position.Time()) continue;
+      if(!GlobalVariableCheck(barKey) || (datetime)GlobalVariableGet(barKey) != closedBar)
       {
-         if(currentVolume > remaining + step * 0.1)
-         {
-            // A failed send waits for the threshold again; never close a losing retracement.
-            if(!PartialTriggerHit(buy, entry, quote, PartialTriggerDistance(g_symbol_kind))) continue;
-            datetime now = TimeCurrent();
-            if(GlobalVariableCheck(retryKey) && now - (datetime)GlobalVariableGet(retryKey) < 3) continue;
-            GlobalVariableSet(retryKey, (double)now); GlobalVariablesFlush();
-            double needed = MathFloor((currentVolume - remaining + 1e-10) / step) * step;
-            if(needed < minimum - 1e-10 || !ReducePosition(ticket, needed)) continue;
-            if(!m_position.SelectByTicket(ticket)) continue;
-            currentVolume = m_position.Volume();
-         }
-         // Broker volume readback confirms the partial; a restart reconciles instead of closing twice.
-         if(currentVolume > remaining + step * 0.1) continue;
-         GlobalVariableSet(doneKey, 1.0); GlobalVariablesFlush();
-         Print("Jenvu partial confirmed: ", _Symbol, " | remaining ", currentVolume);
+         double candidate = NormalizeDouble(CandleTrailPrice(buy, low, high, g_sl_buffer, tickSize), _Digits);
+         double previous = GlobalVariableCheck(targetKey) ? GlobalVariableGet(targetKey) : 0.0;
+         if(CanImproveTrail(buy, entry, previous, candidate, tickSize))
+            GlobalVariableSet(targetKey, candidate);
+         GlobalVariableSet(barKey, (double)closedBar); GlobalVariablesFlush();
       }
-      if(!m_position.SelectByTicket(ticket)) continue;
+      if(!GlobalVariableCheck(targetKey)) continue;
+      double target = GlobalVariableGet(targetKey);
+      // Read back the broker position on every retry; preserve a better manually set stop/TP.
+      if(!m_position.SelectByTicket(ticket) || m_position.Magic() != InpMagic || m_position.Symbol() != _Symbol ||
+         (ulong)m_position.Identifier() != identifier) continue;
       double sl = m_position.StopLoss();
-      // Never loosen a manually improved stop; preserve the original 3R TP.
-      if(sl > 0.0 && (buy ? sl >= entry : sl <= entry)) continue;
+      if(!CanImproveTrail(buy, entry, sl, target, tickSize)) continue;
       quote = SymbolInfoDouble(_Symbol, buy ? SYMBOL_BID : SYMBOL_ASK);
       double clearance = MathMax(SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL),
                                  SymbolInfoInteger(_Symbol, SYMBOL_TRADE_FREEZE_LEVEL)) * _Point;
-      if(!CanSetEntryStop(buy, entry, quote, clearance)) continue;
-      if(!m_trade.PositionModify(ticket, NormalizeDouble(entry, _Digits), m_position.TakeProfit()) ||
-         m_trade.ResultRetcode() != TRADE_RETCODE_DONE)
-         PrintFormat("Jenvu entry SL retry needed: %u", m_trade.ResultRetcode());
+      if(!CanSubmitTrail(buy, sl, target, quote, clearance)) continue;
+      datetime now = TimeCurrent();
+      if(GlobalVariableCheck(retryKey) && now - (datetime)GlobalVariableGet(retryKey) < 3) continue;
+      GlobalVariableSet(retryKey, (double)now); GlobalVariablesFlush();
+      if(!m_trade.PositionModify(ticket, target, m_position.TakeProfit()) || m_trade.ResultRetcode() != TRADE_RETCODE_DONE)
+         PrintFormat("Jenvu H1 trail retry needed: %u", m_trade.ResultRetcode());
+      else Print("Jenvu H1 profit trail: ", _Symbol, " | SL ", target);
    }
 }
 
 //===================================================================
-// LOT SIZE: Gold 0.03 per 2500 balance; EURUSD/BTCUSD retain 1.5% SL risk
+// LOT SIZE: Gold/BTC balance-scaled; EURUSD retains 1.5% SL risk
 //===================================================================
 double RiskLot(bool buy, double entry, double sl)
 {
    double balance = AccountInfoDouble(ACCOUNT_BALANCE);
    if(balance < MIN_ACCOUNT_BALANCE) return 0.0;
-   if(g_symbol_kind == 1)
+   if(g_symbol_kind == 1 || g_symbol_kind == 2)
    {
       double step = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_STEP);
       double minLot = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MIN);
       double maxLot = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MAX);
       if(step <= 0.0 || minLot <= 0.0 || maxLot < minLot) return 0.0;
-      double scaled = (balance / 2500.0) * GOLD_LOTS_PER_2500;
+      double scaled = (balance / 2500.0) * (g_symbol_kind == 1 ? GOLD_LOTS_PER_2500 : BTC_LOTS_PER_2500);
       double lots = NormalizeDouble(MathFloor((MathMin(scaled, maxLot) + 1e-10) / step) * step, 8);
       if(lots < minLot - 1e-10) return 0.0; // never force a small account's volume up
       return lots;
@@ -1012,7 +970,7 @@ void OnTick()
    if(IsWeekendBlock(utc.day_of_week, utc.hour) && CountOpenPositions() > 0)
       CloseAllPositions("Friday 20:00 UTC weekend flat");
 
-   if(!IsDayLocked() && !IsWeekendBlock(utc.day_of_week, utc.hour)) ManagePartialProfit();
+   if(!IsDayLocked() && !IsWeekendBlock(utc.day_of_week, utc.hour)) ManageCandleTrail();
 
    datetime bar = iTime(_Symbol, PERIOD_H1, 0);
    if(bar != 0 && bar != g_last_bar_time)
@@ -1024,7 +982,7 @@ void OnTick()
    if(IsDayLocked()) return;
    if(!g_license_verified) g_hud_day_status = "License refused - new entries locked";
    else if(IsWeekendBlock(utc.day_of_week, utc.hour)) g_hud_day_status = "Weekend shield (no entries)";
-   else if(CountOpenPositions() > 0) g_hud_day_status = "In trade - partial profit / entry SL / 3R runner";
+   else if(CountOpenPositions() > 0) g_hud_day_status = "In trade - full lot / profit-only H1 trail / original 3R TP";
    else g_hud_day_status = "Scanning H1 for fresh high/low";
 }
 
@@ -1054,8 +1012,8 @@ void OnTimer()
    hud += StringFormat(" Last signal    : %s\n", g_last_signal_text);
    hud += StringFormat(" Position       : %s\n", pos);
    hud += StringFormat(" Today's P&L    : $%+.2f | Target $%.2f | Loss guard %.1f%%\n", dayNet, g_daily_target_usd, DAILY_LOSS_PCT);
-   if(g_symbol_kind == 1)
-      hud += StringFormat(" Balance        : $%.2f | Gold lot: %.2f per $2500 (SL-dependent risk)\n", AccountInfoDouble(ACCOUNT_BALANCE), GOLD_LOTS_PER_2500);
+   if(g_symbol_kind == 1 || g_symbol_kind == 2)
+      hud += StringFormat(" Balance        : $%.2f | Balance-scaled lot: %.2f per $2500 (SL-dependent risk)\n", AccountInfoDouble(ACCOUNT_BALANCE), g_symbol_kind == 1 ? GOLD_LOTS_PER_2500 : BTC_LOTS_PER_2500);
    else
       hud += StringFormat(" Balance        : $%.2f | Risk %.1f%% per trade\n", AccountInfoDouble(ACCOUNT_BALANCE), RISK_PCT);
    Comment(hud);

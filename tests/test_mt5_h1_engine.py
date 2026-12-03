@@ -1,4 +1,4 @@
-"""v8.03 H1 swing engine: the EA's actual MQL predicates compiled natively.
+"""v8.05 H1 swing engine: the EA's actual MQL predicates compiled natively.
 These are logic checks only, NOT a MetaEditor compile, MT5 backtest or profit proof."""
 import pathlib
 import re

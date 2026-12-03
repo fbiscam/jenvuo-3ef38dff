@@ -1,9 +1,9 @@
-JENVU EA v8.04 — H1 SWING ENGINE — OWNER SOURCE PACKAGE (EX5 NAHI)
+JENVU EA v8.05 — H1 SWING ENGINE — OWNER SOURCE PACKAGE (EX5 NAHI)
 ==================================================================
 Is package mein sirf MQ5 source, preset aur yeh README hai. Compiled EX5 nahi.
 MetaEditor yahan available nahi; logic checks MT5 compile ya backtest nahi hain.
 Customer download nahi badlega; is source ko pehle compile + demo test karein.
-Verification (2 Dec 2026): 56 native sizing/H1/partial/accounting + 35 licensing/utility checks pass.
+Verification (3 Dec 2026): 69 native H1/trailing/sizing/accounting checks pass.
 Native checks mein broker I/O mocked hai; yeh MT5 execution certify nahi karte.
 
 KYA HAI
@@ -28,29 +28,35 @@ KYA HAI
   Maximum SL cap nahi; delayed entry ka SL bhi original swing wick ke peeche.
 - Exit: sirf HH/LH/HL/LL label banne par market close NAHI hoti.
   Original wick SL aur original 3R broker TP rehte hain; daily/weekend guards bhi.
-- Partial profit: EURUSD +7 pips, Gold +$2.00 price move, BTC +$150 price move
-  par original lot ka 50% ek baar close, phir bachi position ka SL entry par.
-  BUY ke liye BID, SELL ke liye ASK se threshold check hota hai, har tick par.
-  0.28 lot -> 0.14 close + 0.14 runner. Broker step ki wajah se exact half mumkin
-  na ho to close neeche round hota hai (0.03 -> 0.01 close, 0.02 runner).
-  Minimum lot ko do valid hisson mein split nahi kar sakta to partial skip;
-  original SL/TP preserve rehte hain (misal 0.01, minimum/step 0.01).
-  SL sirf confirmed volume reduction ke baad entry par; stops/freeze reject karein
-  to retry. Restart par completed partial repeat nahi. Better manual SL loosen nahi.
-  Sirf armed trigger kaafi nahi: failed partial ke baad price threshold se neeche
-  aa jaye to loss/retracement mein partial nahi karega, threshold ka wait karega.
-  Entry SL gross breakeven hai, net no-loss guarantee nahi (costs/gaps/slippage).
-  Partial profit + runner ka total purane full-lot 3R profit se kam ho sakta hai.
-  VPS/net band ho to partial/SL update nahi chalegi; broker SL/TP rehte hain.
-- Gold lot: (balance / 2500) x 0.03, broker step ke mutabiq neeche round.
-  $2,500 -> 0.03; $5,000 -> 0.06; $3,750 -> 0.04 (0.01 step).
-  $2,500 par +$2 price move: 0.01 close, 0.02 runner, phir entry SL.
-  Broker minimum/step alag hon to split alag ya skip ho sakta hai; guaranteed nahi.
-  Minimum se chhota lot force-up nahi hota; balance <$300 par entry band.
-  Broker maximum bhi step ke mutabiq neeche round hota hai.
-  Gold ka lot wick distance se nahi ghatega: wide SL par dollar loss zyada,
-  1.5% risk cap Gold par NAHI. Daily breaker gap/slippage ko guarantee nahi karta.
-  EURUSD/BTCUSD: purana 1.5% balance risk SL tak; sizing unchanged.
+- Full lot: 50% partial close NAHI; entry/breakeven SL move NAHI.
+  Poora original lot original SL/3R TP ya explicit daily/weekend guard tak rehta hai,
+  jab tak profit-only H1 trailing broker SL ko behtar na kare.
+- H1 trailing activation: EURUSD +12 pips, Gold +$3, BTC +$200 PRICE MOVE.
+  BUY BID / SELL ASK har tick check. Activation position ke liye persist hoti hai.
+  Activation ke baad last CLOSED H1 candle: BUY low - original wick buffer,
+  SELL high + buffer (EUR 2 pips, Gold $0.50, BTC $20).
+  SL sirf entry se strictly profit side par ho tab move; entry par nahi.
+  Har nayi closed candle par candidate; forming/pre-entry candle ignore.
+  SL kabhi peeche/loose nahi hota; original 3R TP unchanged, TP trail nahi hota.
+  Threshold cross hona foran profit SL ki guarantee nahi: closed candle ka
+  buffered wick entry ke profit side par na ho to initial SL rehta hai.
+  Activation aur best candidate account/server/symbol/magic/position ke liye save.
+  Broker tick-size/stops/freeze check; refusal par 3-sec retry jab quote legal ho.
+  Candidate cross ho aur broker update na hua ho to bot market close nahi karta;
+  existing broker SL hi protection hai. Price recover ho to pending stop retry.
+  Better manual SL aur TP preserve. VPS/net band par new trailing nahi;
+  broker ka last accepted SL/TP rehta hai. Restart ka intent preserve hota hai.
+  Gross profit-side stop net guaranteed profit nahi: commission, swap, spread,
+  slippage aur gaps actual result badal sakte hain. H1 pullback exit karke
+  baad ki continuation miss ho sakti hai; highest peak capture guaranteed nahi.
+  Koi percentage peak-giveback guard ya separate milestone/breakeven nahi.
+- Balance-scaled lot: Gold (balance / 2500) x 0.03;
+  BTC (balance / 2500) x 0.05. $5,000: Gold 0.06 / BTC 0.10.
+  Broker volume step/max ke mutabiq neeche round; below-minimum force-up nahi.
+  $3,750, 0.01 step: Gold 0.04 / BTC 0.07. Balance <$300: entry band.
+  Gold/BTC lot wick distance se nahi ghatega: wide SL par dollar loss zyada;
+  1.5% risk cap in dono par NAHI. Broker contract/margin alag ho sakte hain.
+  EURUSD purana 1.5% balance SL-risk sizing; broker contract-aware calculation.
 - Day (UTC): plan target (Free $10, Pro 2%, Elite 4%, Ultra 6%), 4.5% loss breaker,
   lagataar 2 fully closed losing positions = din lock. Partial deals alag losses nahi.
   Account/server/symbol/magic alag: EUR loss BTC/Gold ka lock ya P&L nahi badalta.
@@ -64,7 +70,8 @@ KYA HAI
   to symbol isolation hai. OPEN TRADE ke dauran magic change na karein: EA us purane
   magic ki trade manage nahi karega. Live MT5 settings is source update se nahi badalti.
   Naye state keys purane shared day-lock import nahi karte. Saaf UTC day-start par,
-  sab positions flat hon tab version/magic switch karein; midday baseline reset se bachein.
+  sab positions flat hon tab version/magic switch karein; purani partial ko reverse
+  ya existing entry SL ko loose nahi karega; midday baseline reset se bachein.
 
 WINDOWS COMPILE
 1. ZIP extract karein. MetaEditor mein Jenvu EA.mq5 kholein, F7 dabayein.
@@ -75,21 +82,23 @@ DEMO TEST — LIVE SE PEHLE
 - Purana M15 bot hata dein (open trades ka khayal rakhein).
 - EURUSD, XAUUSD, BTCUSD teeno H1 charts par attach karein, MyIP daalein.
 - M15 / dusre pair par attach karke refusal check karein.
-- Strategy Tester: H1, "Every tick based on real ticks"; entries, wick SL, partial close
-  aur remaining entry SL / unchanged 3R TP Journal mein dekhein. Tester mein license/news alag behave karte hain.
-- Har pair mein threshold se pehle partial na ho; threshold par half, entry SL aur
-  unchanged TP ho. BUY/Sell, odd/minimum lots, netting/hedging, rejected requests
-  aur reconnect/restart ke baad duplicate partial na ho. Bare opposite swing trade
-  band na kare. Same magic par dusre pair ka loss/target apni position close na kare.
-- Gold demo: $2,500 par 0.03, $5,000 par 0.06 lot; wide wick se Gold lot na badle.
-  0.01 broker step par 0.03 trade ka +$2 threshold: 0.01 close + 0.02 runner,
-  entry SL aur original TP. Broker margin/volume rejection Journal mein check karein.
+- Strategy Tester: H1, "Every tick based on real ticks"; entries, wick SL, full volume
+  aur profit-only H1 trail / unchanged 3R TP Journal mein dekhein. Tester mein license/news alag behave karte hain.
+- Har pair mein activation se pehle original SL; threshold cross ke baad bhi
+  candidate entry ke profit side par na ho to original SL. Koi partial/entry SL nahi.
+  BUY low-buffer / SELL high+buffer: sirf closed candle, SL ratchet only.
+  Original full volume aur original TP preserve; valid tick-size/stops/freeze.
+  Failed modification, restart, reconnect, manually improved SL aur price
+  candidate cross karne ke cases test karein. Swing label trade band na kare.
+- Gold demo: $2,500 par 0.03; BTC 0.05; $5,000 par 0.06 / 0.10.
+  Wide wick se Gold/BTC lot na badle, dollar risk barhta hai. EURUSD risk unchanged.
+  Margin/volume rejection aur hedging/netting broker behavior Journal mein dekhein.
 - 60–90 sec baad Bot Usage par Running, balance aur trades check karein.
   Website account total dikha sakti hai; backend/account aggregation yahan nahi badli.
 - Candle 1 entry ke baad Candle 2 duplicate na ho; neutral Candle 1 ke baad valid
   Candle 2 par ek entry ho; wick retake / no confirmation par entry na ho.
   Reattach ke baad traded swing dobara execute na ho. Native checks broker
-  order fills, terminal global-variable durability ya MT5 compilation certify nahi karte.
+  order fills, broker stop execution, terminal global-variable durability ya MT5 compilation certify nahi karte.
 
 ZAROORI
 Pichle 7-din ke results hourly-data simulation thay, MT5 verified nahi.

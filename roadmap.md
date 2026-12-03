@@ -1,5 +1,10 @@
 # Roadmap
 
+## v8.05 full-lot H1 profit trailing
+- [x] Update BTC to 0.05 per $2,500, keep Gold 0.03 and EURUSD 1.5% risk; remove partial closes and entry breakeven.
+- [x] Add durable profit-only closed-H1 trailing at EURUSD +12 pips / Gold +$3 / BTC +$200; preserve initial wick SL, original 3R TP, entries and existing risk/license controls. 69 native actual-source checks pass, including full-lot sizing-to-trailing for Gold/BTC, buy/sell ratchets, stop/freeze refusals, restart/retry, pre-entry/closed-only candles, unchanged swing entry and isolated day accounting. Source/preset/README ZIP prepared; not an MT5 compile or performance backtest.
+- [ ] MetaEditor compilation and MT5 real-tick/demo validation — requires owner Windows/MT5; customer download remains v8.04.
+
 ## v8.04 Gold balance-scaled lots
 - [x] Release uploaded v8.04 after owner confirmed zero-error MetaEditor compilation and MT5 demo testing (2 Dec 2026). Flat EX5/preset/customer guide ZIP is 78,030 bytes; signed download SHA256 5404523c6023d02ea020d6c8ad5251b668a87b26355fbb83252d8ce4f9fb7899 matches exactly. EX5 SHA256 2b80ce39d9922fca7cd50f61a68ee291705f563ef8b73b96bae4a58625677ad3 and preset unchanged. Prior v8.02 backed up and verified at bot-files/archive/JX-Bot-MT5_v8.02_20261202.zip. Binary behavior is owner-tested, not independently certified here; no website/source/permission changes.
 - [x] Change only XAUUSD sizing to 0.03 per $2,500 balance, preserve broker limits and other pairs; 56 native sizing/H1/partial/accounting and 35 licensing/utility checks pass, including Gold sizing through +$2 partial, 0.02 runner, entry SL and unchanged TP. Prepare inspected v8.04 source/preset/README ZIP; customer download unchanged.
