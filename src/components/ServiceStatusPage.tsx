@@ -1,29 +1,35 @@
 import { useEffect, useState } from 'react';
-import { queryOptions, useSuspenseQuery } from '@tanstack/react-query';
+import { queryOptions, useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { useServerFn } from '@tanstack/react-start';
 import { Check, CircleHelp, CircleAlert, RefreshCw } from 'lucide-react';
 import SiteHeader from './SiteHeader';
 import SiteFooter from './SiteFooter';
 import { Button } from './ui/button';
 import { getServiceStatus } from '@/lib/service-status.functions';
-import { aggregateState, statusDays, STATE_LABEL, STATUS_GROUPS, type ServiceState } from '@/lib/service-status';
+import { aggregateState, statusDays, STATE_LABEL, STATUS_GROUPS, STATUS_REFRESH_MS, type ServiceState } from '@/lib/service-status';
 
-export const serviceStatusQuery = queryOptions({ queryKey: ['service-status'], queryFn: () => getServiceStatus(), staleTime: 60_000, refetchInterval: 60_000, refetchIntervalInBackground: false });
+export const serviceStatusQuery = queryOptions({ queryKey: ['service-status'], queryFn: () => getServiceStatus({ data: { force: false } }), staleTime: 0, refetchInterval: STATUS_REFRESH_MS, refetchIntervalInBackground: false, refetchOnWindowFocus: 'always', refetchOnReconnect: 'always' });
 function Indicator({ state }: { state: ServiceState }) {
   const Icon = state === 'operational' ? Check : state === 'unknown' ? CircleHelp : CircleAlert;
   return <span className={`status-indicator status-${state}`} title={STATE_LABEL[state]} aria-label={STATE_LABEL[state]}><Icon size={12} aria-hidden /></span>;
 }
 export default function ServiceStatusPage() {
-  const { data, refetch, isFetching } = useSuspenseQuery(serviceStatusQuery);
+  const { data, isFetching, isRefetchError } = useSuspenseQuery(serviceStatusQuery);
+  const queryClient = useQueryClient();
+  const readStatus = useServerFn(getServiceStatus);
+  const refresh = useMutation({ mutationFn: () => readStatus({ data: { force: true } }), onSuccess: value => queryClient.setQueryData(serviceStatusQuery.queryKey, value) });
+  const refreshing = isFetching || refresh.isPending;
   const [updated, setUpdated] = useState(data.checkedAt.replace('T', ' ').slice(0, 16) + ' UTC');
   useEffect(() => {
-    const format = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'shortOffset' });
+    const format = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit', timeZoneName: 'shortOffset' });
     setUpdated(format.format(new Date(data.checkedAt)));
   }, [data.checkedAt]);
   const overall = aggregateState(data.checks.map(c => c.state));
   return <div className="status-page">
     <SiteHeader />
     <main className="status-main">
-      <div className="status-heading"><div><h1>Service Status</h1><p>Updated {updated}</p></div><Button variant="outline" size="icon" className="rounded-full" aria-label="Refresh status" title="Refresh status" disabled={isFetching} onClick={() => void refetch()}><RefreshCw className={isFetching ? 'animate-spin' : ''} /></Button></div>
+      <div className="status-heading"><div><h1>Service Status</h1><p>Updated {updated}</p></div><Button variant="outline" size="icon" className="rounded-full" aria-label="Refresh status" title="Refresh status" disabled={refreshing} onClick={() => refresh.mutate()}><RefreshCw className={refreshing ? 'animate-spin' : ''} /></Button></div>
+      {isRefetchError || refresh.isError ? <p role="alert">Latest check could not be completed. Showing the last recorded result.</p> : null}
       <div className={`status-summary status-${overall}`} role="status"><Indicator state={overall} /><div><h2>{overall === 'operational' ? 'All monitored services operational' : overall === 'unknown' ? 'Some checks could not be verified' : 'Service disruption detected'}</h2><p>{overall === 'operational' ? 'Current availability checks are passing.' : 'See individual services below for the latest availability.'}</p></div></div>
       {STATUS_GROUPS.map(group => {
         const ids = group.services.map(s => s.id);

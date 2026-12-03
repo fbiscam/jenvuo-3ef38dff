@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import { candleFeedState, emailDnsState, goldQuoteState, keyAuthState, type ServiceCheck, type ServiceId, type StatusSample } from './service-status';
+import { candleFeedState, emailDnsState, goldQuoteState, keyAuthState, statusCacheFresh, type ServiceCheck, type ServiceId, type StatusSample } from './service-status';
 
 const PROBES: { id: ServiceId; url: string }[] = [
   { id: 'website', url: 'https://jenvu.com/' },
@@ -20,7 +20,7 @@ const PROBES: { id: ServiceId; url: string }[] = [
   { id: 'email_dns', url: 'https://cloudflare-dns.com/dns-query?name=notify.jenvu.com&type=NS' },
 ];
 const JSON_PROBES = new Set<ServiceId>(['gold', 'api', 'licensing', 'reports', 'candles', 'email_dns']);
-let cache: { expires: number; value: Awaited<ReturnType<typeof collectStatus>> } | undefined;
+let cache: { value: Awaited<ReturnType<typeof collectStatus>> } | undefined;
 let pending: Promise<Awaited<ReturnType<typeof collectStatus>>> | undefined;
 
 async function probe({ id, url }: typeof PROBES[number]): Promise<ServiceCheck> {
@@ -78,10 +78,10 @@ async function collectStatus(url: string | undefined, key: string | undefined) {
   const [probed, email, history] = await Promise.all([Promise.all(PROBES.map(probe)), emailPromise, historyPromise]);
   return { checks: [...probed, email], ...history, checkedAt: new Date().toISOString() };
 }
-export async function readServiceStatus(url: string | undefined, key: string | undefined) {
-  if (cache && cache.expires > Date.now()) return cache.value;
+export async function readServiceStatus(url: string | undefined, key: string | undefined, force = false) {
+  if (cache && statusCacheFresh(cache.value.checkedAt, Date.now(), force)) return cache.value;
   if (pending) return pending;
   pending = collectStatus(url, key);
-  try { const value = await pending; cache = { value, expires: Date.now() + 60_000 }; return value; }
+  try { const value = await pending; cache = { value }; return value; }
   finally { pending = undefined; }
 }

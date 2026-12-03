@@ -1,4 +1,10 @@
 export type ServiceState = 'operational' | 'degraded' | 'unavailable' | 'unknown';
+export const STATUS_REFRESH_MS = 60_000;
+/** Cache is shorter than polling; manual refresh is throttled only for rapid repeated clicks. */
+export function statusCacheFresh(checkedAt: string, now: number, force: boolean): boolean {
+  const age = now - Date.parse(checkedAt);
+  return age >= 0 && age < (force ? 5_000 : 15_000);
+}
 export type ServiceId = 'website' | 'dashboard' | 'auth' | 'docs' | 'api' | 'licensing' | 'gold' | 'keys' | 'terminal' | 'chat' | 'payments'
   | 'candles' | 'reports' | 'keys_console' | 'payment_page' | 'email_delivery' | 'email_dns';
 export type StatusSample = { service: string; checked_at: string; state: ServiceState };

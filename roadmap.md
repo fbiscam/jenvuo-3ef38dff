@@ -1,5 +1,8 @@
 # Roadmap
 
+## Status refresh repair
+- [x] Ensure one-minute polling and manual refresh produce fresh scans, refresh on tab return, show exact scan time and retain truthful unknown states. Twelve tests pass; browser manual scan changed 02:16:36 → 02:16:46, automatic scan → 02:17:47 UTC with no runtime errors; build OK. Public site needs publishing.
+
 ## v8.05 full-lot H1 profit trailing
 - [x] Update BTC to 0.05 per $2,500, keep Gold 0.03 and EURUSD 1.5% risk; remove partial closes and entry breakeven.
 - [x] Add durable profit-only closed-H1 trailing at EURUSD +12 pips / Gold +$3 / BTC +$200; preserve initial wick SL, original 3R TP, entries and existing risk/license controls. 69 native actual-source checks pass, including full-lot sizing-to-trailing for Gold/BTC, buy/sell ratchets, stop/freeze refusals, restart/retry, pre-entry/closed-only candles, unchanged swing entry and isolated day accounting. Source/preset/README ZIP prepared; not an MT5 compile or performance backtest.

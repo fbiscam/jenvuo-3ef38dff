@@ -1,7 +1,18 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { aggregateState, candleFeedState, emailDeliveryState, emailDnsState, goldQuoteState, keyAuthState, statusDays, STATUS_GROUPS } from './service-status';
+import { aggregateState, candleFeedState, emailDeliveryState, emailDnsState, goldQuoteState, keyAuthState, statusDays, statusCacheFresh, STATUS_REFRESH_MS, STATUS_GROUPS } from './service-status';
 describe('truthful service availability', () => {
+  it('each one-minute poll expires the previous scan', () => {
+    const checkedAt = '2026-12-03T02:00:00Z';
+    assert.equal(STATUS_REFRESH_MS, 60_000);
+    assert.equal(statusCacheFresh(checkedAt, Date.parse(checkedAt) + STATUS_REFRESH_MS, false), false);
+  });
+  it('manual refresh bypasses the normal cache after the rapid-click throttle', () => {
+    const checkedAt = '2026-12-03T02:00:00Z';
+    assert.equal(statusCacheFresh(checkedAt, Date.parse(checkedAt) + 5_000, true), false);
+    assert.equal(statusCacheFresh(checkedAt, Date.parse(checkedAt) + 5_000, false), true);
+    assert.equal(statusCacheFresh(checkedAt, Date.parse(checkedAt) + 4_999, true), true);
+  });
   it('never marks missing history operational', () => {
     const days = statusDays([], ['api'], '2026-11-16T11:00:00Z');
     assert.equal(days.length, 90);
