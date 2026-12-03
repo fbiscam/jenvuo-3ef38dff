@@ -35,8 +35,8 @@ int main(){
   assert(!IsWeekendBlock(5,19)); assert(IsWeekendBlock(5,20)); assert(IsWeekendBlock(6,10));
   assert(IsWeekendBlock(0,21)); assert(!IsWeekendBlock(0,22)); assert(!IsWeekendBlock(1,0));
   assert(!DailyLossHit(-112.49,2500)); assert(DailyLossHit(-112.5,2500));
-  assert(near(DailyTargetUsd(2,2500),50)); assert(near(DailyTargetUsd(4,2500),100));
-  assert(near(DailyTargetUsd(6,2500),150)); assert(near(DailyTargetUsd(0,9999),10));
+  assert(near(DailyTargetUsd(5,2500),5)); assert(near(DailyTargetUsd(10,2500),10)); assert(near(DailyTargetUsd(10,100),10)); assert(near(DailyTargetUsd(5,5000),10));
+  assert(near(DailyTargetUsd(20,2500),20)); assert(near(DailyTargetUsd(20,7500),60)); assert(near(TierLots(1,100),.01)); assert(near(TierLots(1,500),.02)); assert(near(TierLots(2,1000),.03)); assert(near(TierLots(1,2500),.03)); assert(near(TierLots(2,2000),.05)); assert(near(TierLots(1,5000),.06));
   assert(SwingDeepEnough(1.2,1.0)); assert(!SwingDeepEnough(1.19,1.0)); assert(!SwingDeepEnough(5,0));
   assert(IsReportDue(100,0)); assert(!IsReportDue(159,100)); assert(IsReportDue(160,100));
   assert(CanUseCachedLicense(1000,900,true)); assert(!CanUseCachedLicense(1000,900,false));

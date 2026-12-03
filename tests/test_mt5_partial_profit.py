@@ -23,6 +23,7 @@ double MathMax(double a,double b){return std::max(a,b);}
 double MathMin(double a,double b){return std::min(a,b);}
 double MathAbs(double a){return std::fabs(a);}
 double MathFloor(double a){return std::floor(a);}
+double MathRound(double a){return std::round(a);}
 const int DEAL_MAGIC=1,DEAL_ENTRY=2,DEAL_POSITION_ID=3,DEAL_TIME=4,DEAL_PROFIT=5,DEAL_SWAP=6,DEAL_COMMISSION=7,DEAL_FEE=8,DEAL_VOLUME=9,DEAL_SYMBOL=10;
 const int DEAL_ENTRY_IN=0,DEAL_ENTRY_OUT=1,DEAL_ENTRY_OUT_BY=3;
 const int SYMBOL_BID=1,SYMBOL_ASK=2,SYMBOL_VOLUME_MIN=3,SYMBOL_VOLUME_STEP=4,SYMBOL_FILLING_MODE=5,SYMBOL_TRADE_EXEMODE=6,SYMBOL_TRADE_STOPS_LEVEL=7,SYMBOL_TRADE_FREEZE_LEVEL=8;
@@ -124,8 +125,8 @@ int main(int argc,char**argv){assert(argc==2);string rule=argv[1]; positions.pus
  else if(rule=="gold_5000"){g_symbol_kind=1;balance=5000;assert(near(RiskLot(false,4000,4050),.06));}
  else if(rule=="gold_wide_sl"){g_symbol_kind=1;assert(near(RiskLot(true,4000,3995),.03));assert(near(RiskLot(true,4000,3950),.03));}
  else if(rule=="gold_round_down"){g_symbol_kind=1;balance=3750;assert(near(RiskLot(true,4000,3975),.04));}
- else if(rule=="gold_small_account"){g_symbol_kind=1;balance=500;assert(near(RiskLot(true,4000,3975),0));balance=1000;assert(near(RiskLot(true,4000,3975),.01));}
- else if(rule=="gold_low_balance"){g_symbol_kind=1;balance=299;minLot=.001;step=.001;assert(near(RiskLot(true,4000,3975),0));}
+ else if(rule=="gold_small_account"){g_symbol_kind=1;balance=100;assert(near(RiskLot(true,4000,3975),.01));balance=1000;assert(near(RiskLot(true,4000,3975),.02));}
+ else if(rule=="gold_low_balance"){g_symbol_kind=1;balance=99;minLot=.001;step=.001;assert(near(RiskLot(true,4000,3975),0));}
  else if(rule=="gold_broker_max"){g_symbol_kind=1;balance=100000;maxLot=.055;assert(near(RiskLot(true,4000,3975),.05));}
  else if(rule=="gold_invalid_limits"){g_symbol_kind=1;step=0;assert(near(RiskLot(true,4000,3975),0));step=.01;minLot=0;assert(near(RiskLot(true,4000,3975),0));minLot=.01;maxLot=.005;assert(near(RiskLot(true,4000,3975),0));}
  else if(rule=="other_sizing_unchanged"){for(int kind:{0}){g_symbol_kind=kind;assert(near(RiskLot(true,4000,3975),.03));oneLotLoss=250;assert(near(RiskLot(false,4000,4050),.15));oneLotLoss=1000;}assert(profitCalculations==2);}
@@ -134,7 +135,7 @@ int main(int argc,char**argv){assert(argc==2);string rule=argv[1]; positions.pus
  else if(rule=="btc_wide_sl"){g_symbol_kind=2;assert(near(RiskLot(true,90000,89000),.05));assert(near(RiskLot(true,90000,85000),.05));}
  else if(rule=="btc_round_down"){g_symbol_kind=2;balance=3750;assert(near(RiskLot(true,90000,89000),.07));}
  else if(rule=="btc_broker_max"){g_symbol_kind=2;balance=100000;maxLot=.055;assert(near(RiskLot(true,90000,89000),.05));}
- else if(rule=="btc_small_account"){g_symbol_kind=2;balance=300;assert(near(RiskLot(true,90000,89000),0));}
+ else if(rule=="btc_small_account"){g_symbol_kind=2;balance=99;assert(near(RiskLot(true,90000,89000),0));balance=100;assert(near(RiskLot(true,90000,89000),.01));}
  else if(rule=="gold_sizing_to_trail"){g_symbol_kind=1;g_sl_buffer=.5;_Symbol="XAUUSDm";_Digits=2;_Point=.01;tickSize=.01;positions[0].symbol=_Symbol;positions[0].entry=4000;positions[0].sl=3975;positions[0].tp=4075;positions[0].volume=RiskLot(true,4000,3975);candleLow=4002;candleHigh=4005;bid=4002.99;ManageCandleTrail();assert(modifies==0);bid=4003;ManageCandleTrail();assert(modifies==1&&closes==0&&near(positions[0].volume,.03));assert(near(positions[0].sl,4001.5)&&near(positions[0].tp,4075));}
  else if(rule=="btc_sizing_to_trail"){g_symbol_kind=2;g_sl_buffer=20;_Symbol="BTCUSDm";_Digits=2;_Point=.01;tickSize=.1;positions[0].symbol=_Symbol;positions[0].entry=90000;positions[0].sl=89000;positions[0].tp=93000;positions[0].volume=RiskLot(true,90000,89000);candleLow=90100;candleHigh=90300;bid=90199.99;ManageCandleTrail();assert(modifies==0);bid=90200;ManageCandleTrail();assert(modifies==1&&closes==0&&near(positions[0].volume,.05));assert(near(positions[0].sl,90080)&&near(positions[0].tp,93000));}
  else {assert(false);}return 0;}

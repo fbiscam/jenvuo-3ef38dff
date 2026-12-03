@@ -8,10 +8,10 @@ const lic = { mt5_account: "203.0.113.25#12345678", revoked_at: null };
 const IP = "203.0.113.25";
 
 describe("mt5 licenses", () => {
-  it("daily targets are monthly / 20", () => {
-    expect(dailyTarget("pro")).toBe(30);
-    expect(dailyTarget("elite")).toBe(75);
-    expect(dailyTarget("ultra")).toBe(150);
+  it("base daily targets are $5 / $10 / $20 per $2,500", () => {
+    expect(dailyTarget("pro")).toBe(5);
+    expect(dailyTarget("elite")).toBe(10);
+    expect(dailyTarget("ultra")).toBe(20);
   });
   it("license limits per plan: Free 1, Pro 2, Elite 3, Ultra 4 IPs", () => {
     expect(licenseLimit("pro")).toBe(2);
@@ -171,15 +171,12 @@ it("IP-only license locks only its most recent account", () => {
   expect(_bdb("111", lic, reps, [])).toBe(null);
 });
 
-import { DAILY_TARGET_PCT, dailyStopFor } from "./mt5-licenses";
+import { DAILY_TARGET_USD, dailyStopFor } from "./mt5-licenses";
 describe("Free JX Bot daily stop", () => {
-  it("stops once the day's profit reaches $10, regardless of account size", () => {
-    expect(dailyStopFor("free", 1010, 10).stop).toBe(true);
-    expect(dailyStopFor("free", 1009, 9).stop).toBe(false);
-    expect(dailyStopFor("free", 1010, 10).target).toBe(10);
-    expect(dailyStopFor("free", 10009.99, 9.99).stop).toBe(false);
-    expect(dailyStopFor("free", 10010, 10).reason).toBe("target");
-    expect(dailyStopFor("free", 110, 10).target).toBe(10);
+  it("stops at $5 up to $2,500 and scales above it", () => {
+    expect(dailyStopFor("free", 105, 5).stop).toBe(true);
+    expect(dailyStopFor("free", 104.99, 4.99).stop).toBe(false);
+    expect(dailyStopFor("free", 5005, 5).target).toBe(10);
   });
   it("allows exactly one registered IP on Free", () => {
     const licenses = [{ mt5_account: IP, revoked_at: null }];
@@ -188,25 +185,24 @@ describe("Free JX Bot daily stop", () => {
     expect(countIpLicenses([]) < licenseLimit("free")).toBe(true);
   });
 });
-describe("fixed % daily target and drawdown", () => {
-  it("Pro is fixed at 2% of day-start balance", () => {
-    expect(DAILY_TARGET_PCT.pro).toBe(2);
-    expect(dailyStopFor("pro", 2500, 0).target).toBe(50);
-    expect(dailyStopFor("pro", 2550, 50).stop).toBe(true);
+describe("fixed USD daily target per $2,500 and drawdown", () => {
+  it("Pro $5, Elite $10, Ultra $20 at $2,500", () => {
+    expect(DAILY_TARGET_USD.pro).toBe(5);
+    expect(dailyStopFor("pro", 2500, 0).target).toBe(5);
+    expect(dailyStopFor("elite", 2500, 0).target).toBe(10);
+    expect(dailyStopFor("ultra", 2500, 0).target).toBe(20);
   });
-  it("Elite is fixed at 4% of day-start balance", () => {
-    expect(DAILY_TARGET_PCT.elite).toBe(4);
-    expect(dailyStopFor("elite", 2500, 0).target).toBe(100);
-    expect(dailyStopFor("elite", 2600, 100).stop).toBe(true);
+  it("small accounts keep the base target", () => {
+    expect(dailyStopFor("elite", 100, 0).target).toBe(10);
+    expect(dailyStopFor("ultra", 1000, 0).target).toBe(20);
   });
-  it("Ultra is fixed at 6% of day-start balance", () => {
-    expect(DAILY_TARGET_PCT.ultra).toBe(6);
-    expect(dailyStopFor("ultra", 2500, 0).target).toBe(150);
-    expect(dailyStopFor("ultra", 2650, 150).stop).toBe(true);
+  it("larger accounts scale proportionally", () => {
+    expect(dailyStopFor("pro", 5000, 0).target).toBe(10);
+    expect(dailyStopFor("ultra", 7500, 0).target).toBe(60);
   });
   it("stops at target using start balance (balance − today's profit)", () => {
-    expect(dailyStopFor("pro", 2550, 50).stop).toBe(true);
-    expect(dailyStopFor("pro", 2540, 40).stop).toBe(false);
+    expect(dailyStopFor("pro", 2505, 5).stop).toBe(true);
+    expect(dailyStopFor("pro", 2504, 4).stop).toBe(false);
   });
   it("stops at 4.7% drawdown", () => {
     expect(dailyStopFor("ultra", 2382.5, -117.5).reason).toBe("drawdown");

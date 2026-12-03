@@ -18,7 +18,7 @@ input ulong    InpMagic          = 9244;      // Magic Number
 
 //--- INTERNAL CONSTANTS (Terminal 1:1 values, hidden from trader)
 #define EA_VERSION               "8.06"
-#define PROFIT_LADDER_START_USD   10.0
+#define PROFIT_LADDER_START_USD   7.0
 #define PROFIT_LADDER_STEP_USD    5.0
 #define ENTRY_SL_TRIGGER_USD     5.0
 #define SWING_LEFT_BARS          7            // swing candle (bar 2) beats the 7 closed bars before it (bars 3..9)
@@ -35,7 +35,7 @@ input ulong    InpMagic          = 9244;      // Magic Number
 #define GOLD_LOTS_PER_2500       0.03         // XAUUSD only: proportional balance sizing, independent of wick distance
 #define BTC_LOTS_PER_2500        0.05         // BTCUSD: proportional balance sizing, independent of wick distance
 #define HARD_TP_R                3.0          // broker-side emergency TP (R multiples)
-#define MIN_ACCOUNT_BALANCE      300.0
+#define MIN_ACCOUNT_BALANCE      100.0
 #define MAX_SLIPPAGE_POINTS      30
 #define DAILY_LOSS_PCT           4.5          // day-start balance; closes all + locks the day
 #define MAX_CONSECUTIVE_LOSSES   2            // 2 losing trades in a row lock the day
@@ -279,7 +279,9 @@ double ProfitLadderFloor(double netUsd)
 {
    if(netUsd < ENTRY_SL_TRIGGER_USD) return -1.0; // not armed
    if(netUsd < PROFIT_LADDER_START_USD) return 0.0; // entry SL, not net cash breakeven
-   return MathFloor(netUsd / PROFIT_LADDER_STEP_USD) * PROFIT_LADDER_STEP_USD - PROFIT_LADDER_STEP_USD;
+   if(netUsd < 12.0) return 3.0;                    // +$7 locks +$3
+   // +$12 -> $7, +$17 -> $12, +$22 -> $17, then every +$5 adds $5
+   return MathFloor((netUsd - 2.0) / PROFIT_LADDER_STEP_USD + 1e-9) * PROFIT_LADDER_STEP_USD - 3.0;
 }
 
 bool ProfitFloorHit(double netUsd, double floorUsd)
@@ -297,11 +299,23 @@ bool OwnedDeal(long magic, string symbol, long expectedMagic, string expectedSym
    return magic == expectedMagic && symbol == expectedSymbol;
 }
 
-// Plan daily target: % of the UTC day-start balance; Free is a fixed $10.
-double DailyTargetUsd(double pct, double dayStartBalance)
+// Plan daily target: fixed USD per $2,500 (Free/Pro $5, Elite $10, Ultra $20);
+// accounts above $2,500 scale proportionally, smaller accounts keep the base amount.
+double DailyTargetUsd(double baseUsd, double dayStartBalance)
 {
-   if(pct <= 0.0) return 10.0;
-   return MathFloor(dayStartBalance * pct + 0.5) / 100.0;
+   if(baseUsd <= 0.0) baseUsd = 5.0;
+   double scale = dayStartBalance > 2500.0 ? dayStartBalance / 2500.0 : 1.0;
+   return MathFloor(baseUsd * scale * 100.0 + 0.5) / 100.0;
+}
+
+// Balance tiers for Gold/BTC lots; above $2,500 scales from the top tier.
+double TierLots(int kind, double balance)
+{
+   bool gold = kind == 1;
+   if(balance < 500.0)  return 0.01;
+   if(balance < 1500.0) return gold ? 0.02 : 0.03;
+   if(balance <= 2500.0) return gold ? GOLD_LOTS_PER_2500 : BTC_LOTS_PER_2500;
+   return (balance / 2500.0) * (gold ? GOLD_LOTS_PER_2500 : BTC_LOTS_PER_2500);
 }
 // END PURE PREDICATES
 
@@ -329,8 +343,8 @@ string         g_last_signal_text    = "-";
 double         g_day_start_balance   = 0.0;
 string         g_hud_day_status      = "Initializing";
 string         g_license_plan        = "Checking...";
-double         g_daily_target_usd    = 10.0;
-double         g_daily_target_pct    = 0.0;    // 0 = fixed USD (Free)
+double         g_daily_target_usd    = 5.0;
+double         g_daily_target_pct    = 5.0;    // plan base USD per $2,500
 bool           g_license_verified    = false;
 datetime       g_last_license_check  = 0;
 datetime       g_last_license_attempt = 0;
@@ -338,7 +352,7 @@ datetime       g_last_report_attempt = 0;
 bool           g_initialized         = false;
 bool           g_report_started      = false;
 bool           g_target_hit          = false;
-string         g_profit_ladder_text  = "Waiting for +$5 net / entry SL";
+string         g_profit_ladder_text  = "Waiting for +$5 entry SL / +$7 lock";
 
 string CompactJson(string value)
 {
@@ -403,10 +417,10 @@ void CheckLicenseAndUpdatePlan()
    {
       g_license_verified = true;
       g_last_license_check = now;
-      if(plan == "ultra") { g_license_plan = "Ultra 6%"; g_daily_target_pct = 6.0; }
-      else if(plan == "elite") { g_license_plan = "Elite 4%"; g_daily_target_pct = 4.0; }
-      else if(plan == "pro") { g_license_plan = "Pro 2%"; g_daily_target_pct = 2.0; }
-      else { g_license_plan = "Free ($10)"; g_daily_target_pct = 0.0; }
+      if(plan == "ultra") { g_license_plan = "Ultra ($20/2500)"; g_daily_target_pct = 20.0; }
+      else if(plan == "elite") { g_license_plan = "Elite ($10/2500)"; g_daily_target_pct = 10.0; }
+      else if(plan == "pro") { g_license_plan = "Pro ($5/2500)"; g_daily_target_pct = 5.0; }
+      else { g_license_plan = "Free ($5)"; g_daily_target_pct = 5.0; }
       g_daily_target_usd = DailyTargetUsd(g_daily_target_pct, g_day_start_balance);
       return;
    }
@@ -852,8 +866,7 @@ void ManageProfitLadder()
             protectedGross + costs >= floorUsd * rate - 1e-8) continue;
       }
       double candidate = floorUsd == 0.0
-         ? NormalizeDouble(buy ? -MathFloor((-entry + tickSize * 1e-8) / tickSize) * tickSize
-                               : MathFloor((entry + tickSize * 1e-8) / tickSize) * tickSize, _Digits)
+         ? NormalizeDouble(MathRound(entry / tickSize) * tickSize, _Digits) // entry is already on the tick grid
          : ProfitFloorStop(buy, entry, quote, m_position.Volume(), floorUsd * rate - costs, tickSize);
       if(!CanImproveTrail(buy, entry, sl, candidate, tickSize, floorUsd == 0.0)) continue;
       double clearance = MathMax(SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL),
@@ -938,7 +951,7 @@ double RiskLot(bool buy, double entry, double sl)
       double minLot = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MIN);
       double maxLot = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MAX);
       if(step <= 0.0 || minLot <= 0.0 || maxLot < minLot) return 0.0;
-      double scaled = (balance / 2500.0) * (g_symbol_kind == 1 ? GOLD_LOTS_PER_2500 : BTC_LOTS_PER_2500);
+      double scaled = TierLots(g_symbol_kind, balance);
       double lots = NormalizeDouble(MathFloor((MathMin(scaled, maxLot) + 1e-10) / step) * step, 8);
       if(lots < minLot - 1e-10) return 0.0; // never force a small account's volume up
       return lots;
@@ -1195,7 +1208,7 @@ void OnTimer()
    hud += StringFormat(" Profit ladder  : %s\n", CountOpenPositions() > 0 ? g_profit_ladder_text : "Flat / waits for +$5 net");
    hud += StringFormat(" Today's P&L    : $%+.2f | Target $%.2f | Loss guard %.1f%%\n", dayNet, g_daily_target_usd, DAILY_LOSS_PCT);
    if(g_symbol_kind == 1 || g_symbol_kind == 2)
-      hud += StringFormat(" Balance        : $%.2f | Balance-scaled lot: %.2f per $2500 (SL-dependent risk)\n", AccountInfoDouble(ACCOUNT_BALANCE), g_symbol_kind == 1 ? GOLD_LOTS_PER_2500 : BTC_LOTS_PER_2500);
+      hud += StringFormat(" Balance        : $%.2f | Tier lot: %.2f (SL-dependent risk)\n", AccountInfoDouble(ACCOUNT_BALANCE), TierLots(g_symbol_kind, AccountInfoDouble(ACCOUNT_BALANCE)));
    else
       hud += StringFormat(" Balance        : $%.2f | Risk %.1f%% per trade\n", AccountInfoDouble(ACCOUNT_BALANCE), RISK_PCT);
    Comment(hud);

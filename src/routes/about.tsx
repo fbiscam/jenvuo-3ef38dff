@@ -8,7 +8,7 @@ import { useAuthUser } from '@/hooks/useAuthUser'
 import { PLAN_API_KEYS, TERMINAL_DAILY_HOURS } from '@/lib/free-plan'
 import { WhyProductPreview, WhyWorkspaceScene } from '@/components/WhyWorkspaceScene'
 import { JxBotLogo, NewsLogo, PlatformLogo, TerminalLogo } from '@/components/brand/ProductLogos'
-import { DAILY_DRAWDOWN_PCT, DAILY_TARGET_PCT, FREE_BOT, MT5_PLANS } from '@/lib/mt5-licenses'
+import { DAILY_DRAWDOWN_PCT, DAILY_TARGET_USD, FREE_BOT, MT5_PLANS } from '@/lib/mt5-licenses'
 
 function ShieldMark({ className = '' }: { className?: string }) {
   return <ShieldCheck className={className} strokeWidth={1.5} aria-hidden="true" />
@@ -58,7 +58,7 @@ const faqs = [
   ['How many API keys?', `API keys: Free ${PLAN_API_KEYS.free}, Pro ${PLAN_API_KEYS.pro}, Elite ${PLAN_API_KEYS.elite}, Ultra ${PLAN_API_KEYS.ultra}.`],
   ['How does Founding work?', 'Apply for Pro or Elite. If approved, complete ID verification to start a one-time 30-day plan grant with that plan’s API credit. After the month ends, continue on Free or purchase a plan.'],
   ['Can I have multiple accounts?', 'Yes. Multiple accounts are allowed, including on the same device or network. Each email address can be linked to only one account at a time.'],
-  ['Is JX Bot included?', `Yes, on every plan. Free ${FREE_BOT.licenses} IP with a $${FREE_BOT.dailyTargetUsd} daily stop; Pro ${MT5_PLANS.pro.licenses} IPs at ${DAILY_TARGET_PCT.pro}%, Elite ${MT5_PLANS.elite.licenses} at ${DAILY_TARGET_PCT.elite}%, Ultra ${MT5_PLANS.ultra.licenses} at ${DAILY_TARGET_PCT.ultra}%, all with a ${DAILY_DRAWDOWN_PCT}% daily drawdown guard. Targets are limits, not promised profit.`],
+  ['Is JX Bot included?', `Yes, on every plan. Free ${FREE_BOT.licenses} IP with a $${FREE_BOT.dailyTargetUsd} daily stop; Pro ${MT5_PLANS.pro.licenses} IPs at $${DAILY_TARGET_USD.pro}, Elite ${MT5_PLANS.elite.licenses} at $${DAILY_TARGET_USD.elite}, Ultra ${MT5_PLANS.ultra.licenses} at $${DAILY_TARGET_USD.ultra} per $2,500 balance, all with a ${DAILY_DRAWDOWN_PCT}% daily drawdown guard. Targets are limits, not promised profit.`],
   ['What if API credit runs out?', 'API usage stops when there is insufficient credit. Plans are available from Payments; separate credit top-ups are not offered.'],
 ]
 const samples = [

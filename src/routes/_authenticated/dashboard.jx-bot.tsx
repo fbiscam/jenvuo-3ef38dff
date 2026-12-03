@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Bot, Check, Copy, Download, FileText, Plus, Trash2, Wrench, X } from "lucide-react";
 import { useMt5Access } from "@/components/dashboard/Mt5Licenses";
 import { createMt5License, getBotDownloadUrl, revokeMt5License, type Mt5LicenseRow } from "@/lib/mt5-licenses.functions";
-import { DAILY_DRAWDOWN_PCT, DAILY_TARGET_PCT, FREE_BOT, MT5_PLANS, countIpLicenses, dailyTargetLabel, isBotPlan, parseBinding } from "@/lib/mt5-licenses";
+import { DAILY_DRAWDOWN_PCT, DAILY_TARGET_USD, FREE_BOT, MT5_PLANS, countIpLicenses, dailyTargetLabel, isBotPlan, parseBinding } from "@/lib/mt5-licenses";
 
 const MONO = "font-sans";
 
@@ -44,7 +44,7 @@ const ERRORS = [
 const HOW = [
   ["IP check", "On start the bot checks your IP with jenvu.com and trades only while the IP matches and the plan is valid."],
   ["EUR/USD on M15", "Runs on the EURUSD M15 chart; one IP works with one MT5 account."],
-  ["Daily auto-stop", `Fixed by Jenvu: pauses for the day at ${DAILY_TARGET_PCT.pro}% (Pro), ${DAILY_TARGET_PCT.elite}% (Elite) or ${DAILY_TARGET_PCT.ultra}% (Ultra) of the day's starting balance, or at the ${DAILY_DRAWDOWN_PCT}% daily drawdown guard.`],
+  ["Daily auto-stop", `Fixed by Jenvu: pauses for the day at $${DAILY_TARGET_USD.pro} (Pro), $${DAILY_TARGET_USD.elite} (Elite) or $${DAILY_TARGET_USD.ultra} (Ultra) per $2,500 of the day's starting balance (scaled up for larger accounts), or at the ${DAILY_DRAWDOWN_PCT}% daily drawdown guard.`],
   ["Safe trading hours", "New trades Mon–Thu 01:00–14:00 and Fri until 13:00 (broker time); skips London and New York opens and weekends."],
   ["Entry checks", "Follows the H1 trend and skips wide spreads, weak candles and spikes, so some days have fewer trades."],
   ["Monthly limit", "Stops at your plan's monthly target until the next period."],
@@ -157,7 +157,7 @@ function JxBotPage() {
   const stats = access
     ? [
         { label: "Linked IPs", value: `${bound} / ${limit}` },
-        { label: "Daily target", value: !access.allowed ? "—" : plan === "free" ? `$${FREE_BOT.dailyTargetUsd} profit` : `${DAILY_TARGET_PCT[plan]}% of balance` },
+        { label: "Daily target", value: !access.allowed ? "—" : `$${DAILY_TARGET_USD[plan]} per $2,500` },
         { label: "Drawdown guard", value: access.allowed ? `${DAILY_DRAWDOWN_PCT}% daily` : "—" },
       ]
     : [];

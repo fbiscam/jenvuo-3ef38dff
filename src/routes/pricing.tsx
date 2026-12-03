@@ -1,4 +1,4 @@
-import { DAILY_DRAWDOWN_PCT, DAILY_TARGET_PCT, FREE_BOT, MT5_PLANS } from "@/lib/mt5-licenses";
+import { DAILY_DRAWDOWN_PCT, DAILY_TARGET_USD, FREE_BOT, MT5_PLANS } from "@/lib/mt5-licenses";
 import { FOUNDING_SEATS_PER_MONTH } from "@/lib/founding-seats";
 import { showBuyBlocked } from "@/components/BuyNowButton";
 import SiteHeader from "@/components/SiteHeader";
@@ -32,7 +32,7 @@ export const FAQ = [
   ["Is there a free plan?", `Yes. Anyone can sign up and use Jenvu on the Free plan. Multiple accounts are allowed; each email can belong to only one account. Free includes $${FREE_PLAN_CREDIT_USD} API credit every month, ${FREE_PLAN_API_KEYS} API key, ${TERMINAL_DAILY_HOURS.free} hours a day of the Terminal's paid indicators (Fresh sweep, price action, Zone + FVG). Free also includes News. When the day's Terminal time is used up the indicators lock until 00:00 UTC.`],
   ["What do the plans include?", `Every plan includes the Terminal's paid indicators for a set time each day, the Top AI Models and monthly API credit: Free $0 with $${FREE_PLAN_CREDIT_USD} credit and ${TERMINAL_DAILY_HOURS.free} hours a day; Pro $${PLAN_API_CREDIT.pro} credit and ${TERMINAL_DAILY_HOURS.pro} hours; Elite $${PLAN_API_CREDIT.elite} credit and ${TERMINAL_DAILY_HOURS.elite} hours; Ultra $${PLAN_API_CREDIT.ultra} credit, all day. Every plan also includes News: Pro $${TERMINAL_API_PRICE.pro}, Elite $${TERMINAL_API_PRICE.elite}, Ultra $${TERMINAL_API_PRICE.ultra} a month. Plans only: credit top-ups are not sold.`],
   ["Who can use the Terminal?", `Every signed-in user can open the Terminal. Its paid indicators run for a set time each UTC day by plan: Free ${TERMINAL_DAILY_HOURS.free} hours, Pro ${TERMINAL_DAILY_HOURS.pro}, Elite ${TERMINAL_DAILY_HOURS.elite} and Ultra all day. Time counts only while one of them is switched on and the Terminal is open; when it is used up they lock and disappear until 00:00 UTC.`],
-  ["Is JX Bot included?", `Yes. JX Bot for MetaTrader 5 is included on every plan: Free ${FREE_BOT.licenses} IP with a $${FREE_BOT.dailyTargetUsd} daily profit stop; Pro ${MT5_PLANS.pro.licenses} IPs and a ${DAILY_TARGET_PCT.pro}% daily target; Elite ${MT5_PLANS.elite.licenses} IPs and ${DAILY_TARGET_PCT.elite}%; Ultra ${MT5_PLANS.ultra.licenses} IPs and ${DAILY_TARGET_PCT.ultra}%. Every account has a ${DAILY_DRAWDOWN_PCT}% daily drawdown guard. You register your server IP on the site and type it in the bot; live balance and trades appear on Bot Usage. Targets are limits, not promised profit; trading can lose money.`],
+  ["Is JX Bot included?", `Yes. JX Bot for MetaTrader 5 is included on every plan: Free ${FREE_BOT.licenses} IP with a $${FREE_BOT.dailyTargetUsd} daily profit stop; Pro ${MT5_PLANS.pro.licenses} IPs and a $${DAILY_TARGET_USD.pro} daily target per $2,500; Elite ${MT5_PLANS.elite.licenses} IPs and $${DAILY_TARGET_USD.elite}; Ultra ${MT5_PLANS.ultra.licenses} IPs and $${DAILY_TARGET_USD.ultra}. Every account has a ${DAILY_DRAWDOWN_PCT}% daily drawdown guard. You register your server IP on the site and type it in the bot; live balance and trades appear on Bot Usage. Targets are limits, not promised profit; trading can lose money.`],
   ["Is News Trading free?", `Yes. The News Trading page is free on every plan, including Free. It counts down to the next US high-impact release (NFP, CPI, FOMC, PCE, PPI, GDP) and shows how Gold moved after the same kind of result in the last ${RELEASES_PER_EVENT} real releases. It is a read of past reactions, not a promise of the next move.`],
   ["Can I cancel anytime?", "Yes. Plans are month-to-month with no lock-in. You keep access until the end of the period you already paid for."],
   ["What markets are covered?", "The Terminal covers Gold (XAU/USD), Bitcoin (BTC/USD) and Euro (EUR/USD). "],
@@ -80,7 +80,7 @@ const NEWS_ITEMS = ["Free on every plan", "Next US news countdown", "Gold UP / D
 
 /** JX Bot bullets per plan card, from the same constants the license server enforces. */
 function botItems(plan: CardKey, ips: number): string[] {
-  const target = plan === "free" ? `$${FREE_BOT.dailyTargetUsd}` : `${DAILY_TARGET_PCT[plan]}%`;
+  const target = `$${DAILY_TARGET_USD[plan]} per $2,500`;
   return [`${ips} MT5 IP${ips > 1 ? "s" : ""}`, `${target} daily target`, `${DAILY_DRAWDOWN_PCT}% drawdown guard`];
 }
 
@@ -139,7 +139,7 @@ function buildGroups(): ReadonlyArray<Group> {
     icon: "bot",
     rows: [
       { f: "MT5 IP licenses", v: [String(FREE_BOT.licenses), String(MT5_PLANS.pro.licenses), String(MT5_PLANS.elite.licenses), String(MT5_PLANS.ultra.licenses), "Custom"] },
-      { f: "Daily profit target per account", v: [`$${FREE_BOT.dailyTargetUsd}`, `${DAILY_TARGET_PCT.pro}%`, `${DAILY_TARGET_PCT.elite}%`, `${DAILY_TARGET_PCT.ultra}%`, "Custom"] },
+      { f: "Daily profit target per account", v: [`$${FREE_BOT.dailyTargetUsd}`, `$${DAILY_TARGET_USD.pro} / $2,500`, `$${DAILY_TARGET_USD.elite} / $2,500`, `$${DAILY_TARGET_USD.ultra} / $2,500`, "Custom"] },
       { f: `${DAILY_DRAWDOWN_PCT}% daily drawdown guard`, v: ALL },
       { f: "IP verification, no license key", v: ALL },
       { f: "Live Bot Usage: balance, trades, ON/OFF log", v: ALL },

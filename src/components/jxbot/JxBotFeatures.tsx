@@ -1,4 +1,4 @@
-import { DAILY_TARGET_PCT, DAILY_DRAWDOWN_PCT } from "@/lib/mt5-licenses";
+import { DAILY_TARGET_USD, DAILY_DRAWDOWN_PCT } from "@/lib/mt5-licenses";
 import { Check, ArrowUpRight, ShieldCheck, Clock3, Monitor, CirclePause, TrendingUp } from "lucide-react";
 import * as React from "react";
 
@@ -71,11 +71,11 @@ function CandlesCard() {
 
 function StopCard() {
   return (
-    <Card title="Stops at your target" text={`Pro stops at ${DAILY_TARGET_PCT.pro}%, Elite at ${DAILY_TARGET_PCT.elite}% and Ultra at ${DAILY_TARGET_PCT.ultra}% of each account's day-start balance. The ${DAILY_DRAWDOWN_PCT}% drawdown protects the profit.`}>
+    <Card title="Stops at your target" text={`Pro stops at $${DAILY_TARGET_USD.pro}, Elite at $${DAILY_TARGET_USD.elite} and Ultra at $${DAILY_TARGET_USD.ultra} per $2,500 of each account's day-start balance. The ${DAILY_DRAWDOWN_PCT}% drawdown protects the profit.`}>
       <div className="jx-target-stage">
         <div className="jx-target-bubble">Daily target reached <Check size={14} /></div>
         <div className="jx-guard-caption"><ShieldCheck size={15} /> Your limits stay in control</div>
-        <div className="jx-target-panel"><div className="jx-preview-heading"><span>Daily safety cap</span><span className="jx-status-pill">Pro · {DAILY_TARGET_PCT.pro}%</span></div><div className="jx-target-progress"><span /></div><div className="jx-target-bottom"><div><strong>Trading paused</strong><p>No new trades today</p></div><CirclePause size={27} /></div></div>
+        <div className="jx-target-panel"><div className="jx-preview-heading"><span>Daily safety cap</span><span className="jx-status-pill">Pro · ${DAILY_TARGET_USD.pro}</span></div><div className="jx-target-progress"><span /></div><div className="jx-target-bottom"><div><strong>Trading paused</strong><p>No new trades today</p></div><CirclePause size={27} /></div></div>
         <div className="jx-guard-footer"><ShieldCheck size={13} /> {DAILY_DRAWDOWN_PCT}% drawdown protection</div>
       </div>
     </Card>

@@ -1,8 +1,8 @@
 /** MT5 JX Bot plans: profit targets and license (MT5 account) limits per plan. */
 export const MT5_PLANS = {
-  pro: { name: "Pro", monthlyTarget: 600, licenses: 2 },
-  elite: { name: "Elite", monthlyTarget: 1500, licenses: 3 },
-  ultra: { name: "Ultra", monthlyTarget: 3000, licenses: 4 },
+  pro: { name: "Pro", monthlyTarget: 100, licenses: 2 },
+  elite: { name: "Elite", monthlyTarget: 200, licenses: 3 },
+  ultra: { name: "Ultra", monthlyTarget: 400, licenses: 4 },
 } as const;
 
 export type Mt5PlanId = keyof typeof MT5_PLANS;
@@ -11,25 +11,25 @@ export function isMt5Plan(id: string | null | undefined): id is Mt5PlanId {
   return !!id && id in MT5_PLANS;
 }
 
-/** Daily target = monthly target / 20 trading days. */
+/** Base daily target for a $2,500 account (see DAILY_TARGET_USD). */
 export function dailyTarget(plan: Mt5PlanId) {
-  return MT5_PLANS[plan].monthlyTarget / 20;
+  return DAILY_TARGET_USD[plan];
 }
 
 /**
- * Free bot tier: every signed-in Free account runs JX Bot on 1 IP with a fixed $10 daily
- * profit stop (paid plans use % targets).
+ * Free bot tier: every signed-in Free account runs JX Bot on 1 IP with a fixed $5 daily
+ * profit stop per $2,500 (paid plans: $5/$10/$20 per $2,500).
  */
-export const FREE_BOT = { name: "Free", dailyTargetUsd: 10, licenses: 1 } as const;
+export const FREE_BOT = { name: "Free", dailyTargetUsd: 5, licenses: 1 } as const;
 export type BotPlanId = Mt5PlanId | "free";
 
 export function isBotPlan(id: string | null | undefined): id is BotPlanId {
   return id === "free" || isMt5Plan(id);
 }
 
-/** Short daily target label: "$5" on Free, "2%" etc. on paid plans. */
+/** Short daily target label, e.g. "$10 / $2,500". */
 export function dailyTargetLabel(plan: BotPlanId): string {
-  return plan === "free" ? `$${FREE_BOT.dailyTargetUsd}` : `${DAILY_TARGET_PCT[plan]}%`;
+  return `$${DAILY_TARGET_USD[plan]} / $${TARGET_BASE_BALANCE.toLocaleString("en-US")}`;
 }
 
 /** Shown next to daily targets everywhere: targets are caps, not promises. */
@@ -143,19 +143,25 @@ export function requestIp(headers: Headers) {
   return normalizeIp(headers.get("cf-connecting-ip") || headers.get("x-forwarded-for") || headers.get("x-real-ip"));
 }
 
-/** Fixed daily target as % of the day's starting balance (user cannot change it). */
-export const DAILY_TARGET_PCT: Record<Mt5PlanId, number> = { pro: 2, elite: 4, ultra: 6 };
+/** Fixed daily target in USD per $2,500 of day-start balance (user cannot change it). */
+export const TARGET_BASE_BALANCE = 2500;
+export const DAILY_TARGET_USD: Record<BotPlanId, number> = { free: FREE_BOT.dailyTargetUsd, pro: 5, elite: 10, ultra: 20 };
+/** Accounts up to $2,500 keep the base target; larger accounts scale proportionally (same as the EA). */
+export function dailyTargetUsdFor(plan: BotPlanId, dayStartBalance: number) {
+  const scale = dayStartBalance > TARGET_BASE_BALANCE ? dayStartBalance / TARGET_BASE_BALANCE : 1;
+  return Math.round(DAILY_TARGET_USD[plan] * scale * 100) / 100;
+}
 /** Fixed daily drawdown guard, % of the day's peak closed balance (see peakDrawdown). */
 export const DAILY_DRAWDOWN_PCT = 4.7;
 
 /**
  * Server-enforced daily stop for one account. Start balance = balance − today's profit.
- * Stops when profit reaches the plan % target or loss reaches the 4.7% drawdown guard.
+ * Stops when profit reaches the plan USD target or loss reaches the 4.7% drawdown guard.
  */
 export function dailyStopFor(plan: BotPlanId, balance: number, todayProfit: number) {
   const start = Math.max(0, (Number(balance) || 0) - (Number(todayProfit) || 0));
   const round = (n: number) => Math.round(n * 100) / 100;
-  const target = plan === "free" ? FREE_BOT.dailyTargetUsd : round((start * DAILY_TARGET_PCT[plan]) / 100);
+  const target = dailyTargetUsdFor(plan, start);
   const drawdown = round((start * DAILY_DRAWDOWN_PCT) / 100);
   const p = Number(todayProfit) || 0;
   return { start: round(start), target, drawdown, stop: start > 0 && (p >= target || p <= -drawdown), reason: p >= target ? "target" : p <= -drawdown ? "drawdown" : null };
