@@ -228,8 +228,10 @@ class H1Engine(unittest.TestCase):
                      "#define NEWS_BEFORE_MINUTES      45", "#define NEWS_AFTER_MINUTES       30"):
             self.assertIn(line, self.source)
 
-    def test_no_max_sl_natural_wick(self):
-        self.assertEqual(self.source.count("g_max_sl = 0.0;"), 3)
+    def test_max_sl_clamp_caps_distance(self):
+        for v in ("g_max_sl = 0.0018;", "g_max_sl = 6.50;", "g_max_sl = 350.0;"):
+            self.assertIn(v, self.source)
+        self.assertIn("SL clamped to max cap", self.source)
         body = self.source[self.source.index("double risk = MathAbs(entry - sl);"):]
         self.assertLess(body.index("risk > g_max_sl"), body.index("RiskLot("))
 

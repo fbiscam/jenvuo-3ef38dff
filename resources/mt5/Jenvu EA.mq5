@@ -328,7 +328,7 @@ CPositionInfo  m_position;
 int            g_symbol_kind         = -1;   // 0 EURUSD, 1 XAUUSD, 2 BTCUSD
 double         g_sl_buffer           = 0.0;  // price distance behind the wick
 double         g_min_sl              = 0.0;  // minimum SL distance (price)
-double         g_max_sl              = 0.0;  // 0 = no maximum: SL always sits behind the swing candle wick
+double         g_max_sl              = 0.0;  // hard SL distance cap: wider wicks are clamped to this distance (trade still taken)
 double         g_pip                 = 0.0;
 datetime       g_last_bar_time       = 0;
 datetime       g_last_traded_swing_time = 0;
@@ -524,9 +524,9 @@ int SymbolKind(string sym)
 
 void SetupSymbolRules()
 {
-   if(g_symbol_kind == 0) { g_pip = 0.0001; g_sl_buffer = 0.0002; g_min_sl = 0.0008; g_max_sl = 0.0; }
-   if(g_symbol_kind == 1) { g_pip = 0.10;   g_sl_buffer = 0.50;   g_min_sl = 2.50;   g_max_sl = 0.0;    }
-   if(g_symbol_kind == 2) { g_pip = 1.0;    g_sl_buffer = 20.0;   g_min_sl = 150.0;  g_max_sl = 0.0;    }
+   if(g_symbol_kind == 0) { g_pip = 0.0001; g_sl_buffer = 0.0002; g_min_sl = 0.0008; g_max_sl = 0.0018; }
+   if(g_symbol_kind == 1) { g_pip = 0.10;   g_sl_buffer = 0.50;   g_min_sl = 2.50;   g_max_sl = 6.50;   }
+   if(g_symbol_kind == 2) { g_pip = 1.0;    g_sl_buffer = 20.0;   g_min_sl = 150.0;  g_max_sl = 350.0;  }
 }
 
 string SwingName(int swing, double price)
@@ -1008,7 +1008,14 @@ bool TrySwingEntry(const JBars &b, int swing, int swingBar, string label, double
    if(buy ? entry <= price : entry >= price) { g_last_signal_text += " (price already past wick)"; return false; }
    double sl = NormalizeDouble(StopPrice(buy, price, entry, g_sl_buffer, minDist), _Digits);
    double risk = MathAbs(entry - sl);
-   if(g_max_sl > 0.0 && risk > g_max_sl) { g_last_signal_text += " (SL exceeds max clamp)"; return false; }
+   if(g_max_sl > 0.0 && risk > g_max_sl)
+   {
+      if(minDist > g_max_sl) { g_last_signal_text += " (broker stop level above max SL cap)"; return false; }
+      double capDist = MathFloor(g_max_sl / _Point + 1e-6) * _Point;
+      sl = NormalizeDouble(buy ? entry - capDist : entry + capDist, _Digits);
+      risk = MathAbs(entry - sl);
+      g_last_signal_text += " (SL clamped to max cap)";
+   }
    double tp = NormalizeDouble(buy ? entry + risk * HARD_TP_R : entry - risk * HARD_TP_R, _Digits);
    double lots = RiskLot(buy, entry, sl);
    if(lots <= 0.0) { g_last_signal_text += " (lot below broker minimum / low balance)"; return false; }
