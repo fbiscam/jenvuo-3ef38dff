@@ -80,12 +80,11 @@ export function EcosystemGridSection() {
           Start building with the API <ArrowRight className="h-4 w-4" aria-hidden />
         </Link>
 
-        {/* 1px gaps over the border colour make the inner grid lines, so the
-            outer corners can be rounded like the other homepage sections. */}
-        <div className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-[18px] border border-border bg-border sm:grid-cols-3 lg:grid-cols-6">
+        {/* Explicit tile borders remain visible at fractional column widths. */}
+        <div className="mt-14 grid grid-cols-2 overflow-hidden rounded-[18px] border border-border sm:grid-cols-3 lg:grid-cols-6">
           {TILES.map((t) => {
             const cls =
-              "group relative flex h-28 items-center justify-center bg-background px-4 transition-colors";
+              "group relative flex h-28 items-center justify-center bg-background px-4 transition-colors border-border border-r border-b [&:nth-child(2n)]:border-r-0 [&:nth-last-child(-n+2)]:border-b-0 sm:[&:nth-child(2n)]:border-r sm:[&:nth-child(3n)]:border-r-0 sm:[&:nth-last-child(-n+3)]:border-b-0 lg:[&:nth-child(3n)]:border-r lg:[&:nth-child(6n)]:border-r-0 lg:[&:nth-last-child(-n+6)]:border-b-0";
             return t.to ? (
               <Link key={t.name} to={t.to} aria-label={t.name} className={`${cls} hover:bg-muted/60`}>
                 <TileBody t={t} />

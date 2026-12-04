@@ -337,7 +337,7 @@ export function DocsOverview() {
           This guide walks you through the basics of the Jenvu API, from getting an account to making your first request.
         </p>
         <Step n={1} title="Get a Jenvu account">
-          <Link to="/auth" search={{ mode: "signup" } as never} className="underline underline-offset-4">Sign up</Link> to start on the Free plan ($35 API credit every month), with News included. Paid plans and the <Link to="/founding" className="underline underline-offset-4">Founding Program</Link> add more limits.
+          Jenvu is invite-only: <Link to="/auth" className="underline underline-offset-4">sign in</Link> to an existing account or apply through the <Link to="/founding" className="underline underline-offset-4">Founding Program</Link>. One person may hold only one account.
         </Step>
         <Step n={2} title="Generate an API key">
           Create a key on the <Link to="/dashboard/api" className="underline underline-offset-4">API keys page</Link>, then export it as an environment variable.

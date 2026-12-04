@@ -23,7 +23,7 @@ const RESOURCES: Record<string, Resource[]> = {
   "AI desk and models": [
     { title: "Ask the AI desk", text: "Get clear chart reads from top-tier AI models, answered only to your question.", to: "/dashboard/terminal" },
     { title: "Model access by plan", text: "Compare which models and limits come with Pro, Elite and Ultra.", to: "/pricing" },
-    { title: "Token pricing", text: "Usage is charged at $3 per million tokens from your credit wallet.", to: "/pricing" },
+    { title: "Token pricing", text: "Usage is charged at $9.99 per million tokens from your credit wallet.", to: "/pricing" },
   ],
   "API and developers": [
     { title: "Create your first API key", text: "Plug Jenvu models into your own apps and bots in a few steps.", to: "/dashboard/api" },

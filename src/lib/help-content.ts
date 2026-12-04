@@ -1,3 +1,4 @@
+import { ACCOUNT_POLICY } from "./account-policy";
 // Static Help Center content. Edit this file to add/update articles.
 // Structure mirrors OpenAI Help (Collections → Articles).
 import { INDICATOR_GUIDES, SMC_TOOL_GUIDES, TOOLS_HOW_TO_OPEN, TOOLS_WORKFLOW } from "@/lib/chart-tools-guide";
@@ -77,16 +78,16 @@ export const collections: Collection[] = [
       {
         slug: "create-account",
         title: "Create your account",
-        summary: "Sign up in a minute and start on the Free plan with $35 API credit a month.",
+        summary: "Jenvu is invite-only. Apply through the Founding Program, or sign in to an existing account.",
         updatedAt: "2026-11-16",
         body: [
-          { type: "p", content: "Anyone can create a Jenvu account. Multiple accounts are allowed, including on the same device or network; each email can belong to only one account. Every new account starts on the Free plan: $35 API credit every month, 1 API key and 2 hours a day of the Terminal's paid indicators (Fresh sweep, price action, Zone + FVG). Pro gives 8 hours a day and 3 API keys, Elite 16 hours and 5 keys, Ultra all day and 7 keys. The Terminal itself is open on every plan. News is free on every plan. Profit is not guaranteed." },
+          { type: "p", content: `${ACCOUNT_POLICY} Every new account starts on the Free plan: $35 API credit every month, 1 API key and 2 hours a day of the Terminal's paid indicators (Fresh sweep, price action, Zone + FVG). Pro gives 8 hours a day and 3 API keys, Elite 16 hours and 5 keys, Ultra all day and 7 keys. The Terminal itself is open on every plan. News is free on every plan. Profit is not guaranteed.` },
 
-          { type: "h2", content: "Sign up" },
+          { type: "h2", content: "Sign in or apply" },
           { type: "ol", items: [
-            "Open auth.jenvu.com/sign-in and choose Create an account.",
-            "Enter your name, email and a password, then the 6-digit code we email you.",
-            "You land on API keys, ready to create your first key.",
+            "Existing members: open auth.jenvu.com/sign-in. New applicants: apply at jenvu.com/founding.",
+            "Use your existing password or the one-time sign-in code emailed to you.",
+            "After signing in, you land on Overview. Account actions follow your current access and verification status.",
           ]},
 
           { type: "h2", content: "Apply for the Founding Program" },
@@ -359,7 +360,7 @@ export const collections: Collection[] = [
         summary: "Free, Pro, Elite and Ultra — daily token limits, wallets, scan estimates and features.",
         updatedAt: "2026-09-18",
         body: [
-          { type: "p", content: "Jenvu uses a USD wallet plus a plan-based daily token ceiling. Your available daily quota also follows your current balance at $3 per 1,000,000 tokens, so adding credits can raise it up to the plan ceiling and spending credits can lower it. Every daily allowance resets at 00:00 UTC." },
+          { type: "p", content: "Jenvu uses a USD wallet plus a plan-based daily token ceiling. Your available daily quota also follows your current balance at $9.99 per 1,000,000 tokens, so adding credits can raise it up to the plan ceiling and spending credits can lower it. Every daily allowance resets at 00:00 UTC." },
 
           { type: "h2", content: "Daily token limits" },
           { type: "ul", items: [
@@ -367,7 +368,7 @@ export const collections: Collection[] = [
             "Pro — 4,000,000 tokens per day.",
             "Elite — 10,000,000 tokens per day.",
             "Ultra — 20,000,000 tokens per day.",
-            "Rate: $3 per 1M tokens. Resets daily at 00:00 UTC.",
+            "Rate: $9.99 per 1M tokens. Resets daily at 00:00 UTC.",
             "The amount available today is the lower of your plan ceiling and your balance-based quota.",
           ]},
 
@@ -375,8 +376,8 @@ export const collections: Collection[] = [
           { type: "ul", items: [
             "Promo-code credit lands in the same wallet as a paid top-up, so it follows exactly the same rule.",
             "Redeem promo codes on the Billing page for API credit or an emailed Pro, Elite or Ultra plan gift. Plan gifts activate immediately without payment, are single-use and work only for the recipient email. Codes do not discount paid orders.",
-            "Every complete $3 of balance unlocks another 1,000,000 tokens of daily usage.",
-            "Balances under $3 scale proportionally — $1 is roughly 333,000 tokens.",
+            "Every complete $9.99 of balance unlocks another 1,000,000 tokens of daily usage.",
+            "Balances under $9.99 scale proportionally — $1 is roughly 100,100 tokens.",
             "Your plan ceiling still applies, so extra balance cannot push you past the plan's daily maximum.",
             "The same rule applies on every plan, including Free, and on accounts with an active subscription.",
           ]},
@@ -432,13 +433,13 @@ export const collections: Collection[] = [
         summary: "Only BUY / SELL signals draw from your USD wallet.",
         updatedAt: "2026-07-10",
         body: [
-          { type: "p", content: "AI chat and analysis are charged only for the tokens actually processed at $3 per 1,000,000 tokens. There is no fixed per-request fee, and failed requests are free." },
+          { type: "p", content: "AI chat and analysis are charged only for the tokens actually processed at $9.99 per 1,000,000 tokens. There is no fixed per-request fee, and failed requests are free." },
 
           { type: "h2", content: "What counts as a scan" },
           { type: "ul", items: [
             "Signal analysis returning BUY or SELL — deducted from wallet at real cost.",
             "Signal returning WAIT (dead market) — free.",
-            "AI terminal chat or analysis — actual prompt and reply tokens at $3 per 1,000,000 tokens.",
+            "AI terminal chat or analysis — actual prompt and reply tokens at $9.99 per 1,000,000 tokens.",
             "Senior review — its actual tokens are added at the same token rate, with no fixed fee.",
           ]},
 
@@ -453,10 +454,10 @@ export const collections: Collection[] = [
           { type: "h2", content: "Daily token usage" },
           { type: "ul", items: [
             "Every request consumes tokens from a shared daily allowance capped by your plan (Free 1M, Pro 4M, Elite 10M, Ultra 20M).",
-            "Your current wallet balance sets the available amount at $3 per 1,000,000 tokens, up to the plan ceiling.",
-            "For example, a $3 balance provides one complete 1M-token block; below $3, the allowance scales down proportionally, so $1 provides about 333K tokens.",
+            "Your current wallet balance sets the available amount at $9.99 per 1,000,000 tokens, up to the plan ceiling.",
+            "For example, a $9.99 balance provides one complete 1M-token block; below $9.99, the allowance scales down proportionally, so $1 provides about 100K tokens.",
             "New plan credit updates the available limit automatically, while spending that reduces your balance can also reduce it.",
-            "Credit added with a promo code counts exactly like a paid top-up — same $3 = 1M rule, same plan ceiling.",
+            "Credit added with a promo code counts exactly like a paid top-up — same $9.99 = 1M rule, same plan ceiling.",
             "The allowance resets at 00:00 UTC every day.",
             "Once the daily allowance is used up, requests are refused until the reset.",
           ]},
@@ -488,9 +489,9 @@ export const collections: Collection[] = [
           ]},
           { type: "h2", content: "How much it costs" },
           { type: "ul", items: [
-            "AI replies are charged only for the tokens actually used: $3 per 1,000,000 tokens. There is no fixed fee per question, and failed requests are free.",
+            "AI replies are charged only for the tokens actually used: $9.99 per 1,000,000 tokens. There is no fixed fee per question, and failed requests are free.",
             "Your balance and the rate are shown under the Terminal chat box.",
-            "Daily AI allowance by plan: Free 1M, Pro 4M, Elite 10M, Ultra 20M tokens. It resets at 00:00 UTC and is also limited by your balance ($3 = 1M tokens).",
+            "Daily AI allowance by plan: Free 1M, Pro 4M, Elite 10M, Ultra 20M tokens. It resets at 00:00 UTC and is also limited by your balance ($9.99 = 1M tokens).",
             "AI chat is included with Pro, Elite and Ultra, including the Founding plan.",
           ]},
           { type: "h2", content: "When credits run out" },
@@ -529,8 +530,8 @@ export const collections: Collection[] = [
           { type: "h2", content: "Quota and limits" },
           { type: "ul", items: [
             "All keys on your account share one daily token allowance capped by the plan (Free 1M, Pro 4M, Elite 10M, Ultra 20M).",
-            "The available limit is calculated from the current wallet at $3 per 1,000,000 tokens, without exceeding the plan ceiling.",
-            "A $3 balance provides one complete 1M-token block. If the balance falls below $3, the quota scales proportionally; $1 provides about 333K tokens.",
+            "The available limit is calculated from the current wallet at $9.99 per 1,000,000 tokens, without exceeding the plan ceiling.",
+            "A $9.99 balance provides one complete 1M-token block. If the balance falls below $9.99, the quota scales proportionally; $1 provides about 100K tokens.",
             "Plan credit, promo-code credit and usage automatically update this number across the dashboard and Usage page.",
             "Requests over the daily limit are rejected with a rate-limit error explaining when it resets.",
             "If your wallet balance reaches zero, requests are rejected until your plan renews or you upgrade.",

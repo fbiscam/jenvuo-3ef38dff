@@ -1,5 +1,12 @@
 # Roadmap
 
+## December 4 pricing, account policy and Ask Jenvu
+- [ ] Fix all ecosystem tile dividers at desktop and mobile widths.
+- [ ] Align pages and AI knowledge with one person / one account and invite-only access.
+- [ ] Route public Ask Jenvu directly to a low-cost Lovable AI model, preserving abuse limits.
+- [ ] Set actual token charging, wallet quota and page/knowledge prices to $9.99 per million; check current database pricing references without rewriting historical charges.
+- [ ] Run focused tests and real reply / responsive checks; save changes.
+
 ## v8.06 per-tick dollar profit ladder
 - [ ] Add durable full-lot +$5→entry SL, $10→$5 / $15→$10 / $20→$15 ladder, continuing in $5 steps on EURUSD/XAUUSD/BTCUSD; preserve H1 entries, sizing, 3R TP and existing guards.
 - [ ] Run actual-source native regression checks and prepare owner source package; customer v8.05 stays unchanged until owner compilation/demo verification.

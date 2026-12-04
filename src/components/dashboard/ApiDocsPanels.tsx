@@ -148,7 +148,7 @@ curl -X POST ${analyze} \\
   return (
     <PanelShell icon={<FileText className="h-4 w-4" />} title="API quickstart" onClose={onClose}>
       <p className="mt-4 max-w-[760px] text-[15px] leading-relaxed text-muted-foreground">
-        You pay only for the tokens actually processed, at $3 per 1,000,000 tokens. Your wallet balance and your
+        You pay only for the tokens actually processed, at $9.99 per 1,000,000 tokens. Your wallet balance and your
         plan&apos;s daily limit apply to chat and market analysis.
       </p>
       <ol className="mt-5 space-y-3">

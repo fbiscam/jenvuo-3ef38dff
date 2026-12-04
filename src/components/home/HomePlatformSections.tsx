@@ -202,7 +202,7 @@ export function HomeGetStarted() {
             <div className="flex flex-1 flex-col p-7 sm:p-8">
               <h3 className="text-2xl font-medium text-gc-ink">Build with the Jenvu API</h3>
               <div className="flex-1">
-                <Ticks items={["Top AI models behind one API key", "Pay as you go at $3 per million tokens", "Works with the OpenAI SDK"]} />
+                <Ticks items={["Top AI models behind one API key", "Pay as you go at $9.99 per million tokens", "Works with the OpenAI SDK"]} />
               </div>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link to="/platform" className={pillLight}>

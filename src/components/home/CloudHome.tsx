@@ -359,7 +359,7 @@ const BUILD_ITEMS: Array<{ key: string; title: string; points: BuildPart[][] }> 
     key: "developers",
     title: "API keys and browser extension",
     points: [
-      ["Plug Jenvu models into your apps and bots with ", { link: "API keys", hash: "api-keys" }, " at $3 per million tokens"],
+      ["Plug Jenvu models into your apps and bots with ", { link: "API keys", hash: "api-keys" }, " at $9.99 per million tokens"],
       ["Bring Jenvu analysis into TradingView with the ", { link: "browser extension", hash: "browser-extension" }, " side panel that reads your chart"],
     ],
   },
@@ -440,7 +440,7 @@ const PRODUCTS: Array<{ Icon: typeof Bot; tone: Tone; title: string; body: strin
   { Icon: Chrome, tone: "blue", title: "Browser extension", body: "Bring Jenvu analysis into TradingView with a side panel that reads your chart.", to: "/download" },
   { Icon: Bell, tone: "red", title: "Reviewed signals", body: "Reviewed Gold setups, with WAIT when the evidence isn't there.", to: "/pricing" },
   { Icon: BarChart3, tone: "yellow", title: "Volume RVOL", body: "Relative volume spikes and buyer/seller share for every candle at a glance.", to: "/help" },
-  { Icon: KeyRound, tone: "green", title: "API keys", body: "Use Jenvu models in your own tools at $3 per million tokens.", to: "/pricing" },
+  { Icon: KeyRound, tone: "green", title: "API keys", body: "Use Jenvu models in your own tools at $9.99 per million tokens.", to: "/pricing" },
 ];
 
 export function CloudProducts() {
@@ -575,7 +575,7 @@ export function CloudPricing() {
           <div>
             <h2 className="text-[32px] font-medium tracking-tight leading-[1.2] text-gc-ink sm:text-[40px]">Simple, monthly pricing</h2>
             <p className="line-clamp-2 max-sm:line-clamp-none mt-4 text-[17px] leading-[1.6] text-gc-ink-muted">
-              Every plan includes monthly API credit. Every paid plan also includes JX Bot. Extra AI usage is $3 per million tokens.
+              Every plan includes monthly API credit. Every paid plan also includes JX Bot. Extra AI usage is $9.99 per million tokens.
             </p>
             <div className="mt-8">
               <PrimaryButton to="/pricing">Compare plans</PrimaryButton>

@@ -1942,7 +1942,7 @@ function UsageAnalytics({
               />
             </div>
             <div className="mt-3 text-xs text-muted-foreground">
-              $3 = 1M tokens · resets 00:00 UTC
+              $9.99 = 1M tokens · resets 00:00 UTC
             </div>
           </div>
           <div className={`${metricClass} bg-muted`}>

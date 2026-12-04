@@ -46,3 +46,7 @@
 - Fresh high/low email alerts confirm swings with `ALERT_FRACTAL_RADIUS` = chart `FRACTAL_RADIUS` (tested): an email goes out only once the HH/HL/LH/LL label is visible on the chart; a faster alert radius sent emails for swings the chart didn't show yet. Rules + recipients (active non-trial Pro/Elite/Ultra) in `structure-alerts.ts` (tested), 5-min job `hooks/structure-alerts`, dedupe `structure_alert_sends`: same filter as the chart.
 - Pricing marks the held plan with a white bordered chip, never green, and only on the basis it is billed on (`currentPlanBasis`, tested): the yearly column must not show a second "Current plan".
 - Sign-up is off via `SIGNUP_CLOSED` (custom-auth.functions.ts, server-enforced): invite-only site.
+
+- Customer token billing and model catalogue prices share token-pricing.ts; historical charges remain unchanged, so display and new charges cannot drift.
+- Public Ask Jenvu uses the typed Lovable AI SDK directly, consuming one Responses stream fully; keep other AI surfaces on their existing routing to isolate this provider change.
+- Account policy is shared through account-policy.ts and applies to persons, not IP/device counts; identity review must not claim fingerprint matching proves identity.

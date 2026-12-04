@@ -57,7 +57,7 @@ const faqs = [
   ['How many Terminal hours?', `Free includes ${TERMINAL_DAILY_HOURS.free} hours per UTC day, Pro ${TERMINAL_DAILY_HOURS.pro}, Elite ${TERMINAL_DAILY_HOURS.elite}, and Ultra ${TERMINAL_DAILY_HOURS.ultra}. When the allowance runs out, paid indicators lock until the next UTC day. The Terminal remains accessible.`],
   ['How many API keys?', `API keys: Free ${PLAN_API_KEYS.free}, Pro ${PLAN_API_KEYS.pro}, Elite ${PLAN_API_KEYS.elite}, Ultra ${PLAN_API_KEYS.ultra}.`],
   ['How does Founding work?', 'Apply for Pro or Elite. If approved, complete ID verification to start a one-time 30-day plan grant with that plan’s API credit. After the month ends, continue on Free or purchase a plan.'],
-  ['Can I have multiple accounts?', 'Yes. Multiple accounts are allowed, including on the same device or network. Each email address can be linked to only one account at a time.'],
+  ['Can I have multiple accounts?', 'No. One person may hold only one Jenvu account. Each email address belongs to one account. Jenvu is invite-only; existing members sign in and new applicants apply through the Founding Program.'],
   ['Is JX Bot included?', `Yes, on every plan. Free ${FREE_BOT.licenses} IP with a $${FREE_BOT.dailyTargetUsd} daily stop; Pro ${MT5_PLANS.pro.licenses} IPs at $${DAILY_TARGET_USD.pro}, Elite ${MT5_PLANS.elite.licenses} at $${DAILY_TARGET_USD.elite}, Ultra ${MT5_PLANS.ultra.licenses} at $${DAILY_TARGET_USD.ultra} per $2,500 balance, all with a ${DAILY_DRAWDOWN_PCT}% daily drawdown guard. Targets are limits, not promised profit.`],
   ['What if API credit runs out?', 'API usage stops when there is insufficient credit. Plans are available from Payments; separate credit top-ups are not offered.'],
 ]

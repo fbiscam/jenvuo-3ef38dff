@@ -100,7 +100,7 @@ function buildGroups(): ReadonlyArray<Group> {
       { f: "Monthly API credit", v: [`$${FREE_PLAN_CREDIT_USD}`, `$${PLAN_API_CREDIT.pro}`, `$${PLAN_API_CREDIT.elite}`, `$${PLAN_API_CREDIT.ultra}`, "Custom"] },
       { f: "Daily token limit", v: [TOKENS("free"), TOKENS("pro"), TOKENS("elite"), TOKENS("ultra"), "Custom"] },
       { f: "Daily tokens reset at 00:00 UTC", v: ALL },
-      { f: "Balance-based quota ($3 = 1M tokens)", v: ALL },
+      { f: "Balance-based quota ($9.99 = 1M tokens)", v: ALL },
       { f: "API requests per minute", v: [`${PLAN_API_RPM.free} RPM`, `${PLAN_API_RPM.pro} RPM`, `${PLAN_API_RPM.elite} RPM`, `${PLAN_API_RPM.ultra} RPM`, "Custom"] },
       { f: "Usage page in the dashboard", v: ALL },
     ],

@@ -11,9 +11,11 @@ mock.module("@tanstack/react-start", () => ({
 }));
 const optionalUser = mock(async () => null);
 const limit = mock((_key) => ({ allowed: true, retryInSec: 0 }));
-const completion = mock(async (_input) => ({
-  content: "Available plans.\n<<FOLLOWUPS>> Plans | Trial | Founding\n<<AGENT>> no\n<<SALES>> yes",
-}));
+const completion = mock(async (_input) => (async function* () {
+  yield { type: "response.output_text.delta", delta: "Available plans.\n<<FOLLOWUPS>> Plans | Trial | Founding\n<<AGENT>> no\n<<SALES>> yes" };
+  yield { type: "response.completed" };
+})());
+mock.module("@lovable.dev/ai-gateway", () => ({ streamResponse: completion }));
 mock.module("@/lib/optional-auth.server", () => ({ getOptionalUserId: optionalUser }));
 mock.module("@tanstack/react-start/server", () => ({
   getRequestHeader: (name) => name === "cf-connecting-ip" ? "192.0.2.10" : undefined,
@@ -21,9 +23,6 @@ mock.module("@tanstack/react-start/server", () => ({
 mock.module("@/lib/ask-jenvu-knowledge.server", () => ({ getRelevantJenvuKnowledge: () => "Public Jenvu knowledge" }));
 mock.module("@/lib/ai-gateway", () => ({
   checkAnalyzeRateLimit: limit,
-  callChatCompletion: completion,
-  ASK_JENVU_CHAIN: ["configured-model"],
-  AiGatewayError: class extends Error {},
 }));
 const { askJenvu } = await import("./ask-jenvu.functions");
 
@@ -40,6 +39,12 @@ beforeEach(() => {
 });
 
 describe("Ask Jenvu public access", () => {
+  test("uses one cheap Lovable model directly, not a provider race", async () => {
+    expect((await askJenvu(question)).ok).toBe(true);
+    expect(completion.mock.calls[0][0].model).toBe("openai/gpt-6-luna");
+    expect(completion.mock.calls[0][0].reasoning).toEqual({ effort: "none" });
+    expect(completion.mock.calls[0][0].max_output_tokens).toBe(4000);
+  });
   test("answers visitors without a session, limited per visitor IP", async () => {
     const res = await askJenvu(question);
     expect(res.ok).toBe(true);

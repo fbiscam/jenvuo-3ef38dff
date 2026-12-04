@@ -1,5 +1,5 @@
 // Dashboard Chat playground: lets a signed-in user try any Jenvu API model.
-// Same plan, balance, daily-limit and $3/1M-token billing as the public API.
+// Same plan, balance, daily-limit and $9.99/1M-token billing as the public API.
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { PLAYGROUND_DEFAULT_MODEL, buildPlaygroundMessages, clampMaxTokens, sanitizePlaygroundImages, type PlaygroundTurn } from "@/lib/playground";

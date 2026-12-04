@@ -35,7 +35,7 @@ export const PROVIDERS: Record<ProviderKey, { label: string; blurb: string }> = 
 };
 
 /** Flat Jenvu price, USD per 1M tokens (prompt and reply). */
-export const PRICE_PER_MILLION = 3;
+export { TOKEN_RATE_USD_PER_MILLION as PRICE_PER_MILLION } from "./token-pricing";
 
 const ALL: Capability[] = ["reasoning", "vision", "tools", "streaming", "json"];
 const TEXT: Capability[] = ["reasoning", "tools", "streaming", "json"];

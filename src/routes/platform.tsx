@@ -222,8 +222,8 @@ function Models() {
             />
             <div className="relative">
               <h3 className="text-[1.75rem] font-medium leading-tight tracking-tight">{m.name}</h3>
-              <p className="mt-3 text-sm font-medium">Input: $3.00 per 1M tokens</p>
-              <p className="mt-1 text-sm font-medium">Output: $3.00 per 1M tokens</p>
+              <p className="mt-3 text-sm font-medium">Input: $9.99 per 1M tokens</p>
+              <p className="mt-1 text-sm font-medium">Output: $9.99 per 1M tokens</p>
               <p className="mt-4 text-sm font-medium">{m.a}</p>
               <p className="mt-1 text-sm font-medium">{m.b}</p>
               <p className="mt-4 text-sm font-medium">Model ID: {m.id}</p>

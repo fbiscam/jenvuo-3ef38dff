@@ -46,11 +46,11 @@ export const DOC_GROUPS: DocGroup[] = [
         keywords: "sign up register signup login sign in founding apply",
         body: (
           <>
-            <p>Anyone can create a Jenvu account. Multiple accounts are allowed, including on the same device or network; each email can belong to only one account. Every new account starts on the Free plan: $35 API credit every month, 1 API key and 2 hours a day of the Terminal's paid indicators. Pro gives 3 API keys and 8 hours a day, Elite 5 keys and 16 hours, Ultra 7 keys and all day.</p>
+            <p>Jenvu is invite-only. One person may hold only one account; each email belongs to one account. Existing members sign in, and new applicants apply through the Founding Program. Every new account starts on the Free plan: $35 API credit every month, 1 API key and 2 hours a day of the Terminal's paid indicators. Pro gives 3 API keys and 8 hours a day, Elite 5 keys and 16 hours, Ultra 7 keys and all day.</p>
             <ol>
-              <li>Open <a href="https://auth.jenvu.com/sign-in?mode=signup">auth.jenvu.com/sign-in</a> and choose Create an account.</li>
+              <li>Existing members: <a href="https://auth.jenvu.com/sign-in">sign in</a>. New applicants: <a href="https://jenvu.com/founding">apply through Founding</a>.</li>
               <li>Enter the 6-digit code we email you.</li>
-              <li>You land on API keys: create your first key and start building.</li>
+              <li>After signing in, you land on Overview. Account actions follow your access and verification status.</li>
             </ol>
             <p>Free also includes News.</p>
           </>
@@ -341,7 +341,7 @@ export const DOC_GROUPS: DocGroup[] = [
               <li><strong>Ultra</strong> — $239 per month.</li>
             </ul>
             <p>
-              Each paid plan includes a monthly AI wallet. AI use is charged by actual tokens at $3 per million. See{" "}
+              Each paid plan includes a monthly AI wallet. AI use is charged by actual tokens at $9.99 per million. See{" "}
               <a href="https://jenvu.com/pricing">Pricing</a> for the full comparison and yearly prices.
             </p>
           </>
