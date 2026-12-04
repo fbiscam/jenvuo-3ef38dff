@@ -186,7 +186,7 @@ export default function ConsoleWelcome({ name: profileName, keysCount }: { name?
             <PlatformLogo framed className="h-9 w-9" />
             <div>
               <p className="text-[16px] font-medium text-foreground">API credit</p>
-              <p className="text-[13px] text-muted-foreground md:text-[14px]">Balance</p>
+              <p className="text-[13px] text-muted-foreground md:text-[14px]">Total Balance</p>
             </div>
           </div>
           <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
