@@ -80,10 +80,12 @@ export function EcosystemGridSection() {
           Start building with the API <ArrowRight className="h-4 w-4" aria-hidden />
         </Link>
 
-        <div className="mt-14 grid grid-cols-2 border-l border-t border-border sm:grid-cols-3 lg:grid-cols-6">
+        {/* 1px gaps over the border colour make the inner grid lines, so the
+            outer corners can be rounded like the other homepage sections. */}
+        <div className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-[18px] border border-border bg-border sm:grid-cols-3 lg:grid-cols-6">
           {TILES.map((t) => {
             const cls =
-              "group relative flex h-28 items-center justify-center border-b border-r border-border px-4 transition-colors";
+              "group relative flex h-28 items-center justify-center bg-background px-4 transition-colors";
             return t.to ? (
               <Link key={t.name} to={t.to} aria-label={t.name} className={`${cls} hover:bg-muted/60`}>
                 <TileBody t={t} />
