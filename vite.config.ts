@@ -140,6 +140,10 @@ export default defineConfig({
           replacement: path.resolve(__dirname, "node_modules/entities/lib/esm/encode.js"),
         },
         {
+          find: /^entities$/,
+          replacement: path.resolve(__dirname, "node_modules/entities"),
+        },
+        {
           find: /^entities\/escape$/,
           replacement: path.resolve(
             __dirname,
