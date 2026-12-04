@@ -102,21 +102,25 @@ function QuickstartCard({ hasKeys }: { hasKeys: boolean }) {
   );
 }
 
-/** Sum of today's (UTC) latest per-account bot profit from Bot Usage reports. */
+/** Sum of today's (UTC) latest per-account bot profit and account balance from Bot Usage reports. */
 function useTodayPnl() {
   const fetchUsage = useServerFn(getBotUsage);
   const { data } = useQuery({ queryKey: ["bot-usage-overview"], queryFn: () => fetchUsage(), staleTime: 60_000 });
   const today = new Date().toISOString().slice(0, 10);
-  const latest = new Map<string, { t: string; p: number }>();
+  const latest = new Map<string, { t: string; p: number; b: number }>();
   for (const r of data?.rows ?? []) {
     if (r.day !== today) continue;
     const k = r.mt5_account || r.license_id;
     const cur = latest.get(k);
-    if (!cur || r.updated_at > cur.t) latest.set(k, { t: r.updated_at, p: r.today_profit });
+    if (!cur || r.updated_at > cur.t) latest.set(k, { t: r.updated_at, p: r.today_profit, b: r.balance });
   }
   let sum = 0;
-  for (const v of latest.values()) sum += v.p;
-  return sum;
+  let balanceSum = 0;
+  for (const v of latest.values()) {
+    sum += v.p;
+    balanceSum += v.b;
+  }
+  return { pnl: sum, balance: balanceSum };
 }
 
 /** Overview right card: JX Bot (EUR/USD M15 EA) today's P&L and quick links. */
@@ -124,8 +128,10 @@ function JxBotCard() {
   const { access } = useMt5Access();
   const plan = access && isBotPlan(access.plan) ? access.plan : "free";
   const used = access ? countIpLicenses(access.licenses) : 0;
-  const pnl = useTodayPnl();
+  const { pnl, balance } = useTodayPnl();
   const pnlText = `${pnl < 0 ? "-" : "+"}$${Math.abs(pnl).toFixed(2)}`;
+  const retPct = balance > 0 ? (pnl / balance) * 100 : 0;
+  const retText = `${retPct < 0 ? "-" : "+"}${Math.abs(retPct).toFixed(2)}%`;
   return (
     <div className="console-card flex min-h-[184px] min-w-0 flex-col p-6">
       <div className="flex items-center gap-3">
@@ -137,7 +143,7 @@ function JxBotCard() {
       </div>
       {/* Button sits on the number's line, exactly like the left card's "Upgrade plan". */}
       <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
-        <p className={`text-[40px] font-medium leading-none tracking-tight tabular-nums ${pnl < 0 ? "pl-down" : "pl-up"}`}>{access ? <>{pnlText}<span className="text-muted-foreground"> · {dailyTargetLabel(plan)}</span></> : "—"}</p>
+        <p className={`text-[40px] font-medium leading-none tracking-tight tabular-nums ${pnl < 0 ? "pl-down" : "pl-up"}`}>{access ? <>{pnlText}<span className="text-muted-foreground"> · {retText}</span></> : "—"}</p>
         <Link to="/dashboard/jx-bot" className="console-pill console-pill-white">Open JX Bot</Link>
       </div>
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-[14px]">
