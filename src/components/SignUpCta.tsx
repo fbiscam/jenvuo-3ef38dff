@@ -16,7 +16,7 @@ export function useSignedInAfterMount(): boolean {
 
 export function SignUpCta({
   className,
-  label = "Sign up",
+  label = "Sign in",
   signedInLabel = "Go to dashboard",
   signedInTo = "/dashboard",
   children,

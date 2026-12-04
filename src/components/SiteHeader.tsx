@@ -162,11 +162,10 @@ export default function SiteHeader() {
                 ) : (
                   <Link
                     to="/auth"
-                    search={{ mode: "signup" } as never}
                     onClick={() => setTryOpen(false)}
                     className="flex items-center pl-4 pr-3 hover:opacity-90"
                   >
-                    Sign up
+                    Sign in
                   </Link>
                 )}
                 <button
@@ -289,12 +288,11 @@ export default function SiteHeader() {
                     Sign In
                   </Link>
                   <Link
-                    to="/auth"
-                    search={{ mode: "signup" } as never}
+                    to="/founding"
                     onClick={() => setMobileMenuOpen(false)}
                     className="inline-flex items-center justify-center rounded-lg bg-foreground px-3 py-2 text-sm font-medium text-background hover:opacity-90"
                   >
-                    Sign up
+                    Apply
                   </Link>
                 </div>
               )}

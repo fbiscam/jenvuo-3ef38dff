@@ -348,7 +348,7 @@ export function UL({ children }: { children: ReactNode }) {
 /** Signed-out visitors sign up; signed-in users go straight to their dashboard. */
 function HeroPrimaryCta() {
   const { user, loading } = useAuthUser();
-  if (loading) return <span className={`${pillBlue} invisible`} aria-hidden>Sign up</span>;
+  if (loading) return <span className={`${pillBlue} invisible`} aria-hidden>Sign in</span>;
   if (user) {
     return (
       <Link to="/dashboard" className={pillBlue}>
@@ -358,7 +358,7 @@ function HeroPrimaryCta() {
   }
   return (
     <Link to="/auth" search={{ mode: "signup" } as never} className={pillBlue}>
-      Sign up
+      Sign in
     </Link>
   );
 }

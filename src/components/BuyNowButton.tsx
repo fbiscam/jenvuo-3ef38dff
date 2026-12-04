@@ -78,7 +78,7 @@ export function BuyNowButton({
   className,
   to = "/dashboard/pay",
   buyLabel = "Buy now",
-  applyLabel = "Sign up",
+  applyLabel = "Sign in",
   children,
 }: {
   className: string;

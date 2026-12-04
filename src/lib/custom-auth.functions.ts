@@ -120,7 +120,7 @@ export const signInWithLoginCode = createServerFn({ method: 'POST' })
   })
 
 /** Public sign-up is open (free trial: see free-trial.ts); abuse checks run in custom-auth.server.ts. */
-export const SIGNUP_CLOSED = false
+export const SIGNUP_CLOSED = true
 export const SIGNUP_CLOSED_MESSAGE = 'Sign-up is closed. Apply for the Founding Program at jenvu.com/founding; approved members get their account by email.'
 
 export const requestSignupOtp = createServerFn({ method: 'POST' })

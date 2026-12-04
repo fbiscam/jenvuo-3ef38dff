@@ -164,7 +164,7 @@ function AuthPage() {
   const redirectTo = sanitizeRedirect(search.redirect);
   // ?mode=signup opens the sign-up form (free trial); everything else opens on sign-in.
   const [mode, setMode] = React.useState<"signin" | "signup" | "forgot">(
-    search.mode === "signup" ? "signup" : "signin",
+    "signin", // Public sign-up is closed (invite-only): the page always opens on sign-in.
   );
   // Both sign-in and sign-up default to Overview.
   const signedUpRef = React.useRef(false);
@@ -1062,7 +1062,6 @@ function AuthPage() {
 
 
 
-  const goSignup = () => { setMode("signup"); setSignupStep("choose"); setOtpStep(false); setErrorMsg(null); };
   const goSignin = () => { setMode("signin"); setSigninStep("choose"); setErrorMsg(null); };
 
   const pill = "inline-flex h-[42px] w-full items-center justify-center gap-2.5 rounded-full text-[15px] font-medium transition disabled:cursor-not-allowed disabled:opacity-60";
@@ -1512,8 +1511,8 @@ function AuthPage() {
 
           {!mfaChallenge && mode === "signin" && (
             <p className="mt-7 text-center text-[15px] text-muted-foreground">
-              Don't have an account?{" "}
-              <button type="button" onClick={goSignup} className="font-medium text-foreground hover:underline">Sign up</button>
+              Jenvu is invite-only.{" "}
+              <Link to="/founding" className="font-medium text-foreground hover:underline">Apply for the Founding Program</Link>
             </p>
           )}
           {!mfaChallenge && mode === "signup" && !otpStep && signupStep !== "details" && (
