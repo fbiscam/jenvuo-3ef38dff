@@ -217,7 +217,7 @@ export const confirmRecoveryOtp = createServerFn({ method: 'POST' })
       .parse(data),
   )
   .handler(async ({ data }) => verifyRecoveryOtp(data))
-/** After Google / Apple sign-in: runs the sign-up checks + free trial for brand-new accounts. */
+/** Google/Lovable sessions must match an approved mailbox, even when public signup is closed. */
 export const completeSocialSignup = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) =>
@@ -227,15 +227,15 @@ export const completeSocialSignup = createServerFn({ method: 'POST' })
       })
       .parse(data),
   )
-  .handler(async ({ data, context }) => {
-    if (SIGNUP_CLOSED) return { ok: false as const, isNew: false, error: SIGNUP_CLOSED_MESSAGE }
-    const { readClientIp, readTrustedCountry, readUserAgent } = await import('./request-meta.server')
-    const { finishSocialSignup } = await import('./custom-auth.server')
-    return finishSocialSignup({
-      userId: context.userId,
-      ip: readClientIp(),
-      country: readTrustedCountry(),
-      fingerprint: data.fingerprint,
-      userAgent: readUserAgent(),
-    })
+  .handler(async ({ context }) => {
+    const { checkApprovedSocialLogin } = await import('./social-login.server')
+    return checkApprovedSocialLogin(context.supabase, context.userId)
+  })
+
+/** Dashboard guard also validates social sessions that bypass the sign-in page. */
+export const checkSocialLoginAccess = createServerFn({ method: 'GET' })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { checkApprovedSocialLogin } = await import('./social-login.server')
+    return checkApprovedSocialLogin(context.supabase, context.userId)
   })

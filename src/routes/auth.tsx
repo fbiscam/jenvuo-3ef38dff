@@ -1,7 +1,7 @@
 import haseebWordmark from "@/assets/haseeb-grey.png.asset.json";
 import JenvuMark from "@/components/JenvuMark";
 import * as React from "react";
-import { clearStoredAuthSessions, goAfterSignIn as goAfterSignInRaw, restoreSharedSession } from "@/lib/cross-domain-session";
+import { clearStoredAuthSessions, endAuthSession, goAfterSignIn as goAfterSignInRaw, restoreSharedSession } from "@/lib/cross-domain-session";
 import { createFileRoute, useNavigate, Link, redirect } from "@tanstack/react-router";
 import { authDestination } from "@/lib/oauth-return-path";
 import { useServerFn } from "@tanstack/react-start";
@@ -9,7 +9,8 @@ import { toast } from "sonner";
 import { Mail, Loader2, Eye, EyeOff, ChevronDown } from "lucide-react";
 import { lovable } from "@/integrations/lovable/index";
 import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
-import { isFreshSocialSignup } from "@/lib/social-signup";
+import { isSocialLogin, SOCIAL_EMAIL_MISMATCH } from "@/lib/social-login";
+import { readTokenClaims, sessionMethods } from "@/lib/two-factor";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -47,7 +48,7 @@ async function waitForMfaElevation(): Promise<boolean> {
 }
 
 
-type AuthSearch = { redirect?: string; emailChanged?: "1"; newEmail?: string; mfa?: "1"; mode?: "signup" };
+type AuthSearch = { redirect?: string; emailChanged?: "1"; newEmail?: string; mfa?: "1"; mode?: "signup"; socialError?: "email_mismatch" | "unavailable" };
 
 export function sanitizeRedirect(r?: string): string {
   return authDestination(r);
@@ -61,6 +62,7 @@ export const Route = createFileRoute("/auth")({
     newEmail: typeof search.newEmail === "string" ? search.newEmail : undefined,
     mfa: search.mfa === "1" ? "1" : undefined,
     mode: search.mode === "signup" ? "signup" : undefined,
+    socialError: search.socialError === "email_mismatch" || search.socialError === "unavailable" ? search.socialError : undefined,
   }),
   beforeLoad: async ({ search }) => {
     if (typeof window !== "undefined") {
@@ -68,6 +70,7 @@ export const Route = createFileRoute("/auth")({
       if (hash.includes("type=recovery") || hash.includes("error")) return;
       if (search.emailChanged === "1") return;
       if (search.mfa === "1") return;
+      if (search.socialError) return;
       if (new URLSearchParams(window.location.search).get("signed_out") === "1") {
         // Drop the marker first: beforeLoad re-runs when the session changes
         // (router.invalidate on SIGNED_IN), and a lingering signed_out=1 would
@@ -85,8 +88,9 @@ export const Route = createFileRoute("/auth")({
     let { data } = await supabase.auth.getUser();
     if (!data.user && (await restoreSharedSession())) data = (await supabase.auth.getUser()).data;
     if (data.user) {
-      // A brand-new Google/Apple account first runs the sign-up checks on this page.
-      if (isNewSocialUser(data.user)) return;
+      // All social sessions, including linked email accounts, must pass approval before redirect.
+      const { data: socialSession } = await supabase.auth.getSession();
+      if (isSocialLogin(data.user, sessionMethods(readTokenClaims(socialSession.session?.access_token || "")))) return;
       // If MFA elevation is required but not yet completed, stay on /auth so
       // the user can enter their 6-digit code — do NOT redirect to /dashboard,
       // which would just bounce back here (redirect loop).
@@ -126,14 +130,6 @@ const MONO = "font-sans";
 
 type SocialProvider = "google" | "lovable";
 
-function isNewSocialUser(user: { app_metadata?: Record<string, unknown>; created_at?: string }) {
-  return isFreshSocialSignup({
-    provider: String(user.app_metadata?.provider || "email"),
-    createdAt: user.created_at,
-    now: Date.now(),
-    alreadyProcessed: false,
-  });
-}
 const SANS = "font-['Google_Sans_Flex','Google_Sans','Product_Sans','Poppins',system-ui,sans-serif]";
 
 function AuthPage() {
@@ -190,7 +186,10 @@ function AuthPage() {
   const [password, setPassword] = React.useState("");
   const [rememberLogin, setRememberLogin] = React.useState(true);
   const [loading, setLoading] = React.useState(false);
-  const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = React.useState<string | null>(
+    search.socialError === "email_mismatch" ? SOCIAL_EMAIL_MISMATCH :
+      search.socialError === "unavailable" ? "Could not verify your approved email. Please try again." : null,
+  );
   const [emailChangedBanner, setEmailChangedBanner] = React.useState<string | null>(null);
 
   // Show a banner + toast when redirected here after a successful email change.
@@ -306,25 +305,26 @@ function AuthPage() {
     } catch { /* silent */ }
   }, [applyRefFn]);
 
-  // Google/Apple: run the sign-up checks + free trial for a brand-new account.
+  // Google/Lovable: verify the approved mailbox before any welcome, MFA or dashboard handoff.
   // Returns false when the account was refused (it is signed out again).
   const socialGate = React.useCallback(async (user: { id: string; email?: string; app_metadata?: Record<string, unknown>; user_metadata?: Record<string, unknown>; created_at?: string }) => {
-    const provider = String(user.app_metadata?.provider || "email");
-    if (provider === "email") return true;
+    const { data: current } = await supabase.auth.getSession();
+    if (!isSocialLogin(user, sessionMethods(readTokenClaims(current.session?.access_token || "")))) return true;
     if (socialCheckedRef.current === user.id) return true;
-    socialCheckedRef.current = user.id;
     try {
       const { getDeviceFingerprint } = await import("@/lib/device-fingerprint");
       const fingerprint = await getDeviceFingerprint();
       const res = await finishSocial({ data: { fingerprint } });
       if (!res.ok) {
         socialCheckedRef.current = null;
-        clearStoredAuthSessions();
-        await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+        await endAuthSession();
         setSocialBusy(null);
-        setErrorMsg(res.error || "Sign-up is not allowed on this device.");
+        setCompleting(null);
+        setSigninStep("choose");
+        setErrorMsg(res.error || SOCIAL_EMAIL_MISMATCH);
         return false;
       }
+      socialCheckedRef.current = user.id;
       if (res.isNew) {
         signedUpRef.current = true;
         const name = String(user.user_metadata?.full_name || user.user_metadata?.name || "");
@@ -344,7 +344,9 @@ function AuthPage() {
       return true;
     } catch {
       socialCheckedRef.current = null;
+      await endAuthSession();
       setSocialBusy(null);
+      setCompleting(null);
       setErrorMsg("Could not finish signing in. Please try again.");
       return false;
     }
@@ -353,6 +355,7 @@ function AuthPage() {
   const socialSignIn = async (provider: SocialProvider) => {
     if (socialBusy) return;
     setErrorMsg(null);
+    socialCheckedRef.current = null;
     setSocialBusy(provider);
     const result = await lovable.auth.signInWithOAuth(provider, {
       redirect_uri: `${window.location.origin}${window.location.pathname}`,
@@ -410,10 +413,11 @@ function AuthPage() {
   // loads, so this is required to avoid a redirect loop with the dashboard.
   React.useEffect(() => {
     void (async () => {
-      // Back from Google/Apple with a brand-new account: checks first, then continue.
+      // Back from Google/Lovable: both new and returning sessions need approval.
       const { data } = await supabase.auth.getUser();
-      if (data.user && isNewSocialUser(data.user)) {
-        setCompleting("up");
+      const { data: current } = await supabase.auth.getSession();
+      if (data.user && isSocialLogin(data.user, sessionMethods(readTokenClaims(current.session?.access_token || "")))) {
+        setCompleting("in");
         if (!(await socialGate(data.user))) { setCompleting(null); return; }
         if (await openMfaChallengeIfNeeded()) { setCompleting(null); return; }
         await applyPendingReferral();
@@ -1089,7 +1093,7 @@ function AuthPage() {
   const socialButton = (provider: SocialProvider) => {
     const busy = socialBusy === provider;
     const name = provider === "google" ? "Google" : "Lovable";
-    const cls = `${pill} ${provider === "google" ? "auth-google-button" : pillLight}`;
+    const cls = `${pill} shadow-none ${provider === "google" ? "auth-google-button" : pillLight}`;
     return (
       <Button variant="outline" type="button" onClick={() => void socialSignIn(provider)} disabled={!!socialBusy || loading} className={cls}>
         {busy ? (

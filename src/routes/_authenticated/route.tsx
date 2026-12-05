@@ -5,7 +5,9 @@ import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useAutoCloseTrades } from "@/hooks/useAutoCloseTrades";
 import { verifyTrustedDevice } from "@/lib/trusted-devices.functions";
-import { restoreSharedSession, authSignInUrl, signOutAndRedirect } from "@/lib/cross-domain-session";
+import { restoreSharedSession, authSignInUrl, signOutAndRedirect, endAuthSession } from "@/lib/cross-domain-session";
+import { checkSocialLoginAccess } from "@/lib/custom-auth.functions";
+import { isSocialLogin, SOCIAL_EMAIL_MISMATCH } from "@/lib/social-login";
 import { checkEmailSecondStep } from "@/lib/two-factor.functions";
 import { readTokenClaims, sessionMethods } from "@/lib/two-factor";
 
@@ -100,6 +102,22 @@ export const Route = createFileRoute("/_authenticated")({
       throw redirect({ to: "/auth", search: { redirect: location.href } });
     }
     const user = session.user;
+
+    // Approval is checked before the cached MFA fast path: direct visits cannot skip it.
+    if (isSocialLogin(user, sessionMethods(readTokenClaims(session.access_token)))) {
+      let failure: "email_mismatch" | "unavailable" | null = null;
+      try {
+        const approval = await checkSocialLoginAccess();
+        if (!approval.ok) failure = approval.error === SOCIAL_EMAIL_MISMATCH ? "email_mismatch" : "unavailable";
+      } catch {
+        failure = "unavailable";
+      }
+      if (failure) {
+        verifiedUserId = null;
+        await endAuthSession();
+        throw redirect({ to: "/auth", search: { redirect: location.href, socialError: failure } });
+      }
+    }
 
     // Already verified this user id in this tab — skip email/MFA re-checks.
     if (verifiedUserId === user.id) return;

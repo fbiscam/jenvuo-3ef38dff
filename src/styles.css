@@ -2172,9 +2172,9 @@ html body .jenvu-zoom-dashboard main :is(.console-icon-chip, .console-card > svg
 
 /* Provider branding tokens stay local to authentication. */
 .auth-google-button {
-  --auth-provider-bg: #ffffff;
-  --auth-provider-border: #747775;
-  --auth-provider-fg: #1f1f1f;
+  --auth-provider-bg: #131314;
+  --auth-provider-border: #8e918f;
+  --auth-provider-fg: #e3e3e3;
   background: var(--auth-provider-bg);
   border: 1px solid var(--auth-provider-border);
   color: var(--auth-provider-fg);

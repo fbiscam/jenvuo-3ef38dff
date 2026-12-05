@@ -109,9 +109,9 @@ export function clearStoredAuthSessions() {
   }
 }
 
-export async function signOutAndRedirect(redirectPath = "/dashboard") {
+/** End a refused login without leaving the sign-in screen; share its ended-session marker. */
+export async function endAuthSession() {
   if (typeof window === "undefined") return;
-  const destination = authSignInUrl(redirectPath);
   // Remember which sign-in ended so every other jenvu.com address drops its
   // own copy of it instead of signing you back in.
   if (isJenvuHost()) {
@@ -134,6 +134,13 @@ export async function signOutAndRedirect(redirectPath = "/dashboard") {
     new Promise<void>((resolve) => window.setTimeout(resolve, 1_500)),
   ]);
   clearStoredAuthSessions();
+  signOutInProgress = false;
+}
+
+export async function signOutAndRedirect(redirectPath = "/dashboard") {
+  if (typeof window === "undefined") return;
+  const destination = authSignInUrl(redirectPath);
+  await endAuthSession();
   // Each subdomain keeps its own local session, so tell the sign-in page to
   // drop any copy it still holds instead of bouncing back to the dashboard.
   const sep = destination.includes("?") ? "&" : "?";

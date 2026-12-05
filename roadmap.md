@@ -378,3 +378,8 @@
 - [x] Remove public Pricing Free card/column; visitors apply through Founding.
 - [x] Replace public registration buttons with Apply now without changing signed-in purchases.
 - [x] Verify price tests, desktop/mobile application flow, and preview diagnostics: 8 tests pass; three paid cards and Founding navigation verified at 1189px and 393px; a temporary test account retained dashboard/payment actions; preview build OK.
+
+## Social sign-in approval and buttons (Dec 5, 2026)
+- [ ] Remove Google/Lovable button shadows; apply the permitted dark Google provider appearance.
+- [ ] Validate approved email for both new and returning social sessions, including dashboard entry; reject mismatches without bypassing MFA.
+- [ ] Run email-rule regressions and desktop/mobile sign-in checks.
