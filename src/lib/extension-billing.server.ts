@@ -117,7 +117,7 @@ export async function chargeExtensionUsage(params: {
   const promptTokens = params.calls.reduce((sum, call) => sum + call.usage.promptTokens, 0)
   const completionTokens = params.calls.reduce((sum, call) => sum + call.usage.completionTokens, 0)
   const totalTokens = promptTokens + completionTokens
-  // Pay-as-you-go: $9.99 per 1,000,000 tokens actually used (prompt + completion).
+  // Pay-as-you-go: $9.57 per 1,000,000 tokens actually used (prompt + completion).
   const charged = Math.round(tokensToUsd(totalTokens) * 1e6) / 1e6
   if (charged > 0 && entitlement.balance < charged) return { ok: false, charged: 0, error: 'Low balance. Add funds to continue using extension AI.' }
   const models = params.calls.map((call) => call.model).join(',')

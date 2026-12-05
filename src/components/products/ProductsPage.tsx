@@ -4,6 +4,7 @@ import { Activity, ArrowRight, Bot, Braces, CalendarDays, ChartCandlestick, Chec
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { Button } from "@/components/ui/button";
+import { useAuthUser } from "@/hooks/useAuthUser";
 import ProductPreview, { type ProductId } from "./ProductPreview";
 import { PUBLIC_API_MODEL_IDS } from "@/lib/public-api-models";
 import JenvuMark from "@/components/JenvuMark";
@@ -31,6 +32,7 @@ const features = [
 ] as const;
 
 export default function ProductsPage() {
+  const { user } = useAuthUser();
   const [active, setActive] = useState<ProductId>("terminal");
   const rows = useRef(new Map<ProductId, HTMLElement>());
   useEffect(() => {
@@ -75,7 +77,7 @@ export default function ProductsPage() {
 
       <section className="products-section"><h2>And much more</h2><p className="mt-4 text-base">The tools behind your trading workspace — from market analysis to your next app.</p><div className="products-feature-grid">{features.map(([Icon,title,text]) => <div key={title} className="flex items-start gap-4"><Icon className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground"/><div><h3 className="text-base font-medium">{title}</h3><p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{text}</p></div></div>)}</div></section>
 
-      <section className="products-section products-start"><h2>Get started</h2><p className="mx-auto mt-4 max-w-xl text-base leading-relaxed">Start on Free. Pick Pro, Elite or Ultra when you need higher limits.</p><div className="products-start-grid">{[['01','Create your account','Sign up with Google or email. Your tools and usage stay together.'],['02','Pick your tools','Open Terminal, explore News Trading, check a scam or create an API key.'],['03','Make it your workspace','Follow your usage, review your analysis and manage your own risk.']].map(([n,title,text]) => <div key={n} className="products-step"><span className="text-sm text-muted-foreground">{n}</span><h3 className="mt-4 text-xl">{title}</h3><p className="mt-3 text-sm leading-relaxed">{text}</p></div>)}</div><div className="products-actions"><Button asChild size="lg" className="rounded-full"><a href="https://auth.jenvu.com/sign-in">Open Jenvu<ArrowRight/></a></Button><Button asChild size="lg" variant="secondary" className="rounded-full"><Link to="/pricing">Compare plans</Link></Button></div></section>
+      <section className="products-section products-start"><h2>Get started</h2><p className="mx-auto mt-4 max-w-xl text-base leading-relaxed">Jenvu is invite-only. Apply through the Founding Program, then compare Pro, Elite and Ultra.</p><div className="products-start-grid">{[['01','Apply for access','Apply through the Founding Program. Existing members can sign in with Google or email.'],['02','Pick your tools','Open Terminal, explore News Trading, check a scam or create an API key.'],['03','Make it your workspace','Follow your usage, review your analysis and manage your own risk.']].map(([n,title,text]) => <div key={n} className="products-step"><span className="text-sm text-muted-foreground">{n}</span><h3 className="mt-4 text-xl">{title}</h3><p className="mt-3 text-sm leading-relaxed">{text}</p></div>)}</div><div className="products-actions"><Button asChild size="lg" className="rounded-full"><a href={user ? "https://dash.jenvu.com/overview" : "https://jenvu.com/founding"}>{user ? "Open dashboard" : "Apply now"}<ArrowRight/></a></Button><Button asChild size="lg" variant="secondary" className="rounded-full"><Link to="/pricing">Compare plans</Link></Button></div></section>
 
       <section className="products-section products-developer"><div><h2>Building on Jenvu?</h2><p className="mt-4 max-w-xl text-sm leading-relaxed">Access the models in our API with one key. A familiar request format, streaming replies, and clear usage in your dashboard.</p></div><div className="flex flex-wrap gap-3"><Button asChild size="lg" className="rounded-full"><a href="https://dash.jenvu.com/api">Get API key<ArrowRight/></a></Button><Button asChild size="lg" variant="outline" className="rounded-full"><Link to="/docs">Read docs</Link></Button></div></section>
     </main><SiteFooter/>

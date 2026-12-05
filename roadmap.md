@@ -364,3 +364,11 @@
 - [ ] Restore 60-second balance/equity/trade reports and visible verified plan.
 - [ ] Refuse attachment outside M15; run focused regressions and deliver source.
 - [ ] Compile updated EX5 and verify in MT5 — blocked: MetaEditor/MT5 unavailable here; customer binary must remain unchanged.
+
+
+## Public pricing and application buttons (Dec 5, 2026)
+- [x] Set the customer token price to $9.57 per million in billing, pages, documentation and AI knowledge.
+- [x] Remove redundant header Log in; retain Sign in and signed-in actions.
+- [x] Remove public Pricing Free card/column; visitors apply through Founding.
+- [x] Replace public registration buttons with Apply now without changing signed-in purchases.
+- [x] Verify price tests, desktop/mobile application flow, and preview diagnostics: 8 tests pass; three paid cards and Founding navigation verified at 1189px and 393px; a temporary test account retained dashboard/payment actions; preview build OK.

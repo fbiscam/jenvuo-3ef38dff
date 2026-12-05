@@ -18,8 +18,8 @@ function StartBuilding({ className = pillLight }: { className?: string }) {
     );
   }
   return (
-    <Link to="/auth" search={{ mode: "signup" } as never} className={className}>
-      Explore models <ArrowUpRight className="h-3.5 w-3.5" />
+    <Link to="/founding" className={className}>
+      Apply now <ArrowUpRight className="h-3.5 w-3.5" />
     </Link>
   );
 }

@@ -97,7 +97,7 @@ function highlight(line: string, lang: Lang): React.ReactNode[] {
 
 const METRICS: [string, string][] = [
   [`${Math.floor(PUBLIC_API_MODEL_IDS.length / 10) * 10}+`, "Models available"],
-  ["$9.99", "Per 1M tokens"],
+  ["$9.57", "Per 1M tokens"],
   ["1", "Key for everything"],
 ];
 

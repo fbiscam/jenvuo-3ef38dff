@@ -132,11 +132,7 @@ export default function SiteHeader() {
                   />
                 )}
               </Link>
-            ) : (
-              <Link to="/auth" className="hidden whitespace-nowrap rounded-md px-2.5 py-2 text-[14px] text-muted-foreground hover:bg-muted hover:text-foreground xl:inline-flex">
-                Log in
-              </Link>
-            )}
+            ) : null}
             <button
               type="button"
               onClick={() => openAskJenvu("sales")}
@@ -145,7 +141,7 @@ export default function SiteHeader() {
               Contact Sales
             </button>
             <div className="relative hidden sm:block" onMouseLeave={() => setTryOpen(false)}>
-              {/* Split button: signed out the left part is "Sign up" (opens the sign-up form);
+              {/* Split button: signed out the left part is "Sign in";
                   signed in it reads "Try Jenvu" and opens the menu. The arrow always opens the menu. */}
               <div className="inline-flex h-10 items-stretch overflow-hidden rounded-full bg-foreground text-[14px] font-medium text-background">
                 {isAuthed ? (
@@ -292,7 +288,7 @@ export default function SiteHeader() {
                     onClick={() => setMobileMenuOpen(false)}
                     className="inline-flex items-center justify-center rounded-lg bg-foreground px-3 py-2 text-sm font-medium text-background hover:opacity-90"
                   >
-                    Apply
+                    Apply now
                   </Link>
                 </div>
               )}

@@ -3,8 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useAuthUser } from "@/hooks/useAuthUser";
 
 /**
- * Shared public call-to-action: signed out it reads "Sign up" and opens the sign-up form
- * (free trial); signed in it goes to the dashboard. Renders the signed-out variant until
+ * Shared public call-to-action: signed out it reads "Apply now" and opens the Founding application; signed in it goes to the dashboard. Renders the signed-out variant until
  * the browser has mounted so server and client HTML match.
  */
 export function useSignedInAfterMount(): boolean {
@@ -16,7 +15,7 @@ export function useSignedInAfterMount(): boolean {
 
 export function SignUpCta({
   className,
-  label = "Sign in",
+  label = "Apply now",
   signedInLabel = "Go to dashboard",
   signedInTo = "/dashboard",
   children,
@@ -37,7 +36,7 @@ export function SignUpCta({
     );
   }
   return (
-    <Link to="/auth" search={{ mode: "signup" } as never} className={className}>
+    <Link to="/founding" className={className}>
       {label}
       {children}
     </Link>

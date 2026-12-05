@@ -9,8 +9,8 @@ describe("Models page catalogue", () => {
     expect(MODEL_CATALOG.length).toBe(PUBLIC_API_MODEL_IDS.length);
     expect(new Set(MODEL_CATALOG.map((m) => m.id)).size).toBe(MODEL_CATALOG.length);
   });
-  test("price matches the $9.99 per million token rate", () => {
-    expect(PRICE_PER_MILLION).toBe(9.99);
+  test("price matches the $9.57 per million token rate", () => {
+    expect(PRICE_PER_MILLION).toBe(9.57);
   });
   test("all-models list mixes companies: no two from the same company in a row", () => {
     expect(MIXED_CATALOG.length).toBe(MODEL_CATALOG.length);

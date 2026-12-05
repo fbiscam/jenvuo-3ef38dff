@@ -345,10 +345,10 @@ export function UL({ children }: { children: ReactNode }) {
   );
 }
 
-/** Signed-out visitors sign up; signed-in users go straight to their dashboard. */
+/** Signed-out visitors apply through Founding; signed-in users go straight to their dashboard. */
 function HeroPrimaryCta() {
   const { user, loading } = useAuthUser();
-  if (loading) return <span className={`${pillBlue} invisible`} aria-hidden>Sign in</span>;
+  if (loading) return <span className={`${pillBlue} invisible`} aria-hidden>Apply now</span>;
   if (user) {
     return (
       <Link to="/dashboard" className={pillBlue}>
@@ -357,8 +357,8 @@ function HeroPrimaryCta() {
     );
   }
   return (
-    <Link to="/auth" search={{ mode: "signup" } as never} className={pillBlue}>
-      Sign in
+    <Link to="/founding" className={pillBlue}>
+      Apply now
     </Link>
   );
 }

@@ -246,7 +246,7 @@ const PRODUCTS = [
   { key: "ask", label: "Ask Jenvu", Icon: Sparkles, body: "Ask about Gold in plain words for structure, levels and plans you can check on the chart.", to: "/products" },
   { key: "terminal", label: "Terminal", Icon: CandlestickChart, body: "A live Gold, Bitcoin or EUR/USD chart with liquidity sweeps, fair value gaps and seven engines in one view.", to: "/products" },
   { key: "bot", label: "JX Bot", Icon: Bot, body: "An EUR/USD M15 swing bot for MetaTrader 5, with a stop loss on every trade.", to: "/download" },
-  { key: "api", label: "API", Icon: Code2, body: "Top AI models behind one key, at $9.99 per million tokens, working with the OpenAI SDK.", to: "/platform" },
+  { key: "api", label: "API", Icon: Code2, body: "Top AI models behind one key, at $9.57 per million tokens, working with the OpenAI SDK.", to: "/platform" },
 ] as const;
 type ProductKey = (typeof PRODUCTS)[number]["key"];
 

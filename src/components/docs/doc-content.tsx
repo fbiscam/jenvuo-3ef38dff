@@ -341,7 +341,7 @@ export const DOC_GROUPS: DocGroup[] = [
               <li><strong>Ultra</strong> — $239 per month.</li>
             </ul>
             <p>
-              Each paid plan includes a monthly AI wallet. AI use is charged by actual tokens at $9.99 per million. See{" "}
+              Each paid plan includes a monthly AI wallet. AI use is charged by actual tokens at $9.57 per million. See{" "}
               <a href="https://jenvu.com/pricing">Pricing</a> for the full comparison and yearly prices.
             </p>
           </>

@@ -62,8 +62,8 @@ function GetBot({ label = "Use JX Bot" }: { label?: string }) {
       </Link>
     );
   return (
-    <Link to="/auth" search={{ mode: "signup" } as never} className={pillDark}>
-      {icon} Sign up
+    <Link to="/founding" className={pillDark}>
+      {icon} Apply now
     </Link>
   );
 }

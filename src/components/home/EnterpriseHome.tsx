@@ -35,8 +35,8 @@ export function EntFrontierModels() {
             <img src={m.img} alt="" width={768} height={1056} loading="lazy" className="absolute inset-0 h-full w-full object-cover" style={{ transform: ["none", "none", "rotate(180deg)", "scaleX(-1)"][i] }} />
             <div className="relative">
               <h3 className="text-[1.75rem] font-medium leading-tight tracking-tight">{m.name}</h3>
-              <p className="mt-3 text-sm font-medium">Input: $9.99 per 1M tokens</p>
-              <p className="mt-1 text-sm font-medium">Output: $9.99 per 1M tokens</p>
+              <p className="mt-3 text-sm font-medium">Input: $9.57 per 1M tokens</p>
+              <p className="mt-1 text-sm font-medium">Output: $9.57 per 1M tokens</p>
               <p className="mt-4 text-sm font-medium">{m.a}</p>
               <p className="mt-1 text-sm font-medium">{m.b}</p>
               <p className="mt-4 text-sm font-medium">Model ID: {m.id}</p>
@@ -404,7 +404,7 @@ export function EntBuilt() {
               {[0, 1, 2, 3].map((i) => <span key={i} className="h-2.5 w-2.5 rounded-full border-2 border-background" />)}
             </span>
             <span className="text-left">
-              <span className="block text-[13px] font-medium text-foreground">$9.99 / 1M tokens</span>
+              <span className="block text-[13px] font-medium text-foreground">$9.57 / 1M tokens</span>
               <span className="block text-[12px] text-muted-foreground">Same price on every model</span>
             </span>
             <span className="absolute right-2 top-2 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-foreground text-[9px] text-background">×</span>
@@ -461,7 +461,7 @@ function Mark({ icon: Icon, name }: { icon: React.ComponentType<{ className?: st
 export function EntFacts() {
   const facts: [React.ComponentType<{ className?: string }>, string, string, string][] = [
     [Bell, "Jenvu Terminal", "24/5", "live Gold market coverage"],
-    [Code2, "Jenvu API", "$9.99", "per 1M tokens, in and out"],
+    [Code2, "Jenvu API", "$9.57", "per 1M tokens, in and out"],
     [Sparkles, "Founding Program", "30 days", "of Pro or Elite with API credit for approved members"],
   ];
   return (

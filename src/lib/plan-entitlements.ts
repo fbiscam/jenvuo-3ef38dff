@@ -71,7 +71,7 @@ export function getPlanDailyTokenLimit(planId: string): number {
 
 /**
  * Effective daily quota is capped by the plan and by the current wallet.
- * Each complete $9.99 funds another 1M-token block. Below $9.99, the final block
+ * Each complete $9.57 funds another 1M-token block. Below $9.57, the final block
  * scales proportionally so a falling balance immediately lowers the quota.
  */
 export function getEffectiveDailyTokenLimit(planId: string, balanceUsd: number): number {
@@ -83,7 +83,7 @@ export function getEffectiveDailyTokenLimit(planId: string, balanceUsd: number):
   return Math.min(planLimit, balanceLimit)
 }
 
-/** Cost in USD for a given token count at the flat $9.99 / 1M token rate. */
+/** Cost in USD for a given token count at the flat $9.57 / 1M token rate. */
 export function tokensToUsd(tokens: number): number {
   return (Math.max(0, tokens) / 1_000_000) * TOKEN_RATE_USD_PER_MILLION
 }

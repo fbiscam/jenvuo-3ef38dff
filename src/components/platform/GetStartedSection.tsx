@@ -13,8 +13,8 @@ const pillLight =
 function StartBuilding() {
   const { user } = useAuthUser();
   return (
-    <Link to={user ? "/dashboard/models" : "/auth"} search={user ? undefined : ({ mode: "signup" } as never)} className={pillDark}>
-      {user ? "Explore models" : "Sign up"}
+    <Link to={user ? "/dashboard/models" : "/founding"} className={pillDark}>
+      {user ? "Explore models" : "Apply now"}
     </Link>
   );
 }

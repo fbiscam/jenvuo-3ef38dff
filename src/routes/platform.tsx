@@ -85,8 +85,8 @@ function StartBuilding({ className = pillLight }: { className?: string }) {
     );
   }
   return (
-    <Link to="/auth" search={{ mode: "signup" } as never} className={className}>
-      Explore models <ArrowUpRight className="h-3.5 w-3.5" />
+    <Link to="/founding" className={className}>
+      Apply now <ArrowUpRight className="h-3.5 w-3.5" />
     </Link>
   );
 }
@@ -136,8 +136,8 @@ function StartMenu() {
             </>
           ) : (
             <>
-              <Link to="/auth" search={{ mode: "signup" } as never} className="block rounded-xl px-3 py-2.5 text-sm hover:bg-gc-surface">
-                Get an API key
+              <Link to="/founding" className="block rounded-xl px-3 py-2.5 text-sm hover:bg-gc-surface">
+                Apply now
               </Link>
               <Link to="/models" className="block rounded-xl px-3 py-2.5 text-sm hover:bg-gc-surface">
                 Browse models
@@ -222,8 +222,8 @@ function Models() {
             />
             <div className="relative">
               <h3 className="text-[1.75rem] font-medium leading-tight tracking-tight">{m.name}</h3>
-              <p className="mt-3 text-sm font-medium">Input: $9.99 per 1M tokens</p>
-              <p className="mt-1 text-sm font-medium">Output: $9.99 per 1M tokens</p>
+              <p className="mt-3 text-sm font-medium">Input: $9.57 per 1M tokens</p>
+              <p className="mt-1 text-sm font-medium">Output: $9.57 per 1M tokens</p>
               <p className="mt-4 text-sm font-medium">{m.a}</p>
               <p className="mt-1 text-sm font-medium">{m.b}</p>
               <p className="mt-4 text-sm font-medium">Model ID: {m.id}</p>

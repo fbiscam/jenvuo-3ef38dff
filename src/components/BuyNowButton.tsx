@@ -7,7 +7,7 @@ import { getFoundingMembership } from "@/lib/mt5-licenses.functions";
 import { purchaseGate, type PurchaseGate } from "@/lib/founding-bot";
 
 /**
- * Shared plan CTA: signed out it reads "Sign up" (sign-up form, free trial); signed in it reads
+ * Shared plan CTA: signed out it reads "Apply now" (Founding application); signed in it reads
  * "Buy now". Plans are open to everyone; only approved Founding members still waiting on ID
  * get a toast notice instead of the payment page (the server refuses the purchase too).
  */
@@ -78,7 +78,7 @@ export function BuyNowButton({
   className,
   to = "/dashboard/pay",
   buyLabel = "Buy now",
-  applyLabel = "Sign in",
+  applyLabel = "Apply now",
   children,
 }: {
   className: string;
@@ -91,7 +91,7 @@ export function BuyNowButton({
   const navigate = useNavigate();
   if (!signedIn) {
     return (
-      <Link to="/auth" search={{ mode: "signup" } as never} className={className}>
+      <Link to="/founding" className={className}>
         {applyLabel}
         {children}
       </Link>

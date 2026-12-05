@@ -360,7 +360,7 @@ export const collections: Collection[] = [
         summary: "Free, Pro, Elite and Ultra — daily token limits, wallets, scan estimates and features.",
         updatedAt: "2026-09-18",
         body: [
-          { type: "p", content: "Jenvu uses a USD wallet plus a plan-based daily token ceiling. Your available daily quota also follows your current balance at $9.99 per 1,000,000 tokens, so adding credits can raise it up to the plan ceiling and spending credits can lower it. Every daily allowance resets at 00:00 UTC." },
+          { type: "p", content: "Jenvu uses a USD wallet plus a plan-based daily token ceiling. Your available daily quota also follows your current balance at $9.57 per 1,000,000 tokens, so adding credits can raise it up to the plan ceiling and spending credits can lower it. Every daily allowance resets at 00:00 UTC." },
 
           { type: "h2", content: "Daily token limits" },
           { type: "ul", items: [
@@ -368,7 +368,7 @@ export const collections: Collection[] = [
             "Pro — 4,000,000 tokens per day.",
             "Elite — 10,000,000 tokens per day.",
             "Ultra — 20,000,000 tokens per day.",
-            "Rate: $9.99 per 1M tokens. Resets daily at 00:00 UTC.",
+            "Rate: $9.57 per 1M tokens. Resets daily at 00:00 UTC.",
             "The amount available today is the lower of your plan ceiling and your balance-based quota.",
           ]},
 
@@ -376,8 +376,8 @@ export const collections: Collection[] = [
           { type: "ul", items: [
             "Promo-code credit lands in the same wallet as a paid top-up, so it follows exactly the same rule.",
             "Redeem promo codes on the Billing page for API credit or an emailed Pro, Elite or Ultra plan gift. Plan gifts activate immediately without payment, are single-use and work only for the recipient email. Codes do not discount paid orders.",
-            "Every complete $9.99 of balance unlocks another 1,000,000 tokens of daily usage.",
-            "Balances under $9.99 scale proportionally — $1 is roughly 100,100 tokens.",
+            "Every complete $9.57 of balance unlocks another 1,000,000 tokens of daily usage.",
+            "Balances under $9.57 scale proportionally — $1 is roughly 104,493 tokens.",
             "Your plan ceiling still applies, so extra balance cannot push you past the plan's daily maximum.",
             "The same rule applies on every plan, including Free, and on accounts with an active subscription.",
           ]},
@@ -433,13 +433,13 @@ export const collections: Collection[] = [
         summary: "Only BUY / SELL signals draw from your USD wallet.",
         updatedAt: "2026-07-10",
         body: [
-          { type: "p", content: "AI chat and analysis are charged only for the tokens actually processed at $9.99 per 1,000,000 tokens. There is no fixed per-request fee, and failed requests are free." },
+          { type: "p", content: "AI chat and analysis are charged only for the tokens actually processed at $9.57 per 1,000,000 tokens. There is no fixed per-request fee, and failed requests are free." },
 
           { type: "h2", content: "What counts as a scan" },
           { type: "ul", items: [
             "Signal analysis returning BUY or SELL — deducted from wallet at real cost.",
             "Signal returning WAIT (dead market) — free.",
-            "AI terminal chat or analysis — actual prompt and reply tokens at $9.99 per 1,000,000 tokens.",
+            "AI terminal chat or analysis — actual prompt and reply tokens at $9.57 per 1,000,000 tokens.",
             "Senior review — its actual tokens are added at the same token rate, with no fixed fee.",
           ]},
 
@@ -454,10 +454,10 @@ export const collections: Collection[] = [
           { type: "h2", content: "Daily token usage" },
           { type: "ul", items: [
             "Every request consumes tokens from a shared daily allowance capped by your plan (Free 1M, Pro 4M, Elite 10M, Ultra 20M).",
-            "Your current wallet balance sets the available amount at $9.99 per 1,000,000 tokens, up to the plan ceiling.",
-            "For example, a $9.99 balance provides one complete 1M-token block; below $9.99, the allowance scales down proportionally, so $1 provides about 100K tokens.",
+            "Your current wallet balance sets the available amount at $9.57 per 1,000,000 tokens, up to the plan ceiling.",
+            "For example, a $9.57 balance provides one complete 1M-token block; below $9.57, the allowance scales down proportionally, so $1 provides about 104K tokens.",
             "New plan credit updates the available limit automatically, while spending that reduces your balance can also reduce it.",
-            "Credit added with a promo code counts exactly like a paid top-up — same $9.99 = 1M rule, same plan ceiling.",
+            "Credit added with a promo code counts exactly like a paid top-up — same $9.57 = 1M rule, same plan ceiling.",
             "The allowance resets at 00:00 UTC every day.",
             "Once the daily allowance is used up, requests are refused until the reset.",
           ]},
@@ -489,9 +489,9 @@ export const collections: Collection[] = [
           ]},
           { type: "h2", content: "How much it costs" },
           { type: "ul", items: [
-            "AI replies are charged only for the tokens actually used: $9.99 per 1,000,000 tokens. There is no fixed fee per question, and failed requests are free.",
+            "AI replies are charged only for the tokens actually used: $9.57 per 1,000,000 tokens. There is no fixed fee per question, and failed requests are free.",
             "Your balance and the rate are shown under the Terminal chat box.",
-            "Daily AI allowance by plan: Free 1M, Pro 4M, Elite 10M, Ultra 20M tokens. It resets at 00:00 UTC and is also limited by your balance ($9.99 = 1M tokens).",
+            "Daily AI allowance by plan: Free 1M, Pro 4M, Elite 10M, Ultra 20M tokens. It resets at 00:00 UTC and is also limited by your balance ($9.57 = 1M tokens).",
             "AI chat is included with Pro, Elite and Ultra, including the Founding plan.",
           ]},
           { type: "h2", content: "When credits run out" },
@@ -530,8 +530,8 @@ export const collections: Collection[] = [
           { type: "h2", content: "Quota and limits" },
           { type: "ul", items: [
             "All keys on your account share one daily token allowance capped by the plan (Free 1M, Pro 4M, Elite 10M, Ultra 20M).",
-            "The available limit is calculated from the current wallet at $9.99 per 1,000,000 tokens, without exceeding the plan ceiling.",
-            "A $9.99 balance provides one complete 1M-token block. If the balance falls below $9.99, the quota scales proportionally; $1 provides about 100K tokens.",
+            "The available limit is calculated from the current wallet at $9.57 per 1,000,000 tokens, without exceeding the plan ceiling.",
+            "A $9.57 balance provides one complete 1M-token block. If the balance falls below $9.57, the quota scales proportionally; $1 provides about 104K tokens.",
             "Plan credit, promo-code credit and usage automatically update this number across the dashboard and Usage page.",
             "Requests over the daily limit are rejected with a rate-limit error explaining when it resets.",
             "If your wallet balance reaches zero, requests are rejected until your plan renews or you upgrade.",
