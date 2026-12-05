@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-export const HOME_ARTICLE_COUNT = 5;
+export const HOME_ARTICLE_COUNT = 4;
 export { shortTitle, HOME_TITLE_MAX_WORDS } from "./short-title";
 
 export type HomeArticle = {
@@ -13,13 +13,12 @@ export type HomeArticle = {
   published_at: string;
 };
 
-/** The five articles written for the homepage "Latest news" row; always shown, in this order. */
+/** The four articles written for the homepage "Latest news" row; always shown, in this order. */
 export const HOME_ARTICLE_SLUGS = [
   "streaming-replies-with-the-jenvu-api",
   "build-a-gold-analysis-agent",
   "choosing-the-right-model-per-task",
   "handling-api-errors-and-rate-limits",
-  "how-to-trade-gold-structure-liquidity-and-risk",
 ] as const;
 
 export const homeArticlesQueryOptions = queryOptions({
