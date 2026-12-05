@@ -264,7 +264,7 @@ function MobileCompare({ cols, groups, currentPlan, priceOf }: { cols: CompareCo
         })}
       </div>
       {groups.map((g) => (
-        <div key={g.title}>
+        <div key={g.title} className="last:[&>div:last-child]:border-b-0">
           <div className="flex items-center gap-2 border-b border-gc-line pb-3 pt-7 text-[13px] font-medium text-gc-ink">
             <GroupMark icon={g.icon} />{g.title}
           </div>
@@ -472,7 +472,7 @@ function PricingPage() {
         <h2 className="text-center text-[30px] font-medium leading-tight tracking-tight sm:text-[40px]">Compare features across plans</h2>
         <MobileCompare cols={cols} groups={groups} currentPlan={currentPlan} priceOf={(k, basis) => colPrice(k, basis, false)} />
         <div className="mt-12 hidden overflow-x-auto md:block lg:overflow-visible">
-          <table className="w-full min-w-[860px] border-collapse text-[14px]">
+          <table className="w-full min-w-[860px] border-collapse text-[14px] [&_tbody:last-child_tr:last-child]:border-b-0">
             <thead>
               <tr className="border-b border-gc-line">
                 <th className="w-[28%] bg-background pb-5 pt-4 text-left align-bottom text-[14px] font-normal text-gc-ink-muted lg:sticky lg:top-[60px] lg:z-20">Feature</th>
