@@ -517,7 +517,7 @@ export function EntLatestNews({ articles: items }: { articles: HomeArticle[] }) 
             All posts <ChevronRight className="h-4 w-4" />
           </Link>
         </div>
-        <div className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {items.map((a) => (
             <Link key={a.id} to="/insights/$slug" params={{ slug: a.slug }} className="group block">
               <div className="aspect-[16/9] overflow-hidden rounded-[22px] border border-border bg-muted">
