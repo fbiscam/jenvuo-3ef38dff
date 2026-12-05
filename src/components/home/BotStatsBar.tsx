@@ -29,7 +29,7 @@ export function BotStatsBar() {
     { key: "tokens", value: "50M+", to: 50, suffix: "M+", label: "Monthly API token processing" },
     {
       key: "founding",
-      value: "49+ Monthly",
+      value: "49+",
       to: 49,
       suffix: "+",
       label: (
