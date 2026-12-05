@@ -1,4 +1,5 @@
-import { describe, it, expect } from "bun:test";
+import { describe, it } from "node:test";
+import { expect } from "./chart/test-expect";
 import { approvedSocialEmailMatches, isSocialLogin } from "./social-login";
 
 const user = { id: "member-1", email: "approved@example.com", email_confirmed_at: "2026-12-05T04:53:00Z" };

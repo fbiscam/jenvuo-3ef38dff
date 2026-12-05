@@ -5,14 +5,14 @@ import { approvedSocialEmailMatches, SOCIAL_EMAIL_MISMATCH } from "./social-logi
 
 /** Authenticated mailbox matching needs privileged access to unlinked applications, never public lookup. */
 export async function checkApprovedSocialLogin(client: SupabaseClient<Database>, userId: string) {
-  const refused = { ok: false, isNew: false, error: SOCIAL_EMAIL_MISMATCH };
-  const unavailable = { ok: false, isNew: false, error: "Could not verify your approved email. Please try again." };
+  const refused = { ok: false as const, isNew: false, error: SOCIAL_EMAIL_MISMATCH };
+  const unavailable = { ok: false as const, isNew: false, error: "Could not verify your approved email. Please try again." };
   const { data: auth, error: authError } = await client.auth.getUser();
   const user = auth.user;
   if (authError || !user || user.id !== userId) return unavailable;
   const { data: isAdmin, error: roleError } = await client.rpc("has_role", { _user_id: userId, _role: "admin" });
   if (roleError) return unavailable;
-  if (isAdmin === true) return { ok: true, isNew: false };
+  if (isAdmin === true) return { ok: true as const, isNew: false };
   if (!user.email_confirmed_at || !user.email) return refused;
 
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -28,5 +28,5 @@ export async function checkApprovedSocialLogin(client: SupabaseClient<Database>,
     if (byEmail.error) return unavailable;
     application = byEmail.data;
   }
-  return approvedSocialEmailMatches(user, application) ? { ok: true, isNew: false } : refused;
+  return approvedSocialEmailMatches(user, application) ? { ok: true as const, isNew: false } : refused;
 }
