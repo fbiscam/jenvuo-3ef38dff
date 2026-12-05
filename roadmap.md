@@ -4,7 +4,7 @@
 - [x] Remove new +$5 breakeven; +$10 protects $5, +$15 protects $10, +$20 protects $15, then $5 steps; preserve H1 trail and existing stops/retries.
 - [x] Verify Gold $6.50 / BTC $350 / EURUSD 18-pip SL caps with actual entry-flow tests.
 - [x] Run all native EA checks; update owner instructions. All 105 pass; native broker mocks, not MT5 verification.
-- [ ] Owner MetaEditor compile and MT5 demo verification before replacing customer v8.06 (external blocker).
+- [x] Released owner-compiled v8.07 at the owner's explicit request on 5 Dec 2026. Customer ZIP is 84,208 bytes, SHA256 dc90aeaab9fbdc6e44a887a4f05c6423c703178488a8f7cf5d2505d7a58efa12; signed customer download matches byte-for-byte. Uploaded EX5/preset unchanged; source-only README replaced with customer installation instructions. v8.06 backup verified at bot-files/archive/JX-Bot-MT5_v8.06_20261205.zip. MT5 demo execution and broker fills are not independently verified here; no website/source/permission changes.
 
 ## December 4 pricing, account policy and Ask Jenvu
 - [ ] Fix all ecosystem tile dividers at desktop and mobile widths.
