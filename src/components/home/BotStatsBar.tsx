@@ -29,8 +29,8 @@ export function BotStatsBar() {
     { key: "tokens", value: "50M+", to: 50, suffix: "M+", label: "Monthly API token processing" },
     {
       key: "founding",
-      value: "99+",
-      to: 99,
+      value: "49+",
+      to: 49,
       suffix: "+",
       label: (
         <span className="inline-flex flex-wrap items-center gap-3">
