@@ -2174,7 +2174,7 @@ html body .jenvu-zoom-dashboard main :is(.console-icon-chip, .console-card > svg
 .auth-google-button {
   --auth-provider-bg: #131314;
   --auth-provider-border: #8e918f;
-  --auth-provider-fg: #e3e3e3;
+  --auth-provider-fg: #ffffff;
   background: var(--auth-provider-bg);
   border: 1px solid var(--auth-provider-border);
   color: var(--auth-provider-fg);
@@ -2182,7 +2182,7 @@ html body .jenvu-zoom-dashboard main :is(.console-icon-chip, .console-card > svg
 .dark .auth-google-button {
   --auth-provider-bg: #131314;
   --auth-provider-border: #8e918f;
-  --auth-provider-fg: #e3e3e3;
+  --auth-provider-fg: #ffffff;
 }
 .auth-google-button:hover {
   background: var(--auth-provider-bg);
