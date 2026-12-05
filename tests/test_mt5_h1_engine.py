@@ -1,4 +1,4 @@
-"""v8.05 H1 swing engine: the EA's actual MQL predicates compiled natively.
+"""v8.07 H1 swing engine: the EA's actual MQL predicates compiled natively.
 These are logic checks only, NOT a MetaEditor compile, MT5 backtest or profit proof."""
 import pathlib
 import re
@@ -168,6 +168,14 @@ int main(int argc,char**argv){assert(argc==2);string rule=argv[1];reset();
  }else if(rule=="sweep_failed_reclaim"){
   inputBars=pause();inputBars=next(inputBars,{10.2,10.3,8.8,9});inputBars.c[2]=10.1;
   assert(SweepVerdict(inputBars,true,3)==0);
+ }else if(rule=="cap_gold"||rule=="cap_btc"||rule=="cap_eur"){
+  inputBars=fast();g_symbol_kind=rule=="cap_gold"?1:rule=="cap_btc"?2:0;SetupSymbolRules();
+  // Scale the real confirmed sell setup to each market; wick exceeds its cap.
+  double scale=g_symbol_kind==1?10:g_symbol_kind==2?1000:0.01;
+  for(int i=0;i<inputBars.n;i++){inputBars.o[i]*=scale;inputBars.h[i]*=scale;inputBars.l[i]*=scale;inputBars.c[i]*=scale;}
+  g_last_swing_high*=scale;g_last_swing_low*=scale;quote=9*scale;ProcessClosedCandle();assert(orders==1&&opened==-1);
+  double expected=g_symbol_kind==1?6.50:g_symbol_kind==2?350:0.0018;
+  assert(std::fabs(lastSL-quote-expected)<1e-9);assert(std::fabs(lastTP-(quote-3*expected))<1e-9);
  }else {assert(false);}return 0;}
 """
 
@@ -199,7 +207,7 @@ class H1Engine(unittest.TestCase):
         swing_name = s[s.index("string SwingName("):s.index("bool LoadBars(")]
         flow = s[s.index("// GvKey scopes"):s.index("// MT5 EVENTS")]
         flow_cpp.write_text(prefix + "#include <string>\n#include <map>\n#include <cstdarg>\n#include <cstdio>\n" +
-                            pure + FLOW_STUBS + state + swing_name + flow + FLOW_CHECKS)
+                            pure + FLOW_STUBS + state + s[s.index("void SetupSymbolRules()"):s.index("string SwingName(")] + swing_name + flow + FLOW_CHECKS)
         cls.flow_binary = root / "flow"
         subprocess.run([compiler, "-std=c++17", str(flow_cpp), "-o", str(cls.flow_binary)], check=True)
 
@@ -250,7 +258,7 @@ def flow_test(rule):
 for rule in ("fast_no_duplicate", "delayed_engulf", "delayed_strong", "delayed_sweep",
              "wick_retake", "pause_wick_retake", "retake_new_swing", "expires", "restart_guard", "refused_order",
              "blocked_no_queue", "sell_no_label_exit", "buy_delayed", "closed_only", "shifted_left", "delayed_duplicate",
-             "sweep_failed_reclaim"):
+             "sweep_failed_reclaim", "cap_gold", "cap_btc", "cap_eur"):
     setattr(H1Engine, "test_flow_" + rule, flow_test(rule))
 
 

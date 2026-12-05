@@ -1,5 +1,11 @@
 # Roadmap
 
+## December 5 v8.07 ladder update
+- [x] Remove new +$5 breakeven; +$10 protects $5, +$15 protects $10, +$20 protects $15, then $5 steps; preserve H1 trail and existing stops/retries.
+- [x] Verify Gold $6.50 / BTC $350 / EURUSD 18-pip SL caps with actual entry-flow tests.
+- [x] Run all native EA checks; update owner instructions. All 105 pass; native broker mocks, not MT5 verification.
+- [ ] Owner MetaEditor compile and MT5 demo verification before replacing customer v8.06 (external blocker).
+
 ## December 4 pricing, account policy and Ask Jenvu
 - [ ] Fix all ecosystem tile dividers at desktop and mobile widths.
 - [ ] Align pages and AI knowledge with one person / one account and invite-only access.

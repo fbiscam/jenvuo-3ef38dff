@@ -5,7 +5,7 @@
 //+------------------------------------------------------------------+
 #property copyright   "Copyright 2026, Jenvu Platform"
 #property link        "https://www.jenvu.com"
-#property version     "8.06"
+#property version     "8.07"
 #property description "Jenvu H1 Swing Engine: full-lot dollar profit ladder + profit-only H1 trailing (EURUSD, XAUUSD, BTCUSD)"
 
 #include <Trade\Trade.mqh>
@@ -17,10 +17,9 @@ input string   MyIP              = "";        // MyIP (License & Plan Target Syn
 input ulong    InpMagic          = 9244;      // Magic Number
 
 //--- INTERNAL CONSTANTS (Terminal 1:1 values, hidden from trader)
-#define EA_VERSION               "8.06"
-#define PROFIT_LADDER_START_USD   7.0
+#define EA_VERSION               "8.07"
+#define PROFIT_LADDER_START_USD   10.0
 #define PROFIT_LADDER_STEP_USD    5.0
-#define ENTRY_SL_TRIGGER_USD     5.0
 #define SWING_LEFT_BARS          7            // swing candle (bar 2) beats the 7 closed bars before it (bars 3..9)
 #define SWEEP_LOOKBACK           10           // sweep takes the extreme of the 10 candles before the swing
 #define SWEEP_MIN_DEPTH          0.1          // wick must poke >= 0.1 x avg range past the level
@@ -253,15 +252,11 @@ double CandleTrailPrice(bool buy, double low, double high, double buffer, double
               : -MathFloor((-raw + tickSize * 1e-8) / tickSize) * tickSize;
 }
 
-bool CanImproveTrail(bool buy, double entry, double currentSL, double candidate, double tickSize, bool allowEntry = false)
+bool CanImproveTrail(bool buy, double entry, double currentSL, double candidate, double tickSize)
 {
    if(candidate <= 0.0 || tickSize <= 0.0) return false;
-   // H1 trail remains strictly profitable; only the approved +$5 ladder allows entry.
-   if(allowEntry)
-   {
-      if(buy ? candidate < entry - tickSize * 0.1 : candidate > entry + tickSize * 0.1) return false;
-   }
-   else if(buy ? candidate <= entry + tickSize * 0.1 : candidate >= entry - tickSize * 0.1) return false;
+   // New H1 and dollar-ladder stops must remain strictly on the profit side.
+   if(buy ? candidate <= entry + tickSize * 0.1 : candidate >= entry - tickSize * 0.1) return false;
    return currentSL <= 0.0 || (buy ? candidate > currentSL + tickSize * 0.1
                                   : candidate < currentSL - tickSize * 0.1);
 }
@@ -277,11 +272,9 @@ bool CanSubmitTrail(bool buy, double currentSL, double candidate, double quote, 
 // Full-lot protection, not a partial booking. Thresholds use observed net USD.
 double ProfitLadderFloor(double netUsd)
 {
-   if(netUsd < ENTRY_SL_TRIGGER_USD) return -1.0; // not armed
-   if(netUsd < PROFIT_LADDER_START_USD) return 0.0; // entry SL, not net cash breakeven
-   if(netUsd < 12.0) return 3.0;                    // +$7 locks +$3
-   // +$12 -> $7, +$17 -> $12, +$22 -> $17, then every +$5 adds $5
-   return MathFloor((netUsd - 2.0) / PROFIT_LADDER_STEP_USD + 1e-9) * PROFIT_LADDER_STEP_USD - 3.0;
+   if(netUsd < PROFIT_LADDER_START_USD) return -1.0; // no entry/breakeven milestone
+   // +$10 -> $5, +$15 -> $10, +$20 -> $15, then every +$5 adds $5
+   return MathFloor(netUsd / PROFIT_LADDER_STEP_USD + 1e-9) * PROFIT_LADDER_STEP_USD - PROFIT_LADDER_STEP_USD;
 }
 
 bool ProfitFloorHit(double netUsd, double floorUsd)
@@ -352,7 +345,7 @@ datetime       g_last_report_attempt = 0;
 bool           g_initialized         = false;
 bool           g_report_started      = false;
 bool           g_target_hit          = false;
-string         g_profit_ladder_text  = "Waiting for +$5 entry SL / +$7 lock";
+string         g_profit_ladder_text  = "Waiting for +$10 net / +$5 floor";
 
 string CompactJson(string value)
 {
@@ -851,7 +844,7 @@ void ManageProfitLadder()
             PrintFormat("Jenvu profit ladder full-close retry: %u", m_trade.ResultRetcode());
          continue; // never abandon a triggered exit because profit recovered
       }
-      g_profit_ladder_text = floorUsd == 0.0 ? "Entry SL armed at +$5 / costs may cause net loss" :
+      g_profit_ladder_text = floorUsd == 0.0 ? "Legacy entry SL retained / no new breakeven" :
          StringFormat("Protecting +$%.2f net target / full lot", floorUsd);
       if(historyReady && booked != GlobalVariableGet(bookedKey))
       { GlobalVariableSet(bookedKey, booked); GlobalVariablesFlush(); }
@@ -865,10 +858,10 @@ void ManageProfitLadder()
          if(OrderCalcProfit(buy ? ORDER_TYPE_BUY : ORDER_TYPE_SELL, _Symbol, m_position.Volume(), entry, sl, protectedGross) &&
             protectedGross + costs >= floorUsd * rate - 1e-8) continue;
       }
-      double candidate = floorUsd == 0.0
-         ? NormalizeDouble(MathRound(entry / tickSize) * tickSize, _Digits) // entry is already on the tick grid
-         : ProfitFloorStop(buy, entry, quote, m_position.Volume(), floorUsd * rate - costs, tickSize);
-      if(!CanImproveTrail(buy, entry, sl, candidate, tickSize, floorUsd == 0.0)) continue;
+      // Keep old v8.06 armed exits and broker stops, but never submit a new entry stop.
+      if(floorUsd <= 0.0) continue;
+      double candidate = ProfitFloorStop(buy, entry, quote, m_position.Volume(), floorUsd * rate - costs, tickSize);
+      if(!CanImproveTrail(buy, entry, sl, candidate, tickSize)) continue;
       double clearance = MathMax(SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL),
                                  SymbolInfoInteger(_Symbol, SYMBOL_TRADE_FREEZE_LEVEL)) * _Point;
       if(!CanSubmitTrail(buy, sl, candidate, quote, clearance)) continue;
@@ -1212,7 +1205,7 @@ void OnTimer()
    hud += StringFormat(" Last swing     : %s\n", g_last_swing_text);
    hud += StringFormat(" Last signal    : %s\n", g_last_signal_text);
    hud += StringFormat(" Position       : %s\n", pos);
-   hud += StringFormat(" Profit ladder  : %s\n", CountOpenPositions() > 0 ? g_profit_ladder_text : "Flat / waits for +$5 net");
+   hud += StringFormat(" Profit ladder  : %s\n", CountOpenPositions() > 0 ? g_profit_ladder_text : "Flat / waits for +$10 net");
    hud += StringFormat(" Today's P&L    : $%+.2f | Target $%.2f | Loss guard %.1f%%\n", dayNet, g_daily_target_usd, DAILY_LOSS_PCT);
    if(g_symbol_kind == 1 || g_symbol_kind == 2)
       hud += StringFormat(" Balance        : $%.2f | Tier lot: %.2f (SL-dependent risk)\n", AccountInfoDouble(ACCOUNT_BALANCE), TierLots(g_symbol_kind, AccountInfoDouble(ACCOUNT_BALANCE)));
