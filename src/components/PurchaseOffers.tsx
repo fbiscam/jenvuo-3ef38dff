@@ -18,7 +18,7 @@ export function PurchaseOffers({ compact = false }: { compact?: boolean }) {
           <button type="button" disabled={expired} onClick={() => void copy(offer.code)} aria-label={`Copy ${offer.code}`} className="inline-flex items-center gap-2 rounded-lg border border-gc-line px-3 py-2 text-[12px] font-medium disabled:opacity-50">
             {offer.code} <Copy className="h-3 w-3" aria-hidden />
           </button>
-          <p className="text-[11px] text-gc-ink-muted">{offer.endsAt === null ? "   No expiry" : expired ? "Expired 13 Dec 2026 · 06:56 UTC" : "Expires 13 Dec 2026 · 06:56 UTC"}</p>
+          <p className="text-[11px] text-gc-ink-muted">{offer.endsAt === null ? "   No expiry" : expired ? "Expired 13 Dec 2026 · 06:56 UTC" : "   Expires 13 Dec 2026 · 06:56 UTC"}</p>
         </div>;
       })}
     </section>
