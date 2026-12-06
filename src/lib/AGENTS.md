@@ -57,4 +57,4 @@
 - Funded tier prices, credits, balance capacity and selector boundaries come from `funded-tiers.ts`; public account choices and server license checks share inclusive upper capacities, and DB `plans.wallet_usd` must match for both purchases and Founding grants.
 
 - Purchase discounts use purchase-promos.ts/server.ts and service-only purchase_promotions/claims; claim_purchase_promo serializes same-account claims before plan mutation, preserving full tier API credit and separating gifts from purchases.
-- Customer bot title and signed filename come from bot-release.ts, updated only alongside a verified compiled release; source version may be newer.
+- Customer bot title, signed filename and versioned private storage path come from bot-release.ts, updated only alongside a verified compiled release; source version may be newer, and older releases remain archived for rollback.

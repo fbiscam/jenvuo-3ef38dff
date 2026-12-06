@@ -373,6 +373,7 @@ function PricingPage() {
             <div className="grid grid-cols-2 gap-4 rounded-[24px] bg-gc-surface p-6 text-[13px] sm:p-8">
               {["News Trading included", "BTC weekends, broker permitting", "Outage entry protection", "Monthly, no lock-in"].map(label => <span key={label} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{label}</span>)}
             </div>
+            <PurchaseOffers compact />
           </div>
           <div className="flex min-w-0 flex-col gap-4" data-testid="pricing-details-column">
             <div className="flex h-full flex-col rounded-[24px] bg-gc-surface p-3 min-[360px]:p-5 sm:p-7">
@@ -418,7 +419,6 @@ function PricingPage() {
       </section>
 
       {/* COMPARE */}
-      <div className="mx-auto max-w-7xl px-5 sm:px-8"><PurchaseOffers /></div>
       <section id="compare" className="scroll-mt-24 mx-auto max-w-7xl px-5 py-14 sm:px-8">
         <h2 className="text-center text-[30px] font-medium leading-tight tracking-tight sm:text-[40px]">Compare features across plans</h2>
         <MobileCompare cols={cols} groups={groups} currentPlan={currentPlan} priceOf={(k, basis) => colPrice(k, basis, false)} />

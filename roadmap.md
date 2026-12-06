@@ -48,7 +48,7 @@ Actual-token image/audio generation with prepaid wallet reservation is not imple
 - [x] Homepage View Models link and 29-model Lovable/Jenvu intersection on both pages; desktop/mobile searches checked.
 - [x] Test-account public/dashboard/Ops walkthrough; Founding application → approval → test document verification → 30-day Pro/$57.25 grant → IP/download; API key lifecycle tested; test data cleaned.
 - [x] Fixed stale Ops credit labels and stale routing test expectations; 771 isolated app tests and 117 source checks pass, platform build clean. Report: .lovable/audits/2026-12-06-system-audit.md.
-- [ ] Restore notify.jenvu.com sender in current workspace; waits on owner email-domain setup. Founding notifications failed no_matching_sender; delivery not certified.
+- [x] notify.jenvu.com restored and active. Dec 6 follow-up found support@jenvu.com suppressed (unreachable_mx); recipient delivery remains unverified.
 
 ## Current bot attach, promo and Models update
 - [x] v8.10 source: transient license retries, forced attach check, trimmed MyIP; service errors no longer masquerade as missing IP. Inline status + top-right badge and short properties heading.
@@ -56,5 +56,12 @@ Actual-token image/audio generation with prepaid wallet reservation is not imple
 - [x] FIRST30 first-purchase 30% and CYBERMONDAY20 event 20%, service-only atomic claims, full plan credit retained, public/payment copy controls; event Dec 6 06:56–Dec 13 06:56 UTC.
 - [x] Feature Fable 5.1 on both Models pages, centered public provider cards, removed Long context comparison.
 - [x] 143 app tests + 125 native EA checks pass; live test-account quotes/invalid code, desktop/mobile layouts, actual download and rollback-only DB promo claim checks pass. Source ZIP delivered; latest platform build clean.
-- [ ] Release v8.10 customer binary: waits on owner-compiled EX5 and MT5 demo verification. Customer v8.09 remains unchanged.
+- [x] Owner-confirmed v8.10 demo; compiled binary released privately and dashboard download/title/hash verified.
 - Real broker execution and real paid transaction approval were not exercised. Preview emitted pre-hydration input-style warnings; no page errors in checked flows.
+
+## Customer v8.10, compact offers and email audit
+- [x] Inspected compiled v8.10, archived v8.09 privately, owner confirmed demo; actual dashboard ZIP/title/hash verified.
+- [x] Pricing compact white codes/expiry strip sits below included features; copy controls and 1280/390/320 widths checked.
+- [x] Temporary-account application → approval → non-ID fixtures → verified/active 30-day Pro/$57.25 credit; regular-user Elite promo quotes/invalid-code lock/unpaid order and IP/download checked; no real payment submitted. Disposable data/files cleaned.
+- [x] 83 app tests, 125 native EA tests and platform build pass; findings in .lovable/audits/2026-12-06-v810-email-audit.md.
+- [ ] Confirm real recipient email send: awaits a working test email address; support@jenvu.com is suppressed as unreachable_mx. Actual mailbox receipt and real paid approval remain unverified.
