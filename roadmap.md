@@ -25,3 +25,8 @@ Actual-token image/audio generation with prepaid wallet reservation is not imple
 - [x] Replace squeezed cards with monochrome account configurator, ranges through $400K.
 - [x] Change all paid API allocations to 25%, including live plan configuration and matching copy.
 - [x] Verify tier boundaries, credit grants, desktop/mobile selector and reported error; 87 tests pass, browser selector/FAQ/reload/CTA checked, live allocations match 25%, builds clean.
+
+## Current limits and details update
+- [x] Upgrade paid keys/RPM/daily tokens and Premium/VIP MT5 slots; live key limits verified, copy synchronized.
+- [x] Merge summary into plan details, hide displayed SL distance caps (EA caps unchanged), single-line rows.
+- [x] 81 related tests pass; desktop/390px/320px all tiers, metrics, integrated action and no overlap checked; latest builds clean, utils error absent.

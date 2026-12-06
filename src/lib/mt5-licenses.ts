@@ -4,8 +4,8 @@ export const MT5_PLANS = {
   pro: { name: "Pro", monthlyTarget: 100, licenses: 2 },
   elite: { name: "Elite", monthlyTarget: 200, licenses: 3 },
   ultra: { name: "Ultra", monthlyTarget: 400, licenses: 4 },
-  premium: { name: "Premium", monthlyTarget: 400, licenses: 4 },
-  vip: { name: "VIP", monthlyTarget: 400, licenses: 4 },
+  premium: { name: "Premium", monthlyTarget: 400, licenses: 5 },
+  vip: { name: "VIP", monthlyTarget: 400, licenses: 6 },
 } as const;
 
 export type Mt5PlanId = keyof typeof MT5_PLANS;

@@ -46,7 +46,7 @@ export const DOC_GROUPS: DocGroup[] = [
         keywords: "sign up register signup login sign in founding apply",
         body: (
           <>
-            <p>Jenvu is invite-only. One person may hold only one account; each email belongs to one account. Existing members sign in, and new applicants apply through the Founding Program. Every new account starts on the Free plan: $35 API credit every month, 1 API key and 2 hours a day of the Terminal's paid indicators. Pro gives 3 API keys and 8 hours a day, Elite 5 keys and 16 hours, Ultra 7 keys and all day.</p>
+            <p>Jenvu is invite-only. One person may hold only one account; each email belongs to one account. Existing members sign in, and new applicants apply through the Founding Program. Every new account starts on the Free plan: $35 API credit every month, 1 API key and 2 hours a day of the Terminal's paid indicators. Pro gives 5 API keys and 8 hours a day, Elite 7 keys and 16 hours, Ultra/Premium/VIP 9 keys and all day.</p>
             <ol>
               <li>Existing members: <a href="https://auth.jenvu.com/sign-in">sign in</a>. New applicants: <a href="https://jenvu.com/founding">apply through Founding</a>.</li>
               <li>Enter the 6-digit code we email you.</li>
@@ -62,7 +62,7 @@ export const DOC_GROUPS: DocGroup[] = [
         keywords: "founding program apply id verification trial credit pro elite 30 days api credit seats",
         body: (
           <>
-            <p>The Free plan gives every account $35 API credit every month, 1 API key and 2 hours a day of the Terminal's paid indicators. API keys can send up to 10 requests per minute on Free, 20 on Pro, 40 on Elite and 80 on Ultra. Daily token limits are Free 1M, Pro 4M, Elite 10M and Ultra 20M. News and Scam Protection are free on every plan.</p>
+            <p>The Free plan gives every account $35 API credit every month, 1 API key and 2 hours a day of the Terminal's paid indicators. API keys can send up to 10 requests per minute on Free, 25 on Pro, 50 on Elite, 100 on Ultra, 120 on Premium and 150 on VIP. Daily token limits are Free 1M, Pro 5M, Elite 12M, Ultra 24M, Premium 25M and VIP 30M. News and Scam Protection are free on every plan.</p>
             <p>Approved Founding Program members get Pro or Elite for 30 days, counted from the day their ID is verified, with the plan's API credit ($40 Pro, $70 Elite). Every plan is open to everyone: pick, upgrade or renew it anytime from Payments in your dashboard.</p>
           </>
         ),

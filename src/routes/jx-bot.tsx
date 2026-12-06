@@ -163,7 +163,7 @@ const FAQS = [
   },
   {
     q: "How many accounts can I use?",
-    a: "Each IP binds one MT5 account. Pro permits 2 IPs, Elite 3; higher tiers permit 4.",
+    a: "One IP/account. Pro: 2 IPs, Elite: 3 IPs, Ultra: 4 IPs, Premium: 5 IPs, VIP: 6.",
   },
   {
     q: "Is profit guaranteed?",

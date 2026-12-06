@@ -51,7 +51,7 @@
 - Public Ask Jenvu uses the typed Lovable AI SDK directly, consuming one Responses stream fully; keep other AI surfaces on their existing routing to isolate this provider change.
 - Account policy is shared through account-policy.ts and applies to persons, not IP/device counts; identity review must not claim fingerprint matching proves identity.
 
-- Funded prices, wallet credits, account capacity and default percentage caps come from `funded-tiers.ts` (tested); Premium/VIP inherit Ultra product limits and wire plan for v8.08 compatibility, while billing keeps the real tier: prevents server/UI drift.
+- Funded prices, wallet credits, account capacity and default percentage caps come from `funded-tiers.ts` (tested); Premium/VIP retain the Ultra wire plan for v8.08 compatibility but have independent limits in free-plan.ts, plan-entitlements.ts and mt5-licenses.ts, while billing keeps the real tier: prevents server/UI drift.
 - Current workspace text models are declared once in `lovable-text-models.ts` and use `lovable-text.server.ts` SDK native streams and usage through existing API/Chat wallet guards; legacy IDs retain their routing and model names: avoids silently changing existing integrations. Media discovery in `WorkspaceModels` is not an API entitlement; never fabricate tokens from seconds or images.
 
 - Funded tier prices, credits, balance capacity and selector boundaries come from `funded-tiers.ts`; public account choices and server license checks share inclusive upper capacities, and DB `plans.wallet_usd` must match for both purchases and Founding grants.

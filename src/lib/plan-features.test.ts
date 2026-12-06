@@ -13,6 +13,6 @@ describe("billing plan features", () => {
     expect(f).toContain("Terminal paid strategies");
     expect(f).toContain("News");
     expect(f).toContain("$199.75 API credit");
-    expect(f).toContain("7 API keys");
+    expect(f).toContain("9 API keys");
   });
 });

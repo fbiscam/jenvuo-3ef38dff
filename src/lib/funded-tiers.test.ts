@@ -21,7 +21,7 @@ for (const [id, capacity, price, credit, targetPct] of expected) {
 it("new paid tiers preserve Ultra entitlements and existing binary wire names", () => {
   for (const id of ["premium","vip"]) {
     assert.equal(botWirePlan(id), "ultra");
-    assert.equal(licenseLimit(id), 4);
+    assert.equal(licenseLimit(id), id === "premium" ? 5 : 6);
     assert.equal(isPaidBotSub({ plan_id:id,status:"active",is_trial:false,current_period_end:null }), true);
     assert.equal(dailyLimitSeconds(strategyTier("paid",id)), null);
     assert.equal(getPlanCapabilities(id).primaryAnalysis,true);

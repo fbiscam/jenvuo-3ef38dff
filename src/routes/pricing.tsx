@@ -32,7 +32,7 @@ export const FAQ = [
   ["How do I get access?", "Jenvu is invite-only. Apply through the Founding Program; existing approved members sign in. One person may hold only one account. Public monthly tiers: Pro, Elite, Ultra, Premium and VIP."],
   ["What do the plans include?", `Five tiers include JX Bot, News, AI models and Terminal indicators. API credit equals 25% of price: Pro $${PLAN_API_CREDIT.pro.toFixed(2)}, Elite $${PLAN_API_CREDIT.elite.toFixed(2)}, Ultra $${PLAN_API_CREDIT.ultra.toFixed(2)}, Premium $${PLAN_API_CREDIT.premium.toFixed(2)}, VIP $${PLAN_API_CREDIT.vip.toFixed(2)}. Pro includes ${TERMINAL_DAILY_HOURS.pro} Terminal hours; Elite ${TERMINAL_DAILY_HOURS.elite}; higher tiers run all day. Account capacities are $10K, $25K, $50K, $100K and $400K. Monthly subscriptions only; no yearly billing or separate credit top-ups.`],
   ["Who can use the Terminal?", `Every signed-in user can open the Terminal. Its paid indicators run for a set time each UTC day by plan: Pro ${TERMINAL_DAILY_HOURS.pro}, Elite ${TERMINAL_DAILY_HOURS.elite} higher tiers all day. Time counts only while one of them is switched on and the Terminal is open; when it is used up they lock and disappear until 00:00 UTC.`],
-  ["Is JX Bot included?", `Yes. JX Bot for MetaTrader 5 is included on tiers. Daily caps: Pro ${DAILY_TARGET_PCT.pro}%, Elite ${DAILY_TARGET_PCT.elite}%, Ultra/Premium/VIP ${DAILY_TARGET_PCT.ultra}% of UTC day-start balance per account. Pro permits ${MT5_PLANS.pro.licenses} IPs, Elite ${MT5_PLANS.elite.licenses}, higher tiers ${MT5_PLANS.ultra.licenses}. Each IP binds one MT5 account. H1 entries require swing confirmation, broker sessions and server/news checks. Offline services pause new entries while owned trades retain local protection. Broker fills and profit are never guaranteed; trading can lose money.`],
+  ["Is JX Bot included?", `Yes. JX Bot for MetaTrader 5 is included on tiers. Daily caps: Pro ${DAILY_TARGET_PCT.pro}%, Elite ${DAILY_TARGET_PCT.elite}%, Ultra/Premium/VIP ${DAILY_TARGET_PCT.ultra}% of UTC day-start balance per account. Pro permits ${MT5_PLANS.pro.licenses} IPs, Elite ${MT5_PLANS.elite.licenses}, Ultra ${MT5_PLANS.ultra.licenses}, Premium ${MT5_PLANS.premium.licenses}, VIP ${MT5_PLANS.vip.licenses}. Each IP binds one MT5 account. H1 entries require swing confirmation, broker sessions and server/news checks. Offline services pause new entries while owned trades retain local protection. Broker fills and profit are never guaranteed; trading can lose money.`],
   ["Is News Trading free?", `Yes. The News Trading page is free on every plan, at no extra cost. It counts down to the next US high-impact release (NFP, CPI, FOMC, PCE, PPI, GDP) and shows how Gold moved after the same kind of result in the last ${RELEASES_PER_EVENT} real releases. It is a read of past reactions, not a promise of the next move.`],
   ["Can I cancel anytime?", "Yes. Plans are month-to-month with no lock-in. You keep access until the end of the period you already paid for."],
   ["What markets are covered?", "The Terminal covers Gold (XAU/USD), Bitcoin (BTC/USD) and Euro (EUR/USD). "],
@@ -374,40 +374,39 @@ function PricingPage() {
             </div>
           </div>
           <div className="flex min-w-0 flex-col gap-4">
-            <div className="rounded-[24px] bg-gc-surface p-5 sm:p-7">
+            <div className="rounded-[24px] bg-gc-surface p-3 min-[360px]:p-5 sm:p-7">
               <div className="mb-5 flex items-center justify-between gap-3 px-2">
                 <h2 className="text-[16px] font-medium">Plan details</h2>
                 <span className="rounded-full border border-gc-line px-3 py-1 text-[12px]">{selected.name}</span>
               </div>
               <dl data-testid="plan-details" className="space-y-1">
                 {[
-                  ["Daily profit target cap", `${selected.targetPct}% of day-start balance`],
-                  ["Server peak-drawdown guard", `${DAILY_DRAWDOWN_PCT}%`],
-                  ["Initial SL distance caps", "Gold $6.50 · BTC $350 · EUR/USD 18 pips"],
-                  ["Profit protection ladder", "+$10 protects $5; each +$5 raises the floor"],
-                  ["Weekend policy", "BTC permitted; Gold / EURUSD shielded"],
-                  ["News & outage protection", "New entries paused; local protection continues"],
-                  ["Monthly API credit · 25%", `$${selected.credit.toFixed(2)}`],
+                  ["Daily target cap", `${selected.targetPct}%`],
+                  ["Peak-drawdown guard", `${DAILY_DRAWDOWN_PCT}%`],
+                  ["Profit ladder", "+$10 locks $5; +$5 steps"],
+                  ["Weekends", "BTC on · Gold/FX off"],
+                  ["News / outage", "Entry pause · stops on"],
+                  ["API credit · 25%", `$${selected.credit.toFixed(2)}`],
                   ["Terminal indicators", H(TERMINAL_DAILY_HOURS[selected.id])],
-                  ["MT5 IP licenses", `${MT5_PLANS[selected.id].licenses} IPs · one account per IP`],
-                  ["API keys · requests per minute", `${PLAN_API_KEYS[selected.id]} keys · ${PLAN_API_RPM[selected.id]} RPM`],
-                  ["Daily token ceiling", `${TOKENS(selected.id)} · wallet balance also applies`],
-                ].map(([label,value], i) => <div key={label} className={`grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-center gap-4 rounded-xl px-4 py-3.5 ${i % 2 === 0 ? "bg-background" : ""}`}><dt className="text-[12px] leading-relaxed text-gc-ink-muted sm:text-[13px]">{label}</dt><dd className="text-right text-[12px] font-medium leading-relaxed sm:text-[13px]">{value}</dd></div>)}
+                  ["MT5 licenses", `${MT5_PLANS[selected.id].licenses} IPs · 1 account/IP`],
+                  ["API keys", `${PLAN_API_KEYS[selected.id]}`],
+                  ["Requests / minute", `${PLAN_API_RPM[selected.id]} RPM`],
+                  ["Daily tokens", `${TOKENS(selected.id)}`],
+                ].map(([label,value], i) => <div key={label} className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl px-3 py-3.5 ${i % 2 === 0 ? "bg-background" : ""}`}><dt className="min-w-0 whitespace-nowrap text-[11px] text-gc-ink-muted sm:text-[13px]">{label}</dt><dd className="whitespace-nowrap text-right text-[11px] font-medium sm:text-[13px]">{value}</dd></div>)}
               </dl>
-              <p className="mt-5 px-2 text-[11px] leading-relaxed text-gc-ink-muted">Targets are safety caps, not promised returns. SL caps are price distances, not guaranteed cash-loss limits. Trading involves risk; broker fills and exits are not guaranteed.</p>
-            </div>
-            <div className="rounded-[24px] bg-gc-surface p-6 sm:p-8" data-testid="subscription-summary">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-[22px] font-medium tracking-tight">${selectedAccount / 1000}K account</h2>
-                <span className="rounded-full border border-gc-line bg-background px-3 py-1.5 text-[12px]">25% API credit included</span>
+              <div className="mt-5 border-t border-gc-line px-2 pt-5" data-testid="subscription-summary">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[13px] text-gc-ink-muted">Total · ${selectedAccount / 1000}K</span>
+                  <span className="whitespace-nowrap text-[12px]" data-testid="selected-credit">${selected.credit.toFixed(2)} API credit</span>
+                </div>
+                <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 min-[360px]:gap-4">
+                  <div className="min-w-0 whitespace-nowrap">
+                    <span className="text-[24px] font-medium leading-none tracking-tight min-[360px]:text-[28px] sm:text-[38px]" data-testid="selected-price">{money(selected.price)}</span>
+                    <span className="ml-1 text-[12px] text-gc-ink-muted">/mo</span>
+                  </div>
+                  <div className="min-w-[88px] [&_a]:h-11 [&_a]:bg-foreground [&_a]:px-3 [&_a]:text-[13px] [&_a]:text-background [&_button]:h-11">{planCta(selected.id)}</div>
+                </div>
               </div>
-              <div className="mt-5 flex flex-wrap items-baseline gap-2">
-                <span className="text-[42px] font-medium leading-none tracking-tight" data-testid="selected-price">{money(selected.price)}</span>
-                <span className="text-[14px] text-gc-ink-muted">/ month</span>
-              </div>
-              <p className="mt-3 text-[14px] text-gc-ink-muted" data-testid="selected-credit">${selected.credit.toFixed(2)} API credit each month · {selected.name}</p>
-              <div className="mt-6 [&_a]:h-12 [&_a]:bg-foreground [&_a]:text-background [&_button]:h-12">{planCta(selected.id)}</div>
-              <p className="mt-4 text-[11px] leading-relaxed text-gc-ink-muted">Prices in USD. Jenvu does not provide a funded account. Subscription access begins after payment approval.</p>
             </div>
           </div>
         </div>

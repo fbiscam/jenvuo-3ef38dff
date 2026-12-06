@@ -247,3 +247,14 @@ describe("daily drawdown from the day's peak closed balance", () => {
     expect(peakDrawdown(2500, null, 2450, 2390).hit).toBe(false);
   });
 });
+
+it("Premium allows five IPs but not a sixth", () => {
+  expect(licenseLimit("premium")).toBe(5);
+  expect(4 < licenseLimit("premium")).toBe(true);
+  expect(5 < licenseLimit("premium")).toBe(false);
+});
+it("VIP allows six IPs but not a seventh", () => {
+  expect(licenseLimit("vip")).toBe(6);
+  expect(5 < licenseLimit("vip")).toBe(true);
+  expect(6 < licenseLimit("vip")).toBe(false);
+});

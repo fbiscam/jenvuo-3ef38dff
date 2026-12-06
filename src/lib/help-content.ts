@@ -81,7 +81,7 @@ export const collections: Collection[] = [
         summary: "Jenvu is invite-only. Apply through the Founding Program, or sign in to an existing account.",
         updatedAt: "2026-11-16",
         body: [
-          { type: "p", content: `${ACCOUNT_POLICY} Every new account starts on the Free plan: $35 API credit every month, 1 API key and 2 hours a day of the Terminal's paid indicators (Fresh sweep, price action, Zone + FVG). Pro gives 8 hours a day and 3 API keys, Elite 16 hours and 5 keys, Ultra/Premium/VIP all day and 7 keys. The Terminal itself is open on every plan. News is free on every plan. Profit is not guaranteed.` },
+          { type: "p", content: `${ACCOUNT_POLICY} Every new account starts on the Free plan: $35 API credit every month, 1 API key and 2 hours a day of the Terminal's paid indicators (Fresh sweep, price action, Zone + FVG). Pro gives 8 hours a day and 5 API keys, Elite 16 hours and 7 keys, Ultra/Premium/VIP all day and 9 keys. The Terminal itself is open on every plan. News is free on every plan. Profit is not guaranteed.` },
 
           { type: "h2", content: "Sign in or apply" },
           { type: "ol", items: [
@@ -453,7 +453,7 @@ export const collections: Collection[] = [
           ]},
           { type: "h2", content: "Daily token usage" },
           { type: "ul", items: [
-            "Every request consumes tokens from a shared daily allowance capped by your plan (Free 1M, Pro 4M, Elite 10M, Ultra/Premium/VIP 20M).",
+            "Every request consumes tokens from a shared daily allowance capped by your plan (Free 1M, Pro 5M, Elite 12M, Ultra 24M, Premium 25M, VIP 30M).",
             "Your current wallet balance sets the available amount at $9.57 per 1,000,000 tokens, up to the plan ceiling.",
             "For example, a $9.57 balance provides one complete 1M-token block; below $9.57, the allowance scales down proportionally, so $1 provides about 104K tokens.",
             "New plan credit updates the available limit automatically, while spending that reduces your balance can also reduce it.",
@@ -491,7 +491,7 @@ export const collections: Collection[] = [
           { type: "ul", items: [
             "AI replies are charged only for the tokens actually used: $9.57 per 1,000,000 tokens. There is no fixed fee per question, and failed requests are free.",
             "Your balance and the rate are shown under the Terminal chat box.",
-            "Daily AI allowance by plan: Free 1M, Pro 4M, Elite 10M, Ultra/Premium/VIP 20M tokens. It resets at 00:00 UTC and is also limited by your balance ($9.57 = 1M tokens).",
+            "Daily AI allowance by plan: Free 1M, Pro 5M, Elite 12M, Ultra 24M, Premium 25M, VIP 30M tokens. It resets at 00:00 UTC and is also limited by your balance ($9.57 = 1M tokens).",
             "AI chat is included with Pro, Elite and Ultra, including Premium/VIP and Founding.",
           ]},
           { type: "h2", content: "When credits run out" },
@@ -522,14 +522,16 @@ export const collections: Collection[] = [
           { type: "h2", content: "How many keys you get" },
           { type: "ul", items: [
             "Free — 1 API key, 10 requests a minute.",
-            "Pro — 3 API keys, 20 requests a minute.",
-            "Elite — 5 API keys, 40 requests a minute.",
-            "Ultra/Premium/VIP — 7 API keys, 80 requests a minute.",
+            "Pro — 5 API keys, 25 requests a minute.",
+            "Elite — 7 API keys, 50 requests a minute.",
+            "Ultra — 9 API keys, 100 requests a minute.",
+            "Premium — 9 API keys, 120 requests a minute.",
+            "VIP — 9 API keys, 150 requests a minute.",
           ]},
 
           { type: "h2", content: "Quota and limits" },
           { type: "ul", items: [
-            "All keys on your account share one daily token allowance capped by the plan (Free 1M, Pro 4M, Elite 10M, Ultra/Premium/VIP 20M).",
+            "All keys on your account share one daily token allowance capped by the plan (Free 1M, Pro 5M, Elite 12M, Ultra 24M, Premium 25M, VIP 30M).",
             "The available limit is calculated from the current wallet at $9.57 per 1,000,000 tokens, without exceeding the plan ceiling.",
             "A $9.57 balance provides one complete 1M-token block. If the balance falls below $9.57, the quota scales proportionally; $1 provides about 104K tokens.",
             "Plan credit, promo-code credit and usage automatically update this number across the dashboard and Usage page.",
