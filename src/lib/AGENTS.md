@@ -53,3 +53,5 @@
 
 - Funded prices, wallet credits, account capacity and default percentage caps come from `funded-tiers.ts` (tested); Premium/VIP inherit Ultra product limits and wire plan for v8.08 compatibility, while billing keeps the real tier: prevents server/UI drift.
 - Current workspace text models are declared once in `lovable-text-models.ts` and use `lovable-text.server.ts` SDK native streams and usage through existing API/Chat wallet guards; legacy IDs retain their routing and model names: avoids silently changing existing integrations. Media discovery in `WorkspaceModels` is not an API entitlement; never fabricate tokens from seconds or images.
+
+- Funded tier prices, credits, balance capacity and selector boundaries come from `funded-tiers.ts`; public account choices and server license checks share inclusive upper capacities, and DB `plans.wallet_usd` must match for both purchases and Founding grants.

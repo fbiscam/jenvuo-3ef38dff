@@ -159,7 +159,7 @@ const FAQS = [
   },
   {
     q: "Who can use JX Bot?",
-    a: "JX Bot comes with five monthly tiers: Pro $229, Elite $449, Ultra $799, Premium $1,299 and VIP $2,499. Each includes API credit equal to 10% of its price. Free retains its $5 base daily stop and one IP. Paid daily caps are 1%, 1.5%, 2%, 2%, 2%, respectively, based on each account's UTC day-start balance. BTC weekend entries require broker availability. Daily targets are limits, never promised profits or guaranteed returns.",
+    a: "JX Bot comes with five monthly tiers: Pro $229, Elite $449, Ultra $799, Premium $1,299 and VIP $2,499. Each includes API credit equal to 25% of its price. Free retains its $5 base daily stop and one IP. Paid daily caps are 1%, 1.5%, 2%, 2%, 2%, respectively, based on each account's UTC day-start balance. BTC weekend entries require broker availability. Daily targets are limits, never promised profits or guaranteed returns.",
   },
   {
     q: "How many accounts can I use?",

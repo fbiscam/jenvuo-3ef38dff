@@ -73,7 +73,7 @@ it("account capacity and missing fresh reports pause entries without closing own
     const chain = { select: () => chain, eq: () => chain, order: () => chain, limit: () => chain, single: async () => result, maybeSingle: async () => result };
     return chain;
   } });
-  for (const [balance, updatedAt, expected] of [[2501,new Date().toISOString(),"account_capacity"],[null,new Date().toISOString(),"balance_unavailable"],[2500,new Date(Date.now()-180000).toISOString(),"balance_unavailable"]] as const) {
+  for (const [balance, updatedAt, expected] of [[10001,new Date().toISOString(),"account_capacity"],[null,new Date().toISOString(),"balance_unavailable"],[2500,new Date(Date.now()-180000).toISOString(),"balance_unavailable"]] as const) {
     const result = await botControlsFor(db(balance,updatedAt),"license","pro","BTCUSD");
     assert.equal(result.capacity_block,expected);
     assert.equal(result.admin_halt,true);

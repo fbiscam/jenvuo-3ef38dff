@@ -397,28 +397,28 @@ export const collections: Collection[] = [
           { type: "h2", content: "Pro — $229 / month" },
           { type: "ul", items: [
             "4,000,000 tokens per day.",
-            "$22.90 API credit per month.",
+            "$57.25 API credit per month.",
             "AI terminal chat billed from the included wallet.",
             "Personal API keys for the Jenvu API endpoint.",
             "Bot: 1% daily cap.",
             "Full ICT / SMC narration, trade journal & analytics.",
-            "$2,500 account capacity maximum.",
+            "$10,000 account capacity maximum.",
           ]},
 
           { type: "h2", content: "Elite — $449 / month" },
           { type: "ul", items: [
             "10,000,000 tokens per day.",
-            "$44.90 API credit per month.",
+            "$112.25 API credit per month.",
             "Everything in Pro, plus included JX Bot access.",
             "JX Bot: 1.5% daily target cap.",
-            "$10,000 account capacity maximum.",
+            "$25,000 account capacity maximum.",
             "Guided onboarding & support.",
           ]},
 
           { type: "h2", content: "Ultra/Premium/VIP — $799/$1,299/$2,499 / month" },
           { type: "ul", items: [
             "20,000,000 tokens per day.",
-            "$79.90/$129.90/$249.90 API credit per month.",
+            "$199.75/$324.75/$624.75 API credit per month.",
             "2% daily cap.",
             "$50K/$100K/$400K capacity maximum.",
           ]},
@@ -446,9 +446,9 @@ export const collections: Collection[] = [
           { type: "h2", content: "How wallets refresh" },
           { type: "ul", items: [
             "Free: $35 API credit each month.",
-            "Pro: $22.90 API credit added on each billing date.",
-            "Elite: $44.90 API credit added on each billing date.",
-            "Ultra/Premium/VIP: $79.90/$129.90/$249.90 credit added on each monthly billing date.",
+            "Pro: $57.25 API credit added on each billing date.",
+            "Elite: $112.25 API credit added on each billing date.",
+            "Ultra/Premium/VIP: $199.75/$324.75/$624.75 credit added on each monthly billing date.",
             "Plan credit expires 30 days after it is added (Founding credit too). The oldest credit is spent first.",
           ]},
           { type: "h2", content: "Daily token usage" },
@@ -471,7 +471,7 @@ export const collections: Collection[] = [
         summary: "Charts and tools are included with Terminal access; only AI replies use credits.",
         updatedAt: "2026-10-21",
         body: [
-          { type: "p", content: "The Terminal is open to every signed-in account. Its paid indicators run for a set time each UTC day by plan (Free 2 hours, Pro 8, Elite 16, Ultra/Premium/VIP all day) and lock until 00:00 UTC once the time is used; approved Founding Program members (50 seats a month) get their plan's hours. Founding members have 2 days after approval to upload their ID; their Founding plan starts once it is verified, and the Jenvu team then adds the plan's API credit ($22.90 Pro, $44.90 Elite). The Founding month lasts 30 days from the day the ID is verified: after that the account returns to Free (the Terminal stays open with Free hours) until you buy a plan and your payment is approved. Plans are open to everyone and can be picked or upgraded anytime from Payments (credit top-ups are no longer sold). Until then you can open every dashboard page, but actions like API keys and Chat stay locked. Apply at jenvu.com/founding." },
+          { type: "p", content: "The Terminal is open to every signed-in account. Its paid indicators run for a set time each UTC day by plan (Free 2 hours, Pro 8, Elite 16, Ultra/Premium/VIP all day) and lock until 00:00 UTC once the time is used; approved Founding Program members (50 seats a month) get their plan's hours. Founding members have 2 days after approval to upload their ID; their Founding plan starts once it is verified, and the Jenvu team then adds the plan's API credit ($57.25 Pro, $112.25 Elite). The Founding month lasts 30 days from the day the ID is verified: after that the account returns to Free (the Terminal stays open with Free hours) until you buy a plan and your payment is approved. Plans are open to everyone and can be picked or upgraded anytime from Payments (credit top-ups are no longer sold). Until then you can open every dashboard page, but actions like API keys and Chat stay locked. Apply at jenvu.com/founding." },
           { type: "p", content: "With Terminal access you can use the chart as much as you like. Only AI features use credits, because each AI reply has a real processing cost. Every charge is checked and deducted on Jenvu's servers before an answer is returned, so it cannot be skipped from the browser." },
           { type: "h2", content: "Included with Terminal access (no credits)" },
           { type: "ul", items: [

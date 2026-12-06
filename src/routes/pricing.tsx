@@ -1,7 +1,6 @@
-import { FUNDED_TIERS } from "@/lib/funded-tiers";
+import { FUNDED_TIERS, FUNDED_ACCOUNT_SIZES, fundedTierForBalance } from "@/lib/funded-tiers";
 import type { PaidPlanId } from "@/lib/plan-features";
-import { DAILY_DRAWDOWN_PCT, DAILY_TARGET_PCT, FREE_BOT, MT5_PLANS } from "@/lib/mt5-licenses";
-import { FOUNDING_SEATS_PER_MONTH } from "@/lib/founding-seats";
+import { DAILY_DRAWDOWN_PCT, DAILY_TARGET_PCT, MT5_PLANS } from "@/lib/mt5-licenses";
 import { showBuyBlocked } from "@/components/BuyNowButton";
 import SiteHeader from "@/components/SiteHeader";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -15,24 +14,23 @@ import { useTrial } from "@/hooks/useTrial";
 import { useServerFn } from "@tanstack/react-start";
 import { getFoundingMembership } from "@/lib/mt5-licenses.functions";
 import { purchaseGate, type PurchaseGate } from "@/lib/founding-bot";
-import { PLAN_API_CREDIT, TERMINAL_API_PRICE, currentPlanBasis, isPaidPlanId, planPrice } from "@/lib/plan-pricing";
+import { PLAN_API_CREDIT, currentPlanBasis, isPaidPlanId, planPrice } from "@/lib/plan-pricing";
 import { PLAN_DAILY_TOKEN_LIMITS } from "@/lib/plan-entitlements";
 import { PLAN_API_RPM } from "@/lib/plan-entitlements";
-import { FREE_PLAN_CREDIT_USD, PLAN_API_KEYS, TERMINAL_DAILY_HOURS } from "@/lib/free-plan";
+import { PLAN_API_KEYS, TERMINAL_DAILY_HOURS } from "@/lib/free-plan";
 import { MODEL_CATALOG } from "@/lib/model-catalog";
 import { JxBotLogo, NewsLogo, PlatformLogo, TerminalLogo } from "@/components/brand/ProductLogos";
 import { RELEASES_PER_EVENT } from "@/lib/news-impact";
 import openAiLogo from "@/assets/model-logos/openai.svg";
 import grokLogo from "@/assets/model-logos/grok.svg";
 import claudeLogo from "@/assets/model-logos/claude-color.svg";
-import geminiLogo from "@/assets/model-logos/gemini-color.svg";
 
 const SANS = "font-['Google_Sans_Flex','Google_Sans','Product_Sans','Poppins',system-ui,sans-serif]";
 
 export const FAQ = [
   ["Is this financial advice?", "No. Jenvu is an analysis tool. Every setup is for educational purposes and you remain responsible for your own trades."],
   ["How do I get access?", "Jenvu is invite-only. Apply through the Founding Program; existing approved members sign in. One person may hold only one account. Public monthly tiers: Pro, Elite, Ultra, Premium and VIP."],
-  ["What do the plans include?", `Five tiers include JX Bot, News, AI models and Terminal indicators. API credit equals 10% of price: Pro $${PLAN_API_CREDIT.pro.toFixed(2)}, Elite $${PLAN_API_CREDIT.elite.toFixed(2)}, Ultra $${PLAN_API_CREDIT.ultra.toFixed(2)}, Premium $${PLAN_API_CREDIT.premium.toFixed(2)}, VIP $${PLAN_API_CREDIT.vip.toFixed(2)}. Pro includes ${TERMINAL_DAILY_HOURS.pro} Terminal hours; Elite ${TERMINAL_DAILY_HOURS.elite}; higher tiers run all day. Account capacities are $2.5K, $10K, $50K, $100K and $400K. Monthly subscriptions only; no yearly billing or separate credit top-ups.`],
+  ["What do the plans include?", `Five tiers include JX Bot, News, AI models and Terminal indicators. API credit equals 25% of price: Pro $${PLAN_API_CREDIT.pro.toFixed(2)}, Elite $${PLAN_API_CREDIT.elite.toFixed(2)}, Ultra $${PLAN_API_CREDIT.ultra.toFixed(2)}, Premium $${PLAN_API_CREDIT.premium.toFixed(2)}, VIP $${PLAN_API_CREDIT.vip.toFixed(2)}. Pro includes ${TERMINAL_DAILY_HOURS.pro} Terminal hours; Elite ${TERMINAL_DAILY_HOURS.elite}; higher tiers run all day. Account capacities are $10K, $25K, $50K, $100K and $400K. Monthly subscriptions only; no yearly billing or separate credit top-ups.`],
   ["Who can use the Terminal?", `Every signed-in user can open the Terminal. Its paid indicators run for a set time each UTC day by plan: Pro ${TERMINAL_DAILY_HOURS.pro}, Elite ${TERMINAL_DAILY_HOURS.elite} higher tiers all day. Time counts only while one of them is switched on and the Terminal is open; when it is used up they lock and disappear until 00:00 UTC.`],
   ["Is JX Bot included?", `Yes. JX Bot for MetaTrader 5 is included on tiers. Daily caps: Pro ${DAILY_TARGET_PCT.pro}%, Elite ${DAILY_TARGET_PCT.elite}%, Ultra/Premium/VIP ${DAILY_TARGET_PCT.ultra}% of UTC day-start balance per account. Pro permits ${MT5_PLANS.pro.licenses} IPs, Elite ${MT5_PLANS.elite.licenses}, higher tiers ${MT5_PLANS.ultra.licenses}. Each IP binds one MT5 account. H1 entries require swing confirmation, broker sessions and server/news checks. Offline services pause new entries while owned trades retain local protection. Broker fills and profit are never guaranteed; trading can lose money.`],
   ["Is News Trading free?", `Yes. The News Trading page is free on every plan, at no extra cost. It counts down to the next US high-impact release (NFP, CPI, FOMC, PCE, PPI, GDP) and shows how Gold moved after the same kind of result in the last ${RELEASES_PER_EVENT} real releases. It is a read of past reactions, not a promise of the next move.`],
@@ -41,11 +39,14 @@ export const FAQ = [
 ];
 
 export const Route = createFileRoute("/pricing")({
-  validateSearch: (search: Record<string, unknown>): { tier?: string } => typeof search["tier"] === "string" ? { tier: search["tier"] } : {},
+  validateSearch: (search: Record<string, unknown>): { tier?: string; account?: number } => ({
+    ...(typeof search["tier"] === "string" ? { tier: search["tier"] } : {}),
+    ...(Number.isFinite(Number(search["account"])) ? { account: Number(search["account"]) } : {}),
+  }),
   head: () => ({
     meta: [
       { title: "Jenvu Pricing — Five Monthly Funded Account Subscription Tiers" },
-      { name: "description", content: "Compare five Jenvu monthly tiers from $229 to $2,499, with 10% API credit, H1 JX Bot and account balance capacities. Apply through the invite-only Founding Program." },
+      { name: "description", content: "Compare five Jenvu monthly tiers from $229 to $2,499, with 25% API credit, H1 JX Bot and account balance capacities. Apply through the invite-only Founding Program." },
       { property: "og:title", content: "Jenvu pricing" },
       { property: "og:description", content: "Compare five monthly Jenvu tiers. Plans include H1 JX Bot, Terminal, News and API credit with account capacities." },
       { property: "og:type", content: "website" },
@@ -68,7 +69,6 @@ export const Route = createFileRoute("/pricing")({
 });
 
 type PlanKey = PaidPlanId;
-type CardKey = PlanKey;
 type Mark = boolean | string;
 /** One comparison row: values for Free, Pro, Elite, Ultra and Enterprise. */
 type Row = { f: string; v: Mark[]; logo?: string; invert?: boolean };
@@ -78,20 +78,8 @@ type Group = { title: string; icon: GroupIcon; rows: Row[]; bot?: boolean };
 const TOKENS = (id: string) => `${PLAN_DAILY_TOKEN_LIMITS[id] / 1_000_000}M`;
 const MODEL_COUNT = MODEL_CATALOG.length;
 
-/** News Trading bullets on every plan card: the page is free for every signed-in account. */
-const NEWS_ITEMS = ["Free on every plan", "Next US news countdown", "Gold UP / DOWN read"];
-
-/** JX Bot bullets per plan card, from the same constants the license server enforces. */
-function botItems(plan: CardKey, ips: number): string[] {
-  const target = `${DAILY_TARGET_PCT[plan]}% of day-start balance`;
-  return [`${ips} MT5 IP${ips > 1 ? "s" : ""}`, `${target} daily target`, `${DAILY_DRAWDOWN_PCT}% drawdown guard`];
-}
-
 const K = (n: number) => `${n} key${n > 1 ? "s" : ""}`;
 const H = (h: number) => (h >= 24 ? "All day" : `${h}h a day`);
-const ALL: [Mark, Mark, Mark, Mark, Mark] = [true, true, true, true, true];
-const PAID: [Mark, Mark, Mark, Mark, Mark] = [false, true, true, true, true];
-const ELITE_UP: [Mark, Mark, Mark, Mark, Mark] = [false, false, true, true, true];
 
 function buildGroups(): ReadonlyArray<Group> {
   const values = (f: (id: PlanKey) => Mark) => FUNDED_TIERS.map(t => f(t.id));
@@ -239,8 +227,10 @@ function PricingPage() {
   const upgradeLock = useUpgradeLock();
   const trial = useTrial();
   const signedOut = currentPlan === null;
-  const { tier } = Route.useSearch();
-  const selectedTier = FUNDED_TIERS.some(t => t.id === tier) ? tier : "pro";
+  const { tier, account } = Route.useSearch();
+  const tierDefault = FUNDED_TIERS.find(t => t.id === tier) ?? FUNDED_TIERS[0];
+  const selectedAccount = FUNDED_ACCOUNT_SIZES.find(size => size === account) ?? (tier === "pro" || !tier ? 2500 : tierDefault.maxBalance);
+  const selected = fundedTierForBalance(selectedAccount) ?? FUNDED_TIERS[0];
   const billing = "monthly" as const;
   // Plans are open to everyone; approved Founding members still waiting on ID verify first.
   const membershipFn = useServerFn(getFoundingMembership);
@@ -260,11 +250,7 @@ function PricingPage() {
 
 
   const money = (n: number) => `$${n.toLocaleString("en-US")}`;
-  const priceFor = (k: PlanKey) => planPrice(k);
-  const suffix = "/ month";
   const [open, setOpen] = React.useState<number | null>(null);
-
-  const plans = FUNDED_TIERS.map(t => ({ key: t.id, name: t.name, description: `For MT5 accounts up to ${t.label}`, big: `$${t.credit.toFixed(2)}`, bigLabel: "API credit every month", ips: MT5_PLANS[t.id].licenses, features: [`Terminal indicators ${H(TERMINAL_DAILY_HOURS[t.id])}`, `${TOKENS(t.id)} daily tokens`, `${PLAN_API_KEYS[t.id]} API keys`, `Up to ${t.label} per MT5 account`] }));
 
   const bigBase = "flex h-10 w-full items-center justify-center rounded-full text-[15px] font-medium transition";
   const bigStyle = (solid: boolean) =>
@@ -349,50 +335,83 @@ function PricingPage() {
         </div>
         <h1 className="mt-4 text-[2.8rem] font-medium leading-[1.05] tracking-tight sm:text-[4rem]">Pricing</h1>
         <p className="mx-auto mt-4 max-w-[600px] text-[17px] leading-[1.6] text-gc-ink-muted">Invite-only access. Apply through the Founding Program.</p>
-        <div className="mx-auto mt-8 flex w-fit flex-wrap items-center justify-center rounded-full bg-gc-pill p-1" role="group" aria-label="Account balance tiers">
-          {FUNDED_TIERS.map(t => <Link key={t.id} to="/pricing" search={{ tier: t.id }} aria-current={selectedTier === t.id ? "true" : undefined} className={`rounded-full px-5 py-2 text-[14px] font-medium transition ${selectedTier === t.id ? "bg-background text-foreground" : "text-gc-ink-muted hover:text-gc-ink"}`}>{t.label}</Link>)}
-        </div>
         <p className="mt-3 text-[13px] text-gc-ink-muted">Monthly payments only. Your broker account is not provided by Jenvu.</p>
       </section>
 
 
-      {/* PLAN CARDS */}
-      <section id="plans" className="scroll-mt-24 mx-auto max-w-7xl px-5 pb-16 sm:px-8">
-        <div className="mx-auto grid max-w-[1240px] gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {plans.map((plan) => (
-            <article
-              key={plan.key}
-              className={`relative flex flex-col rounded-[20px] bg-gc-surface p-5 ${selectedTier === plan.key ? "ring-1 ring-foreground" : ""}`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-[15px] font-medium">{plan.name}</h3>
-                {plan.key === "elite" && (
-                  <span className="rounded-full bg-background px-2.5 py-0.5 text-[11px] font-medium text-gc-ink-muted">Most popular</span>
-                )}
+      {/* Account configurator: one selected subscription, not five squeezed cards. */}
+      <section id="plans" aria-label="Configure your subscription" className="scroll-mt-24 mx-auto max-w-7xl px-5 pb-16 sm:px-8">
+        <div className="grid gap-4 lg:grid-cols-[1.15fr_1fr]">
+          <div className="flex min-w-0 flex-col gap-4">
+            <div className="rounded-[24px] bg-gc-surface p-6 sm:p-8">
+              <p className="text-[13px] font-medium uppercase tracking-wide text-gc-ink-muted">Your subscription</p>
+              <h2 className="mt-3 text-[25px] font-medium tracking-tight">One plan. Your whole trading toolkit.</h2>
+              <p className="mt-3 max-w-[490px] text-[15px] leading-relaxed text-gc-ink-muted">JX Bot, Terminal, News and AI API access in one monthly subscription. Choose your existing broker account size below.</p>
+              <div className="mt-6 flex flex-wrap gap-2" aria-label="Included products">
+                {([["JX Bot", JxBotLogo], ["Terminal", TerminalLogo], ["News", NewsLogo], ["AI API", PlatformLogo]] as const).map(([label, Logo]) => <span key={label} className="inline-flex items-center gap-2 rounded-full border border-gc-line bg-background px-3 py-2 text-[13px]"><Logo className="h-4 w-4" />{label}</span>)}
               </div>
-              <div className="mt-1 flex items-baseline gap-1.5">
-                <span className="text-[34px] font-medium leading-none tracking-tight">{money(priceFor(plan.key))}</span>
-                <span className="text-[13px] text-gc-ink-muted">{suffix}</span>
+            </div>
+            <div className="rounded-[24px] bg-gc-surface p-6 sm:p-8">
+              <h2 className="text-[16px] font-medium">Account size</h2>
+              <p className="mt-2 text-[13px] leading-relaxed text-gc-ink-muted">Same monthly price within each bracket. Capacity applies per licensed MT5 account.</p>
+              <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4" role="group" aria-label="Account size options">
+                {FUNDED_ACCOUNT_SIZES.map(size => {
+                  const option = fundedTierForBalance(size)!;
+                  const active = selectedAccount === size;
+                  return <Link key={size} to="/pricing" search={{ tier: option.id, account: size }} aria-current={active ? "true" : undefined} className={`flex min-w-0 flex-col rounded-[14px] border px-4 py-4 transition ${active ? "border-foreground bg-foreground text-background" : "border-gc-line bg-background text-foreground hover:border-foreground"}`}>
+                    <span className={`text-[20px] font-medium tracking-tight ${active ? "text-background!" : "text-foreground"}`}>${size / 1000}K</span>
+                    <span className={`mt-1 text-[12px] ${active ? "text-background! opacity-75" : "text-gc-ink-muted"}`}>{money(option.price)}/mo</span>
+                  </Link>;
+                })}
               </div>
-              <p className="mt-1.5 min-h-[18px] text-[12px] leading-[18px] text-gc-ink-muted">
-                Terminal, News and API
-              </p>
-              <div className="mt-4">{planCta(plan.key)}</div>
-              <p className="mt-6 min-h-[20px] text-[13px] text-gc-ink-muted">
-                {plan.description}
-              </p>
-              <Summary big={plan.big} label={plan.bigLabel} />
-              <FeatureList title="Platform & AI" items={plan.features} />
-              <FeatureList title="JX Bot (MT5)" items={botItems(plan.key, plan.ips)} />
-              <FeatureList title="News Trading" items={NEWS_ITEMS} />
-            </article>
-          ))}
+              <div className="mt-6 border-t border-gc-line pt-5">
+                <span className="text-[13px] text-gc-ink-muted">Selected bracket</span>
+                <p className="mt-1 text-[17px] font-medium" data-testid="selected-bracket">{selected.range} · {selected.name}</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4 rounded-[24px] bg-gc-surface p-6 text-[13px] sm:p-8">
+              {["News Trading included", "BTC weekends, broker permitting", "Outage entry protection", "Monthly, no lock-in"].map(label => <span key={label} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{label}</span>)}
+            </div>
+          </div>
+          <div className="flex min-w-0 flex-col gap-4">
+            <div className="rounded-[24px] bg-gc-surface p-5 sm:p-7">
+              <div className="mb-5 flex items-center justify-between gap-3 px-2">
+                <h2 className="text-[16px] font-medium">Plan details</h2>
+                <span className="rounded-full border border-gc-line px-3 py-1 text-[12px]">{selected.name}</span>
+              </div>
+              <dl data-testid="plan-details" className="space-y-1">
+                {[
+                  ["Daily profit target cap", `${selected.targetPct}% of day-start balance`],
+                  ["Server peak-drawdown guard", `${DAILY_DRAWDOWN_PCT}%`],
+                  ["Initial SL distance caps", "Gold $6.50 · BTC $350 · EUR/USD 18 pips"],
+                  ["Profit protection ladder", "+$10 protects $5; each +$5 raises the floor"],
+                  ["Weekend policy", "BTC permitted; Gold / EURUSD shielded"],
+                  ["News & outage protection", "New entries paused; local protection continues"],
+                  ["Monthly API credit · 25%", `$${selected.credit.toFixed(2)}`],
+                  ["Terminal indicators", H(TERMINAL_DAILY_HOURS[selected.id])],
+                  ["MT5 IP licenses", `${MT5_PLANS[selected.id].licenses} IPs · one account per IP`],
+                  ["API keys · requests per minute", `${PLAN_API_KEYS[selected.id]} keys · ${PLAN_API_RPM[selected.id]} RPM`],
+                  ["Daily token ceiling", `${TOKENS(selected.id)} · wallet balance also applies`],
+                ].map(([label,value], i) => <div key={label} className={`grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-center gap-4 rounded-xl px-4 py-3.5 ${i % 2 === 0 ? "bg-background" : ""}`}><dt className="text-[12px] leading-relaxed text-gc-ink-muted sm:text-[13px]">{label}</dt><dd className="text-right text-[12px] font-medium leading-relaxed sm:text-[13px]">{value}</dd></div>)}
+              </dl>
+              <p className="mt-5 px-2 text-[11px] leading-relaxed text-gc-ink-muted">Targets are safety caps, not promised returns. SL caps are price distances, not guaranteed cash-loss limits. Trading involves risk; broker fills and exits are not guaranteed.</p>
+            </div>
+            <div className="rounded-[24px] bg-gc-surface p-6 sm:p-8" data-testid="subscription-summary">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-[22px] font-medium tracking-tight">${selectedAccount / 1000}K account</h2>
+                <span className="rounded-full border border-gc-line bg-background px-3 py-1.5 text-[12px]">25% API credit included</span>
+              </div>
+              <div className="mt-5 flex flex-wrap items-baseline gap-2">
+                <span className="text-[42px] font-medium leading-none tracking-tight" data-testid="selected-price">{money(selected.price)}</span>
+                <span className="text-[14px] text-gc-ink-muted">/ month</span>
+              </div>
+              <p className="mt-3 text-[14px] text-gc-ink-muted" data-testid="selected-credit">${selected.credit.toFixed(2)} API credit each month · {selected.name}</p>
+              <div className="mt-6 [&_a]:h-12 [&_a]:bg-foreground [&_a]:text-background [&_button]:h-12">{planCta(selected.id)}</div>
+              <p className="mt-4 text-[11px] leading-relaxed text-gc-ink-muted">Prices in USD. Jenvu does not provide a funded account. Subscription access begins after payment approval.</p>
+            </div>
+          </div>
         </div>
-        <p className="mt-5 text-center text-[13px] text-gc-ink-muted">
-          Prices in USD. Live market data is free on every plan. Terminal hours reset at 00:00 UTC.
-        </p>
       </section>
-
 
       {/* COMPARE */}
       <section id="compare" className="scroll-mt-24 mx-auto max-w-7xl px-5 py-14 sm:px-8">
@@ -511,30 +530,3 @@ function PricingPage() {
   );
 }
 
-function Summary({ big, label }: { big: string; label: string }) {
-  return (
-    <div className="mt-2">
-      <p className="text-[24px] font-medium leading-tight tracking-tight">{big}</p>
-      <p className="mt-0.5 text-[13px] text-gc-ink">{label}</p>
-    </div>
-  );
-}
-
-function FeatureList({ title, items, muted }: { title: string; items: string[]; muted?: boolean }) {
-  return (
-    <div className="mt-6">
-      <p className="flex items-center gap-2 border-b border-gc-line pb-2.5 text-[13px] text-gc-ink-muted">
-        {title.startsWith("JX") ? <JxBotLogo className="h-3.5 w-3.5" /> : title.startsWith("News") ? <NewsLogo className="h-3.5 w-3.5" /> : title.includes("Terminal") ? <TerminalLogo className="h-3.5 w-3.5" /> : <PlatformLogo className="h-3.5 w-3.5" />}
-        {title}
-      </p>
-      <ul className="mt-3.5 space-y-2.5 text-[13.5px]">
-        {items.map((it) => (
-          <li key={it} className={`flex items-start gap-2.5 ${muted ? "text-gc-ink-muted" : "text-gc-ink"}`}>
-            {muted ? <Minus className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> : <Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />}
-            {it}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}

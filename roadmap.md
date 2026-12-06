@@ -20,3 +20,8 @@
 ## Deferred media scope
 Actual-token image/audio generation with prepaid wallet reservation is not implemented. Current unmetered images are paused; video/audio generation controls are not part of this catalog release.
 - [x] Non-token media policy: Owner chose $9.57 per 1M actual tokens and confirmed non-token models stay disabled. Existing unmetered images are paused pending a verified wallet-reservation/settlement delivery design; no media model is advertised as a text API ID.
+
+## Current pricing update
+- [x] Replace squeezed cards with monochrome account configurator, ranges through $400K.
+- [x] Change all paid API allocations to 25%, including live plan configuration and matching copy.
+- [x] Verify tier boundaries, credit grants, desktop/mobile selector and reported error; 87 tests pass, browser selector/FAQ/reload/CTA checked, live allocations match 25%, builds clean.
