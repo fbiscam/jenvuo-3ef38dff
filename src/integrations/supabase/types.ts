@@ -2892,6 +2892,71 @@ export type Database = {
         }
         Relationships: []
       }
+      purchase_promo_claims: {
+        Row: {
+          claimed_at: string
+          code: string
+          order_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          claimed_at?: string
+          code: string
+          order_id: string
+          user_id: string
+        }
+        Update: {
+          claimed_at?: string
+          code?: string
+          order_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_promo_claims_code_fkey"
+            columns: ["code"]
+            isOneToOne: false
+            referencedRelation: "purchase_promotions"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "purchase_promo_claims_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "payment_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      purchase_promotions: {
+        Row: {
+          active: boolean
+          code: string
+          discount_pct: number
+          ends_at: string | null
+          first_purchase_only: boolean
+          starts_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          code: string
+          discount_pct: number
+          ends_at?: string | null
+          first_purchase_only?: boolean
+          starts_at: string
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          discount_pct?: number
+          ends_at?: string | null
+          first_purchase_only?: boolean
+          starts_at?: string
+        }
+        Relationships: []
+      }
       referral_codes: {
         Row: {
           code: string
@@ -4440,6 +4505,7 @@ export type Database = {
         Returns: Json
       }
       claim_free_trial: { Args: Record<PropertyKey, never>; Returns: Json }
+      claim_purchase_promo: { Args: { _order_id: string }; Returns: undefined }
       close_chat_session: { Args: { _session_id: string }; Returns: undefined }
       community_bump_counter: {
         Args: { _col: string; _delta: number; _post_id: string }

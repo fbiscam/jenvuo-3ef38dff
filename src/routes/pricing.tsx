@@ -2,6 +2,7 @@ import { FUNDED_TIERS, FUNDED_ACCOUNT_SIZES, fundedTierForBalance } from "@/lib/
 import type { PaidPlanId } from "@/lib/plan-features";
 import { DAILY_DRAWDOWN_PCT, DAILY_TARGET_PCT, MT5_PLANS } from "@/lib/mt5-licenses";
 import { showBuyBlocked } from "@/components/BuyNowButton";
+import { PurchaseOffers } from "@/components/PurchaseOffers";
 import SiteHeader from "@/components/SiteHeader";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import * as React from "react";
@@ -417,6 +418,7 @@ function PricingPage() {
       </section>
 
       {/* COMPARE */}
+      <div className="mx-auto max-w-7xl px-5 sm:px-8"><PurchaseOffers /></div>
       <section id="compare" className="scroll-mt-24 mx-auto max-w-7xl px-5 py-14 sm:px-8">
         <h2 className="text-center text-[30px] font-medium leading-tight tracking-tight sm:text-[40px]">Compare features across plans</h2>
         <MobileCompare cols={cols} groups={groups} currentPlan={currentPlan} priceOf={(k, basis) => colPrice(k, basis, false)} />

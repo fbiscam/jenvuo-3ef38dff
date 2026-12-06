@@ -26,6 +26,7 @@ import { getFoundingMembership } from "@/lib/mt5-licenses.functions";
 import { purchaseGate, PURCHASE_BLOCK_MESSAGE, isTrialPlanLocked } from "@/lib/founding-bot";
 import { Lock } from "lucide-react";
 import { UsdtIcon, TronIcon, BnbIcon, EthIcon, NetworkIcon } from "@/components/pay/CoinIcons";
+import { PurchaseOffers } from "@/components/PurchaseOffers";
 
 export const Route = createFileRoute("/_authenticated/dashboard/pay")({
   head: () => ({
@@ -89,6 +90,7 @@ function PayPage() {
   );
   const [network, setNetwork] = useState<NetworkId>("trc20");
   const [quote, setQuote] = useState<Quote | null>(null);
+  const [promoCode, setPromoCode] = useState("");
   const [order, setOrder] = useState<PaymentOrder | null>(null);
   const [hash, setHash] = useState("");
   const [busy, setBusy] = useState(false);
@@ -166,12 +168,12 @@ function PayPage() {
     const seq = ++qSeq.current;
     const t = setTimeout(async () => {
       try {
-        const q = await quoteFn({ data: { amountUsd: effAmount, code: null } });
+        const q = await quoteFn({ data: { amountUsd: effAmount, code: promoCode.trim() || null, planId: selectedPlanId } });
         if (seq === qSeq.current) setQuote(q);
-      } catch { /* ignore */ }
+      } catch { if (seq === qSeq.current) setQuote(null); }
     }, 250);
     return () => clearTimeout(t);
-  }, [effAmount, quoteFn]);
+  }, [effAmount, promoCode, selectedPlanId, quoteFn]);
 
   const secondsLeft = useCountdown(order?.status === "pending" ? order.expires_at : null);
   useEffect(() => {
@@ -188,7 +190,7 @@ function PayPage() {
         data: { 
           amountUsd: effAmount, 
           network, 
-          code: null,
+          code: promoCode.trim() || null,
           planId: mode === "upgrade" ? selectedPlanId : null
         } 
       });
@@ -366,7 +368,12 @@ function PayPage() {
 
           {/* Promo + summary */}
           <section className="mt-12">
-            <h2 className="text-[20px] font-normal text-gc-ink">Summary</h2>
+            <PurchaseOffers />
+            <label htmlFor="purchase-promo" className="mt-6 block text-[14px] text-gc-ink">Purchase promo code</label>
+            <input id="purchase-promo" value={promoCode} onChange={e => { setQuote(null); setPromoCode(e.target.value.toUpperCase()); }} maxLength={40} placeholder="FIRST30 or CYBERMONDAY20" className={`${field} mt-2 w-full max-w-md`} />
+            {quote?.error && <p role="alert" className="mt-2 text-[13px] text-destructive">{quote.error}</p>}
+            {quote?.promoCode && !quote.error && <p className="mt-2 text-[13px] text-gc-success">{quote.promoCode} applied · save ${quote.bonusUsd.toFixed(2)}. Plan API credit unchanged.</p>}
+            <h2 className="mt-6 text-[20px] font-normal text-gc-ink">Summary</h2>
             <div className="mt-5 overflow-hidden rounded-xl bg-gc-surface">
               <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
@@ -392,7 +399,7 @@ function PayPage() {
                 <button
                   type="button"
                   onClick={onCreate}
-                  disabled={!canBuy || busy || !!quote?.error || (mode === "upgrade" && !selectedPlanId)}
+                  disabled={!canBuy || busy || !quote || !!quote.error || (mode === "upgrade" && !selectedPlanId)}
                   className={pillSolid}
                 >
                   {mode === "upgrade" ? "Upgrade now" : "Continue to payment"}

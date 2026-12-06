@@ -92,8 +92,9 @@ export const getBotDownloadUrl = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     const { db, allowed } = await readPlan(context.userId);
     if (!allowed) return { ok: false as const, error: "JX Bot is not available on this account." };
-    const { data, error } = await db.storage.from("bot-files").createSignedUrl("JX-Bot-MT5.zip", 300, { download: true });
-    return error || !data ? { ok: false as const, error: "Download unavailable." } : { ok: true as const, url: data.signedUrl as string };
+    const { CUSTOMER_BOT_RELEASE } = await import("@/lib/bot-release");
+    const { data, error } = await db.storage.from("bot-files").createSignedUrl(CUSTOMER_BOT_RELEASE.storagePath, 300, { download: CUSTOMER_BOT_RELEASE.filename });
+    return error || !data ? { ok: false as const, error: "Download unavailable." } : { ok: true as const, url: data.signedUrl as string, filename: CUSTOMER_BOT_RELEASE.filename };
   });
 
 export type BotReportRow = { license_id: string; day: string; mt5_account: string; symbol: string; balance: number; equity: number; today_profit: number; trades_today: number; open_trades: number; open_lots: number; target_hit: boolean; updated_at: string; daily_target?: number | null };

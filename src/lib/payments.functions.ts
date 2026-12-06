@@ -6,6 +6,7 @@ import type { NetworkId, PaymentOrder, Quote } from "@/lib/payments/shared";
 const quoteSchema = z.object({
   amountUsd: z.number().min(0).max(100000),
   code: z.string().max(40).optional().nullable(),
+  planId: z.string().max(40).optional().nullable(),
 });
 
 export const quoteTopup = createServerFn({ method: "POST" })
@@ -13,7 +14,11 @@ export const quoteTopup = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => quoteSchema.parse(d))
   .handler(async ({ data, context }): Promise<Quote> => {
     const { evaluatePromo } = await import("@/lib/payments/core.server");
-    // Orders never take a promo code, so the quote is always the plain price.
+    if (data.planId) {
+      const { quotePlanPurchase } = await import("@/lib/purchase-promos.server");
+      return quotePlanPurchase(context.userId, data.planId, data.code);
+    }
+    // Credit gifts redeem separately and never change top-up pricing.
     return evaluatePromo({ userId: context.userId, amountUsd: data.amountUsd, code: null });
   });
 
@@ -59,9 +64,12 @@ export const createTopupOrder = createServerFn({ method: "POST" })
     // Every paid plan comes with JX Bot (no seat limit).
     const withBot = isPaidPlanId(data.planId);
     const amountUsd = isPaidPlanId(data.planId) ? planPrice(data.planId) : data.amountUsd;
-    // Promo codes redeem separately on Billing; paid orders never take one.
+    // Plan discounts are separate from Billing's email-locked gifts/credit codes.
     const { promoCodeForOrder } = await import("@/lib/promo-rules");
-    const quote = await evaluatePromo({ userId, amountUsd, code: promoCodeForOrder(data.code) });
+    const { quotePlanPurchase } = await import("@/lib/purchase-promos.server");
+    const quote = isPaidPlanId(data.planId)
+      ? await quotePlanPurchase(userId, data.planId, data.code)
+      : await evaluatePromo({ userId, amountUsd, code: promoCodeForOrder(data.code) });
     if (quote.error) return { ok: false as const, error: quote.error };
 
     const addresses = await getDepositAddresses();
@@ -76,7 +84,7 @@ export const createTopupOrder = createServerFn({ method: "POST" })
     // A plan payment adds only that plan's API credit, so the order records that amount.
     if (isPaidPlanId(data.planId)) {
       quote.creditUsd = PLAN_API_CREDIT[data.planId];
-      quote.bonusUsd = 0;
+      // bonusUsd records the discount for payment coverage, not extra wallet credit.
     }
 
     const { data: authData } = await supabase.auth.getUser();
@@ -154,7 +162,12 @@ export const submitTxHash = createServerFn({ method: "POST" })
 
     if (result.ok) {
       await supabaseAdmin.from("payment_orders").update({ auto_result: result as never }).eq("id", order.id);
-      await approveOrder(order.id, "auto-verify");
+      try {
+        await approveOrder(order.id, "auto-verify");
+      } catch {
+        await supabaseAdmin.from("payment_orders").update({ status: "needs_review" }).eq("id", order.id);
+        return { ok: true as const, status: "needs_review" as const, detail: "Payment received; the plan or offer needs manual review before activation." };
+      }
       return { ok: true as const, status: "approved" as const, detail: result.reason };
     }
 

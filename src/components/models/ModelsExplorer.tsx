@@ -39,7 +39,6 @@ const OPEN = mixByProvider(MODEL_CATALOG.filter((m) => m.tags.includes("open")))
 const CODING = byIds(["claude-fable-5.1", "claude-sonnet-5.5", "gpt-5.6-terra", "gpt-6.1-terra"]);
 const PROVIDER_KEYS = [...new Set(MIXED_CATALOG.map((m) => m.provider))];
 const CAP_FILTERS: Capability[] = ["reasoning", "vision", "tools", "json"];
-const LONG = [...MODEL_CATALOG].sort((a, b) => b.context - a.context).filter((m, i, a) => a.findIndex((x) => x.provider === m.provider) === i).slice(0, 5);
 const MAX_CONTEXT = Math.max(...MODEL_CATALOG.map((m) => m.context));
 const FAMILY_KEYS = PROVIDER_KEYS;
 const LARGEST_FAMILY = [...PROVIDER_KEYS].sort((a, b) => MODEL_CATALOG.filter(m => m.provider === b).length - MODEL_CATALOG.filter(m => m.provider === a).length)[0];
@@ -238,7 +237,7 @@ export default function ModelsExplorer({ apiHref = "/dashboard/api", inShell = f
         <h1 className="text-[30px] font-normal tracking-tight text-foreground sm:text-[34px]">Models</h1>
 
         {/* Featured models */}
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {CONSOLE_FEATURED.map((f, i) => {
             const m = MODEL_CATALOG.find((x) => x.id === f.id);
             if (!m) return null;
@@ -363,7 +362,7 @@ export default function ModelsExplorer({ apiHref = "/dashboard/api", inShell = f
 
       {/* Frontier cards — starfield style from the Platform page */}
       <section className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {FLAGSHIPS.slice(0, 4).map((m, i) => (
+        {byIds(["claude-opus-5.5", "gpt-5.5-pro", "gemini-3.1-pro", "claude-fable-5.1"]).map((m, i) => (
           <button key={m.id} type="button" onClick={() => pick(m.id)}
             className="relative flex aspect-[5/4] flex-col justify-end overflow-hidden rounded-md bg-gc-night px-7 pb-10 text-left text-gc-on-night sm:aspect-[5/7]">
             <img src={i === 0 ? starsNebula : starsPlain} alt="" width={768} height={1056} loading="lazy"
@@ -431,14 +430,14 @@ export default function ModelsExplorer({ apiHref = "/dashboard/api", inShell = f
             <button type="button" onClick={() => { setProvider("all"); scrollToCatalog(); }} className="underline underline-offset-4 hover:text-gc-blue">View all</button>
           </p>
         </div>
-        <div className="flex snap-x gap-3 overflow-x-auto pb-1 lg:grid lg:grid-cols-5 lg:overflow-visible">
+        <div className="flex flex-wrap justify-center gap-3 pb-1">
           {FAMILY_KEYS.map((key) => {
             const count = MODEL_CATALOG.filter((m) => m.provider === key).length;
             const sample = MODEL_CATALOG.find((m) => m.provider === key)!;
             return (
               <button key={key} type="button" onClick={() => { setProvider(key); setSelected(sample.id); scrollToCatalog(); }}
-                className="flex w-64 shrink-0 snap-start flex-col items-start justify-start rounded-md border border-gc-line bg-background p-4 text-left transition-colors hover:border-gc-blue hover:bg-gc-section lg:w-auto">
-                <span className="flex w-full items-center gap-2.5 text-base font-medium text-gc-ink"><ProviderLogo provider={key} size="sm" /><span className="truncate">{PROVIDERS[key].label}</span><span className="ml-auto rounded-full bg-background px-2 py-0.5 text-xs font-normal tabular-nums text-gc-ink-muted">{count} models</span></span>
+                className="flex w-64 shrink-0 snap-start flex-col items-center justify-start rounded-md border border-gc-line bg-background p-4 text-center transition-colors hover:border-gc-blue hover:bg-gc-section">
+                <span className="flex w-full flex-wrap items-center justify-center gap-2.5 text-base font-medium text-gc-ink"><ProviderLogo provider={key} size="sm" /><span className="truncate">{PROVIDERS[key].label}</span><span className="rounded-full bg-background px-2 py-0.5 text-xs font-normal tabular-nums text-gc-ink-muted">{count} models</span></span>
                 <span className="mt-3 line-clamp-3 block text-sm text-gc-ink-muted">{PROVIDERS[key].blurb}</span>
               </button>
             );
@@ -453,8 +452,6 @@ export default function ModelsExplorer({ apiHref = "/dashboard/api", inShell = f
           cols={[{ head: "Provider", cell: (m) => PROVIDERS[m.provider].label }, { head: "Context", cell: (m) => formatContext(m.context) }]} />}
         <MiniTable title="Best for coding" sub="Models tuned for writing and reviewing code." rows={CODING} onPick={pick}
           cols={[{ head: "Tools", cell: (m) => (m.capabilities.includes("tools") ? "Yes" : "–") }, { head: "Context", cell: (m) => formatContext(m.context) }]} />
-        <MiniTable title="Long context" sub="The largest window from each provider." rows={LONG} onPick={pick}
-          cols={[{ head: "Provider", cell: (m) => PROVIDERS[m.provider].label }, { head: "Context", cell: (m) => formatContext(m.context) }]} />
       </div>
 
       {/* Capabilities */}
@@ -608,6 +605,7 @@ export default function ModelsExplorer({ apiHref = "/dashboard/api", inShell = f
 const CONSOLE_FEATURED: { id: string; kind: string; isNew?: boolean }[] = [
   { id: "claude-opus-5.5", kind: "Chat · Default", isNew: true },
   { id: "gpt-5.5-pro", kind: "Reasoning", isNew: true },
+  { id: "claude-fable-5.1", kind: "Advanced reasoning · Coding", isNew: true },
   { id: "gemini-3.1-pro", kind: "Long context", isNew: true },
 ];
 

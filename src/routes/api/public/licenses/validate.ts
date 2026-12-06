@@ -21,7 +21,7 @@ export const Route = createFileRoute("/api/public/licenses/validate")({
           const { r, lic } = await checkBotByIp(body, request.headers);
           if (!r.valid) return ok(r);
           const { bind: _b, ...out } = r;
-          if (body?.ea_version === "8.09") {
+          if ((body?.ea_version === "8.09" || body?.ea_version === "8.10")) {
             return ok({ ...out, daily_target_pct: cleanBotTarget(r.plan, 0).pct });
           }
           if (body?.ea_version === "8.08") {

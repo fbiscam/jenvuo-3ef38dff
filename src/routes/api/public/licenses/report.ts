@@ -76,7 +76,7 @@ export const Route = createFileRoute("/api/public/licenses/report")({
           const profit = num(body?.today_profit);
           const d = dailyStopFor(r.plan, num(body?.balance), profit);
           // Clean engine retains percentage targets, without reading remote/news settings.
-          if (body?.ea_version === "8.09") {
+          if ((body?.ea_version === "8.09" || body?.ea_version === "8.10")) {
             const { pct, target } = cleanBotTarget(r.plan, startBalance);
             const net = num(body?.equity) - startBalance;
             const targetHit = startBalance > 0 && net >= target;

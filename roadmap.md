@@ -49,3 +49,10 @@ Actual-token image/audio generation with prepaid wallet reservation is not imple
 - [x] Test-account public/dashboard/Ops walkthrough; Founding application → approval → test document verification → 30-day Pro/$57.25 grant → IP/download; API key lifecycle tested; test data cleaned.
 - [x] Fixed stale Ops credit labels and stale routing test expectations; 771 isolated app tests and 117 source checks pass, platform build clean. Report: .lovable/audits/2026-12-06-system-audit.md.
 - [ ] Restore notify.jenvu.com sender in current workspace; waits on owner email-domain setup. Founding notifications failed no_matching_sender; delivery not certified.
+
+## Current bot attach, promo and Models update
+- [ ] Retry transient license failures on attach, trim MyIP, fix status overlap and shorten properties heading; source only until owner compiles/tests.
+- [ ] Match customer download title/filename to actual released version.
+- [ ] Add FIRST30 first-purchase 30% and CYBERMONDAY20 event 20%, server-enforced all-tier discounts and copy controls; event Dec 6 06:56–Dec 13 06:56 UTC.
+- [ ] Feature Fable 5.1, center provider cards and remove Long context section on Models.
+- [ ] Check app, payment rules and EA tests; deliver new source package.

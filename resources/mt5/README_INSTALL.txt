@@ -1,5 +1,15 @@
-JENVU EA v8.09 — OWNER SOURCE (EX5 NAHI)
+JENVU EA v8.10 — OWNER SOURCE (EX5 NAHI)
 ======================================
+FIRST ATTACH AUR HUD FIX
+- MyIP copy/paste spaces auto-trim; validate aur report mein same trimmed IP.
+- License request timeout 6 seconds; transient network/429/5xx/server_error par
+  2 attempts. Wrong IP/account/plan refusal kabhi bypass nahi hota.
+- OnInit cooldown bypass; dono network attempts fail hon to bot attached rehta,
+  new entries locked aur timer automatic recheck karta hai. WebRequest permission
+  error ya explicit refusal on flat account still refuses attach.
+- Status HUD ki apni row mein; separate compact badge top-right, not Y=100 overlay.
+- Properties heading: Jenvu H1 Swing & Profit-Lock Engine.
+
 NAYA PROFIT LADDER — FULL LOT, KOI PARTIAL BOOKING NAHI
 - +$5 par entry/breakeven move hata diya.
 - +$10 observed net profit: $5 protection target.
@@ -17,9 +27,9 @@ MAX SL — PRICE DISTANCE, GUARANTEED DOLLAR LOSS NAHI
 - Broker minimum distance cap se zyada ho to entry refuse hoti hai.
 - Fill slippage, lot size aur contract dollar loss ko badal sakte hain.
 
-v8.09 LOCAL ENGINE AUR SINGLE STATUS
+v8.10 LOCAL ENGINE AUR SINGLE STATUS
 - External news feed, UNKNOWN-news lock, stale settings lock aur admin remote
-  pause/close commands remove. Website controls v8.09 ko pause/close nahi karte.
+  pause/close commands remove. Website controls v8.10 ko pause/close nahi karte.
 - Purana MT5 calendar check retained: confirmed high-impact USD events, EURUSD
   ke liye EUR bhi; 45 minutes before / 30 minutes after entries pause.
   Calendar unavailable ho to coverage guaranteed nahi; external-feed failure lock nahi.
@@ -57,7 +67,7 @@ COMPILE AUR VERIFY
    Outage test: after a verified session, temporary service failure uses bounded
    license grace; explicit refusals/expired grace block entries. Check local protection.
 4. Flat positions par upgrade karein; open trade ka magic na badlein.
-5. Verified EX5 wapas dein; customer v8.08 stays unchanged until explicit update request.
+5. Verified EX5 wapas dein; customer v8.09 stays unchanged until explicit update request.
 
 Native actual-source checks broker I/O mock karte hain: MetaEditor compilation,
 MT5 execution, real broker fills ya profitability certify nahi karte.

@@ -5,8 +5,8 @@
 //+------------------------------------------------------------------+
 #property copyright   "Copyright 2026, Jenvu Platform"
 #property link        "https://www.jenvu.com"
-#property version     "8.09"
-#property description "Jenvu H1 Swing Engine: full-lot dollar profit ladder + profit-only H1 trailing (EURUSD, XAUUSD, BTCUSD)"
+#property version     "8.10"
+#property description "Jenvu H1 Swing & Profit-Lock Engine"
 
 #include <Trade\Trade.mqh>
 #include <Trade\PositionInfo.mqh>
@@ -17,7 +17,7 @@ input string   MyIP              = "";        // MyIP (License & Plan Target Syn
 input ulong    InpMagic          = 9244;      // Magic Number
 
 //--- INTERNAL CONSTANTS (Terminal 1:1 values, hidden from trader)
-#define EA_VERSION               "8.09"
+#define EA_VERSION               "8.10"
 #define PROFIT_LADDER_START_USD   10.0
 #define PROFIT_LADDER_STEP_USD    5.0
 #define SWING_LEFT_BARS          7            // swing candle (bar 2) beats the 7 closed bars before it (bars 3..9)
@@ -65,6 +65,16 @@ bool IsAllowedChartTimeframe(int timeframe)
 bool IsReportDue(long now, long lastAttempt)
 {
    return lastAttempt == 0 || now - lastAttempt >= 60;
+}
+
+bool LicenseAttemptDue(long now, long lastAttempt, bool force)
+{
+   return force || lastAttempt == 0 || now - lastAttempt >= 60;
+}
+
+bool RetryLicenseRequest(int status, bool serverError, bool permissionBlocked)
+{
+   return !permissionBlocked && (status == -1 || status == 429 || status >= 500 || (status == 200 && serverError));
 }
 
 bool CanUseCachedLicense(long now, long lastVerified, bool retryableFailure)
@@ -399,6 +409,8 @@ double         g_risk_pct            = RISK_PCT;
 double         g_loss_pct            = DAILY_LOSS_PCT;
 bool           g_btc_weekends        = true;
 bool           g_license_verified    = false;
+bool           g_license_pending     = false;
+string         g_registered_ip       = "";
 datetime       g_last_license_check  = 0;
 datetime       g_last_license_attempt = 0;
 datetime       g_last_report_attempt = 0;
@@ -501,28 +513,43 @@ bool IsBrokerMarketOpen()
 //+------------------------------------------------------------------+
 //| License & Plan Target Sync (Server WebRequest + Secure Cache)    |
 //+------------------------------------------------------------------+
-void CheckLicenseAndUpdatePlan()
+void CheckLicenseAndUpdatePlan(bool force = false)
 {
-   if(StringLen(MyIP) < 7)
+   g_registered_ip = MyIP;
+   StringTrimLeft(g_registered_ip);
+   StringTrimRight(g_registered_ip);
+   if(StringLen(g_registered_ip) < 7)
    {
       g_license_verified = false;
+      g_license_pending = false;
       g_license_plan = "Unregistered (Set MyIP)";
       return;
    }
    datetime now = TimeGMT();
-   if(g_last_license_attempt > 0 && now - g_last_license_attempt < 60) return;
+   if(!LicenseAttemptDue((long)now, (long)g_last_license_attempt, force)) return;
    g_last_license_attempt = now;
+   g_license_pending = false;
 
    string url = "https://jenvu.com/api/public/licenses/validate";
    string headers = "Content-Type: application/json\r\n";
-   string postData = StringFormat("{\"ip\":\"%s\",\"mt5_account\":\"%I64d\",\"ea_version\":\"%s\",\"symbol\":\"%s\"}", MyIP, AccountInfoInteger(ACCOUNT_LOGIN), EA_VERSION, _Symbol);
+   string postData = StringFormat("{\"ip\":\"%s\",\"mt5_account\":\"%I64d\",\"ea_version\":\"%s\",\"symbol\":\"%s\"}", g_registered_ip, AccountInfoInteger(ACCOUNT_LOGIN), EA_VERSION, _Symbol);
    char post[], result[];
    string resultHeaders;
    int bytes = StringToCharArray(postData, post, 0, WHOLE_ARRAY, CP_UTF8);
    if(bytes > 0) ArrayResize(post, bytes - 1);
-   ResetLastError();
-   int res = WebRequest("POST", url, headers, 3000, post, result, resultHeaders);
-   string response = CompactJson(CharArrayToString(result, 0, WHOLE_ARRAY, CP_UTF8));
+   int res = -1;
+   int requestError = 0;
+   string response = "";
+   for(int attempt = 0; attempt < 2; attempt++)
+   {
+      ArrayResize(result, 0);
+      ResetLastError();
+      res = WebRequest("POST", url, headers, 6000, post, result, resultHeaders);
+      requestError = GetLastError();
+      response = CompactJson(CharArrayToString(result, 0, WHOLE_ARRAY, CP_UTF8));
+      if(!RetryLicenseRequest(res, JsonText(response, "reason") == "server_error", requestError == 4014)) break;
+      if(attempt == 0) Sleep(250);
+   }
    string plan = JsonText(response, "plan");
    bool knownPlan = IsKnownPlan(plan);
 
@@ -543,7 +570,8 @@ void CheckLicenseAndUpdatePlan()
    }
 
    // Only retryable service outages allow the existing bounded verified-license grace.
-   bool retryable = res == -1 || res >= 500 || (res == 200 && JsonText(response, "reason") == "server_error");
+   bool retryable = RetryLicenseRequest(res, JsonText(response, "reason") == "server_error", requestError == 4014);
+   g_license_pending = retryable;
    if(CanUseCachedLicense((long)now, (long)g_last_license_check, retryable))
    {
       g_license_verified = true;
@@ -595,7 +623,7 @@ void SendBotReport(string event = "", string reason = "")
    string effectiveEvent = event;
    if(effectiveEvent == "" && !g_report_started) effectiveEvent = "start";
    string payload = StringFormat("{\"ip\":\"%s\",\"mt5_account\":\"%I64d\",\"symbol\":\"%s\",\"balance\":%.2f,\"equity\":%.2f,\"today_profit\":%.2f,\"trades_today\":%d,\"open_trades\":%d,\"open_lots\":%.8f,\"target_hit\":%s,\"event\":\"%s\",\"reason\":\"%s\",\"ea_version\":\"%s\"}",
-      MyIP, AccountInfoInteger(ACCOUNT_LOGIN), _Symbol, balance, equity, dayNet,
+      g_registered_ip, AccountInfoInteger(ACCOUNT_LOGIN), _Symbol, balance, equity, dayNet,
       tradesToday, CountOpenPositions(), openLots, (g_target_hit ? "true" : "false"), effectiveEvent, reason, EA_VERSION);
    char post[], result[];
    string responseHeaders;
@@ -1244,11 +1272,12 @@ int OnInit()
    m_trade.SetTypeFillingBySymbol(_Symbol);
 
    CheckDayReset();
-   CheckLicenseAndUpdatePlan();
+   CheckLicenseAndUpdatePlan(true);
    if(!g_license_verified)
    {
       Alert("Jenvu EA license: ", g_license_plan, ". MyIP aur https://jenvu.com WebRequest permission check karein.");
-      if(CountOpenPositions() == 0) return INIT_FAILED;
+      if(CountOpenPositions() == 0 && !g_license_pending) return INIT_FAILED;
+      // Transient outages stay attached and retry; new entries remain disabled.
       // Existing owned positions must retain local protection during a service outage.
       Alert("Jenvu Safety Mode: new entries disabled; existing owned trade protection active.");
    }
@@ -1326,7 +1355,7 @@ void OnTick()
 }
 
 // One colored status, evaluated on timer too so a flat chart never shows stale ACTIVE.
-void DrawBotStatus()
+string DrawBotStatus()
 {
    MqlDateTime utc; TimeGMT(utc);
    bool tradingAllowed = TerminalInfoInteger(TERMINAL_TRADE_ALLOWED) && MQLInfoInteger(MQL_TRADE_ALLOWED) &&
@@ -1338,7 +1367,7 @@ void DrawBotStatus()
    bool active = code == 0 || code == 1;
    string status;
    if(code == 2) status = "LOCKED (" + g_hud_day_status + ")";
-   else if(code == 3) status = "REFUSED (" + g_license_plan + ")";
+   else if(code == 3) status = g_license_pending ? "PAUSED (License connection retry)" : "REFUSED (" + g_license_plan + ")";
    else if(code == 4) status = "PAUSED (Weekend shield)";
    else if(code == 5) status = "PAUSED (Broker market closed)";
    else if(code == 6) status = "PAUSED (Plan account capacity)";
@@ -1347,14 +1376,16 @@ void DrawBotStatus()
    else status = code == 1 ? "ACTIVE (In trade)" : "ACTIVE (Scanning H1 swings)";
    string name = "JenvuStatus_" + (string)InpMagic;
    if(ObjectFind(0, name) < 0) ObjectCreate(0, name, OBJ_LABEL, 0, 0, 0);
-   ObjectSetInteger(0, name, OBJPROP_CORNER, CORNER_LEFT_UPPER);
-   ObjectSetInteger(0, name, OBJPROP_XDISTANCE, 8);
-   ObjectSetInteger(0, name, OBJPROP_YDISTANCE, 100);
+   ObjectSetInteger(0, name, OBJPROP_CORNER, CORNER_RIGHT_UPPER);
+   ObjectSetInteger(0, name, OBJPROP_ANCHOR, ANCHOR_RIGHT_UPPER);
+   ObjectSetInteger(0, name, OBJPROP_XDISTANCE, 16);
+   ObjectSetInteger(0, name, OBJPROP_YDISTANCE, 24);
    ObjectSetInteger(0, name, OBJPROP_FONTSIZE, 10);
    ObjectSetInteger(0, name, OBJPROP_COLOR, active ? clrLimeGreen : clrOrangeRed);
    ObjectSetInteger(0, name, OBJPROP_SELECTABLE, false);
    ObjectSetString(0, name, OBJPROP_FONT, "Consolas");
-   ObjectSetString(0, name, OBJPROP_TEXT, "Status : " + status);
+   ObjectSetString(0, name, OBJPROP_TEXT, active ? "[ ACTIVE ]" : "[ PAUSED ]");
+   return status;
 }
 
 void OnTimer()
@@ -1384,8 +1415,7 @@ void OnTimer()
    MqlDateTime utc; TimeGMT(utc);
    bool weekend = WeekendBlockedFor(g_symbol_kind, g_btc_weekends, utc.day_of_week, utc.hour);
    hud += StringFormat(" Market         : %s\n", weekend ? "OFF (Weekend Shield)" : !IsBrokerMarketOpen() ? "OFF (Broker session / quotes)" : g_symbol_kind == 2 && g_btc_weekends ? "ON (24/7 Crypto allowed)" : "ON");
-   hud += "\n"; // colored status label occupies this row
-   DrawBotStatus();
+   hud += " Status         : " + DrawBotStatus() + "\n";
    hud += StringFormat(" Last swing     : %s\n", g_last_swing_text);
    hud += StringFormat(" Last signal    : %s\n", g_last_signal_text);
    hud += StringFormat(" Position       : %s\n", pos);

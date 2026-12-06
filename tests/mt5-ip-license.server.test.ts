@@ -3,6 +3,8 @@ import { describe, expect, it, mock } from "bun:test";
 
 const IP = "203.0.113.25";
 let binding = IP;
+let lookupFailed = false;
+let planFailed = false;
 const updates: Record<string, unknown>[] = [];
 const reports: Record<string, unknown>[] = [];
 const sessions: Record<string, unknown>[] = [];
@@ -19,8 +21,8 @@ const db = {
       limit() { return query; },
       insert(values: Record<string, unknown>) { sessions.push(values); return query; },
       upsert(values: Record<string, unknown>) { reports.push(values); return query; },
-      then(resolve: (value: unknown) => unknown) { return Promise.resolve({ data: table === "mt5_licenses" ? [{ id: "license", user_id: "user", mt5_account: binding, revoked_at: null, last_validated_at: null }] : null }).then(resolve); },
-      maybeSingle: async () => ({ data: table === "user_subscriptions" ? { plan_id: "ultra", status: "active", is_trial: false, current_period_end: "2099-01-01T00:00:00Z" } : null }),
+      then(resolve: (value: unknown) => unknown) { return Promise.resolve({ error: lookupFailed && table === "mt5_licenses" ? { message: "temporary failure" } : null, data: table === "mt5_licenses" ? [{ id: "license", user_id: "user", mt5_account: binding, revoked_at: null, last_validated_at: null }] : null }).then(resolve); },
+      maybeSingle: async () => ({ error: planFailed && table === "user_subscriptions" ? { message: "temporary failure" } : null, data: table === "user_subscriptions" ? { plan_id: "ultra", status: "active", is_trial: false, current_period_end: "2099-01-01T00:00:00Z" } : null }),
     };
     return query;
   },
@@ -38,6 +40,28 @@ const report = (reportRoute.options as unknown as ApiOptions).server.handlers.PO
 const request = (path: string, body: Record<string, unknown>) => new Request(`https://jenvu.com/api/public/licenses/${path}`, { method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": IP }, body: JSON.stringify(body) });
 
 describe("MT5 account payload compatibility", () => {
+  it("database failure is retryable server_error, never IP not registered", async () => {
+    lookupFailed = true;
+    try {
+      const response = await validate({ request: request("validate", { ip: IP, account: 12345678, ea_version: "8.10" }) });
+      expect(await response.json()).toEqual({ valid: false, reason: "server_error" });
+    } finally { lookupFailed = false; }
+  });
+  it("plan lookup failure cannot silently select the Free tier", async () => {
+    planFailed = true;
+    try {
+      const response = await validate({ request: request("validate", { ip: IP, account: 12345678, ea_version: "8.10" }) });
+      expect(await response.json()).toEqual({ valid: false, reason: "server_error" });
+    } finally { planFailed = false; }
+  });
+  it("v8.10 receives its local engine target without remote settings", async () => {
+    binding = IP;
+    const response = await validate({ request: request("validate", { ip: IP, account: 12345678, ea_version: "8.10" }) });
+    const body = await response.json();
+    expect(body.valid).toBe(true);
+    expect(body.daily_target_pct).toBe(2);
+    expect(body.control_version).toBeUndefined();
+  });
   it("legacy numeric account returns Ultra and binds the MT5 number", async () => {
     binding = IP;
     updates.length = 0;

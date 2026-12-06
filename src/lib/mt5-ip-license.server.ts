@@ -13,12 +13,13 @@ export async function foundingBotFor(db: any, userId: string): Promise<FoundingB
 /** Find the active license registered for an IP (binding "ip" or "ip#account"). */
 export async function findLicenseByIp(db: any, ip: string) {
   // One lookup for both binding shapes ("ip" and "ip#account"); `ip` is already normalized (digits, hex, dots, colons only).
-  const { data } = await db
+  const { data, error } = await db
     .from("mt5_licenses")
     .select("id,user_id,mt5_account,revoked_at,last_validated_at")
     .is("revoked_at", null)
     .or(`mt5_account.eq."${ip}",mt5_account.like."${ip}#*"`)
     .limit(2);
+  if (error) throw new Error("License lookup unavailable");
   const rows = (data ?? []) as { id: string; user_id: string; mt5_account: string | null; revoked_at: string | null; last_validated_at: string | null }[];
   return rows.find((r) => r.mt5_account === ip) ?? rows[0] ?? null;
 }
@@ -36,8 +37,9 @@ export async function checkBotByIp(body: any, headers: Headers): Promise<{ r: Va
   let sub = null;
   let foundingBot = false;
   if (lic) {
-    const { data } = await db.from("user_subscriptions").select("plan_id,status,is_trial,current_period_end,bot_included").eq("user_id", lic.user_id).maybeSingle();
+    const { data, error } = await db.from("user_subscriptions").select("plan_id,status,is_trial,current_period_end,bot_included").eq("user_id", lic.user_id).maybeSingle();
     // Only a plan bought with a bot seat or an active Founding month runs the bot; the plan sets the daily target.
+    if (error) throw new Error("Plan lookup unavailable");
     sub = data ?? null;
     foundingBot = (await foundingBotFor(db, lic.user_id)).state === "active";
   }

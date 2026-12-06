@@ -2,6 +2,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { jxBotAction } from "@/lib/founding-bot";
+import { CUSTOMER_BOT_RELEASE } from "@/lib/bot-release";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -101,7 +102,7 @@ function JxBotPage() {
         const href = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = href;
-        a.download = "JX-Bot-MT5.zip";
+        a.download = r.filename;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -168,7 +169,7 @@ function JxBotPage() {
     <div className="keep-case mx-auto w-full max-w-[1100px] pb-10 text-foreground" data-page="jx-bot">
       {/* Header row */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[28px] font-medium tracking-tight text-foreground sm:text-[32px]">JX Bot</h1>
+        <div><h1 className="text-[28px] font-medium tracking-tight text-foreground sm:text-[32px]">{CUSTOMER_BOT_RELEASE.title}</h1><p className="mt-1 text-[12px] text-muted-foreground">{CUSTOMER_BOT_RELEASE.filename}</p></div>
         <div className="flex flex-wrap items-center gap-2">
           <button onClick={() => setShowGuide((v) => !v)} className="console-pill hidden sm:inline-flex">
             <FileText className="h-4 w-4" /> Install guide

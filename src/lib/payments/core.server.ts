@@ -281,6 +281,12 @@ export async function approveOrder(orderId: string, by: string) {
 
   const { isPaidPlanId, orderCreditToAdd, planOrderCovers, planPrice } = await import("@/lib/plan-pricing");
   const isPlanOrder = isPaidPlanId(order.target_plan_id);
+  const { isPurchasePromo } = await import("../purchase-promos");
+  const purchaseOffer = isPlanOrder && isPurchasePromo(order.promo_code);
+  if (purchaseOffer) {
+    const { claimPurchasePromo } = await import("../purchase-promos.server");
+    await claimPurchasePromo(order.id);
+  }
   const meta = {
     order_id: order.id,
     network: order.network,
@@ -337,7 +343,7 @@ export async function approveOrder(orderId: string, by: string) {
     }
   }
 
-  if (order.promo_code) {
+  if (order.promo_code && !purchaseOffer) {
     await supabaseAdmin.from("promo_redemptions").insert({
       code: order.promo_code,
       user_id: order.user_id,

@@ -57,6 +57,12 @@ int main(){
   assert(near(DailyTargetUsd(20,2500),20)); assert(near(DailyTargetUsd(20,7500),60)); assert(near(TierLots(1,100),.01)); assert(near(TierLots(1,500),.02)); assert(near(TierLots(2,1000),.03)); assert(near(TierLots(1,2500),.03)); assert(near(TierLots(2,2000),.05)); assert(near(TierLots(1,5000),.06));
   assert(SwingDeepEnough(1.2,1.0)); assert(!SwingDeepEnough(1.19,1.0)); assert(!SwingDeepEnough(5,0));
   assert(IsReportDue(100,0)); assert(!IsReportDue(159,100)); assert(IsReportDue(160,100));
+  assert(LicenseAttemptDue(100,99,true)); assert(!LicenseAttemptDue(100,99,false));
+  assert(LicenseAttemptDue(100,0,false)); assert(LicenseAttemptDue(160,100,false));
+  assert(RetryLicenseRequest(-1,false,false)); assert(RetryLicenseRequest(503,false,false));
+  assert(RetryLicenseRequest(429,false,false)); assert(RetryLicenseRequest(200,true,false));
+  assert(!RetryLicenseRequest(200,false,false)); assert(!RetryLicenseRequest(-1,false,true));
+  assert(!RetryLicenseRequest(403,false,false));
   assert(CanUseCachedLicense(1000,900,true)); assert(!CanUseCachedLicense(1000,900,false));
   assert(!CanUseCachedLicense(900+86400,900,true));
   return 0; }
@@ -279,8 +285,8 @@ class H1Engine(unittest.TestCase):
 
     def test_chart_gate_before_network(self):
         init = self.source[self.source.index("int OnInit()"):]
-        self.assertLess(init.index("SymbolKind(_Symbol)"), init.index("CheckLicenseAndUpdatePlan()"))
-        self.assertLess(init.index("IsAllowedChartTimeframe"), init.index("CheckLicenseAndUpdatePlan()"))
+        self.assertLess(init.index("SymbolKind(_Symbol)"), init.index("CheckLicenseAndUpdatePlan(true)"))
+        self.assertLess(init.index("IsAllowedChartTimeframe"), init.index("CheckLicenseAndUpdatePlan(true)"))
 
 
 # One independently runnable native test for each rule; no markup/copy/snapshot assertions.
