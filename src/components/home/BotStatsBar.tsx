@@ -26,7 +26,7 @@ export function formatTokens(n: number): string {
 /** Homepage stats: fixed capacity/seat figures set by the owner, plus JX Bot rules. No win-rate claims. */
 export function BotStatsBar() {
   const items: { key: string; value: string; label: ReactNode; to: number; suffix: ReactNode }[] = [
-    { key: "tokens", value: "47M+", to: 47, suffix: "M+", label: "Monthly API token processing" },
+    { key: "tokens", value: "102M+", to: 102, suffix: "M+", label: "Monthly API token processing" },
     {
       key: "founding",
       value: "49+ Seats",
