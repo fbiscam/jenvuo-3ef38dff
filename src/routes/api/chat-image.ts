@@ -33,17 +33,9 @@ export const Route = createFileRoute("/api/chat-image")({
           return json({ error: { message: String(entitlement.error || "Your plan doesn't include AI images.") } }, 403);
         }
 
-        const apiKey = process.env.LOVABLE_API_KEY;
-        if (!apiKey) return json({ error: { message: "Image service isn't set up yet." } }, 500);
-        const { generateImage, imageSettings } = await import("@/lib/image-gateway.server");
-        const upstream = await generateImage({ ...imageSettings, apiKey }, prompt, body.stream !== false);
-        return new Response(upstream.body, {
-          status: upstream.status,
-          headers: {
-            "Content-Type": upstream.headers.get("Content-Type") ?? "application/json",
-            "Cache-Control": "no-cache",
-          },
-        });
+        // Images previously forwarded an unmetered stream. Never spend upstream credit
+        // before actual media usage can be safely settled against the user's wallet.
+        return json({ error: { message: "Image generation is temporarily unavailable while actual-token billing is connected. Text chat remains available." } }, 503);
       },
     },
   },

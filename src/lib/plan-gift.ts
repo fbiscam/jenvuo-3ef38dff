@@ -1,28 +1,21 @@
+import { FUNDED_TIERS, type FundedTierId } from "./funded-tiers";
+import { PLAN_API_KEYS, TERMINAL_DAILY_HOURS } from "./free-plan";
+import { licenseLimit } from "./mt5-licenses";
+import { getPlanApiRpm } from "./plan-entitlements";
 /**
  * Plan promo codes ("plan gifts"): the Ops console gives one email address
  * Pro, Elite or Ultra for a fixed number of months. Redemption itself runs in
  * the database (`redeem_plan_gift`), locked to the recipient email.
  */
-export type GiftPlanId = "pro" | "elite" | "ultra";
+export type GiftPlanId = FundedTierId;
 
-export const GIFT_PLANS: GiftPlanId[] = ["pro", "elite", "ultra"];
+export const GIFT_PLANS: GiftPlanId[] = ["pro", "elite", "ultra", "premium", "vip"];
 export const GIFT_MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
 export type GiftMonths = (typeof GIFT_MONTHS)[number];
 
-export const GIFT_PLAN_PERKS: Record<GiftPlanId, { name: string; perks: string[] }> = {
-  pro: {
-    name: "Pro",
-    perks: ["$40 API credit every month", "JX Bot with a 2% daily target on 1 IP", "8 hours of Terminal strategies a day", "3 API keys, 20 requests per minute"],
-  },
-  elite: {
-    name: "Elite",
-    perks: ["$70 API credit every month", "JX Bot with a 4% daily target on 3 IPs", "16 hours of Terminal strategies a day", "5 API keys, 40 requests per minute"],
-  },
-  ultra: {
-    name: "Ultra",
-    perks: ["$90 API credit every month", "JX Bot with a 6% daily target on 4 IPs", "24 hours of Terminal strategies a day", "7 API keys, 80 requests per minute"],
-  },
-};
+export const GIFT_PLAN_PERKS = Object.fromEntries(FUNDED_TIERS.map(t => [t.id, {
+  name: t.name, perks: [`$${t.credit.toFixed(2)} API credit every month`, `JX Bot with a ${t.targetPct}% daily cap on ${licenseLimit(t.id)} IPs`, `${TERMINAL_DAILY_HOURS[t.id]} hours of Terminal strategies a day`, `${PLAN_API_KEYS[t.id]} API keys, ${getPlanApiRpm(t.id)} requests per minute`],
+}])) as Record<GiftPlanId, { name: string; perks: string[] }>;
 
 export function isGiftPlan(v: unknown): v is GiftPlanId {
   return typeof v === "string" && (GIFT_PLANS as string[]).includes(v);
@@ -54,7 +47,7 @@ export function normalizeGiftCode(code: string): string {
 
 /** Plan gift codes look like JNV-<PLAN>-<N>M-XXXX-XXXX. */
 export function looksLikeGiftCode(code: string): boolean {
-  return /^JNV-(PRO|ELITE|ULTRA)-([1-9]|1[0-2])M-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(normalizeGiftCode(code));
+  return /^JNV-(PRO|ELITE|ULTRA|PREMIUM|VIP)-([1-9]|1[0-2])M-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(normalizeGiftCode(code));
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;

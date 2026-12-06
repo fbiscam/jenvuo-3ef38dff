@@ -4,8 +4,19 @@
 - [x] Finish BTC weekend schedule, percentage targets, market/server HUD and outage-safe owned-position management.
 - [x] Finish Ops global halt/close, per-license pause/close and bounded risk/news settings.
 - [x] Verify native EA logic, remote-control rules, API refusals and admin UI; deliver inspected source/preset/guide ZIP. 118 native checks + 45 TypeScript tests passed; browser controls tested with synthetic responses, real locked access/API refusals checked.
-- [ ] Owner MetaEditor compile + MT5 demo checks; customer release waits for returned EX5 and explicit update request.
+- [x] Verify owner-compiled v8.08 package, archive v8.07 and release private customer ZIP; signed download hash verified.
+- [ ] Owner MT5 demo/broker execution checks (cannot exercise MT5 here).
 
-## Held by owner
-- [ ] Pricing: monthly funded tiers and 10% API credits; wait for “Pricing”.
-- [ ] Full Lovable model catalog and official logos; after bot work and owner instruction.
+## Phase 2 and Phase 3 — approved Dec 6
+- [x] Five monthly funded tiers, 10% API credits, matching payments/licenses and tier selector.
+- [x] Daily caps 1%, 1.5%, 2%, 2%, 2% in tier order.
+- [x] Current workspace model catalog with existing official provider logos and accurate surface labels.
+- [x] Refresh stale public FAQs/headings/descriptions with equal word counts.
+- [x] Verify pricing, public FAQs, signed-in payments and current text Chat; 39 public text replacements match original word counts.
+- [x] Connect 29 current text models through the SDK; OpenAI/Claude/Gemini live streams and signed-in GPT-6 Luna billing checked; legacy routing retained.
+- [x] Build/typecheck entries clean; 167 related tests passed; signed-in image guard and native text streams checked.
+
+
+## Deferred media scope
+Actual-token image/audio generation with prepaid wallet reservation is not implemented. Current unmetered images are paused; video/audio generation controls are not part of this catalog release.
+- [x] Non-token media policy: Owner chose $9.57 per 1M actual tokens and confirmed non-token models stay disabled. Existing unmetered images are paused pending a verified wallet-reservation/settlement delivery design; no media model is advertised as a text API ID.

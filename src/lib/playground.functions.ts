@@ -121,6 +121,7 @@ async function runPlaygroundChat(
       // every route for it is down does a backup answer — and the reply then
       // names the backup model, never the chosen one.
       const result = await ask(true).catch(async (err) => {
+        if (err instanceof AiGatewayError && err.noReplay) throw err;
         console.warn("[playground] chosen model failed, using backup", (err as Error)?.message);
         return ask(false);
       });

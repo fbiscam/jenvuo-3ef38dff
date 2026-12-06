@@ -12,16 +12,16 @@ import { DAILY_DRAWDOWN_PCT } from "@/lib/mt5-licenses";
 export const Route = createFileRoute("/jx-bot")({
   head: () => ({
     meta: [
-      { title: "JX Bot — Jenvu's EUR/USD trading bot for MetaTrader 5" },
+      { title: "JX Bot — Jenvu's multi-market H1 bot for MetaTrader 5" },
       {
         name: "description",
         content:
-          "How JX Bot works: an EUR/USD M15 swing bot for MetaTrader 5 with a stop loss on every trade, safe trading hours, daily auto-stop and IP licensing.",
+          "How JX Bot works: H1 swings on Gold, Bitcoin and EUR/USD with broker stops, profit protection, percentage daily caps, registered-IP licensing and remotely controlled new-entry safety checks.",
       },
-      { property: "og:title", content: "JX Bot — Jenvu's EUR/USD trading bot for MetaTrader 5" },
+      { property: "og:title", content: "JX Bot — Jenvu's multi-market H1 bot for MetaTrader 5" },
       {
         property: "og:description",
-        content: "An EUR/USD M15 swing bot for MT5: stop loss on every trade, safe hours, daily auto-stop and IP licensing.",
+        content: "An H1 multi-market bot for MT5: structural stops, profit protection, percentage caps, registered-IP licensing and remotely controlled entry safety.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -94,12 +94,12 @@ function Hero() {
       <p className="mx-auto mt-6 max-w-[620px] text-[17px] leading-relaxed text-muted-foreground md:text-[20px]">
         <span className="md:hidden">
           <span className="block">EUR/USD bot for MetaTrader 5.</span>
-          <span className="block">M15 swing rules and protection.</span>
+          <span className="block">H1 swing rules and protection.</span>
           <span className="block">No need to watch charts all day.</span>
         </span>
         <span className="hidden md:inline">
-          An EUR/USD trading bot for MetaTrader 5. It reads EUR/USD only on M15, follows clear swing rules and puts a stop loss
-          on every trade, so you don't have to watch the chart all day.
+          An H1 swing bot for MetaTrader 5. It trades Gold, Bitcoin and EUR/USD, confirms fresh swings and places broker stops
+          on every trade, while outage controls block new entries and keep local broker protection active.
         </span>
       </p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -155,15 +155,15 @@ function Guides() {
 const FAQS = [
   {
     q: "How is JX Bot different?",
-    a: "It places trades itself inside your MetaTrader 5, using fixed swing rules on closed M15 candles, with a stop loss and take profit on every order.",
+    a: "It places trades itself inside your MetaTrader 5, confirming fresh H1 swings with sweeps or price action, and sets broker stops plus original take-profit protection automatically.",
   },
   {
     q: "Who can use JX Bot?",
-    a: "JX Bot comes with every paid plan (Pro $69, Elite $139, Ultra $239 a month), with no limit on how many people can join. Free accounts get it too with a $10 daily target and 1 IP. Pro (2%, 1 IP), Elite (4%, 3 IPs) and Ultra (6%, 4 IPs) stop at a percentage of the day's starting balance. Daily profit targets are maximum safety caps — profit is not guaranteed.",
+    a: "JX Bot comes with five monthly tiers: Pro $229, Elite $449, Ultra $799, Premium $1,299 and VIP $2,499. Each includes API credit equal to 10% of its price. Free retains its $5 base daily stop and one IP. Paid daily caps are 1%, 1.5%, 2%, 2%, 2%, respectively, based on each account's UTC day-start balance. BTC weekend entries require broker availability. Daily targets are limits, never promised profits or guaranteed returns.",
   },
   {
     q: "How many accounts can I use?",
-    a: "Each IP works with one MT5 account. Pro allows 1 IP, Elite 3 and Ultra 4.",
+    a: "Each IP binds one MT5 account. Pro permits 2 IPs, Elite 3; higher tiers permit 4.",
   },
   {
     q: "Is profit guaranteed?",
@@ -171,11 +171,11 @@ const FAQS = [
   },
   {
     q: "Can I use it with The5ers?",
-    a: "The5ers support told us JX Bot looks consistent with their EA rules: a visible hard stop loss on every trade, no martingale, grid, tick scalping or arbitrage, and EUR/USD M15 isn't restricted. Rules differ by firm and can change, so check yours first.",
+    a: "Funded firms have different rules. JX Bot uses H1 swing confirmation, broker stop losses and bounded risk, but this does not certify firm approval. Confirm your firm's current EA, news, drawdown, weekend and VPS requirements before trading; eligibility and enforcement can subsequently change.",
   },
   {
     q: "What if my VPS IP changes?",
-    a: "Delete the old IP in Dashboard → JX Bot, add the new one and type it into MyIP. The5ers said a new VPS IP isn't a rule break by itself on your own account; never use a VPS or VPN to hide your location.",
+    a: "Remove the old IP in Dashboard → JX Bot, register your new IP and enter it in MyIP. Each registered IP binds one MT5 account and must match the caller. Check your broker's VPS policies; never use a VPS or VPN to hide location.",
   },
   {
     q: "Can I check trades on mobile?",
@@ -183,11 +183,11 @@ const FAQS = [
   },
   {
     q: "Does the bot avoid news?",
-    a: `It has no news calendar, but it opens no new trades during the London and New York opens, skips spreads above 2 pips and spike candles, and stops at a fixed ${DAILY_DRAWDOWN_PCT}% daily drawdown. For very big events you can turn Algo Trading off for a while.`,
+    a: `The enabled news shield blocks new entries 45 minutes before and 30 minutes after high-impact releases. Missing current news or server data also pauses new entries. Existing owned trades retain local profit protection and broker stops. The server applies a ${DAILY_DRAWDOWN_PCT}% peak-drawdown guard; execution is never guaranteed.`,
   },
   {
     q: "Can I backtest it first?",
-    a: "Yes. The bot supports the MT5 Strategy Tester, so you can test it on past EUR/USD data before running it live.",
+    a: "Use MT5 real-tick testing for EUR/USD, Gold and Bitcoin with broker costs. Demo-test licensing, weekend trading, protection and outages before live.",
   },
 ];
 

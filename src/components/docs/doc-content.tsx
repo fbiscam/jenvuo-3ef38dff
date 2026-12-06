@@ -336,9 +336,9 @@ export const DOC_GROUPS: DocGroup[] = [
           <>
             <ul>
               <li><strong>Free</strong> — $0 per month, with News.</li>
-              <li><strong>Pro</strong> — $69 per month.</li>
-              <li><strong>Elite</strong> — $139 per month.</li>
-              <li><strong>Ultra</strong> — $239 per month.</li>
+              <li><strong>Pro</strong> — $229 per month.</li>
+              <li><strong>Elite</strong> — $449 per month.</li>
+              <li><strong>Ultra</strong> — $799 per month.</li>
             </ul>
             <p>
               Each paid plan includes a monthly AI wallet. AI use is charged by actual tokens at $9.57 per million. See{" "}

@@ -1,3 +1,4 @@
+import { botWirePlan } from "@/lib/funded-tiers";
 import { createFileRoute } from "@tanstack/react-router";
 import { DAILY_DRAWDOWN_PCT, TARGET_BASE_BALANCE, dailyStopFor, peakDrawdown, reportDayProfit, reportDayStart, sessionStep, sharedTargetStatus } from "@/lib/mt5-licenses";
 import { requireBotDbResult } from "@/lib/bot-controls";
@@ -71,7 +72,7 @@ export const Route = createFileRoute("/api/public/licenses/report")({
           ));
 
           // Each license has its own daily target: only this account's profit today counts.
-          // Fixed by the server: USD per $2,500 (Free/Pro $5, Elite $10, Ultra $20), scaled above $2,500; 4.7% drawdown from the day's peak closed balance (EA inputs can't change them).
+          // v8.08 percentage targets come from remote settings; legacy clients retain their compatible response and local protection.
           const profit = num(body?.today_profit);
           const d = dailyStopFor(r.plan, num(body?.balance), profit);
           if (body?.ea_version === "8.08") {
@@ -81,7 +82,7 @@ export const Route = createFileRoute("/api/public/licenses/report")({
             const target = percentageDailyTarget(controls.daily_target_pct, startBalance);
             const net = num(body?.equity) - startBalance;
             const targetHit = startBalance > 0 && net >= target;
-            return ok({ valid: true, plan: r.plan, ...controls, daily_target: target, profit: net,
+            return ok({ valid: true, plan: botWirePlan(r.plan), ...controls, daily_target: target, profit: net,
               stop: targetHit || pd.hit || body?.target_hit === true,
               stop_reason: pd.hit ? "drawdown" : targetHit || body?.target_hit === true ? "target" : null });
           }

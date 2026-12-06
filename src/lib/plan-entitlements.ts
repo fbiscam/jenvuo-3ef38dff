@@ -12,10 +12,10 @@ export type PlanCapabilities = {
 
 export function getPlanCapabilities(planId: string): PlanCapabilities {
   const plan = planId.toLowerCase()
-  const paid = plan === 'pro' || plan === 'elite' || plan === 'ultra'
+  const paid = ['pro', 'elite', 'ultra', 'premium', 'vip'].includes(plan)
   // Free includes API access with its own limits (1 key, $35 monthly credit, see free-plan.ts).
   const api = paid || plan === 'free'
-  const senior = plan === 'elite' || plan === 'ultra'
+  const senior = ['elite', 'ultra', 'premium', 'vip'].includes(plan)
 
   return {
     extensionAi: api,
@@ -23,7 +23,7 @@ export function getPlanCapabilities(planId: string): PlanCapabilities {
     seniorReview: senior,
     multiPairScanner: paid,
     customAlertRules: senior,
-    priorityDeskSupport: plan === 'ultra',
+    priorityDeskSupport: ['ultra', 'premium', 'vip'].includes(plan),
   }
 }
 
@@ -36,6 +36,8 @@ export const PLAN_DAILY_TOKEN_LIMITS: Record<string, number> = {
   pro: 4_000_000,
   elite: 10_000_000,
   ultra: 20_000_000,
+  premium: 20_000_000,
+  vip: 20_000_000,
 }
 
 /** API requests per minute per plan (each paid tier doubles the one below it from Pro). */
@@ -44,6 +46,8 @@ export const PLAN_API_RPM: Record<string, number> = {
   pro: 20,
   elite: 40,
   ultra: 80,
+  premium: 80,
+  vip: 80,
 }
 
 export function getPlanApiRpm(planId: string): number {

@@ -1,3 +1,4 @@
+import { FUNDED_TIERS, FUNDED_CREDITS } from "./funded-tiers";
 import type { PaidPlanId } from "@/lib/plan-features";
 import { PLAN_PRICE_NO_BOT, PLAN_PRICE_WITH_BOT } from "@/lib/bot-seats";
 
@@ -8,10 +9,10 @@ import { PLAN_PRICE_NO_BOT, PLAN_PRICE_WITH_BOT } from "@/lib/bot-seats";
 export const TERMINAL_API_PRICE: Record<PaidPlanId, number> = PLAN_PRICE_WITH_BOT;
 export const TERMINAL_API_PRICE_NO_BOT: Record<PaidPlanId, number> = PLAN_PRICE_NO_BOT;
 
-export const PAID_PLAN_IDS: PaidPlanId[] = ["pro", "elite", "ultra"];
+export const PAID_PLAN_IDS: PaidPlanId[] = FUNDED_TIERS.map(t => t.id);
 
 export function isPaidPlanId(id: unknown): id is PaidPlanId {
-  return id === "pro" || id === "elite" || id === "ultra";
+  return typeof id === "string" && PAID_PLAN_IDS.includes(id as PaidPlanId);
 }
 
 /** Monthly price of a plan, with JX Bot (default) or without it. */
@@ -23,7 +24,7 @@ export function planPrice(plan: PaidPlanId, withBot = true): number {
  * API credit a plan payment adds (USD), with or without JX Bot. The rest of the price pays for
  * the Terminal (and JX Bot when included), so it is never added to the wallet.
  */
-export const PLAN_API_CREDIT: Record<PaidPlanId, number> = { pro: 40, elite: 70, ultra: 90 };
+export const PLAN_API_CREDIT: Record<PaidPlanId, number> = FUNDED_CREDITS;
 
 /** API credit Founding members get for their Founding month (Pro or Elite). */
 export const FOUNDING_API_CREDIT: Record<"pro" | "elite", number> = { pro: PLAN_API_CREDIT.pro, elite: PLAN_API_CREDIT.elite };
@@ -75,9 +76,6 @@ export function paidPeriodEnd(args: { samePlan: boolean; currentEnd: string | nu
   return new Date(from + PLAN_PERIOD_DAYS * 86_400_000).toISOString();
 }
 
-/** Yearly billing discount, percent off twelve monthly payments. */
-export const ANNUAL_DISCOUNT_PCT = 22;
-
 /**
  * Which billing basis the account's plan is actually billed on.
  * The Payments page only ever charges the monthly price, so a paid plan is always monthly;
@@ -89,15 +87,5 @@ export function currentPlanBasis(planId: string | null | undefined): "monthly" |
   return isPaidPlanId(planId) ? "monthly" : "both";
 }
 
-/** The pricing page opens on yearly so the discounted price is the first one shown. */
-export const DEFAULT_BILLING_CYCLE = "annual" as const;
-
-/** Full price of twelve months, before the yearly discount. */
-export function annualFullPrice(plan: PaidPlanId): number {
-  return planPrice(plan) * 12;
-}
-
-/** Yearly price after the discount, rounded down to whole dollars. */
-export function annualPrice(plan: PaidPlanId): number {
-  return Math.floor((annualFullPrice(plan) * (100 - ANNUAL_DISCOUNT_PCT)) / 100 + 1e-9);
-}
+/** Public and payment flows offer monthly billing only. */
+export const DEFAULT_BILLING_CYCLE = "monthly" as const;

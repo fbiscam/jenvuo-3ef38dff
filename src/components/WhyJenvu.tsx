@@ -111,7 +111,7 @@ export function WhyJenvu() {
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-home-accent">
                 <Check className="h-3.5 w-3.5" strokeWidth={3} />
               </span>
-              Delivered 176 senior reviews&nbsp;
+              Illustrative senior review workflow&nbsp;
             </span>
           </div>
 

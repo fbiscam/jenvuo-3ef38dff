@@ -18,7 +18,9 @@ async function readPlan(userId: string) {
   const plan = botPlanFor(sub ?? null, founding.state === "active");
   const t = targetsFor(plan, userId);
   const allowed = !!access;
-  return { db, plan, allowed, viaFounding, founding, limit: allowed ? licenseLimit(plan) : 0, expiresAt: paid ? (sub.current_period_end as string | null) : null, dailyTarget: allowed ? t.daily : 0, monthlyTarget: allowed ? t.monthly : 0 };
+  const { readBotTargetPct } = await import("./bot-controls.server");
+  const dailyTargetPct = await readBotTargetPct(db, plan);
+  return { db, plan, allowed, dailyTargetPct, viaFounding, founding, limit: allowed ? licenseLimit(plan) : 0, expiresAt: paid ? (sub.current_period_end as string | null) : null, dailyTarget: allowed ? t.daily : 0, monthlyTarget: allowed ? t.monthly : 0 };
 }
 
 export const getMt5Access = createServerFn({ method: "POST" })
@@ -94,7 +96,7 @@ export const getBotDownloadUrl = createServerFn({ method: "POST" })
     return error || !data ? { ok: false as const, error: "Download unavailable." } : { ok: true as const, url: data.signedUrl as string };
   });
 
-export type BotReportRow = { license_id: string; day: string; mt5_account: string; symbol: string; balance: number; equity: number; today_profit: number; trades_today: number; open_trades: number; open_lots: number; target_hit: boolean; updated_at: string };
+export type BotReportRow = { license_id: string; day: string; mt5_account: string; symbol: string; balance: number; equity: number; today_profit: number; trades_today: number; open_trades: number; open_lots: number; target_hit: boolean; updated_at: string; daily_target?: number | null };
 
 export type BotSessionRow = { id: string; mt5_account: string; started_at: string; last_seen_at: string; ended_at: string | null; end_reason: string | null };
 
@@ -106,10 +108,11 @@ export const getBotUsage = createServerFn({ method: "POST" })
     const since = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
     const { data } = await (context.supabase as any)
       .from("mt5_bot_reports")
-      .select("license_id,day,mt5_account,symbol,balance,equity,today_profit,trades_today,open_trades,open_lots,target_hit,updated_at")
+      .select("license_id,day,mt5_account,symbol,balance,equity,start_balance,today_profit,trades_today,open_trades,open_lots,target_hit,updated_at")
       .gte("day", since)
       .order("day", { ascending: true });
-    const rows = ((data ?? []) as any[]).map((r) => ({ ...r, balance: Number(r.balance), equity: Number(r.equity), today_profit: Number(r.today_profit), open_lots: Number(r.open_lots) })) as BotReportRow[];
+    const { percentageDailyTarget } = await import("./mt5-licenses");
+    const rows = ((data ?? []) as any[]).map((r) => ({ ...r, balance: Number(r.balance), equity: Number(r.equity), today_profit: Number(r.today_profit), open_lots: Number(r.open_lots), daily_target: access.dailyTargetPct === null ? null : percentageDailyTarget(access.dailyTargetPct, Number(r.start_balance) || Math.max(0, Number(r.equity) - Number(r.today_profit))) })) as BotReportRow[];
     const since3 = new Date(Date.now() - 3 * 86400000).toISOString();
     const { data: ses } = await (context.supabase as any)
       .from("mt5_bot_sessions")
@@ -122,7 +125,7 @@ export const getBotUsage = createServerFn({ method: "POST" })
     const sessions = (ses ?? []) as BotSessionRow[];
     const deleteBlock: Record<string, "live_license" | "running" | null> = {};
     for (const acc of new Set([...rows.map((r) => r.mt5_account), ...sessions.map((s) => s.mt5_account)])) deleteBlock[acc] = botAccountDeleteBlock(acc, lic ?? [], rows, sessions);
-    return { plan: access.plan, allowed: access.allowed, limit: access.limit, dailyTarget: access.dailyTarget, rows, sessions, deleteBlock };
+    return { plan: access.plan, allowed: access.allowed, limit: access.limit, dailyTarget: access.dailyTarget, dailyTargetPct: access.dailyTargetPct, rows, sessions, deleteBlock };
   });
 
 /** Bot Usage: remove an MT5 account's history. Refused while it is live on a JX Bot license or running. */

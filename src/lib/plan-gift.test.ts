@@ -13,8 +13,8 @@ describe("plan gift codes", () => {
     expect(isGiftMonths(13)).toBe(false);
     expect(looksLikeGiftCode(makeGiftCode("pro", 7, rnd))).toBe(true);
   });
-  it("offers only Pro, Elite and Ultra", () => {
-    expect(GIFT_PLANS).toEqual(["pro", "elite", "ultra"]);
+  it("offers the five funded tiers", () => {
+    expect(GIFT_PLANS).toEqual(["pro", "elite", "ultra", "premium", "vip"]);
     expect(isGiftPlan("free")).toBe(false);
   });
   it("makes readable codes that carry plan and months", () => {

@@ -7,7 +7,7 @@ const H = 3600;
 
 describe("Terminal paid indicators: hours per day by plan", () => {
   test("plan hours are Free 2, Pro 8, Elite 16, Ultra 24", () => {
-    expect(TERMINAL_DAILY_HOURS).toEqual({ free: 2, pro: 8, elite: 16, ultra: 24 });
+    expect(TERMINAL_DAILY_HOURS).toEqual({ free: 2, pro: 8, elite: 16, ultra: 24, premium: 24, vip: 24 });
   });
 
   test("Free account gets them until 2 hours are used", () => {

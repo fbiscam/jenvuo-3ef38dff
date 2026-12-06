@@ -24,7 +24,7 @@ export function effectiveBotControls(settings: BotSettings, individual?: License
     close_positions: settings.close_positions || !!individual?.close_positions };
 }
 export function botTargetPct(plan: BotPlanId, settings: BotSettings): number {
-  return plan === "free" ? 0 : settings[`${plan}_target_pct`];
+  return plan === "free" ? 0 : settings[`${plan === "premium" || plan === "vip" ? "ultra" : plan}_target_pct`];
 }
 export function botTargetUsd(plan: BotPlanId, balance: number, settings: BotSettings) {
   return percentageDailyTarget(botTargetPct(plan, settings), balance);

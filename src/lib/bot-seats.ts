@@ -1,3 +1,4 @@
+import { FUNDED_PRICES } from "./funded-tiers";
 import type { PaidPlanId } from "@/lib/plan-features";
 
 /**
@@ -6,7 +7,7 @@ import type { PaidPlanId } from "@/lib/plan-features";
  */
 
 /** Plan price, USD a month (JX Bot + Terminal + API credit). */
-export const PLAN_PRICE: Record<PaidPlanId, number> = { pro: 69, elite: 139, ultra: 239 };
+export const PLAN_PRICE: Record<PaidPlanId, number> = FUNDED_PRICES;
 /** Kept for older callers: with and without the bot are the same price now. */
 export const PLAN_PRICE_WITH_BOT = PLAN_PRICE;
 export const PLAN_PRICE_NO_BOT = PLAN_PRICE;
@@ -17,7 +18,7 @@ type BotSub = { plan_id: string | null; status: string | null; is_trial: boolean
 export function holdsBotSeat(sub: BotSub): boolean {
   if (!sub || sub.is_trial || sub.status !== "active") return false;
   const id = String(sub.plan_id || "").toLowerCase();
-  return id === "pro" || id === "elite" || id === "ultra";
+  return id === "pro" || id === "elite" || id === "ultra" || id === "premium" || id === "vip";
 }
 
 /** Every plan purchase includes JX Bot. */

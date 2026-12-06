@@ -162,7 +162,7 @@ function BotUsagePage() {
     }
     const chart = Array.from(days, ([date, d]) => ({ date, v: Math.round(d.profit * 100) / 100, trades: d.trades }));
     const target = data ? (data.dailyTarget || (isMt5Plan(data.plan) ? dailyTarget(data.plan) : 0)) : 0;
-    const perAccount = latestList.filter((r) => r.day === today).map((r) => ({ account: r.mt5_account, ...sharedTargetStatus(target, [r.today_profit], r.target_hit) }));
+    const perAccount = latestList.filter((r) => r.day === today && r.daily_target != null).map((r) => ({ account: r.mt5_account, target: Number(r.daily_target), ...sharedTargetStatus(Number(r.daily_target), [r.today_profit], r.target_hit) }));
     return {
       accounts,
       latestList,
@@ -473,13 +473,13 @@ function BotUsagePage() {
       <div className="mt-10 grid grid-cols-1 gap-2 lg:grid-cols-2">
         <section className="console-card p-4 sm:p-5">
           <div className="text-[14px] text-muted-foreground">Daily target per account</div>
-          <div className="mt-1 text-[24px] font-medium tabular-nums text-foreground">{usd(view.target)} <span className="text-[14px] font-normal text-muted-foreground">each</span></div>
+          <div className="mt-1 text-[24px] font-medium tabular-nums text-foreground">{data?.dailyTargetPct == null ? "Unavailable" : data.dailyTargetPct > 0 ? `${data.dailyTargetPct}%` : `$${view.target} base`} <span className="text-[14px] font-normal text-muted-foreground">each</span></div>
           {view.perAccount.length === 0 && <div className="mt-4 h-1.5 rounded-full bg-background" />}
           {view.perAccount.map((a) => (
             <div key={a.account} className="mt-4">
-              <div className="flex justify-between text-[13px]"><span className="text-foreground">MT5 {a.account}</span><span className="tabular-nums text-muted-foreground">{usd(a.combined)} / {usd(view.target)}</span></div>
+              <div className="flex justify-between text-[13px]"><span className="text-foreground">MT5 {a.account}</span><span className="tabular-nums text-muted-foreground">{usd(a.combined)} / {usd(a.target)}</span></div>
               <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-background">
-                <div className="h-full rounded-full" style={{ background: "#2a9d8f", width: `${view.target > 0 ? Math.min(100, Math.max(0, (a.combined / view.target) * 100)) : 0}%` }} />
+                <div className="h-full rounded-full" style={{ background: "#2a9d8f", width: `${a.target > 0 ? Math.min(100, Math.max(0, (a.combined / a.target) * 100)) : 0}%` }} />
               </div>
             </div>
           ))}

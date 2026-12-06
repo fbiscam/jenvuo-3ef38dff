@@ -8,7 +8,7 @@ import { useAuthUser } from '@/hooks/useAuthUser'
 import { PLAN_API_KEYS, TERMINAL_DAILY_HOURS } from '@/lib/free-plan'
 import { WhyProductPreview, WhyWorkspaceScene } from '@/components/WhyWorkspaceScene'
 import { JxBotLogo, NewsLogo, PlatformLogo, TerminalLogo } from '@/components/brand/ProductLogos'
-import { DAILY_DRAWDOWN_PCT, DAILY_TARGET_USD, FREE_BOT, MT5_PLANS } from '@/lib/mt5-licenses'
+import { DAILY_DRAWDOWN_PCT, DAILY_TARGET_PCT, FREE_BOT, MT5_PLANS } from '@/lib/mt5-licenses'
 
 function ShieldMark({ className = '' }: { className?: string }) {
   return <ShieldCheck className={className} strokeWidth={1.5} aria-hidden="true" />
@@ -29,7 +29,7 @@ export const Route = createFileRoute('/about')({
       { title: 'Why Jenvu — Your AI Trading Workspace' },
       { name: 'description', content: 'Explore Jenvu: Gold chart analysis, conversational AI, model APIs and free News Trading in one workspace.' },
       { property: 'og:title', content: 'Why Jenvu — Your AI Trading Workspace' },
-      { property: 'og:description', content: 'A chart-first Terminal, conversational AI and API access. Start Free and choose the plan that fits your desk.' },
+      { property: 'og:description', content: 'A chart-first Terminal, conversational AI and API access. Apply through Founding and choose monthly tiers matching your desk.' },
       { property: 'og:type', content: 'website' },
       { name: 'twitter:card', content: 'summary_large_image' },
     ],
@@ -41,7 +41,7 @@ export const Route = createFileRoute('/about')({
 const products = [
   { title: 'Read Gold with the Terminal', text: 'Structure, liquidity and chart-first ICT/SMC analysis, together in one workspace.', href: 'https://dash.jenvu.com/terminal', link: 'Open the Terminal', icon: CandlestickChart, type: 'terminal' },
   { title: 'Stay ahead with News Trading', text: 'Follow US high-impact releases and explore historical Gold reactions. Free on every plan.', href: 'https://dash.jenvu.com/news', link: 'Explore News Trading', icon: Newspaper, type: 'chat' },
-  { title: 'Automate with JX Bot', text: 'An MT5 bot for EUR/USD M15 with plan daily targets, a drawdown guard and live Bot Usage reports.', href: 'https://jenvu.com/jx-bot', link: 'Explore JX Bot', icon: CandlestickChart, type: 'terminal' },
+  { title: 'Automate with JX Bot', text: 'An H1 bot for Gold, Bitcoin and EUR/USD with percentage caps, outage protection and live Bot Usage reports.', href: 'https://jenvu.com/jx-bot', link: 'Explore JX Bot', icon: CandlestickChart, type: 'terminal' },
   { title: 'Build on the Jenvu API', text: 'Bring reasoning, coding and conversational models into your own tools and products.', href: 'https://jenvu.com/platform', link: 'Explore the API', icon: Code2, type: 'api' },
 ]
 const workspaceMarks = [['Terminal', TerminalLogo], ['News Trading', NewsLogo], ['JX Bot', JxBotLogo], ['Platform', PlatformLogo]] as const
@@ -53,12 +53,12 @@ const benefits = [
 ]
 const faqs = [
   ['What’s in the workspace?', 'Terminal, News Trading and Platform share your Jenvu account. Use chart analysis, follow US economic releases, build with model APIs without separate product accounts. Each product keeps its own plan allowances.'],
-  ['Can I start on the Free plan?', 'Yes. New accounts start on Free with one API key and free News Trading. There is no new free trial.'],
-  ['How many Terminal hours?', `Free includes ${TERMINAL_DAILY_HOURS.free} hours per UTC day, Pro ${TERMINAL_DAILY_HOURS.pro}, Elite ${TERMINAL_DAILY_HOURS.elite}, and Ultra ${TERMINAL_DAILY_HOURS.ultra}. When the allowance runs out, paid indicators lock until the next UTC day. The Terminal remains accessible.`],
-  ['How many API keys?', `API keys: Free ${PLAN_API_KEYS.free}, Pro ${PLAN_API_KEYS.pro}, Elite ${PLAN_API_KEYS.elite}, Ultra ${PLAN_API_KEYS.ultra}.`],
+  ['Can I start on the Free plan?', 'Apply through Founding. Approved accounts retain Free allowances before verification; verified members receive their selected plan. Public sign-up remains closed.'],
+  ['How many Terminal hours?', `Free includes ${TERMINAL_DAILY_HOURS.free} hours per UTC day, Pro ${TERMINAL_DAILY_HOURS.pro}, Elite ${TERMINAL_DAILY_HOURS.elite}, and Ultra/Premium/VIP ${TERMINAL_DAILY_HOURS.ultra}. When the allowance runs out, paid indicators lock until the next UTC day. The Terminal remains accessible.`],
+  ['How many API keys?', `API keys: Free ${PLAN_API_KEYS.free}, Pro ${PLAN_API_KEYS.pro}, Elite ${PLAN_API_KEYS.elite}, Ultra/Premium/VIP ${PLAN_API_KEYS.ultra}.`],
   ['How does Founding work?', 'Apply for Pro or Elite. If approved, complete ID verification to start a one-time 30-day plan grant with that plan’s API credit. After the month ends, continue on Free or purchase a plan.'],
   ['Can I have multiple accounts?', 'No. One person may hold only one Jenvu account. Each email address belongs to one account. Jenvu is invite-only; existing members sign in and new applicants apply through the Founding Program.'],
-  ['Is JX Bot included?', `Yes, on every plan. Free ${FREE_BOT.licenses} IP with a $${FREE_BOT.dailyTargetUsd} daily stop; Pro ${MT5_PLANS.pro.licenses} IPs at $${DAILY_TARGET_USD.pro}, Elite ${MT5_PLANS.elite.licenses} at $${DAILY_TARGET_USD.elite}, Ultra ${MT5_PLANS.ultra.licenses} at $${DAILY_TARGET_USD.ultra} per $2,500 balance, all with a ${DAILY_DRAWDOWN_PCT}% daily drawdown guard. Targets are limits, not promised profit.`],
+  ['Is JX Bot included?', `Yes, on every tier. Free ${FREE_BOT.licenses} IP retains $${FREE_BOT.dailyTargetUsd} base stop. Paid caps: Pro ${DAILY_TARGET_PCT.pro}%, Elite ${DAILY_TARGET_PCT.elite}%, Ultra/Premium/VIP ${DAILY_TARGET_PCT.ultra}%, per account to UTC day-start balance. BTC weekends require open brokers. Offline servers block new entries, retaining protection. Profit is never guaranteed.`],
   ['What if API credit runs out?', 'API usage stops when there is insufficient credit. Plans are available from Payments; separate credit top-ups are not offered.'],
 ]
 const samples = [

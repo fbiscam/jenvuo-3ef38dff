@@ -1,3 +1,4 @@
+import { LOVABLE_TEXT_MODELS } from "./lovable-text-models";
 // Display details for every model offered through the Jenvu API.
 // The ids come from PUBLIC_API_MODEL_IDS; price is Jenvu's flat token rate.
 import { PUBLIC_API_MODEL_IDS, type PublicApiModelId } from "@/lib/public-api-models";
@@ -48,7 +49,7 @@ const M = (
 const K = 1_000;
 const MIL = 1_000_000;
 
-export const MODEL_CATALOG: CatalogModel[] = [
+const LEGACY_MODEL_CATALOG: CatalogModel[] = [
   M("deepseek-v3.2", "DeepSeek V3.2", "deepseek", 128 * K, "DeepSeek's latest V3 model: strong reasoning, maths and code. Default for API calls that name no model.", TEXT, ["flagship", "open"]),
   M("deepseek-v3.1", "DeepSeek V3.1", "deepseek", 128 * K, "Previous DeepSeek V3 release, fast and reliable.", TEXT, ["open"]),
   M("qwen3-coder-480b", "Qwen3 Coder 480B", "qwen", 256 * K, "Qwen's largest coding model for big projects, refactors and agents.", TEXT, ["coding", "open", "flagship"]),
@@ -114,6 +115,14 @@ export const MODEL_CATALOG: CatalogModel[] = [
   M("grok-4.6", "Grok 4.6", "xai", 256 * K, "xAI's latest Grok with direct, confident answers.", ALL, ["flagship"]),
   M("grok-4.5", "Grok 4.5", "xai", 256 * K, "Previous Grok release.", ALL),
   M("muse-spark-1.1", "Muse Spark 1.1", "meta", 256 * K, "Meta's Muse model for creative and general chat.", TEXT),
+];
+
+/** Current models override legacy specs; legacy service IDs stay available for existing integrations. */
+export const MODEL_CATALOG: CatalogModel[] = [
+  ...LEGACY_MODEL_CATALOG.filter(m => !LOVABLE_TEXT_MODELS.some(c => c.id === m.id)),
+  ...LOVABLE_TEXT_MODELS.map(m => M(m.id, m.name, m.provider, m.context,
+    `${m.name} for text and ${m.vision ? "image" : "document"} analysis, served through Jenvu's shared API wallet.`,
+    m.vision ? ALL : TEXT, m.id.includes("mini") || m.id.includes("lite") || m.id.includes("flash") ? ["fast"] : m.id.includes("opus") || m.id.includes("astra") ? ["flagship"] : [])),
 ];
 
 export function getCatalogModel(id: string): CatalogModel | undefined {

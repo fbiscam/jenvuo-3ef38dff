@@ -67,6 +67,6 @@ describe("playground images", () => {
     expect(publicIdForRoute("lovable/anthropic/claude-opus-5-5")).toBe("claude-opus-5.5");
     expect(publicIdForRoute("aws/deepseek.v3.2")).toBe("deepseek-v3.2");
     expect(publicIdForRoute("codecraft/gpt-5.5")).toBe("gpt-5.5");
-    expect(publicIdForRoute("openai/gpt-6-luna")).toBe("GPT-6 Luna");
+    expect(publicIdForRoute("openai/gpt-6-luna")).toBe("gpt-6-luna");
   });
 });

@@ -7,7 +7,7 @@ import { createMt5License, getMt5Access, revokeMt5License, type Mt5LicenseRow } 
 import { MT5_PLANS, countIpLicenses, dailyTarget, isMt5Plan, parseBinding } from "@/lib/mt5-licenses";
 import { useCredits } from "@/hooks/useCredits";
 
-export type Mt5Access = { plan: string; allowed: boolean; limit: number; expiresAt: string | null; dailyTarget?: number; monthlyTarget?: number; licenses: Mt5LicenseRow[] };
+export type Mt5Access = { plan: string; allowed: boolean; limit: number; expiresAt: string | null; dailyTarget?: number; dailyTargetPct?: number | null; monthlyTarget?: number; licenses: Mt5LicenseRow[] };
 
 export function useMt5Access() {
   const credits = useCredits();

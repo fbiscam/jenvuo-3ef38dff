@@ -29,7 +29,7 @@ const PlanUpgradeEmail = ({
   fromPlan = 'Free',
   toPlan = 'Pro',
   effectiveDate = new Date().toUTCString(),
-  amount = '$69 / month',
+  amount = '$229 / month',
   features = [
     'AI extension chat and chart analysis',
     'Real-time ICT session alerts',
@@ -145,7 +145,7 @@ export const template: TemplateEntry = {
     fromPlan: 'Free',
     toPlan: 'Pro',
     effectiveDate: new Date().toUTCString(),
-    amount: '$69 / month',
+    amount: '$229 / month',
     features: [
       'AI extension chat and chart analysis',
       'Real-time ICT session alerts',

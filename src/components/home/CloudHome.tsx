@@ -248,7 +248,7 @@ const AUDIENCES: Array<{ key: string; label: string; cards: AudienceCard[] }> = 
     label: "Special programs",
     cards: [
       { tag: "FOUNDING PROGRAM", text: "Apply to the invite-only Founding Program for 1 month of Pro or Elite with API credit", to: "/founding", img: progFounding },
-      { tag: "PLANS", text: "Pro $69, Elite $139 or Ultra $239, JX Bot included in every paid plan", to: "/pricing", img: progPlans },
+      { tag: "PLANS", text: "Pro $229, Elite $449 or Ultra $799, JX Bot included in every paid plan", to: "/pricing", img: progPlans },
       { tag: "SUPPORT", text: "Questions about plans, billing or JX Bot? Ask our support team", to: "/contact", img: progSupport },
     ],
   },
@@ -560,9 +560,9 @@ export function CloudUseCases() {
 
 /* ---------------- Pricing band ---------------- */
 const PLANS = [
-  { name: "Pro", price: "$69", note: "Terminal, AI desk and JX Bot on 1 IP.", tone: "blue" as Tone },
-  { name: "Elite", price: "$139", note: "More AI usage and JX Bot on 3 IPs.", tone: "green" as Tone },
-  { name: "Ultra", price: "$239", note: "The highest limits and JX Bot on 4 IPs.", tone: "red" as Tone },
+  { name: "Pro", price: "$229", note: "Terminal, AI desk and JX Bot on 1 IP.", tone: "blue" as Tone },
+  { name: "Elite", price: "$449", note: "More AI usage and JX Bot on 3 IPs.", tone: "green" as Tone },
+  { name: "Ultra", price: "$799", note: "The highest limits and JX Bot on 4 IPs.", tone: "red" as Tone },
 ];
 
 export function CloudPricing() {

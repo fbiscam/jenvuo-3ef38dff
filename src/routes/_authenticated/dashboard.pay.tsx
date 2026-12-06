@@ -20,7 +20,7 @@ import {
   type PaymentOrder,
   type Quote,
 } from "@/lib/payments/shared";
-import { planPrice, isPaidPlanId, PLAN_API_CREDIT } from "@/lib/plan-pricing";
+import { planPrice, isPaidPlanId, PLAN_API_CREDIT, PAID_PLAN_IDS } from "@/lib/plan-pricing";
 import { planFeatures } from "@/lib/plan-features";
 import { getFoundingMembership } from "@/lib/mt5-licenses.functions";
 import { purchaseGate, PURCHASE_BLOCK_MESSAGE, isTrialPlanLocked } from "@/lib/founding-bot";
@@ -43,9 +43,9 @@ export const Route = createFileRoute("/_authenticated/dashboard/pay")({
     const raw = Number(search['amount']);
     const purchase = search['purchase'] === "credits" ? "credits" : search['purchase'] === "plan" ? "plan" : undefined;
     const amount = Number.isFinite(raw) && raw > 0
-      ? Math.min(1000, Math.round(raw * 100) / 100)
+      ? Math.min(10000, Math.round(raw * 100) / 100)
       : undefined;
-    const renew = ["pro", "elite", "ultra"].includes(String(search['renew'])) ? String(search['renew']) : undefined;
+    const renew = isPaidPlanId(search['renew']) ? String(search['renew']) : undefined;
     return { amount, purchase, renew };
   },
   component: PayPage,
@@ -123,11 +123,7 @@ function PayPage() {
   // Every paid plan includes JX Bot. The server decides the real price when the order is made.
   const withBot = true;
 
-  const PLANS = [
-    { id: "pro", name: "Pro", price: planPrice("pro", withBot), features: planFeatures("pro", withBot) },
-    { id: "elite", name: "Elite", price: planPrice("elite", withBot), features: planFeatures("elite", withBot) },
-    { id: "ultra", name: "Ultra", price: planPrice("ultra", withBot), features: planFeatures("ultra", withBot) },
-  ];
+  const PLANS = PAID_PLAN_IDS.map(id => ({ id, name: id === "vip" ? "VIP" : id.charAt(0).toUpperCase() + id.slice(1), price: planPrice(id, withBot), features: planFeatures(id, withBot) }));
 
   const currentPrice = useMemo(() => {
     const p = PLANS.find(x => x.id === currentPlan);
@@ -291,7 +287,7 @@ function PayPage() {
 
 
             {mode === "upgrade" ? (
-              <div className="mt-5 grid gap-3 sm:grid-cols-3">
+              <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
                 {PLANS.map((p) => {
                   // Renewing: the current plan stays selectable so it can be paid again.
                   const trialLocked = isTrialPlanLocked(p.id, trialPlan);
@@ -354,7 +350,7 @@ function PayPage() {
           <section className="mt-12">
             <h2 className="text-[20px] font-normal text-gc-ink">Network</h2>
             <p className="mt-1 text-[14px] text-gc-ink-muted">USDT only. Pick the chain your wallet sends from.</p>
-            <div className="mt-5 grid gap-3 sm:grid-cols-3">
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
               {NETWORKS.map((n) => (
                 <button key={n.id} type="button" onClick={() => setNetwork(n.id)} className={choice(network === n.id)}>
                   <span className="relative inline-flex w-fit">

@@ -589,6 +589,13 @@
       "when": 1796529991096,
       "tag": "0083_restrict_bot_control_privileges",
       "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1796530886437,
+      "tag": "0084_monthly_funded_tier_support",
+      "breakpoints": true
     }
   ]
 }

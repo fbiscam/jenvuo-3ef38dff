@@ -8,9 +8,9 @@ export const FREE_PLAN_CREDIT_DAYS = 30;
 /** Active API keys on Free (DB `plans.extension_key_limit` for `free` must match). */
 export const FREE_PLAN_API_KEYS = 1;
 /** Active API keys per plan (DB `plans.extension_key_limit` must match). */
-export const PLAN_API_KEYS = { free: FREE_PLAN_API_KEYS, pro: 3, elite: 5, ultra: 7 } as const;
+export const PLAN_API_KEYS = { free: FREE_PLAN_API_KEYS, pro: 3, elite: 5, ultra: 7, premium: 7, vip: 7 } as const;
 
-export type StrategyTier = "free" | "pro" | "elite" | "ultra" | "unlimited";
+export type StrategyTier = "free" | "pro" | "elite" | "ultra" | "premium" | "vip" | "unlimited";
 
 /** Hours a day the paid Terminal indicators stay on, per plan (UTC day). 24 = no limit. */
 export const TERMINAL_DAILY_HOURS: Record<Exclude<StrategyTier, "unlimited">, number> = {
@@ -18,6 +18,8 @@ export const TERMINAL_DAILY_HOURS: Record<Exclude<StrategyTier, "unlimited">, nu
   pro: 8,
   elite: 16,
   ultra: 24,
+  premium: 24,
+  vip: 24,
 };
 
 /** Plan tier for the Terminal time: admins have no limit, a running trial counts as Pro. */
@@ -25,7 +27,7 @@ export function strategyTier(reason: string | null | undefined, planId: string |
   if (reason === "admin") return "unlimited";
   const plan = String(planId || "").toLowerCase();
   if (reason === "paid" || reason === "founding" || reason === "trial") {
-    return plan === "elite" || plan === "ultra" ? plan : "pro";
+    return plan === "elite" || plan === "ultra" || plan === "premium" || plan === "vip" ? plan : "pro";
   }
   return "free";
 }

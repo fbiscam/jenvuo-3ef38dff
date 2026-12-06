@@ -1,3 +1,4 @@
+import { LOVABLE_TEXT_MODELS } from "./lovable-text-models";
 // The only models exposed through the public Jenvu API (/api/public/v1).
 // Catalog verified against the configured service on 2026-10-25.
 // AWS Bedrock models (public id -> AWS model id), all live-tested on 2026-11-02.
@@ -38,7 +39,7 @@ export const AWS_MODEL_MAP = {
 
 export type AwsModelId = keyof typeof AWS_MODEL_MAP;
 
-export const PUBLIC_API_MODEL_IDS = [
+const LEGACY_PUBLIC_API_MODEL_IDS = [
   "deepseek-v3.2", "deepseek-v3.1", "qwen3-coder-480b", "qwen3-coder-30b", "qwen3-coder-next",
   "qwen3-235b", "qwen3-vl-235b", "qwen3-next-80b", "qwen3-32b", "mistral-large-3", "devstral-2",
   "magistral-small", "ministral-3-14b", "ministral-3-8b", "ministral-3-3b", "kimi-k2.5",
@@ -58,7 +59,9 @@ export const PUBLIC_API_MODEL_IDS = [
   "gemini-3.7-flash", "grok-4.5", "claude-opus-4.6",
 ] as const;
 
-export type PublicApiModelId = (typeof PUBLIC_API_MODEL_IDS)[number];
+export const PUBLIC_API_MODEL_IDS = [...new Set([...LEGACY_PUBLIC_API_MODEL_IDS, ...LOVABLE_TEXT_MODELS.map(m => m.id)])];
+
+export type PublicApiModelId = (typeof LEGACY_PUBLIC_API_MODEL_IDS)[number] | (typeof LOVABLE_TEXT_MODELS)[number]["id"];
 
 // Legacy / convenience aliases so older integrations keep working.
 const ALIASES: Record<string, PublicApiModelId> = {
@@ -83,20 +86,7 @@ export function resolvePublicModel(model: unknown): PublicApiModelId | null {
 }
 
 /** Same model served by Lovable AI (public id -> Lovable model id). Chat playground only. */
-export const LOVABLE_MODEL_MAP: Partial<Record<PublicApiModelId, string>> = {
-  "claude-opus-5.5": "anthropic/claude-opus-5-5",
-  "claude-opus-5": "anthropic/claude-opus-5",
-  "claude-sonnet-5": "anthropic/claude-sonnet-5",
-  "claude-fable-5.1": "anthropic/claude-fable-5-1",
-  "gpt-5.5": "openai/gpt-5.5",
-  "gpt-5.5-pro": "openai/gpt-5.5-pro",
-  "gpt-5.6-sol": "openai/gpt-5.6-sol",
-  "gpt-5.6-terra": "openai/gpt-5.6-terra",
-  "gpt-5.6-luna": "openai/gpt-5.6-luna",
-  "gemini-3.1-pro": "google/gemini-3.1-pro-preview",
-  "gemini-3.7-flash": "google/gemini-3.7-flash",
-  "gemini-3.6-flash": "google/gemini-3.6-flash",
-};
+export const LOVABLE_MODEL_MAP: Partial<Record<PublicApiModelId, string>> = Object.fromEntries(LOVABLE_TEXT_MODELS.map(m => [m.id, m.sdkId]));
 
 /** Same model served by OmniRoute (public id -> OmniRoute model id), tried first. Live-tested 2026-11-03. */
 export const OMNIROUTE_MODEL_MAP: Partial<Record<PublicApiModelId, string>> = {
@@ -114,6 +104,9 @@ export const OMNIROUTE_CHAT_CLAUDE = "kiro/claude-sonnet-4.5";
  * reply then names the model that answered. Then the model's own routes.
  */
 export function gatewayChainFor(id: PublicApiModelId, opts: { viaLovable?: boolean } = {}): string[] {
+  // Current workspace text models share the Jenvu API wallet and the in-app Chat interface.
+  const current = LOVABLE_MODEL_MAP[id];
+  if (current && !(LEGACY_PUBLIC_API_MODEL_IDS as readonly string[]).includes(id)) return [`lovable/${current}`];
   const omni = OMNIROUTE_MODEL_MAP[id];
   const first = omni
     ? [`omniroute/${omni}`]

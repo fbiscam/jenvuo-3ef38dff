@@ -9,7 +9,7 @@ import { botSettingsSchema, type BotSettings } from "@/lib/bot-controls";
 const FIELDS: { key: keyof BotSettings; label: string; min: number; max: number }[] = [
   { key: "pro_target_pct", label: "Pro daily target (%)", min: 0.1, max: 2 },
   { key: "elite_target_pct", label: "Elite daily target (%)", min: 0.1, max: 2 },
-  { key: "ultra_target_pct", label: "Ultra daily target (%)", min: 0.1, max: 2 },
+  { key: "ultra_target_pct", label: "Ultra/Premium/VIP daily target (%)", min: 0.1, max: 2 },
   { key: "eur_risk_pct", label: "EURUSD risk (%)", min: 0.1, max: 1.5 },
   { key: "loss_guard_pct", label: "Daily loss breaker (%)", min: 0.1, max: 4.5 },
   { key: "gold_max_sl", label: "Gold maximum SL distance ($ price)", min: 2.5, max: 6.5 },

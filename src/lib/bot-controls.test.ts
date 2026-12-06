@@ -52,8 +52,8 @@ it("high-impact blackout uses 45 minutes before and 30 minutes after", () => {
 });
 it("failed settings or license-control reads never enable the bot", async () => {
   const db = (failTable: string) => ({ from: (table: string) => {
-    const result = { data: table === "bot_remote_settings" ? { id: 1, updated_at: "now", ...BOT_DEFAULTS, news_shield: false } : null, error: table === failTable ? new Error("offline") : null };
-    const chain = { select: () => chain, eq: () => chain, single: async () => result, maybeSingle: async () => result };
+    const result = { data: table === "bot_remote_settings" ? { id: 1, updated_at: "now", ...BOT_DEFAULTS, news_shield: false } : table === "mt5_bot_reports" ? { balance: 2500, updated_at: new Date().toISOString() } : null, error: table === failTable ? new Error("offline") : null };
+    const chain = { select: () => chain, eq: () => chain, order: () => chain, limit: () => chain, single: async () => result, maybeSingle: async () => result };
     return chain;
   } });
   await assert.rejects(botControlsFor(db("bot_remote_settings"), "id", "pro", "BTCUSD"), /unavailable/);
@@ -61,4 +61,22 @@ it("failed settings or license-control reads never enable the bot", async () => 
   const result = await botControlsFor(db("none"), "id", "pro", "BTCUSD");
   assert.equal(result.daily_target_pct, 1);
   assert.equal(result.btc_weekends, true);
+});
+it("Premium and VIP retain the confirmed 2% cap and respond to Ultra safety tightening", () => {
+  assert.equal(botTargetPct("premium", BOT_DEFAULTS), 2);
+  assert.equal(botTargetPct("vip", BOT_DEFAULTS), 2);
+  assert.equal(botTargetPct("vip", { ...BOT_DEFAULTS, ultra_target_pct: 1 }), 1);
+});
+it("account capacity and missing fresh reports pause entries without closing owned positions", async () => {
+  const db = (balance: number | null, updatedAt: string) => ({ from: (table: string) => {
+    const result = { data: table === "bot_remote_settings" ? { id: 1, updated_at: "now", ...BOT_DEFAULTS, news_shield: false } : table === "mt5_bot_reports" && balance !== null ? { balance, updated_at: updatedAt } : null, error: null };
+    const chain = { select: () => chain, eq: () => chain, order: () => chain, limit: () => chain, single: async () => result, maybeSingle: async () => result };
+    return chain;
+  } });
+  for (const [balance, updatedAt, expected] of [[2501,new Date().toISOString(),"account_capacity"],[null,new Date().toISOString(),"balance_unavailable"],[2500,new Date(Date.now()-180000).toISOString(),"balance_unavailable"]] as const) {
+    const result = await botControlsFor(db(balance,updatedAt),"license","pro","BTCUSD");
+    assert.equal(result.capacity_block,expected);
+    assert.equal(result.admin_halt,true);
+    assert.equal(result.close_positions,false);
+  }
 });

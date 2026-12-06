@@ -1,4 +1,6 @@
-import { DAILY_DRAWDOWN_PCT, DAILY_TARGET_USD, FREE_BOT, MT5_PLANS } from "@/lib/mt5-licenses";
+import { FUNDED_TIERS } from "@/lib/funded-tiers";
+import type { PaidPlanId } from "@/lib/plan-features";
+import { DAILY_DRAWDOWN_PCT, DAILY_TARGET_PCT, FREE_BOT, MT5_PLANS } from "@/lib/mt5-licenses";
 import { FOUNDING_SEATS_PER_MONTH } from "@/lib/founding-seats";
 import { showBuyBlocked } from "@/components/BuyNowButton";
 import SiteHeader from "@/components/SiteHeader";
@@ -13,7 +15,7 @@ import { useTrial } from "@/hooks/useTrial";
 import { useServerFn } from "@tanstack/react-start";
 import { getFoundingMembership } from "@/lib/mt5-licenses.functions";
 import { purchaseGate, type PurchaseGate } from "@/lib/founding-bot";
-import { ANNUAL_DISCOUNT_PCT, DEFAULT_BILLING_CYCLE, PLAN_API_CREDIT, TERMINAL_API_PRICE, annualFullPrice, annualPrice, currentPlanBasis, isPaidPlanId, planPrice } from "@/lib/plan-pricing";
+import { PLAN_API_CREDIT, TERMINAL_API_PRICE, currentPlanBasis, isPaidPlanId, planPrice } from "@/lib/plan-pricing";
 import { PLAN_DAILY_TOKEN_LIMITS } from "@/lib/plan-entitlements";
 import { PLAN_API_RPM } from "@/lib/plan-entitlements";
 import { FREE_PLAN_CREDIT_USD, PLAN_API_KEYS, TERMINAL_DAILY_HOURS } from "@/lib/free-plan";
@@ -29,22 +31,23 @@ const SANS = "font-['Google_Sans_Flex','Google_Sans','Product_Sans','Poppins',sy
 
 export const FAQ = [
   ["Is this financial advice?", "No. Jenvu is an analysis tool. Every setup is for educational purposes and you remain responsible for your own trades."],
-  ["How do I get access?", "Jenvu is invite-only. New applicants apply through the Founding Program; existing members can sign in. One person may hold only one account. Public plans are Pro, Elite and Ultra."],
-  ["What do the plans include?", `Every plan includes the Terminal's paid indicators for a set time each day, the Top AI Models and monthly API credit: Pro $${PLAN_API_CREDIT.pro} credit and ${TERMINAL_DAILY_HOURS.pro} hours; Elite $${PLAN_API_CREDIT.elite} credit and ${TERMINAL_DAILY_HOURS.elite} hours; Ultra $${PLAN_API_CREDIT.ultra} credit, all day. Every plan also includes News: Pro $${TERMINAL_API_PRICE.pro}, Elite $${TERMINAL_API_PRICE.elite}, Ultra $${TERMINAL_API_PRICE.ultra} a month. Plans only: credit top-ups are not sold.`],
-  ["Who can use the Terminal?", `Every signed-in user can open the Terminal. Its paid indicators run for a set time each UTC day by plan: Pro ${TERMINAL_DAILY_HOURS.pro}, Elite ${TERMINAL_DAILY_HOURS.elite} and Ultra all day. Time counts only while one of them is switched on and the Terminal is open; when it is used up they lock and disappear until 00:00 UTC.`],
-  ["Is JX Bot included?", `Yes. JX Bot for MetaTrader 5 is included on every plan: Pro ${MT5_PLANS.pro.licenses} IPs and a $${DAILY_TARGET_USD.pro} daily target per $2,500; Elite ${MT5_PLANS.elite.licenses} IPs and $${DAILY_TARGET_USD.elite}; Ultra ${MT5_PLANS.ultra.licenses} IPs and $${DAILY_TARGET_USD.ultra}. Every account has a ${DAILY_DRAWDOWN_PCT}% daily drawdown guard. You register your server IP on the site and type it in the bot; live balance and trades appear on Bot Usage. Targets are limits, not promised profit; trading can lose money.`],
+  ["How do I get access?", "Jenvu is invite-only. Apply through the Founding Program; existing approved members sign in. One person may hold only one account. Public monthly tiers: Pro, Elite, Ultra, Premium and VIP."],
+  ["What do the plans include?", `Five tiers include JX Bot, News, AI models and Terminal indicators. API credit equals 10% of price: Pro $${PLAN_API_CREDIT.pro.toFixed(2)}, Elite $${PLAN_API_CREDIT.elite.toFixed(2)}, Ultra $${PLAN_API_CREDIT.ultra.toFixed(2)}, Premium $${PLAN_API_CREDIT.premium.toFixed(2)}, VIP $${PLAN_API_CREDIT.vip.toFixed(2)}. Pro includes ${TERMINAL_DAILY_HOURS.pro} Terminal hours; Elite ${TERMINAL_DAILY_HOURS.elite}; higher tiers run all day. Account capacities are $2.5K, $10K, $50K, $100K and $400K. Monthly subscriptions only; no yearly billing or separate credit top-ups.`],
+  ["Who can use the Terminal?", `Every signed-in user can open the Terminal. Its paid indicators run for a set time each UTC day by plan: Pro ${TERMINAL_DAILY_HOURS.pro}, Elite ${TERMINAL_DAILY_HOURS.elite} higher tiers all day. Time counts only while one of them is switched on and the Terminal is open; when it is used up they lock and disappear until 00:00 UTC.`],
+  ["Is JX Bot included?", `Yes. JX Bot for MetaTrader 5 is included on tiers. Daily caps: Pro ${DAILY_TARGET_PCT.pro}%, Elite ${DAILY_TARGET_PCT.elite}%, Ultra/Premium/VIP ${DAILY_TARGET_PCT.ultra}% of UTC day-start balance per account. Pro permits ${MT5_PLANS.pro.licenses} IPs, Elite ${MT5_PLANS.elite.licenses}, higher tiers ${MT5_PLANS.ultra.licenses}. Each IP binds one MT5 account. H1 entries require swing confirmation, broker sessions and server/news checks. Offline services pause new entries while owned trades retain local protection. Broker fills and profit are never guaranteed; trading can lose money.`],
   ["Is News Trading free?", `Yes. The News Trading page is free on every plan, at no extra cost. It counts down to the next US high-impact release (NFP, CPI, FOMC, PCE, PPI, GDP) and shows how Gold moved after the same kind of result in the last ${RELEASES_PER_EVENT} real releases. It is a read of past reactions, not a promise of the next move.`],
   ["Can I cancel anytime?", "Yes. Plans are month-to-month with no lock-in. You keep access until the end of the period you already paid for."],
   ["What markets are covered?", "The Terminal covers Gold (XAU/USD), Bitcoin (BTC/USD) and Euro (EUR/USD). "],
 ];
 
 export const Route = createFileRoute("/pricing")({
+  validateSearch: (search: Record<string, unknown>): { tier?: string } => typeof search["tier"] === "string" ? { tier: search["tier"] } : {},
   head: () => ({
     meta: [
-      { title: "Jenvu Pricing — Invite-only Pro, Elite and Ultra Plans" },
-      { name: "description", content: "Compare invite-only Jenvu plans: Pro $69, Elite $139 and Ultra $239, with Terminal time, JX Bot, News and monthly API credit. Apply through the Founding Program." },
+      { title: "Jenvu Pricing — Five Monthly Funded Account Subscription Tiers" },
+      { name: "description", content: "Compare five Jenvu monthly tiers from $229 to $2,499, with 10% API credit, H1 JX Bot and account balance capacities. Apply through the invite-only Founding Program." },
       { property: "og:title", content: "Jenvu pricing" },
-      { property: "og:description", content: "Compare invite-only Jenvu Pro, Elite and Ultra. Every plan includes the Terminal, JX Bot, News and API credit." },
+      { property: "og:description", content: "Compare five monthly Jenvu tiers. Plans include H1 JX Bot, Terminal, News and API credit with account capacities." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { property: "og:url", content: "https://jenvu.com/pricing" },
@@ -64,7 +67,7 @@ export const Route = createFileRoute("/pricing")({
   component: PricingPage,
 });
 
-type PlanKey = "pro" | "elite" | "ultra";
+type PlanKey = PaidPlanId;
 type CardKey = PlanKey;
 type Mark = boolean | string;
 /** One comparison row: values for Free, Pro, Elite, Ultra and Enterprise. */
@@ -80,7 +83,7 @@ const NEWS_ITEMS = ["Free on every plan", "Next US news countdown", "Gold UP / D
 
 /** JX Bot bullets per plan card, from the same constants the license server enforces. */
 function botItems(plan: CardKey, ips: number): string[] {
-  const target = `$${DAILY_TARGET_USD[plan]} per $2,500`;
+  const target = `${DAILY_TARGET_PCT[plan]}% of day-start balance`;
   return [`${ips} MT5 IP${ips > 1 ? "s" : ""}`, `${target} daily target`, `${DAILY_DRAWDOWN_PCT}% drawdown guard`];
 }
 
@@ -91,106 +94,56 @@ const PAID: [Mark, Mark, Mark, Mark, Mark] = [false, true, true, true, true];
 const ELITE_UP: [Mark, Mark, Mark, Mark, Mark] = [false, false, true, true, true];
 
 function buildGroups(): ReadonlyArray<Group> {
+  const values = (f: (id: PlanKey) => Mark) => FUNDED_TIERS.map(t => f(t.id));
+  const all = FUNDED_TIERS.map(() => true);
   return [
-  {
-    title: "Usage",
-    icon: null,
-    rows: [
-      { f: "Usage", v: ["Limited", "Basic", "3x Pro", "6x Pro", "Pooled"] },
-      { f: "Monthly API credit", v: [`$${FREE_PLAN_CREDIT_USD}`, `$${PLAN_API_CREDIT.pro}`, `$${PLAN_API_CREDIT.elite}`, `$${PLAN_API_CREDIT.ultra}`, "Custom"] },
-      { f: "Daily token limit", v: [TOKENS("free"), TOKENS("pro"), TOKENS("elite"), TOKENS("ultra"), "Custom"] },
-      { f: "Daily tokens reset at 00:00 UTC", v: ALL },
-      { f: "Balance-based quota ($9.57 = 1M tokens)", v: ALL },
-      { f: "API requests per minute", v: [`${PLAN_API_RPM.free} RPM`, `${PLAN_API_RPM.pro} RPM`, `${PLAN_API_RPM.elite} RPM`, `${PLAN_API_RPM.ultra} RPM`, "Custom"] },
-      { f: "Usage page in the dashboard", v: ALL },
-    ],
-  },
-  {
-    title: "Top AI Models",
-    icon: "models",
-    rows: [
-      { f: "ChatGPT 5.5 Pro primary analysis", logo: openAiLogo, invert: true, v: ALL },
-      { f: "Grok 4.6 chat", logo: grokLogo, invert: true, v: ALL },
-      { f: "Claude Fable 5.1 senior review", logo: claudeLogo, v: ELITE_UP },
-      { f: `${MODEL_COUNT} models (Claude, Gemini, Open AI )`, logo: geminiLogo, v: ALL },
-      { f: "Dashboard Chat playground", v: ALL },
-      { f: "Images, documents and file uploads in Chat", v: ALL },
-      { f: "Live web and Google Maps data in Chat", v: ALL },
-      { f: "Chat / primary request", v: ["$0.03", "$0.03", "$0.03", "$0.03", "Volume"] },
-      { f: "Senior-reviewed analysis", v: [false, false, "$0.20", "$0.20", "Volume"] },
-    ],
-  },
-  {
-    title: "Jenvu Terminal",
-    icon: "terminal",
-    rows: [
-      { f: "Live Gold, Bitcoin and EUR/USD charts", v: ALL },
-      { f: "TradingView-style candlesticks, all timeframes", v: ALL },
-      { f: "Indicators ( Fresh sweep, price action, Zone )", v: [H(TERMINAL_DAILY_HOURS.free), H(TERMINAL_DAILY_HOURS.pro), H(TERMINAL_DAILY_HOURS.elite), H(TERMINAL_DAILY_HOURS.ultra), "All day"] },
-      { f: "Fresh liquidity sweep", v: ALL },
-      { f: "Swing price action verdicts", v: ALL },
-      { f: "Zone + FVG with non-overlapping BSL / SSL", v: ALL },
-      { f: "Time left shown on the chart", v: ALL },
-      { f: "Ask Jenvu on the chart", v: ALL },
-    ],
-  },
-  {
-    title: "JX Bot (MT5)",
-    icon: "bot",
-    rows: [
-      { f: "MT5 IP licenses", v: [String(FREE_BOT.licenses), String(MT5_PLANS.pro.licenses), String(MT5_PLANS.elite.licenses), String(MT5_PLANS.ultra.licenses), "Custom"] },
-      { f: "Daily profit target per account", v: [`$${FREE_BOT.dailyTargetUsd}`, `$${DAILY_TARGET_USD.pro} / $2,500`, `$${DAILY_TARGET_USD.elite} / $2,500`, `$${DAILY_TARGET_USD.ultra} / $2,500`, "Custom"] },
-      { f: `${DAILY_DRAWDOWN_PCT}% daily drawdown guard`, v: ALL },
-      { f: "IP verification, no license key", v: ALL },
-      { f: "Live Bot Usage: balance, trades, ON/OFF log", v: ALL },
-      { f: "Friday auto-flat and news blackout", v: ALL },
-    ],
-  },
-  {
-    title: "News Trading",
-    icon: "news",
-    rows: [
-      { f: "Free on every plan, no extra cost", v: ALL },
-      { f: "NFP, CPI, FOMC, PCE, PPI and GDP releases", v: ALL },
-      { f: "Live countdown to next US high-impact release", v: ALL },
-      { f: "Last-hour pre-news banner", v: ALL },
-      { f: "Gold UP / DOWN if the number beats or misses", v: ALL },
-      { f: `Confidence from the last ${RELEASES_PER_EVENT} real releases`, v: ALL },
-      { f: "Measured 5-minute price reactions", v: ALL },
-    ],
-  },
-  {
-    title: "Platform & API",
-    icon: "platform",
-    rows: [
-      { f: "Active API keys", v: [K(PLAN_API_KEYS.free), K(PLAN_API_KEYS.pro), K(PLAN_API_KEYS.elite), K(PLAN_API_KEYS.ultra), "Custom"] },
-      { f: "OpenAI-compatible API endpoint", v: ALL },
-      { f: "MCP server for AI assistants", v: ALL },
-      { f: "Key rotation and instant revoke", v: ALL },
-      { f: "API access & webhooks", v: ELITE_UP },
-      { f: "API usage controls & request logs", v: ELITE_UP },
-      { f: "Invoices and billing history", v: ALL },
-    ],
-  },
-  {
-    title: "Security",
-    icon: null,
-    rows: [
-      { f: "Two-factor sign-in (authenticator app)", v: ALL },
-      { f: "New sign-in alerts", v: ALL },
-      { f: "One account per person, bot protection", v: ALL },
-    ],
-  },
-  {
-    title: "Support",
-    icon: null,
-    rows: [
-      { f: "Help center, docs & Ask Jenvu", v: ALL },
-      { f: "Email support", v: ALL },
-      { f: "Priority desk support", v: [false, false, false, true, true] },
-      { f: "Named account team", v: [false, false, false, false, true] },
-    ],
-  },
+    { title: "Usage", icon: null, rows: [
+      { f: "Account balance capacity (per MT5 account)", v: FUNDED_TIERS.map(t => `Up to ${t.label}`) },
+      { f: "Monthly API credit", v: FUNDED_TIERS.map(t => `$${t.credit.toFixed(2)}`) },
+      { f: "Daily token limit", v: values(id => TOKENS(id)) },
+      { f: "Daily tokens reset at 00:00 UTC", v: all },
+      { f: "Balance-based quota ($9.57 = 1M tokens)", v: all },
+      { f: "API requests per minute", v: values(id => `${PLAN_API_RPM[id]} RPM`) },
+      { f: "Usage page in the dashboard", v: all },
+    ] },
+    { title: "Top AI Models", icon: "models", rows: [
+      { f: `${MODEL_COUNT} Jenvu API models`, v: all },
+      { f: "Dashboard Chat playground", v: all },
+      { f: "Images, documents and file uploads in Chat", v: all },
+      { f: "Live web and Google Maps data in Chat", v: all },
+      { f: "Senior-reviewed analysis", v: values(id => id !== "pro") },
+    ] },
+    { title: "Jenvu Terminal", icon: "terminal", rows: [
+      { f: "Live Gold, Bitcoin and EUR/USD charts", v: all },
+      { f: "TradingView-style candlesticks, all timeframes", v: all },
+      { f: "Paid indicators each UTC day", v: values(id => H(TERMINAL_DAILY_HOURS[id])) },
+      { f: "Fresh liquidity sweep", v: all },
+      { f: "Swing price action verdicts", v: all },
+      { f: "Zone + FVG with non-overlapping BSL / SSL", v: all },
+      { f: "Ask Jenvu on the chart", v: all },
+    ] },
+    { title: "JX Bot (MT5)", icon: "bot", rows: [
+      { f: "MT5 IP licenses", v: values(id => String(MT5_PLANS[id].licenses)) },
+      { f: "Daily profit cap per account", v: values(id => `${DAILY_TARGET_PCT[id]}%`) },
+      { f: "H1 swings with sweep or price-action confirmation", v: all },
+      { f: "BTC weekends (broker availability required)", v: all },
+      { f: "Gold / EURUSD weekend shield", v: all },
+      { f: "Server outage pauses new entries, not local protection", v: all },
+      { f: `${DAILY_DRAWDOWN_PCT}% server peak-drawdown guard`, v: all },
+      { f: "IP verification, no license key", v: all },
+      { f: "Live Bot Usage: balance, trades, ON/OFF log", v: all },
+    ] },
+    { title: "News Trading", icon: "news", rows: [
+      { f: "Free on every plan, no extra cost", v: all },
+      { f: "NFP, CPI, FOMC, PCE, PPI and GDP releases", v: all },
+      { f: "Past Gold reactions, not predicted returns", v: all },
+    ] },
+    { title: "Platform & Support", icon: "platform", rows: [
+      { f: "API keys", v: values(id => K(PLAN_API_KEYS[id])) },
+      { f: "One account per person", v: all },
+      { f: "Help center, docs & Ask Jenvu", v: all },
+      { f: "Priority desk support", v: values(id => ["ultra", "premium", "vip"].includes(id)) },
+    ] },
   ];
 }
 
@@ -225,7 +178,7 @@ function GroupMark({ icon }: { icon: GroupIcon }) {
 type CompareCol = { key: string; label: string; price: React.ReactNode; ctaFor: (basis: MobileBasis) => React.ReactNode };
 
 /** Mobile compare columns: the left one is always monthly, the right one always yearly. */
-const MOBILE_BASES = ["monthly", "annual"] as const;
+const MOBILE_BASES = ["monthly", "monthly"] as const;
 type MobileBasis = (typeof MOBILE_BASES)[number];
 
 /** Mobile-only compare table: two plan dropdowns side by side (x.ai pricing style). */
@@ -246,11 +199,11 @@ function MobileCompare({ cols, groups, currentPlan, priceOf }: { cols: CompareCo
           const basis = MOBILE_BASES[n];
           return (
             <div key={n} className="flex flex-col items-center gap-1 text-center">
-              <span className={`text-[10px] font-medium uppercase tracking-wide ${basis === "annual" ? "text-foreground" : "text-gc-ink-muted"}`}>
-                {basis === "annual" ? "Yearly" : "Monthly"}
+              <span className={`text-[10px] font-medium uppercase tracking-wide ${"text-gc-ink-muted"}`}>
+                Monthly
               </span>
               <select
-                aria-label={basis === "annual" ? "Yearly plan" : "Monthly plan"}
+                aria-label={n === 0 ? "First tier" : "Second tier"}
                 value={idx}
                 onChange={(e) => (n === 0 ? setA : setB)(Number(e.target.value))}
                 className="h-9 w-full rounded-lg border border-gc-line bg-background px-2 text-[13px] text-gc-ink"
@@ -286,8 +239,9 @@ function PricingPage() {
   const upgradeLock = useUpgradeLock();
   const trial = useTrial();
   const signedOut = currentPlan === null;
-  // Yearly is the default so the page opens on the discounted price; Monthly stays one tap away.
-  const [billing, setBilling] = React.useState<"monthly" | "annual">(DEFAULT_BILLING_CYCLE);
+  const { tier } = Route.useSearch();
+  const selectedTier = FUNDED_TIERS.some(t => t.id === tier) ? tier : "pro";
+  const billing = "monthly" as const;
   // Plans are open to everyone; approved Founding members still waiting on ID verify first.
   const membershipFn = useServerFn(getFoundingMembership);
   const [buyGate, setBuyGate] = React.useState<PurchaseGate>({ canBuy: true, reason: "ok" });
@@ -305,17 +259,12 @@ function PricingPage() {
   }, [signedOut, membershipFn]);
 
 
-  const annual = billing === "annual";
   const money = (n: number) => `$${n.toLocaleString("en-US")}`;
-  const priceFor = (k: PlanKey) => (annual ? annualPrice(k) : planPrice(k));
-  const suffix = billing === "annual" ? "/ year" : "/ month";
+  const priceFor = (k: PlanKey) => planPrice(k);
+  const suffix = "/ month";
   const [open, setOpen] = React.useState<number | null>(null);
 
-  const plans: Array<{ key: CardKey; name: string; description: string; big: string; bigLabel: string; features: string[]; ips: number }> = [
-    { key: "pro", name: "Pro", description: "Terminal & AI for everyday trading", big: `$${PLAN_API_CREDIT.pro}`, bigLabel: "API credit every month", ips: MT5_PLANS.pro.licenses, features: [`Terminal indicators ${TERMINAL_DAILY_HOURS.pro}h a day`, "ChatGPT 5.5 Pro and Grok 4.6", `${TOKENS("pro")} daily tokens`, `${PLAN_API_KEYS.pro} API keys`] },
-    { key: "elite", name: "Elite", description: "More AI usage with senior review.", big: `$${PLAN_API_CREDIT.elite}`, bigLabel: "API credit & senior review", ips: MT5_PLANS.elite.licenses, features: [`Terminal indicators ${TERMINAL_DAILY_HOURS.elite}h a day`, "Claude Fable 5.1 senior review", `${TOKENS("elite")} daily tokens`, `${PLAN_API_KEYS.elite} API keys, webhooks & logs`] },
-    { key: "ultra", name: "Ultra", description: "Maximum limits & priority support", big: `$${PLAN_API_CREDIT.ultra}`, bigLabel: "API credit & priority desk", ips: MT5_PLANS.ultra.licenses, features: ["Terminal indicators all day", `${TOKENS("ultra")} daily tokens`, `${PLAN_API_KEYS.ultra} API keys`, "Priority desk support"] },
-  ];
+  const plans = FUNDED_TIERS.map(t => ({ key: t.id, name: t.name, description: `For MT5 accounts up to ${t.label}`, big: `$${t.credit.toFixed(2)}`, bigLabel: "API credit every month", ips: MT5_PLANS[t.id].licenses, features: [`Terminal indicators ${H(TERMINAL_DAILY_HOURS[t.id])}`, `${TOKENS(t.id)} daily tokens`, `${PLAN_API_KEYS[t.id]} API keys`, `Up to ${t.label} per MT5 account`] }));
 
   const bigBase = "flex h-10 w-full items-center justify-center rounded-full text-[15px] font-medium transition";
   const bigStyle = (solid: boolean) =>
@@ -324,7 +273,7 @@ function PricingPage() {
   const smallBase = "flex h-[30px] w-full items-center justify-center whitespace-nowrap rounded-full px-3 text-[13px] font-medium transition";
   const smallStyle = (solid: boolean) =>
     solid ? `${smallBase} bg-foreground text-background hover:opacity-90` : `${smallBase} bg-gc-pill text-foreground hover:bg-gc-line`;
-  const name = (k: PlanKey) => k[0].toUpperCase() + k.slice(1);
+  const name = (k: PlanKey) => FUNDED_TIERS.find(t => t.id === k)!.name;
   // The plan the account already holds: a plain white chip, never a green CTA.
   const currentStyle = (small: boolean) => `${small ? smallBase : bigBase} border border-gc-line bg-background text-foreground`;
 
@@ -362,7 +311,7 @@ function PricingPage() {
       );
     }
     return (
-      <Link to="/dashboard/pay" className={btnStyle(solid)}>
+      <Link to="/dashboard/pay" search={{ renew: key }} className={btnStyle(solid)}>
         {currentPlan !== null && currentPlan !== "free" ? "Upgrade" : small ? `Get ${name(key)}` : "Buy now"}
       </Link>
     );
@@ -373,23 +322,18 @@ function PricingPage() {
   const colPrice = (k: string, basis: "monthly" | "annual", badge = true): React.ReactNode => {
     if (k === "enterprise") return "Custom";
     if (!isPaidPlanId(k)) return "";
-    return basis === "annual"
-      ? <><span className="line-through">{money(annualFullPrice(k))}</span> {money(annualPrice(k))}/year {badge && <span className="ml-0.5 rounded-full bg-destructive px-1.5 py-px text-[10px] font-semibold text-destructive-foreground">−{ANNUAL_DISCOUNT_PCT}%</span>}</>
-      : `${money(planPrice(k))}/month`;
+    return `${money(planPrice(k))}/month`;
   };
 
-  const groups = buildGroups().map((group) => ({
-    ...group,
-    rows: group.rows.map((row) => ({ ...row, v: row.v.slice(1) })),
-  }));
+  const groups = buildGroups();
   const cols: CompareCol[] = [
-                  ...(["pro", "elite", "ultra"] as const).map((k) => ({
+                  ...FUNDED_TIERS.map(({ id: k }) => ({
                     key: k,
                     label: name(k),
                     price: colPrice(k, billing),
                     ctaFor: (b: MobileBasis) => planCta(k, true, b),
                   })),
-                  { key: "enterprise", label: "Enterprise", price: "Custom", ctaFor: () => <Link to="/contact" className={smallStyle(false)}>Contact Sales</Link> },
+
                 ];
 
   return (
@@ -405,29 +349,20 @@ function PricingPage() {
         </div>
         <h1 className="mt-4 text-[2.8rem] font-medium leading-[1.05] tracking-tight sm:text-[4rem]">Pricing</h1>
         <p className="mx-auto mt-4 max-w-[600px] text-[17px] leading-[1.6] text-gc-ink-muted">Invite-only access. Apply through the Founding Program.</p>
-        <div className="mx-auto mt-8 inline-flex items-center rounded-full bg-gc-pill p-1" role="group" aria-label="Billing cycle">
-          {(["monthly", "annual"] as const).map((b) => (
-            <button
-              key={b}
-              type="button"
-              aria-pressed={billing === b}
-              onClick={() => setBilling(b)}
-              className={`rounded-full px-5 py-2 text-[14px] font-medium transition ${billing === b ? "bg-background text-foreground shadow-sm" : "text-gc-ink-muted hover:text-gc-ink"}`}
-            >
-              {b === "monthly" ? "Monthly" : (<>Yearly <span className="ml-1.5 rounded-full bg-destructive px-2 py-0.5 text-[11px] font-semibold text-destructive-foreground">Save {ANNUAL_DISCOUNT_PCT}%</span></>)}
-            </button>
-          ))}
+        <div className="mx-auto mt-8 flex w-fit flex-wrap items-center justify-center rounded-full bg-gc-pill p-1" role="group" aria-label="Account balance tiers">
+          {FUNDED_TIERS.map(t => <Link key={t.id} to="/pricing" search={{ tier: t.id }} aria-current={selectedTier === t.id ? "true" : undefined} className={`rounded-full px-5 py-2 text-[14px] font-medium transition ${selectedTier === t.id ? "bg-background text-foreground" : "text-gc-ink-muted hover:text-gc-ink"}`}>{t.label}</Link>)}
         </div>
+        <p className="mt-3 text-[13px] text-gc-ink-muted">Monthly payments only. Your broker account is not provided by Jenvu.</p>
       </section>
 
 
       {/* PLAN CARDS */}
       <section id="plans" className="scroll-mt-24 mx-auto max-w-7xl px-5 pb-16 sm:px-8">
-        <div className="mx-auto grid max-w-[1240px] gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mx-auto grid max-w-[1240px] gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {plans.map((plan) => (
             <article
               key={plan.key}
-              className="relative flex flex-col rounded-[20px] bg-gc-surface p-6 sm:p-7"
+              className={`relative flex flex-col rounded-[20px] bg-gc-surface p-5 ${selectedTier === plan.key ? "ring-1 ring-foreground" : ""}`}
             >
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-[15px] font-medium">{plan.name}</h3>
@@ -435,16 +370,8 @@ function PricingPage() {
                   <span className="rounded-full bg-background px-2.5 py-0.5 text-[11px] font-medium text-gc-ink-muted">Most popular</span>
                 )}
               </div>
-              <div className="mt-3 flex min-h-[20px] items-center gap-2">
-                {annual && (
-                  <>
-                    <span className="text-[14px] text-gc-ink-muted line-through">{money(annualFullPrice(plan.key))}</span>
-                    <span className="rounded-full bg-destructive px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-destructive-foreground">Save {ANNUAL_DISCOUNT_PCT}%</span>
-                  </>
-                )}
-              </div>
               <div className="mt-1 flex items-baseline gap-1.5">
-                <span className="text-[40px] font-medium leading-none tracking-tight">{money(priceFor(plan.key))}</span>
+                <span className="text-[34px] font-medium leading-none tracking-tight">{money(priceFor(plan.key))}</span>
                 <span className="text-[13px] text-gc-ink-muted">{suffix}</span>
               </div>
               <p className="mt-1.5 min-h-[18px] text-[12px] leading-[18px] text-gc-ink-muted">
@@ -452,7 +379,7 @@ function PricingPage() {
               </p>
               <div className="mt-4">{planCta(plan.key)}</div>
               <p className="mt-6 min-h-[20px] text-[13px] text-gc-ink-muted">
-                {plan.key === "pro" ? plan.description : plan.key === "elite" ? "Everything in Pro, and:" : plan.key === "ultra" ? "Everything in Elite, and:" : plan.description}
+                {plan.description}
               </p>
               <Summary big={plan.big} label={plan.bigLabel} />
               <FeatureList title="Platform & AI" items={plan.features} />

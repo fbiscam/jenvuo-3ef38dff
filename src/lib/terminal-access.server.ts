@@ -25,7 +25,7 @@ export type TerminalAccess = {
   trialEndsAt?: string | null;
 };
 
-export const PAID_PLANS = ["starter", "pro", "elite", "ultra"] as const;
+export const PAID_PLANS = ["starter", "pro", "elite", "ultra", "premium", "vip"] as const;
 
 type Sub = {
   plan_id: string | null;

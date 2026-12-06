@@ -1,3 +1,4 @@
+import { botWirePlan } from "@/lib/funded-tiers";
 import { createFileRoute } from "@tanstack/react-router";
 import { checkBotByIp } from "@/lib/mt5-ip-license.server";
 
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/api/public/licenses/validate")({
           if (body?.ea_version === "8.08") {
             const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
             const { botControlsFor } = await import("@/lib/bot-controls.server");
-            return ok({ ...out, ...await botControlsFor(supabaseAdmin, lic.id, r.plan, String(body?.symbol ?? "").slice(0,20)) });
+            return ok({ ...out, plan: botWirePlan(r.plan), ...await botControlsFor(supabaseAdmin, lic.id, r.plan, String(body?.symbol ?? "").slice(0,20)) });
           }
           return ok(out);
         } catch {

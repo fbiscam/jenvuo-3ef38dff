@@ -1,14 +1,17 @@
+import { FUNDED_TARGETS } from "./funded-tiers";
 /** MT5 JX Bot plans: profit targets and license (MT5 account) limits per plan. */
 export const MT5_PLANS = {
   pro: { name: "Pro", monthlyTarget: 100, licenses: 2 },
   elite: { name: "Elite", monthlyTarget: 200, licenses: 3 },
   ultra: { name: "Ultra", monthlyTarget: 400, licenses: 4 },
+  premium: { name: "Premium", monthlyTarget: 400, licenses: 4 },
+  vip: { name: "VIP", monthlyTarget: 400, licenses: 4 },
 } as const;
 
 export type Mt5PlanId = keyof typeof MT5_PLANS;
 
 export function isMt5Plan(id: string | null | undefined): id is Mt5PlanId {
-  return !!id && id in MT5_PLANS;
+  return !!id && Object.hasOwn(MT5_PLANS, id);
 }
 
 /** Base daily target for a $2,500 account (see DAILY_TARGET_USD). */
@@ -29,7 +32,7 @@ export function isBotPlan(id: string | null | undefined): id is BotPlanId {
 
 /** Short daily target label, e.g. "$10 / $2,500". */
 export function dailyTargetLabel(plan: BotPlanId): string {
-  return `$${DAILY_TARGET_USD[plan]} / $${TARGET_BASE_BALANCE.toLocaleString("en-US")}`;
+  return plan === "free" ? `$${FREE_BOT.dailyTargetUsd} / $${TARGET_BASE_BALANCE.toLocaleString("en-US")}` : `${DAILY_TARGET_PCT[plan]}% of day-start balance`;
 }
 
 /** Shown next to daily targets everywhere: targets are caps, not promises. */
@@ -145,7 +148,8 @@ export function requestIp(headers: Headers) {
 
 /** Fixed daily target in USD per $2,500 of day-start balance (user cannot change it). */
 export const TARGET_BASE_BALANCE = 2500;
-export const DAILY_TARGET_USD: Record<BotPlanId, number> = { free: FREE_BOT.dailyTargetUsd, pro: 5, elite: 10, ultra: 20 };
+export const DAILY_TARGET_USD: Record<BotPlanId, number> = { free: FREE_BOT.dailyTargetUsd, pro: 5, elite: 10, ultra: 20, premium: 20, vip: 20 };
+export const DAILY_TARGET_PCT = FUNDED_TARGETS;
 /** v8.08 percentage caps; zero retains Free's existing dollar rule. Legacy binaries keep their contract. */
 export function percentageDailyTarget(pct: number, dayStartBalance: number) {
   if (pct <= 0) return dailyTargetUsdFor("free", dayStartBalance);

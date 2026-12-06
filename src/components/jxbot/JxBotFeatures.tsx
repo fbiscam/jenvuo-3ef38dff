@@ -1,4 +1,4 @@
-import { DAILY_TARGET_USD, DAILY_DRAWDOWN_PCT } from "@/lib/mt5-licenses";
+import { DAILY_TARGET_PCT, DAILY_DRAWDOWN_PCT } from "@/lib/mt5-licenses";
 import { Check, ArrowUpRight, ShieldCheck, Clock3, Monitor, CirclePause, TrendingUp } from "lucide-react";
 import * as React from "react";
 
@@ -46,7 +46,7 @@ function WorksCard() {
       <div className="jx-preview-window">
         <WindowBar title="MetaTrader 5" />
         <div className="jx-preview-heading"><span>Account connection</span><span className="jx-status-pill"><ShieldCheck size={12} /> Verified</span></div>
-        <div className="jx-check-list"><CheckRow>Registered IP</CheckRow><CheckRow>MT5 account linked</CheckRow><CheckRow>Plan matched</CheckRow><CheckRow>EUR/USD · M15</CheckRow></div>
+        <div className="jx-check-list"><CheckRow>Registered IP</CheckRow><CheckRow>MT5 account linked</CheckRow><CheckRow>Plan matched</CheckRow><CheckRow>EUR/USD · H1</CheckRow></div>
       </div>
     </Card>
   );
@@ -54,16 +54,16 @@ function WorksCard() {
 
 function CandlesCard() {
   return (
-    <Card title="Checks every candle" text="It follows the H1 trend and skips wide spreads, weak candles and sudden spikes, so some days have fewer trades.">
+    <Card title="Checks every candle" text="It confirms fresh H1 swings using sweeps or price action, with broker-session, daily-risk and news checks before placing new orders.">
       <div className="jx-scanner-stage"><div className="jx-preview-window">
         <WindowBar title="Candle scanner" />
-        <div className="jx-preview-heading"><span>EUR/USD <small>M15</small></span><span className="jx-status-pill"><TrendingUp size={12} /> H1 trend</span></div>
+        <div className="jx-preview-heading"><span>EUR/USD <small>H1</small></span><span className="jx-status-pill"><TrendingUp size={12} /> H1 trend</span></div>
         <svg className="jx-candle-chart" viewBox="0 0 420 125" role="img" aria-label="Illustrative EUR/USD candle scan">
           {[25,55,85,115].map(y => <path key={y} d={`M0 ${y} H420`} className="jx-chart-grid" />)}
           {[82,94,72,78,55,64,40,49,28,35,18].map((y,i) => <g key={i} className={i % 3 === 1 ? 'jx-candle-down' : 'jx-candle-up'}><path d={`M${20+i*37} ${y-15} v48`} /><rect x={13+i*37} y={y} width="14" height={i%3===1 ? 19 : 25} rx="2" /></g>)}
           <path className="jx-chart-scan" d="M385 0 V125" />
         </svg>
-        <div className="jx-scanner-footer"><span><Check size={13} /> Closed candle</span><span><Check size={13} /> Spread filter</span></div>
+        <div className="jx-scanner-footer"><span><Check size={13} /> Closed candle</span><span><Check size={13} /> Swing confirmation</span></div>
       </div></div>
     </Card>
   );
@@ -71,11 +71,11 @@ function CandlesCard() {
 
 function StopCard() {
   return (
-    <Card title="Stops at your target" text={`Pro stops at $${DAILY_TARGET_USD.pro}, Elite at $${DAILY_TARGET_USD.elite} and Ultra at $${DAILY_TARGET_USD.ultra} per $2,500 of each account's day-start balance. The ${DAILY_DRAWDOWN_PCT}% drawdown protects the profit.`}>
+    <Card title="Stops at your target" text={`Pro caps at ${DAILY_TARGET_PCT.pro}%, Elite at ${DAILY_TARGET_PCT.elite}% and higher tiers at ${DAILY_TARGET_PCT.ultra}% of day-start balance per account. The ${DAILY_DRAWDOWN_PCT}% drawdown guard cannot guarantee fills.`}>
       <div className="jx-target-stage">
         <div className="jx-target-bubble">Daily target reached <Check size={14} /></div>
         <div className="jx-guard-caption"><ShieldCheck size={15} /> Your limits stay in control</div>
-        <div className="jx-target-panel"><div className="jx-preview-heading"><span>Daily safety cap</span><span className="jx-status-pill">Pro · ${DAILY_TARGET_USD.pro}</span></div><div className="jx-target-progress"><span /></div><div className="jx-target-bottom"><div><strong>Trading paused</strong><p>No new trades today</p></div><CirclePause size={27} /></div></div>
+        <div className="jx-target-panel"><div className="jx-preview-heading"><span>Daily safety cap</span><span className="jx-status-pill">Pro · {DAILY_TARGET_PCT.pro}%</span></div><div className="jx-target-progress"><span /></div><div className="jx-target-bottom"><div><strong>Trading paused</strong><p>No new trades today</p></div><CirclePause size={27} /></div></div>
         <div className="jx-guard-footer"><ShieldCheck size={13} /> {DAILY_DRAWDOWN_PCT}% drawdown protection</div>
       </div>
     </Card>
@@ -84,11 +84,11 @@ function StopCard() {
 
 function HoursCard() {
   return (
-    <Card title="Trades at safe hours" text="New entries run during Asia and London. London open and New York entries stay blocked, while existing trades is active.">
-      <div className="jx-preview-window jx-schedule-window"><WindowBar title="Session schedule · UTC" /><div className="jx-preview-heading"><span><Clock3 size={14} /> Trading windows</span><span className="jx-status-pill">Session guard</span></div>
-        <div className="jx-session-row"><span className="jx-session-icon"><Clock3 size={15} /></span><div><strong>Asia</strong><p>Entry window</p></div><span className="jx-session-tag">Allowed</span></div>
-        <div className="jx-session-row"><span className="jx-session-icon"><Clock3 size={15} /></span><div><strong>London</strong><p>Open block · 06:15–09:00</p></div><span className="jx-session-tag">Filtered</span></div>
-        <div className="jx-session-row"><span className="jx-session-icon"><CirclePause size={15} /></span><div><strong>New York</strong><p>No entries · 12:00–23:00</p></div><span className="jx-session-tag">Off</span></div>
+    <Card title="Trades at safe hours" text="BTC can enter weekends when its broker permits. Gold/EURUSD keep weekend shields; server outages pause entries while local protection continues.">
+      <div className="jx-preview-window jx-schedule-window"><WindowBar title="Market schedule · UTC" /><div className="jx-preview-heading"><span><Clock3 size={14} /> Market availability</span><span className="jx-status-pill">Broker guard</span></div>
+        <div className="jx-session-row"><span className="jx-session-icon"><Clock3 size={15} /></span><div><strong>BTCUSD</strong><p>Weekend entries</p></div><span className="jx-session-tag">Allowed</span></div>
+        <div className="jx-session-row"><span className="jx-session-icon"><Clock3 size={15} /></span><div><strong>Gold/EURUSD</strong><p>Weekend shield · UTC</p></div><span className="jx-session-tag">Filtered</span></div>
+        <div className="jx-session-row"><span className="jx-session-icon"><CirclePause size={15} /></span><div><strong>Server offline</strong><p>New entries · paused</p></div><span className="jx-session-tag">Off</span></div>
         <div className="jx-schedule-footer">Open trades remain managed <ArrowUpRight size={13} /></div>
       </div>
     </Card>

@@ -132,7 +132,7 @@ function TagChip({ tag }: { tag: Tag }) {
 }
 
 const NEWS: { tag: Tag; title: string; body: string; to: string }[] = [
-  { tag: "Product", title: "JX Bot for MetaTrader 5", body: "EUR/USD M15 swing bot with a stop loss on every trade and a daily target.", to: "/download" },
+  { tag: "Product", title: "JX Bot for MetaTrader 5", body: "EUR/USD H1 swing bot with a stop loss on every trade and a daily target.", to: "/download" },
   { tag: "Product", title: "Top AI models, one key", body: "See every model the Jenvu API serves and what each is best at.", to: "/models" },
   { tag: "Guide", title: "Gold killzones", body: "When London and New York move the market, in your own time zone.", to: "/killzones" },
   { tag: "Guide", title: "ICT trading for Gold", body: "Liquidity, order blocks and fair value gaps, explained step by step.", to: "/strategies/ict-gold-trading" },
@@ -245,14 +245,14 @@ export function BizEveryDesk() {
 const PRODUCTS = [
   { key: "ask", label: "Ask Jenvu", Icon: Sparkles, body: "Ask about Gold in plain words for structure, levels and plans you can check on the chart.", to: "/products" },
   { key: "terminal", label: "Terminal", Icon: CandlestickChart, body: "A live Gold, Bitcoin or EUR/USD chart with liquidity sweeps, fair value gaps and seven engines in one view.", to: "/products" },
-  { key: "bot", label: "JX Bot", Icon: Bot, body: "An EUR/USD M15 swing bot for MetaTrader 5, with a stop loss on every trade.", to: "/download" },
+  { key: "bot", label: "JX Bot", Icon: Bot, body: "An EUR/USD H1 swing bot for MetaTrader 5, with a stop loss on every trade.", to: "/download" },
   { key: "api", label: "API", Icon: Code2, body: "Top AI models behind one key, at $9.57 per million tokens, working with the OpenAI SDK.", to: "/platform" },
 ] as const;
 type ProductKey = (typeof PRODUCTS)[number]["key"];
 
 const SIDEBAR: Record<ProductKey, { nav: string[]; pinned: string[]; recent: string[] }> = {
   ask: { nav: ["New chat", "Projects", "Library", "Watchlist", "Journal"], pinned: ["London open plan", "Check H4 liquidity", "Weekly Gold outlook"], recent: ["Is DXY pushing Gold down?", "Explain this FVG", "Asia range targets"] },
-  terminal: { nav: ["Chart", "Engines", "Killzones", "Watchlist", "Journal"], pinned: ["Gold M15", "Gold H1", "Gold H4"], recent: ["Sweep of Asia high", "Bullish FVG 15m", "SSL taken at NY open"] },
+  terminal: { nav: ["Chart", "Engines", "Killzones", "Watchlist", "Journal"], pinned: ["Gold H1", "Gold H1", "Gold H4"], recent: ["Sweep of Asia high", "Bullish FVG 15m", "SSL taken at NY open"] },
   bot: { nav: ["Overview", "Accounts", "IP licence", "Downloads", "Reports"], pinned: ["Main MT5 account", "Daily target", "Trading hours"], recent: ["Bot ON 08:00", "Target reached", "Bot OFF 16:30"] },
   api: { nav: ["Playground", "API keys", "Models", "Usage", "Docs"], pinned: ["Production key", "Test key"], recent: ["chat.completions", "Model list", "Usage this week"] },
 };
@@ -263,7 +263,7 @@ function WindowCenter({ k }: { k: ProductKey }) {
     return (
       <div className="flex h-full flex-col p-6">
         <div className="flex items-center justify-between text-[13px] text-gc-ink-muted">
-          <span className="font-medium text-gc-ink">Gold · M15</span>
+          <span className="font-medium text-gc-ink">Gold · H1</span>
           <span>Engines: 7 on</span>
         </div>
         <svg viewBox="0 0 300 140" className="mt-4 w-full flex-1">

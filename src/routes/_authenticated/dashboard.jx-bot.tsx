@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Bot, Check, Copy, Download, FileText, Plus, Trash2, Wrench, X } from "lucide-react";
 import { useMt5Access } from "@/components/dashboard/Mt5Licenses";
 import { createMt5License, getBotDownloadUrl, revokeMt5License, type Mt5LicenseRow } from "@/lib/mt5-licenses.functions";
-import { DAILY_DRAWDOWN_PCT, DAILY_TARGET_USD, FREE_BOT, MT5_PLANS, countIpLicenses, dailyTargetLabel, isBotPlan, parseBinding } from "@/lib/mt5-licenses";
+import { DAILY_DRAWDOWN_PCT, DAILY_TARGET_PCT, FREE_BOT, MT5_PLANS, countIpLicenses, dailyTargetLabel, isBotPlan, parseBinding } from "@/lib/mt5-licenses";
 
 const MONO = "font-sans";
 
@@ -30,7 +30,7 @@ const STEPS: { title: string; text: string; code?: string }[] = [
   { title: "Add your IP", text: "On the PC or RDP that runs MT5, open whatismyip.com, then click Add IP here and enter that IP address.", code: "203.0.113.25" },
   { title: "Install the bot", text: "In MT5: File → Open Data Folder. Put Jenvu EA.ex5 in MQL5 → Experts and the .set files in MQL5 → Presets, then refresh the Navigator.", code: "MQL5/Experts/Jenvu EA.ex5" },
   { title: "Allow the IP check", text: "Tools → Options → Expert Advisors → tick “Allow WebRequest for listed URL” and add this address.", code: "https://jenvu.com" },
-  { title: "Run the bot", text: "Turn on Algo Trading, open EURUSD M15, drag Jenvu EA onto the chart, load “Jenvu EURUSD 15M.set” (load it again after every update) and type the same IP into MyIP.", code: "Jenvu license: VALID" },
+  { title: "Run the bot", text: "Turn on Algo Trading, open Gold, Bitcoin or EURUSD H1, drag Jenvu EA onto your chart, load “Jenvu H1.set” and enter your registered IP into MyIP. Demo-test first before live.", code: "Jenvu license: VALID" },
 ];
 
 const ERRORS = [
@@ -43,11 +43,11 @@ const ERRORS = [
 
 const HOW = [
   ["IP check", "On start the bot checks your IP with jenvu.com and trades only while the IP matches and the plan is valid."],
-  ["EUR/USD on M15", "Runs on the EURUSD M15 chart; one IP works with one MT5 account."],
-  ["Daily auto-stop", `Fixed by Jenvu: pauses for the day at $${DAILY_TARGET_USD.pro} (Pro), $${DAILY_TARGET_USD.elite} (Elite) or $${DAILY_TARGET_USD.ultra} (Ultra) per $2,500 of the day's starting balance (scaled up for larger accounts), or at the ${DAILY_DRAWDOWN_PCT}% daily drawdown guard.`],
-  ["Safe trading hours", "New trades Mon–Thu 01:00–14:00 and Fri until 13:00 (broker time); skips London and New York opens and weekends."],
-  ["Entry checks", "Follows the H1 trend and skips wide spreads, weak candles and spikes, so some days have fewer trades."],
-  ["Monthly limit", "Stops at your plan's monthly target until the next period."],
+  ["H1 swing markets", "Trades Gold, Bitcoin and EURUSD H1; each IP binds one MT5 account only."],
+  ["Daily auto-stop", `Configured by Jenvu: caps: ${DAILY_TARGET_PCT.pro}% (Pro), ${DAILY_TARGET_PCT.elite}% (Elite) and ${DAILY_TARGET_PCT.ultra}% (Ultra/Premium/VIP) of each account's UTC day-start balance. Admin may tighten caps or pause entries. Free retains its dollar rule; server peak-drawdown guard is ${DAILY_DRAWDOWN_PCT}%.`],
+  ["Safe trading hours", "BTC weekend entries require broker availability. Gold/EURUSD keep Friday 20:00–Sunday 22:00 UTC shields; news and outage controls apply."],
+  ["Entry checks", "Confirms fresh H1 swings with sweep or price action; broker-session, news, server and daily-risk checks can prevent entries."],
+  ["Outage safety", "Offline servers pause entries; owned trades retain local broker protection."],
 ];
 
 const fmtDate = (d: string) => new Date(d).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
@@ -157,7 +157,7 @@ function JxBotPage() {
   const stats = access
     ? [
         { label: "Linked IPs", value: `${bound} / ${limit}` },
-        { label: "Daily target", value: !access.allowed ? "—" : `$${DAILY_TARGET_USD[plan]} per $2,500` },
+        { label: "Daily target", value: !access.allowed ? "—" : plan === "free" ? `$${FREE_BOT.dailyTargetUsd} base` : access.dailyTargetPct == null ? "Unavailable" : `${access.dailyTargetPct}% of day-start balance` },
         { label: "Drawdown guard", value: access.allowed ? `${DAILY_DRAWDOWN_PCT}% daily` : "—" },
       ]
     : [];

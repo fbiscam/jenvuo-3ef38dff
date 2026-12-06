@@ -3,12 +3,12 @@ import { expect } from "./chart/test-expect";
 import { botOffer, holdsBotSeat, priceFor } from "./bot-seats";
 
 describe("JX Bot in every paid plan", () => {
-  it("prices Pro $69, Elite $139, Ultra $239", () => {
-    expect([priceFor("pro"), priceFor("elite"), priceFor("ultra")]).toEqual([69, 139, 239]);
+  it("prices Pro $229, Elite $449, Ultra $799", () => {
+    expect([priceFor("pro"), priceFor("elite"), priceFor("ultra")]).toEqual([229, 449, 799]);
   });
 
   it("charges the same price with or without the bot flag", () => {
-    expect(priceFor("pro", false)).toBe(69);
+    expect(priceFor("pro", false)).toBe(229);
   });
 
   it("includes JX Bot with every plan purchase, with no seat limit", () => {

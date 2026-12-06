@@ -1,3 +1,4 @@
+import { LOVABLE_TEXT_MODELS } from "./lovable-text-models";
 import { jenvuServiceError } from './jenvu-api-errors';
 
 // Shared AI helper used by every server-side analyzer call.
@@ -65,6 +66,8 @@ export type CallChatOptions = {
 };
 
 export class AiGatewayError extends Error {
+  /** Native SDK already exhausted safe retries; no fallback may replay this attempt. */
+  noReplay = false;
   status: number;
   terminal: boolean;
   constructor(message: string, status: number, terminal: boolean) {
@@ -119,6 +122,7 @@ async function singleAttempt(
   // Never discard a paid generation with an artificial timer. Cancellation is
   // reserved for an explicit caller abort, which this server helper can accept
   // when its public API is extended with a request signal.
+  if (model.startsWith("lovable/") && LOVABLE_TEXT_MODELS.some(m => `lovable/${m.sdkId}` === model)) return singleAttemptInner(model, opts);
   const cap = opts.attemptTimeoutMs;
   if (!cap) return singleAttemptInner(model, opts);
   const ctrl = new AbortController();
@@ -141,6 +145,10 @@ async function singleAttemptInner(
   opts: CallChatOptions,
   signal?: AbortSignal,
 ): Promise<{ content: string; usage: UsageInfo }> {
+  if (model.startsWith("lovable/") && LOVABLE_TEXT_MODELS.some(m => `lovable/${m.sdkId}` === model)) {
+    const { callCurrentLovableText } = await import("./lovable-text.server");
+    return callCurrentLovableText(model.slice("lovable/".length), opts);
+  }
   if (model.startsWith("lovable/")) {
     const r = await callLovableModel(model.slice("lovable/".length), opts, signal);
     return { content: r.content, usage: r.usage };
@@ -647,6 +655,8 @@ async function callChatChain(
           err instanceof AiGatewayError
             ? err
             : new AiGatewayError(String((err as any)?.message ?? err), 0, false);
+
+        if (lastErr.noReplay) throw lastErr;
 
         // Terminal errors must not be retried against the same provider.
         // A route-scoped model failure may still fall through to the second

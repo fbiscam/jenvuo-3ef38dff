@@ -1,0 +1,21 @@
+ALTER TABLE public.profiles DROP CONSTRAINT profiles_plan_check;
+ALTER TABLE public.profiles ADD CONSTRAINT profiles_plan_check CHECK (plan IN ('free','pro','elite','ultra','premium','vip'));
+ALTER TABLE public.plan_gift_codes DROP CONSTRAINT plan_gift_codes_plan_id_check;
+ALTER TABLE public.plan_gift_codes ADD CONSTRAINT plan_gift_codes_plan_id_check CHECK (plan_id IN ('pro','elite','ultra','premium','vip'));
+ALTER TABLE public.founding_applications DROP CONSTRAINT founding_applications_requested_plan_check;
+ALTER TABLE public.founding_applications ADD CONSTRAINT founding_applications_requested_plan_check CHECK (requested_plan IN ('free','pro','elite','ultra','premium','vip'));
+DO $$ DECLARE d text; BEGIN
+ SELECT pg_get_functiondef('public.renew_founding_plan(uuid,text)'::regprocedure) INTO d;
+ IF position('_plan_id NOT IN (''pro'', ''elite'', ''ultra'')' in d)=0 THEN RAISE EXCEPTION 'Unexpected renewal definition'; END IF;
+ d := replace(d, '_plan_id NOT IN (''pro'', ''elite'', ''ultra'')', '_plan_id NOT IN (''pro'', ''elite'', ''ultra'', ''premium'', ''vip'')');
+ EXECUTE d;
+ SELECT pg_get_functiondef('public.set_user_plan(uuid,text,text)'::regprocedure) INTO d;
+ IF position('_billing_interval NOT IN (''monthly'',''annual'')' in d)=0 THEN RAISE EXCEPTION 'Unexpected plan period definition'; END IF;
+ d := replace(d, '_billing_interval NOT IN (''monthly'',''annual'')', '_billing_interval <> ''monthly''');
+ d := replace(d, 'now() + CASE WHEN _billing_interval=''annual'' THEN interval ''1 year'' ELSE interval ''30 days'' END', 'now() + interval ''30 days''');
+ EXECUTE d;
+ SELECT pg_get_functiondef('public.release_founding_credit(uuid)'::regprocedure) INTO d;
+ IF position('_credit := CASE WHEN _sub.plan_id = ''elite'' THEN 70 ELSE 40 END;' in d)=0 THEN RAISE EXCEPTION 'Unexpected Founding credit definition'; END IF;
+ d := replace(d, '_credit := CASE WHEN _sub.plan_id = ''elite'' THEN 70 ELSE 40 END;', 'SELECT wallet_usd INTO _credit FROM public.plans WHERE id = _sub.plan_id; IF _credit IS NULL THEN RAISE EXCEPTION ''Unknown plan''; END IF;');
+ EXECUTE d;
+END $$;

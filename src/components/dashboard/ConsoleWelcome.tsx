@@ -123,7 +123,7 @@ function useTodayPnl() {
   return { pnl: sum, balance: balanceSum };
 }
 
-/** Overview right card: JX Bot (EUR/USD M15 EA) today's P&L and quick links. */
+/** Overview right card: JX Bot (EUR/USD H1 EA) today's P&L and quick links. */
 function JxBotCard() {
   const { access } = useMt5Access();
   const plan = access && isBotPlan(access.plan) ? access.plan : "free";
@@ -138,7 +138,7 @@ function JxBotCard() {
         <JxFace className="h-9 w-9" />
         <div>
           <p className="text-[16px] font-medium text-foreground">JX Bot</p>
-          <p className="text-[13px] text-muted-foreground">EUR/USD M15 bot for MetaTrader 5</p>
+          <p className="text-[13px] text-muted-foreground">EUR/USD H1 bot for MetaTrader 5</p>
         </div>
       </div>
       {/* Button sits on the number's line, exactly like the left card's "Upgrade plan". */}
