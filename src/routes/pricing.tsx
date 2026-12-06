@@ -261,7 +261,7 @@ function PricingPage() {
     solid ? `${smallBase} bg-foreground text-background hover:opacity-90` : `${smallBase} bg-gc-pill text-foreground hover:bg-gc-line`;
   const name = (k: PlanKey) => FUNDED_TIERS.find(t => t.id === k)!.name;
   // The plan the account already holds: a plain white chip, never a green CTA.
-  const currentStyle = (small: boolean) => `${small ? smallBase : bigBase} border border-gc-line bg-background text-foreground`;
+  const currentStyle = (small: boolean) => `${small ? smallBase : "flex h-11 w-full items-center justify-center whitespace-nowrap rounded-full px-5 text-[13px] font-medium sm:px-6"} border border-gc-line bg-background text-foreground`;
 
   const planCta = (key: PlanKey, small = false, basis: MobileBasis = "monthly") => {
     const solid = key === "elite";
