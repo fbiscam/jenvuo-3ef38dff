@@ -47,7 +47,7 @@ const HOW = [
   ["IP check", "The bot verifies your registered IP and valid plan before trading; each IP stays linked to one MT5 account only permanently."],
   ["H1 swing markets", "Trades Gold, Bitcoin and EURUSD H1; each IP binds one MT5 account."],
   ["Daily auto-stop", `Daily targets: Pro ${DAILY_TARGET_PCT.pro}%, Elite ${DAILY_TARGET_PCT.elite}%, Ultra/Premium/VIP ${DAILY_TARGET_PCT.ultra}% of UTC day-start balance; Free keeps dollar targets. The ${DAILY_DRAWDOWN_PCT}% local drawdown guard stops entries automatically.`],
-  ["Safe trading hours", "BTC trades broker-open weekends; Gold/EURUSD pause Friday 20:00–Sunday 22:00 UTC. Local MT5 calendar checks pause high-impact news entries."],
+  ["Safe trading hours", "BTC trades broker-open weekends; Gold/EURUSD pause Friday 20:00–Sunday 22:00 UTC. MT5 calendar checks high-impact news entries."],
   ["Entry checks", "Fresh H1 swings require sweep or price action; license, broker, news and daily-risk checks govern entries."],
   ["Outage safety", "Owned trades keep local protection; licensing grace expires after outages."],
 ];
