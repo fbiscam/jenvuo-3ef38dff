@@ -34,7 +34,7 @@ export function BotStatsBar() {
       suffix: "+ Seats",
       label: (
         <span className="inline-flex flex-wrap items-center gap-3">
-          Founding seats by <HaseebMark />
+          Founding applications by{"\n"}<HaseebMark />
         </span>
       ),
     },
