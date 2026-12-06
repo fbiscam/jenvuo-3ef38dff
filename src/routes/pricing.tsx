@@ -508,7 +508,7 @@ function PricingPage() {
 
       {/* FAQ */}
       <section className="mx-auto grid max-w-7xl gap-10 px-5 pb-24 pt-14 sm:px-8 md:grid-cols-[1fr_1.6fr] md:gap-14">
-        <h2 className="text-[30px] font-medium leading-tight tracking-tight sm:text-[40px]">Frequent asked questions</h2>
+        <h2 className="text-[30px] font-medium leading-tight tracking-tight sm:text-[40px]">Frequently questions</h2>
         <div className="border-t border-gc-line">
           {FAQ.map(([q, a], i) => {
             const isOpen = open === i;
