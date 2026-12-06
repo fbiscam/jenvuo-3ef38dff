@@ -373,8 +373,8 @@ function PricingPage() {
               {["News Trading included", "BTC weekends, broker permitting", "Outage entry protection", "Monthly, no lock-in"].map(label => <span key={label} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{label}</span>)}
             </div>
           </div>
-          <div className="flex min-w-0 flex-col gap-4">
-            <div className="rounded-[24px] bg-gc-surface p-3 min-[360px]:p-5 sm:p-7">
+          <div className="flex min-w-0 flex-col gap-4" data-testid="pricing-details-column">
+            <div className="flex h-full flex-col rounded-[24px] bg-gc-surface p-3 min-[360px]:p-5 sm:p-7">
               <div className="mb-5 flex items-center justify-between gap-3 px-2">
                 <h2 className="text-[16px] font-medium">Plan details</h2>
                 <span className="rounded-full border border-gc-line px-3 py-1 text-[12px]">{selected.name}</span>
@@ -386,6 +386,8 @@ function PricingPage() {
                   ["Profit ladder", "+$10 locks $5; +$5 steps"],
                   ["Weekends", "BTC on · Gold/FX off"],
                   ["News / outage", "Entry pause · stops on"],
+                  ["Entry timeframe", "H1 confirmed swings"],
+                  ["News protection", "High-impact pause"],
                   ["API credit · 25%", `$${selected.credit.toFixed(2)}`],
                   ["Terminal indicators", H(TERMINAL_DAILY_HOURS[selected.id])],
                   ["MT5 licenses", `${MT5_PLANS[selected.id].licenses} IPs · 1 account/IP`],
@@ -394,7 +396,8 @@ function PricingPage() {
                   ["Daily tokens", `${TOKENS(selected.id)}`],
                 ].map(([label,value], i) => <div key={label} className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl px-3 py-3.5 ${i % 2 === 0 ? "bg-background" : ""}`}><dt className="min-w-0 whitespace-nowrap text-[11px] text-gc-ink-muted sm:text-[13px]">{label}</dt><dd className="whitespace-nowrap text-right text-[11px] font-medium sm:text-[13px]">{value}</dd></div>)}
               </dl>
-              <div className="mt-5 border-t border-gc-line px-2 pt-5" data-testid="subscription-summary">
+              <div className="mt-auto px-2 pt-6" data-testid="subscription-summary">
+                <div className="border-t border-gc-line pt-5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[13px] text-gc-ink-muted">Total · ${selectedAccount / 1000}K</span>
                   <span className="whitespace-nowrap text-[12px]" data-testid="selected-credit">${selected.credit.toFixed(2)} API credit</span>
@@ -405,6 +408,7 @@ function PricingPage() {
                     <span className="ml-1 text-[12px] text-gc-ink-muted">/mo</span>
                   </div>
                   <div className="min-w-[88px] [&_a]:h-11 [&_a]:bg-foreground [&_a]:px-3 [&_a]:text-[13px] [&_a]:text-background [&_button]:h-11">{planCta(selected.id)}</div>
+                </div>
                 </div>
               </div>
             </div>

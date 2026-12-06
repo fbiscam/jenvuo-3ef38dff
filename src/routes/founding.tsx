@@ -16,6 +16,8 @@ import {
 } from "@/components/forms/CenteredForm";
 import { submitFoundingApplication, foundingStats } from "@/lib/founding.functions";
 import { FOUNDING_APPLICATIONS_OPEN, FOUNDING_SEATS_PER_MONTH, formatSeatOpening, nextSeatOpening } from "@/lib/founding-seats";
+import { FOUNDING_PLANS, foundingCreditFor } from "@/lib/founding-offer";
+import { planPrice } from "@/lib/plan-pricing";
 
 export const Route = createFileRoute("/founding")({
   head: () => ({
@@ -24,7 +26,7 @@ export const Route = createFileRoute("/founding")({
       {
         name: "description",
         content:
-          "Invite-only program for 50 Gold, Bitcoin and EUR/USD traders a month. Approved traders get 1 month of Pro or Elite; the plan's API credit ($40 Pro, $70 Elite) unlock once their ID is verified within 2 days.",
+          `Invite-only program for 50 Gold, Bitcoin and EUR/USD traders a month. Approved traders get 1 month of Pro or Elite; the plan's API credit ($${foundingCreditFor("pro").toFixed(2)} Pro, $${foundingCreditFor("elite").toFixed(2)} Elite) unlock once their ID is verified within 2 days.`,
       },
       { property: "og:title", content: "Founding Trader Program" },
       {
@@ -129,7 +131,7 @@ function FoundingPage() {
           <div className="rounded-xl bg-gc-surface px-5 py-4">
             <p className="text-[12px] text-gc-ink-muted">What you get</p>
             <p className="mt-1.5 text-[15px] leading-relaxed text-foreground">
-              Approved traders get 1 month of Pro or Elite, with the Terminal, News and API credit ($40 Pro, $70 Elite).
+              Approved traders get 1 month of Pro or Elite, with the Terminal, News and API credit (${foundingCreditFor("pro").toFixed(2)} Pro, ${foundingCreditFor("elite").toFixed(2)} Elite).
             </p>
           </div>
           <div className="rounded-xl bg-gc-surface px-5 py-4">
@@ -197,11 +199,9 @@ function FoundingPage() {
                   name="requested_plan"
                   value={plan}
                   onChange={setPlan}
-                  options={[
-                    { id: "pro", label: "Pro", hint: "30 days" },
-                    { id: "elite", label: "Elite", hint: "30 days" },
-                  ] as const}
+                  options={FOUNDING_PLANS.map(id => ({ id, label: `${id === "pro" ? "Pro" : "Elite"} · $${planPrice(id)}/mo value`, hint: "30 days" }))}
                 />
+                <p className="mt-3 text-[13px] leading-relaxed text-gc-ink-muted">Monthly retail value, not an application charge. Includes ${foundingCreditFor(plan).toFixed(2)} API credit after ID verification.</p>
               </FormField>
 
               <FormField label="Why do you want in?" htmlFor="f-why" required>

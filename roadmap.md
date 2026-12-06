@@ -30,3 +30,8 @@ Actual-token image/audio generation with prepaid wallet reservation is not imple
 - [x] Upgrade paid keys/RPM/daily tokens and Premium/VIP MT5 slots; live key limits verified, copy synchronized.
 - [x] Merge summary into plan details, hide displayed SL distance caps (EA caps unchanged), single-line rows.
 - [x] 81 related tests pass; desktop/390px/320px all tiers, metrics, integrated action and no overlap checked; latest builds clean, utils error absent.
+
+## Pricing alignment, promos and Founding values
+- [ ] Align desktop details card with the left stack and keep mobile rows clear.
+- [ ] Synchronize all-tier promo console/perks and Pro/Elite Founding retail values.
+- [ ] Run related regressions, native bot tests and browser checks; verify live promo/plan configuration.

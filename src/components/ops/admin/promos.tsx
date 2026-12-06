@@ -28,8 +28,7 @@ function Segmented<T extends string | number>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="grid gap-2"
-      style={{ gridTemplateColumns: `repeat(${Math.min(options.length, 6)}, minmax(0, 1fr))` }}
+      className={`grid gap-2 ${options.length > 6 ? "grid-cols-3 sm:grid-cols-6" : "grid-cols-2 sm:grid-cols-5"}`}
     >
       {options.map((o) => {
         const active = o === value;
@@ -165,7 +164,7 @@ export function AdminPromosPage() {
   return (
     <OpsPage
       title="Promo codes"
-      description="Give one email Pro, Elite or Ultra for any 1 to 12 months"
+      description="Give one email Pro, Elite, Ultra, Premium or VIP for any 1 to 12 months"
       icon={<Gift />}
       actions={
         <button type="button" onClick={() => void load()} className={ops.btn}>

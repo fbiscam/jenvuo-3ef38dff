@@ -1,10 +1,10 @@
 import { FUNDED_TIERS, type FundedTierId } from "./funded-tiers";
 import { PLAN_API_KEYS, TERMINAL_DAILY_HOURS } from "./free-plan";
 import { licenseLimit } from "./mt5-licenses";
-import { getPlanApiRpm } from "./plan-entitlements";
+import { getPlanApiRpm, PLAN_DAILY_TOKEN_LIMITS } from "./plan-entitlements";
 /**
  * Plan promo codes ("plan gifts"): the Ops console gives one email address
- * Pro, Elite or Ultra for a fixed number of months. Redemption itself runs in
+ * Any paid funded tier for a fixed number of months. Redemption itself runs in
  * the database (`redeem_plan_gift`), locked to the recipient email.
  */
 export type GiftPlanId = FundedTierId;
@@ -14,7 +14,7 @@ export const GIFT_MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
 export type GiftMonths = (typeof GIFT_MONTHS)[number];
 
 export const GIFT_PLAN_PERKS = Object.fromEntries(FUNDED_TIERS.map(t => [t.id, {
-  name: t.name, perks: [`$${t.credit.toFixed(2)} API credit every month`, `JX Bot with a ${t.targetPct}% daily cap on ${licenseLimit(t.id)} IPs`, `${TERMINAL_DAILY_HOURS[t.id]} hours of Terminal strategies a day`, `${PLAN_API_KEYS[t.id]} API keys, ${getPlanApiRpm(t.id)} requests per minute`],
+  name: t.name, perks: [`$${t.price.toLocaleString("en-US")}/month retail value`, `$${t.credit.toFixed(2)} API credit every month`, `JX Bot with a ${t.targetPct}% daily cap on ${licenseLimit(t.id)} IPs`, `${TERMINAL_DAILY_HOURS[t.id]} hours of Terminal strategies a day`, `${PLAN_API_KEYS[t.id]} API keys, ${getPlanApiRpm(t.id)} requests per minute`, `${PLAN_DAILY_TOKEN_LIMITS[t.id] / 1_000_000}M tokens per day`],
 }])) as Record<GiftPlanId, { name: string; perks: string[] }>;
 
 export function isGiftPlan(v: unknown): v is GiftPlanId {

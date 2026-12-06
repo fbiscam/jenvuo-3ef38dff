@@ -7,6 +7,9 @@ export const Route = createFileRoute("/terms")({
       { title: "Terms of Service — Jenvu" },
       { name: "description", content: "The contract between you and Jenvu when you use our website, TradingView extension, A+ signals, journal and trading analysis." },
       { property: "og:title", content: "Terms of Service — Jenvu" },
+      { property: "og:description", content: "Terms for Jenvu accounts, paid subscriptions and educational trading tools." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { property: "og:url", content: "https://jenvu.com/terms" },
     ],
     links: [{ rel: "canonical", href: "https://jenvu.com/terms" }],
@@ -51,7 +54,7 @@ function TermsPage() {
 
       <section className="space-y-3">
         <H2>4. Subscriptions & billing</H2>
-        <P>Paid plans (Pro, Elite) renew on a recurring basis until cancelled. You can cancel anytime; cancellation takes effect at the end of the current billing period and is not refundable for the unused portion unless required by law. Prices may change with at least 30 days' notice for existing subscribers.</P>
+        <P>Paid plans (all tiers) renew on a recurring basis until cancelled. You can cancel anytime; cancellation takes effect at the end of the current billing period and is not refundable for the unused portion unless required by law. Prices may change with at least 30 days' notice for existing subscribers.</P>
       </section>
 
       <section className="space-y-3">
