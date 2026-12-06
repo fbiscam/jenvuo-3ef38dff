@@ -84,7 +84,7 @@ function StopCard() {
 
 function HoursCard() {
   return (
-    <Card title="Trades at safe hours" text="BTC can enter weekends when its broker permits. Gold/EURUSD keep weekend shields; server outages pause entries while local protection continues.">
+    <Card title="Trades at safe hours" text="BTC can enter weekends when its broker permits. Gold/EURUSD keep weekend shields; server outages pause entries while local protection.">
       <div className="jx-preview-window jx-schedule-window"><WindowBar title="Market schedule · UTC" /><div className="jx-preview-heading"><span><Clock3 size={14} /> Market availability</span><span className="jx-status-pill">Broker guard</span></div>
         <div className="jx-session-row"><span className="jx-session-icon"><Clock3 size={15} /></span><div><strong>BTCUSD</strong><p>Weekend entries</p></div><span className="jx-session-tag">Allowed</span></div>
         <div className="jx-session-row"><span className="jx-session-icon"><Clock3 size={15} /></span><div><strong>Gold/EURUSD</strong><p>Weekend shield · UTC</p></div><span className="jx-session-tag">Filtered</span></div>
