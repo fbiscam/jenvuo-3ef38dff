@@ -359,7 +359,7 @@ function PricingPage() {
                 {FUNDED_ACCOUNT_SIZES.map(size => {
                   const option = fundedTierForBalance(size)!;
                   const active = selectedAccount === size;
-                  return <Link key={size} to="/pricing" search={{ tier: option.id, account: size }} aria-current={active ? "true" : undefined} className={`flex min-w-0 flex-col rounded-[14px] border px-4 py-4 transition ${active ? "border-foreground bg-foreground text-background" : "border-gc-line bg-background text-foreground hover:border-foreground"}`}>
+                  return <Link key={size} to="/pricing" search={{ tier: option.id, account: size }} resetScroll={false} aria-current={active ? "true" : undefined} className={`flex min-w-0 flex-col rounded-[14px] border px-4 py-4 transition ${active ? "border-foreground bg-foreground text-background" : "border-gc-line bg-background text-foreground hover:border-foreground"}`}>
                     <span className={`text-[20px] font-medium tracking-tight ${active ? "text-background!" : "text-foreground"}`}>${size / 1000}K</span>
                     <span className={`mt-1 text-[12px] ${active ? "text-white!" : "text-gc-ink-muted"}`}>{money(option.price)}/mo</span>
                   </Link>;
