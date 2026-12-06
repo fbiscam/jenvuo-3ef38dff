@@ -484,7 +484,7 @@ function BotUsagePage() {
             </div>
           ))}
           <p className="mt-4 text-[14px] leading-5 text-muted-foreground">
-            Every IP has its own daily target. When one account reaches it, that bot closes its trades and starts again next day.
+            Every IP has its own daily target. When one account reaches it
           </p>
         </section>
         <section className="console-card">
