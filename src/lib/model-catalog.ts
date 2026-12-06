@@ -121,7 +121,7 @@ const LEGACY_MODEL_CATALOG: CatalogModel[] = [
 export const MODEL_CATALOG: CatalogModel[] = [
   ...LEGACY_MODEL_CATALOG.filter(m => !LOVABLE_TEXT_MODELS.some(c => c.id === m.id)),
   ...LOVABLE_TEXT_MODELS.map(m => M(m.id, m.name, m.provider, m.context,
-    `${m.name} for text and ${m.vision ? "image" : "document"} analysis, served through Jenvu's shared API wallet.`,
+    `${m.name} for text and ${m.vision ? "image" : "document"} analysis, served Jenvu's shared API wallet.`,
     m.vision ? ALL : TEXT, m.id.includes("mini") || m.id.includes("lite") || m.id.includes("flash") ? ["fast"] : m.id.includes("opus") || m.id.includes("astra") ? ["flagship"] : [])),
 ];
 
