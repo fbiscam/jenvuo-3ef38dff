@@ -35,3 +35,9 @@ Actual-token image/audio generation with prepaid wallet reservation is not imple
 - [x] Align desktop details card with the left stack; browser checked at 1280/390/320px, all five tiers and concise rows.
 - [x] Synchronize all-tier promo console/perks, Hub/Billing copy and Pro/Elite Founding retail values; live table/RPC already accepts all five tiers.
 - [x] 193 related tests and 118 native EA checks pass; latest builds clean. Real test-account Billing checked; admin selection UI checked with synthetic responses, visitor lock checked live. No real code creation/redemption, email, payment or MT5 execution performed.
+
+## Approved clean bot and UI update
+- [ ] v8.09: remove external news/freshness and admin commands; retain MT5 calendar, license/risk protection and single colored status; deliver source only.
+- [ ] Remove duplicate WorkspaceModels displays from both explorers.
+- [ ] Match Add IP modal to Create API Key without advanced settings; restore six description word counts.
+- [ ] Run native bot tests, related app tests, browser checks and typecheck.

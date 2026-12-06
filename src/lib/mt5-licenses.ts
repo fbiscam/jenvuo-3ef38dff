@@ -155,6 +155,11 @@ export function percentageDailyTarget(pct: number, dayStartBalance: number) {
   if (pct <= 0) return dailyTargetUsdFor("free", dayStartBalance);
   return Math.round(Math.max(0, dayStartBalance) * pct) / 100;
 }
+/** v8.09 has fixed plan targets; it never needs the remote-settings/news tables. */
+export function cleanBotTarget(plan: BotPlanId, dayStartBalance: number) {
+  const pct = plan === "free" ? 0 : DAILY_TARGET_PCT[plan];
+  return { pct, target: percentageDailyTarget(pct, dayStartBalance) };
+}
 /** Accounts up to $2,500 keep the base target; larger accounts scale proportionally (same as the EA). */
 export function dailyTargetUsdFor(plan: BotPlanId, dayStartBalance: number) {
   const scale = dayStartBalance > TARGET_BASE_BALANCE ? dayStartBalance / TARGET_BASE_BALANCE : 1;

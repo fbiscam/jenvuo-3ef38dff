@@ -1,4 +1,4 @@
-"""Actual v8.07 MQL ladder + OnTick with native broker mocks, not an MT5 certification."""
+"""Actual v8.09 MQL ladder + OnTick with native broker mocks, not an MT5 certification."""
 import pathlib
 import shutil
 import subprocess
@@ -49,8 +49,9 @@ static string StringFormat(const char*fmt,double v){char b[256];snprintf(b,sizeo
 struct MqlDateTime{int day_of_week=1,hour=10;};
 static void TimeGMT(MqlDateTime &d){d.day_of_week=1;d.hour=10;}
 static bool IsBrokerMarketOpen(){return true;}
+static bool IsNewsBlackoutTime(){return false;}
 static bool heartbeatGood=false;
-static void CheckLicenseAndUpdatePlan(){g_license_verified=heartbeatGood;if(!heartbeatGood)g_controls_verified_at=0;}
+static void CheckLicenseAndUpdatePlan(){g_license_verified=heartbeatGood;}
 static void SendBotReport(string event="",string reason=""){}
 static int SymbolKind(string){return g_symbol_kind;}
 static void SetupSymbolRules(){} static void SeedSwings(){}
@@ -80,7 +81,7 @@ static void setup(int kind=1,bool buy=true){
  p.volume=kind==0?.1:kind==1?.03:.05;p.type=buy?0:1;
  p.sl=buy?p.entry-100*tickSize:p.entry+100*tickSize;
  p.tp=buy?p.entry+3000*tickSize:p.entry-3000*tickSize;
- g_target_configured=true;g_admin_halt=false;g_controls_verified_at=now;
+ g_target_configured=true;
  positions={p};deals={{1,11,9244,DEAL_ENTRY_IN,90000,_Symbol,0,-.4}};
  bid=p.entry;ask=p.entry+tickSize;closedBar=0; // ladder must work without any closed H1 candle
 }
@@ -120,19 +121,18 @@ int main(int argc,char**argv){assert(argc==2);string rule=argv[1];setup();
  else if(rule=="h1_cannot_loosen"){gain(20.01);ManageProfitLadder();double sl=positions[0].sl;closedBar=90000;candleLow=4001;candleHigh=4008;g_sl_buffer=.5;ManageCandleTrail();assert(near(positions[0].sl,sl));}
  else if(rule=="ontick_before_h1"){g_initialized=true;g_daily_target_usd=50;g_day_start_balance=2500;gain(20.5);OnTick();assert(gv.at(GvKey("L11F"))==15);gain(14.5);OnTick();assert(positions.empty());}
  else if(rule=="daily_cap_priority"){g_initialized=true;g_daily_target_usd=10;g_day_start_balance=2500;gain(11);OnTick();assert(positions.empty()&&IsDayLocked());assert(!gv.count(GvKey("L11F")));}
- else if(rule=="offline_safe_landing"||rule=="admin_safe_landing"){
+ else if(rule=="offline_safe_landing"){
   g_initialized=true;g_daily_target_usd=50;g_day_start_balance=2500;
-  if(rule=="offline_safe_landing")g_controls_verified_at=0;else g_admin_halt=true;
-  assert(RemoteEntriesBlocked());gain(20.5);OnTick();assert(gv.at(GvKey("L11F"))==15);gain(14.5);OnTick();assert(positions.empty());
+  g_license_verified=false;gain(20.5);OnTick();assert(gv.at(GvKey("L11F"))==15);gain(14.5);OnTick();assert(positions.empty());
  }else if(rule=="offline_restart_no_false_target"){
-  g_initialized=true;g_target_configured=false;g_day_start_balance=2500;g_controls_verified_at=0;
+  g_initialized=true;g_target_configured=false;g_day_start_balance=2500;
   gain(11);OnTick();assert(!IsDayLocked()&&positions.size()==1&&gv.at(GvKey("L11F"))==5);
- }else if(rule=="admin_close_retry"){
-  gv[GvKey("ADMIN_CLOSE")]=1;failClose=true;ManageAdminClose();assert(positions.size()==1&&RemoteEntriesBlocked());
-  g_admin_halt=false;failClose=false;ManageAdminClose();assert(positions.empty()&&!gv.count(GvKey("ADMIN_CLOSE")));
+ }else if(rule=="legacy_admin_close_ignored"){
+  gv[GvKey("ADMIN_CLOSE")]=1;g_initialized=true;g_day_start_balance=2500;g_daily_target_usd=50;
+  gain(5);OnTick();assert(positions.size()==1&&closes==0);
  }else if(rule=="offline_attach_owned"){
   g_license_verified=false;heartbeatGood=false;g_target_configured=false;g_day_start_balance=2500;
-  assert(OnInit()==INIT_SUCCEEDED&&g_initialized&&RemoteEntriesBlocked());
+  assert(OnInit()==INIT_SUCCEEDED&&g_initialized&&!g_license_verified);
   gain(20.5);OnTimer();assert(gv.at(GvKey("L11F"))==15);gain(14.5);OnTimer();assert(positions.empty());
  }else if(rule=="offline_attach_flat"){
   positions.clear();g_license_verified=false;heartbeatGood=false;
@@ -156,17 +156,15 @@ class ProfitLadder(unittest.TestCase):
         locks = source[source.index('bool IsDayLocked()'):source.index('double GetTodayClosedProfit()')]
         ladder = source[source.index('double AccountUnitsPerUsd()'):source.index('// LOT SIZE:')]
         ladder = ladder.replace('(string)identifier', 'std::to_string(identifier)')
-        tick = source[source.index('void OnTick()'):source.index('void OnTimer()')]
+        tick = source[source.index('void OnTick()'):source.index('// One colored status')]
         # Mock iTime's forming-bar branch only; both management functions are actual source.
         mocks = MOCKS.replace('assert(shift==1);return closedBar;', 'return shift==0?0:closedBar;')
         cls.temp = tempfile.TemporaryDirectory()
         cpp = pathlib.Path(cls.temp.name) / 'ladder.cpp'
-        remote = source[source.index('bool RemoteEntriesBlocked()'):source.index('bool IsBrokerMarketOpen()')]
-        admin_close = source[source.index('void ManageAdminClose()'):source.index('//| License & Plan Target Sync')]
         timer = source[source.index('void OnTimer()'):]
         timer = timer[:timer.index('   double dayNet')] + '}\n'
         init = source[source.index('int OnInit()'):source.index('void OnDeinit(')]
-        cpp.write_text(mocks + pure + state + keys + locks + EXTRA + remote + admin_close + ladder + tick + timer + init + CHECKS)
+        cpp.write_text(mocks + pure + state + keys + locks + EXTRA + ladder + tick + timer + init + CHECKS)
         cls.binary = pathlib.Path(cls.temp.name) / 'ladder'
         compiler = shutil.which('g++') or shutil.which('clang++')
         if not compiler:
@@ -191,7 +189,7 @@ for rule in ('five_no_entry', 'ten_five', 'fifteen_ten', 'twenty_fifteen', 'twen
              'freeze_fallback', 'manual_better_stop', 'isolation', 'costs_swap',
              'missing_history_armed', 'missing_history_unarmed', 'fx_direct', 'fx_inverse',
              'fx_unavailable', 'fx_cached_floor', 'calc_failure_fallback', 'h1_cannot_loosen',
-             'ontick_before_h1', 'daily_cap_priority', 'offline_safe_landing', 'admin_safe_landing', 'offline_restart_no_false_target', 'admin_close_retry', 'offline_attach_owned', 'offline_attach_flat', 'offline_attach_unrelated'):
+             'ontick_before_h1', 'daily_cap_priority', 'offline_safe_landing', 'offline_restart_no_false_target', 'legacy_admin_close_ignored', 'offline_attach_owned', 'offline_attach_flat', 'offline_attach_unrelated'):
     setattr(ProfitLadder, 'test_' + rule, rule_test(rule))
 
 if __name__ == '__main__':

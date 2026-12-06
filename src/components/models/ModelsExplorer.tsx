@@ -1,6 +1,5 @@
 import { ProviderLogo, LOGOS, MONO_LOGOS } from "./ProviderLogo";
 export { ProviderLogo } from "./ProviderLogo";
-import WorkspaceModels from "./WorkspaceModels";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useModelStatus } from "@/hooks/useModelStatus";
 import { Link } from "@tanstack/react-router";
@@ -319,7 +318,6 @@ export default function ModelsExplorer({ apiHref = "/dashboard/api", inShell = f
 
         <div id="all-models" className="scroll-mt-6" />
         <ConsoleModelTable list={list} query={query} setQuery={setQuery} />
-        <WorkspaceModels />
       </div>
     );
   }
@@ -600,7 +598,6 @@ export default function ModelsExplorer({ apiHref = "/dashboard/api", inShell = f
           </div>
         </div>
       </section>
-      <WorkspaceModels />
     </div>
   );
 }

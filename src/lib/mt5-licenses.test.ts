@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import { expect } from "./chart/test-expect";
-import { reportDayProfit, reportDayStart, countIpLicenses, dailyTarget, evaluateIpLicense, licenseLimit, newLicenseKey, LICENSE_KEY_RE } from "./mt5-licenses";
+import { cleanBotTarget, reportDayProfit, reportDayStart, countIpLicenses, dailyTarget, evaluateIpLicense, licenseLimit, newLicenseKey, LICENSE_KEY_RE } from "./mt5-licenses";
 
 const key = "JENV-ABCD-EFGH-JKLM-NPQR";
 const paid = (plan: string) => ({ plan_id: plan, status: "active", is_trial: false, current_period_end: "2099-01-01T00:00:00Z" });
@@ -257,4 +257,19 @@ it("VIP allows six IPs but not a seventh", () => {
   expect(licenseLimit("vip")).toBe(6);
   expect(5 < licenseLimit("vip")).toBe(true);
   expect(6 < licenseLimit("vip")).toBe(false);
+});
+
+it("clean engine Pro keeps 1% rather than the legacy $5 stop", () => {
+  expect(cleanBotTarget("pro", 2500).target).toBe(25);
+});
+it("clean engine Elite keeps 1.5%", () => {
+  expect(cleanBotTarget("elite", 2500).target).toBe(37.5);
+});
+it("clean engine upper paid tiers keep 2%", () => {
+  for (const plan of ["ultra", "premium", "vip"] as const) expect(cleanBotTarget(plan, 2500).target).toBe(50);
+});
+it("clean engine Free retains its dollar rule", () => {
+  expect(cleanBotTarget("free", 2500).target).toBe(5);
+  expect(cleanBotTarget("free", 5000).target).toBe(10);
+  expect(cleanBotTarget("free", 2500).pct).toBe(0);
 });

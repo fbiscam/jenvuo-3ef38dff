@@ -1,4 +1,6 @@
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { jxBotAction } from "@/lib/founding-bot";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -42,12 +44,12 @@ const ERRORS = [
 ];
 
 const HOW = [
-  ["IP check", "On start the bot checks your IP with jenvu.com and trades only while the IP matches and the plan is valid."],
+  ["IP check", "The bot verifies your registered IP and valid plan before trading; each IP stays linked to one MT5 account only permanently."],
   ["H1 swing markets", "Trades Gold, Bitcoin and EURUSD H1; each IP binds one MT5 account only."],
-  ["Daily auto-stop", `Configured by Jenvu: caps: ${DAILY_TARGET_PCT.pro}% (Pro), ${DAILY_TARGET_PCT.elite}% (Elite) and ${DAILY_TARGET_PCT.ultra}% (Ultra/Premium/VIP) of each account's UTC day-start balance. Admin may tighten caps or pause entries. Free retains its dollar rule; server peak-drawdown guard is ${DAILY_DRAWDOWN_PCT}%.`],
-  ["Safe trading hours", "BTC weekend entries require broker availability. Gold/EURUSD keep Friday 20:00–Sunday 22:00 UTC shields; news and outage controls apply."],
-  ["Entry checks", "Confirms fresh H1 swings with sweep or price action; broker-session, news, server and daily-risk checks can prevent entries."],
-  ["Outage safety", "Offline servers pause entries; owned trades retain local broker protection."],
+  ["Daily auto-stop", `Daily targets: Pro ${DAILY_TARGET_PCT.pro}%, Elite ${DAILY_TARGET_PCT.elite}%, Ultra/Premium/VIP ${DAILY_TARGET_PCT.ultra}% of UTC day-start balance; Free keeps dollar targets. The ${DAILY_DRAWDOWN_PCT}% local drawdown guard stops entries automatically.`],
+  ["Safe trading hours", "BTC trades broker-open weekends; Gold/EURUSD pause Friday 20:00–Sunday 22:00 UTC. Local MT5 calendar checks pause high-impact news entries."],
+  ["Entry checks", "Fresh H1 swings require sweep or price action; license, broker, news and daily-risk checks govern entries."],
+  ["Outage safety", "Owned trades keep local protection; licensing grace expires after outages."],
 ];
 
 const fmtDate = (d: string) => new Date(d).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
@@ -373,31 +375,31 @@ function JxBotPage() {
       </div>
 
       {/* Create dialog */}
-      {showCreate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-gc-line bg-background p-6 text-foreground shadow-xl">
-            <div className="flex items-start justify-between gap-3">
-              <div className="text-[18px] font-medium">Add IP</div>
-              <button onClick={() => setShowCreate(false)} aria-label="Close" className="rounded-full p-1 text-muted-foreground hover:text-foreground">
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <p className="mt-1 text-[14px] text-muted-foreground">Enter the public IP of the PC or RDP that runs MT5. The first MT5 account that runs on it is locked in &amp; cannot be changed</p>
+      <Dialog open={showCreate} onOpenChange={(open) => { if (!creating) setShowCreate(open); }}>
+        <DialogContent className="api-create-dialog w-[calc(100%-32px)] max-w-[480px] max-h-[90dvh] overflow-y-auto gap-0 rounded-3xl p-4 sm:rounded-3xl" overlayClassName="api-create-overlay">
+          <DialogTitle className="text-left text-base font-medium tracking-normal">Add IP</DialogTitle>
+          <DialogDescription className="sr-only">Register the public IP of the PC or RDP that runs MT5.</DialogDescription>
+          <form onSubmit={(event) => { event.preventDefault(); void onCreate(); }}>
+            <label htmlFor="create-bot-ip" className="mb-2 mt-5 block text-[13px] text-foreground">IP address</label>
+            <div className="api-create-input flex h-9 items-center rounded-md border border-border px-3 focus-within:border-foreground">
             <input
+              id="create-bot-ip"
               value={account}
               onChange={(e) => setAccount(e.target.value.replace(/[^0-9a-fA-F.:]/g, ""))}
-              placeholder="IP address, e.g. 203.0.113.25"
-              className="mt-4 w-full rounded-xl border border-gc-line bg-background px-4 py-2.5 text-[14px] text-foreground outline-none placeholder:text-muted-foreground focus:border-foreground"
+              placeholder="203.0.113.25"
+              className="min-w-0 flex-1 bg-transparent text-[13px] text-foreground outline-none placeholder:text-muted-foreground"
             />
-            <div className="mt-5 flex justify-end gap-2">
-              <button onClick={() => setShowCreate(false)} className="console-pill">Cancel</button>
-              <button onClick={onCreate} disabled={creating || account.length < 7} className="console-pill console-pill-solid disabled:opacity-60">
-                {creating ? "Adding…" : "Add IP"}
-              </button>
             </div>
-          </div>
-        </div>
-      )}
+            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">Use your PC or RDP's public IP. It binds to the first MT5 account that runs the bot and cannot be reassigned.</p>
+            <div className="mt-8 flex items-center justify-between gap-3">
+              <Button type="button" variant="outline" size="sm" className="rounded-full font-normal" disabled={creating} onClick={() => setShowCreate(false)}>Cancel</Button>
+              <Button type="submit" size="sm" className="rounded-full" disabled={creating || account.length < 7}>
+                {creating ? "Adding…" : "Add IP"}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {/* Revoke dialog */}
       <ConfirmDialog

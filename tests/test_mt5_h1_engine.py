@@ -1,4 +1,4 @@
-"""v8.07 H1 swing engine: the EA's actual MQL predicates compiled natively.
+"""v8.09 H1 swing engine: the EA's actual MQL predicates compiled natively.
 These are logic checks only, NOT a MetaEditor compile, MT5 backtest or profit proof."""
 import pathlib
 import re
@@ -36,7 +36,9 @@ int main(){
   assert(IsWeekendBlock(0,21)); assert(!IsWeekendBlock(0,22)); assert(!IsWeekendBlock(1,0));
   assert(!WeekendBlockedFor(2,true,5,20));assert(!WeekendBlockedFor(2,true,6,12));assert(!WeekendBlockedFor(2,true,0,21));
   assert(WeekendBlockedFor(2,false,6,12));assert(WeekendBlockedFor(1,true,6,12));assert(WeekendBlockedFor(0,true,0,21));
-  assert(!RemoteSettingsFresh(1000,0));assert(RemoteSettingsFresh(1119,1000));assert(!RemoteSettingsFresh(1120,1000));assert(!RemoteSettingsFresh(999,1000));
+  assert(AccountCapacityAllows(10000,PlanAccountCapacity("pro")));assert(!AccountCapacityAllows(10001,PlanAccountCapacity("pro")));assert(AccountCapacityAllows(400000,PlanAccountCapacity("vip")));assert(!AccountCapacityAllows(400001,PlanAccountCapacity("vip")));
+  assert(ValidPlanTarget("pro",1));assert(ValidPlanTarget("elite",1.5));assert(ValidPlanTarget("ultra",2));assert(ValidPlanTarget("premium",2));assert(ValidPlanTarget("vip",2));assert(ValidPlanTarget("free",0));
+  assert(!ValidPlanTarget("unknown",1));assert(!ValidPlanTarget("pro",0));assert(!ValidPlanTarget("vip",2.1));assert(!ValidPlanTarget("free",1));
   assert(near(PercentageTargetUsd(1,2500),25));assert(near(PercentageTargetUsd(1.5,2500),37.5));assert(near(PercentageTargetUsd(2,2500),50));
   assert(near(PercentageTargetUsd(1,100),1));assert(near(PercentageTargetUsd(0,2500),5));
   assert(BrokerSessionContains(6,10,6,0,0));assert(!BrokerSessionContains(0,10,6,0,0));
@@ -59,6 +61,7 @@ struct CPositionInfo {};
 const string _Symbol="EURUSD"; const int _Digits=5; const double _Point=0.00001;
 const int SYMBOL_ASK=1, SYMBOL_BID=2, SYMBOL_TRADE_STOPS_LEVEL=3;
 const int ACCOUNT_MARGIN_MODE=4, ACCOUNT_MARGIN_MODE_RETAIL_HEDGING=2;
+const int ACCOUNT_BALANCE=5; static double AccountInfoDouble(int){return 2500;}
 static long AccountInfoInteger(int){return ACCOUNT_MARGIN_MODE_RETAIL_HEDGING;}
 static bool PositionSelect(string){return false;}
 const unsigned TRADE_RETCODE_DONE=10009, TRADE_RETCODE_DONE_PARTIAL=10010, TRADE_RETCODE_PLACED=10008;
@@ -82,7 +85,7 @@ static void TimeGMT(MqlDateTime &d){d.day_of_week=1;d.hour=10;}
 static long TimeGMT(){return 100000;}
 static long TimeTradeServer(){return 100000;}
 static bool brokerOpen=true; static bool IsBrokerMarketOpen(){return brokerOpen;}
-static bool HighImpactNews(string,long,long){return false;}
+static bool localNews=false; static bool HighImpactNews(string,long,long){return localNews;}
 static int CountOpenPositions(){return opened==0?0:1;}
 static int OpenDirection(){return opened;}
 static void CloseAllPositions(string){opened=0;exits++;}
@@ -103,7 +106,7 @@ static JBars next(JBars b,std::array<double,4> reaction){
  b.t[0]+=3600;b.o[1]=reaction[0];b.h[1]=reaction[1];b.l[1]=reaction[2];b.c[1]=reaction[3];return b;}
 static void reset(){globals.clear();orders=0;opened=0;exits=0;response=TRADE_RETCODE_DONE;requestOK=true;
  g_last_traded_swing_time=0;g_pending_swing=0;g_pending_swing_time=0;g_last_swing_high=12;g_last_swing_low=7;
- g_license_verified=true;g_admin_halt=false;g_controls_verified_at=100000;g_news_known=true;g_news_shield=true;g_news_from=0;g_news_until=0;brokerOpen=true;g_min_sl=0.1;g_sl_buffer=0.2;quote=9.0;}
+ g_license_verified=true;localNews=false;brokerOpen=true;g_min_sl=0.1;g_sl_buffer=0.2;quote=9.0;}
 static JBars fast(){std::vector<std::array<double,4>> rows(30,{9.4,10,9,9.5});
  rows[0]={9,9.1,8.9,9};rows[1]={9.5,9.6,8.9,9};rows[2]={9.6,11,9.4,9.5};return mk(rows);}
 static JBars pause(){std::vector<std::array<double,4>> rows(30,{9.4,10,9,9.5});
@@ -186,17 +189,18 @@ int main(int argc,char**argv){assert(argc==2);string rule=argv[1];reset();
   g_last_swing_high*=scale;g_last_swing_low*=scale;quote=9*scale;ProcessClosedCandle();assert(orders==1&&opened==-1);
   double expected=g_symbol_kind==1?6.50:g_symbol_kind==2?350:0.0018;
   assert(std::fabs(lastSL-quote-expected)<1e-9);assert(std::fabs(lastTP-(quote-3*expected))<1e-9);
- }else if(rule=="offline_entry"||rule=="admin_entry"||rule=="unknown_news_entry"||rule=="news_window_entry"||rule=="broker_closed_entry"){
+ }else if(rule=="capacity_entry"||rule=="license_refused_entry"||rule=="local_news_entry"||rule=="broker_closed_entry"){
   inputBars=fast();
-  if(rule=="offline_entry")g_controls_verified_at=0;
-  if(rule=="admin_entry")g_admin_halt=true;
-  if(rule=="unknown_news_entry")g_news_known=false;
-  if(rule=="news_window_entry"){g_news_from=99900;g_news_until=100100;}
+  if(rule=="capacity_entry")g_plan_capacity=2000;
+  if(rule=="license_refused_entry")g_license_verified=false;
+  if(rule=="local_news_entry")localNews=true;
   if(rule=="broker_closed_entry")brokerOpen=false;
   ProcessClosedCandle();assert(orders==0);
- }else if(rule=="news_shield_disabled"){
-  inputBars=fast();g_news_shield=false;g_news_known=false;g_news_from=99900;g_news_until=100100;
+ }else if(rule=="legacy_remote_command_ignored"){
+  inputBars=fast();globals[GvKey("ADMIN_CLOSE")]=1;
   ProcessClosedCandle();assert(orders==1);
+ }else if(rule=="no_external_settings_needed"){
+  inputBars=fast();ProcessClosedCandle();assert(orders==1);
  }else {assert(false);}return 0;}
 """
 
@@ -228,7 +232,7 @@ class H1Engine(unittest.TestCase):
         swing_name = s[s.index("string SwingName("):s.index("bool LoadBars(")]
         flow = s[s.index("// GvKey scopes"):s.index("// MT5 EVENTS")]
         flow_cpp.write_text(prefix + "#include <string>\n#include <map>\n#include <cstdarg>\n#include <cstdio>\n" +
-                            pure + FLOW_STUBS + state + s[s.index("bool RemoteEntriesBlocked()"):s.index("bool IsBrokerMarketOpen()")] + s[s.index("bool IsNewsBlackoutTime()"):s.index("// DAY ACCOUNTING")] + s[s.index("void SetupSymbolRules()"):s.index("string SwingName(")] + swing_name + flow + FLOW_CHECKS)
+                            pure + FLOW_STUBS + state + s[s.index("bool IsNewsBlackoutTime()"):s.index("// DAY ACCOUNTING")] + s[s.index("void SetupSymbolRules()"):s.index("string SwingName(")] + swing_name + flow + FLOW_CHECKS)
         cls.flow_binary = root / "flow"
         subprocess.run([compiler, "-std=c++17", str(flow_cpp), "-o", str(cls.flow_binary)], check=True)
 
@@ -279,7 +283,7 @@ def flow_test(rule):
 for rule in ("fast_no_duplicate", "delayed_engulf", "delayed_strong", "delayed_sweep",
              "wick_retake", "pause_wick_retake", "retake_new_swing", "expires", "restart_guard", "refused_order",
              "blocked_no_queue", "sell_no_label_exit", "buy_delayed", "closed_only", "shifted_left", "delayed_duplicate",
-             "sweep_failed_reclaim", "cap_gold", "cap_btc", "cap_eur", "offline_entry", "admin_entry", "unknown_news_entry", "news_window_entry", "broker_closed_entry", "news_shield_disabled"):
+             "sweep_failed_reclaim", "cap_gold", "cap_btc", "cap_eur", "capacity_entry", "license_refused_entry", "local_news_entry", "broker_closed_entry", "legacy_remote_command_ignored", "no_external_settings_needed"):
     setattr(H1Engine, "test_flow_" + rule, flow_test(rule))
 
 

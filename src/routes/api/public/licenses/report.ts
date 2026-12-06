@@ -1,6 +1,6 @@
 import { botWirePlan } from "@/lib/funded-tiers";
 import { createFileRoute } from "@tanstack/react-router";
-import { DAILY_DRAWDOWN_PCT, TARGET_BASE_BALANCE, dailyStopFor, peakDrawdown, reportDayProfit, reportDayStart, sessionStep, sharedTargetStatus } from "@/lib/mt5-licenses";
+import { DAILY_DRAWDOWN_PCT, TARGET_BASE_BALANCE, cleanBotTarget, dailyStopFor, peakDrawdown, reportDayProfit, reportDayStart, sessionStep, sharedTargetStatus } from "@/lib/mt5-licenses";
 import { requireBotDbResult } from "@/lib/bot-controls";
 import { checkBotByIp } from "@/lib/mt5-ip-license.server";
 
@@ -75,6 +75,15 @@ export const Route = createFileRoute("/api/public/licenses/report")({
           // v8.08 percentage targets come from remote settings; legacy clients retain their compatible response and local protection.
           const profit = num(body?.today_profit);
           const d = dailyStopFor(r.plan, num(body?.balance), profit);
+          // Clean engine retains percentage targets, without reading remote/news settings.
+          if (body?.ea_version === "8.09") {
+            const { pct, target } = cleanBotTarget(r.plan, startBalance);
+            const net = num(body?.equity) - startBalance;
+            const targetHit = startBalance > 0 && net >= target;
+            return ok({ valid: true, plan: r.plan, daily_target_pct: pct, daily_target: target,
+              profit: net, stop: targetHit || pd.hit || body?.target_hit === true,
+              stop_reason: pd.hit ? "drawdown" : targetHit || body?.target_hit === true ? "target" : null });
+          }
           if (body?.ea_version === "8.08") {
             const { botControlsFor } = await import("@/lib/bot-controls.server");
             const { percentageDailyTarget } = await import("@/lib/mt5-licenses");
