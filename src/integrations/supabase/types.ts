@@ -3601,6 +3601,25 @@ export type Database = {
         }
         Relationships: []
       }
+      site_inspect_usage: {
+        Row: {
+          count: number
+          day: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          count?: number
+          day?: string
+          user_id: string
+        }
+        Update: {
+          count?: number
+          day?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       structure_alert_sends: {
         Row: {
           alert_key: string
@@ -4489,6 +4508,10 @@ export type Database = {
       bump_scam_stat: {
         Args: { _kind: string; _verdict?: string }
         Returns: undefined
+      }
+      bump_site_inspect: {
+        Args: { _limit: number; _user_id: string }
+        Returns: boolean
       }
       cancel_user_plan: { Args: { _user_id: string }; Returns: Json }
       charge_extension_usage: {

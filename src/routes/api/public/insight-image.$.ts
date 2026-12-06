@@ -17,6 +17,16 @@ export const Route = createFileRoute("/api/public/insight-image/$")({
 
         try {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          // Only serve images attached to an already-published insight.
+          const { data: owner } = await supabaseAdmin
+            .from("insights")
+            .select("id")
+            .eq("image_url", `/api/public/insight-image/${path}`)
+            .not("published_at", "is", null)
+            .lte("published_at", new Date().toISOString())
+            .limit(1)
+            .maybeSingle();
+          if (!owner) return new Response("Not found", { status: 404 });
           const { data, error } = await supabaseAdmin.storage.from("insight-images").download(path);
           if (error || !data) return new Response("Not found", { status: 404 });
 

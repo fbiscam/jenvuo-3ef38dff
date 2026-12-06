@@ -57,6 +57,13 @@ export const inspectSite = createServerFn({ method: "POST" })
     const rl = checkAnalyzeRateLimit(`site-inspect:${context.userId}`);
     if (!rl.allowed) return { ...r, error: `Too many website checks. Please wait ${rl.retryInSec}s.` };
     if (!isInspectableUrl(url)) return { ...r, error: "This website can't be checked." };
+    // Persistent per-account daily cap: limits how much metered scraping one account can trigger.
+    {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: ok, error } = await (supabaseAdmin as any).rpc("bump_site_inspect", { _user_id: context.userId, _limit: 20 });
+      if (error) return { ...r, error: "Website reports are unavailable right now." };
+      if (!ok) return { ...r, error: "Daily website report limit reached. Try again tomorrow." };
+    }
     // The page is read through the Firecrawl connector (a fixed, server-chosen host),
     // so this server never opens the caller's domain itself.
     const page = (async () => {
