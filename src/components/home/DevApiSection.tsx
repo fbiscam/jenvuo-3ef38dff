@@ -139,10 +139,10 @@ export function DevApiSection() {
               Get API Key
             </Link>
             <Link
-              to="/docs"
+              to="/models"
               className="inline-flex h-10 items-center rounded-full bg-gc-pill px-5 text-[14px] font-medium text-foreground transition hover:brightness-95"
             >
-              Read Docs
+              View Models
             </Link>
           </div>
           <dl className="mt-10 grid grid-cols-[1fr_1fr_auto] gap-2 sm:flex sm:flex-wrap sm:gap-x-10 sm:gap-y-4">

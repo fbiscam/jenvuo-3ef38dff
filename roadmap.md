@@ -41,4 +41,11 @@ Actual-token image/audio generation with prepaid wallet reservation is not imple
 - [x] Remove duplicate WorkspaceModels displays from both explorers.
 - [x] Match Add IP modal to Create API Key without advanced settings; restore six description word counts.
 - [x] 117 native bot checks and 71 related app tests passed; test-account desktop/mobile dialog and both model searches checked; build clean. Reported utils error absent.
-- [ ] Owner MetaEditor compilation and MT5 demo verification of v8.09 HUD/trades, then provide compiled EX5 before customer release.
+- [x] Owner confirmed uploaded v8.09 demo checks; customer release completed and real dashboard download verified.
+
+## Customer release, Models and system audit
+- [x] Inspected uploaded v8.09, archived v8.08, released customer EX5/preset/guide; signed and dashboard bytes match.
+- [x] Homepage View Models link and 29-model Lovable/Jenvu intersection on both pages; desktop/mobile searches checked.
+- [x] Test-account public/dashboard/Ops walkthrough; Founding application → approval → test document verification → 30-day Pro/$57.25 grant → IP/download; API key lifecycle tested; test data cleaned.
+- [x] Fixed stale Ops credit labels and stale routing test expectations; 771 isolated app tests and 117 source checks pass, platform build clean. Report: .lovable/audits/2026-12-06-system-audit.md.
+- [ ] Restore notify.jenvu.com sender in current workspace; waits on owner email-domain setup. Founding notifications failed no_matching_sender; delivery not certified.

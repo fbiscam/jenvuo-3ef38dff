@@ -1,9 +1,17 @@
 import { describe, it as test } from "node:test";
 import { expect } from "./chart/test-expect";
-import { MIXED_CATALOG, MODEL_CATALOG, PRICE_PER_MILLION, missingCatalogIds, mixByProvider } from "./model-catalog";
+import { DISPLAY_MODEL_CATALOG, MIXED_DISPLAY_CATALOG, MIXED_CATALOG, MODEL_CATALOG, PRICE_PER_MILLION, missingCatalogIds, mixByProvider } from "./model-catalog";
 import { PUBLIC_API_MODEL_IDS } from "./public-api-models";
+import { LOVABLE_TEXT_MODELS } from "./lovable-text-models";
 
 describe("Models page catalogue", () => {
+  test("both page lists contain only Lovable models that Jenvu serves", () => {
+    const expected = LOVABLE_TEXT_MODELS.filter(model => PUBLIC_API_MODEL_IDS.includes(model.id)).map(model => model.id).sort();
+    expect(DISPLAY_MODEL_CATALOG.map(model => model.id).sort()).toEqual(expected);
+    expect(MIXED_DISPLAY_CATALOG.map(model => model.id).sort()).toEqual(expected);
+    expect(DISPLAY_MODEL_CATALOG.some(model => model.id === "qwen3-coder-480b")).toBe(false);
+    expect(DISPLAY_MODEL_CATALOG.some(model => model.id === "claude-opus-5.5")).toBe(true);
+  });
   test("shows exactly the models the Jenvu API offers", () => {
     expect(missingCatalogIds()).toEqual([]);
     expect(MODEL_CATALOG.length).toBe(PUBLIC_API_MODEL_IDS.length);

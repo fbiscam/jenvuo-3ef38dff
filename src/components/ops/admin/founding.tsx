@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { foundingPlanFor } from "@/lib/founding-offer";
+import { foundingCreditFor, foundingPlanFor } from "@/lib/founding-offer";
 import {
   Search,
   Crown,
@@ -256,7 +256,7 @@ export function AdminFoundingPage() {
                           Wants: {r.requested_plan}
                         </span>
                       )}
-                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Grants: {planFor(r) === "elite" ? "Elite" : "Pro"} · 30 days · ${planFor(r) === "elite" ? 25 : 10}</span>
+                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Grants: {planFor(r) === "elite" ? "Elite" : "Pro"} · 30 days · ${foundingCreditFor(planFor(r)).toFixed(2)}</span>
                       <span
                         className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide ${
                           STATUS_STYLES[r.status] || "bg-muted text-foreground"
@@ -356,7 +356,7 @@ export function AdminFoundingPage() {
                         title={(r as any).document_status !== "verified" ? "Verify the member's ID first" : "Add the plan's API credit"}
                         className="inline-flex items-center gap-1 rounded-lg bg-gc-amber px-2.5 py-1.5 text-[12px] font-medium text-gc-on-blue hover:bg-gc-amber/90 disabled:cursor-not-allowed disabled:opacity-50"
                       >
-                        {(r as any).document_status === "verified" ? `Fund $${planFor(r) === "elite" ? 25 : 10} credit` : "Fund (verify ID first)"}
+                        {(r as any).document_status === "verified" ? `Fund $${foundingCreditFor(planFor(r)).toFixed(2)} credit` : "Fund (verify ID first)"}
                       </button>
                     )}
                     {r.status === "rejected" && (

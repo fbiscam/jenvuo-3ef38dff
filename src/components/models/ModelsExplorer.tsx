@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import starsNebula from "@/assets/platform/stars-nebula.webp";
 import starsPlain from "@/assets/platform/stars-plain.webp";
 import {
-  MIXED_CATALOG, MODEL_CATALOG, PRICE_PER_MILLION, PROVIDERS, formatContext, getCatalogModel, mixByProvider,
+  MIXED_DISPLAY_CATALOG as MIXED_CATALOG, DISPLAY_MODEL_CATALOG as MODEL_CATALOG, PRICE_PER_MILLION, PROVIDERS, formatContext, mixByProvider,
   type Capability, type CatalogModel, type ProviderKey,
 } from "@/lib/model-catalog";
 import { cn } from "@/lib/utils";
@@ -24,6 +24,8 @@ const CAP_META: Record<Capability, { label: string; icon: typeof Brain; cls: str
   json: { label: "JSON", icon: Braces, cls: "bg-gc-green-soft text-gc-green" },
 };
 
+const getCatalogModel = (id: string) => MODEL_CATALOG.find((model) => model.id === id);
+
 
 function ModelLogo({ m, size = "md" }: { m: CatalogModel; size?: "sm" | "md" | "lg" }) {
   return <ProviderLogo provider={m.provider} size={size} />;
@@ -34,12 +36,13 @@ const byIds = (ids: string[]) => ids.map((id) => getCatalogModel(id)).filter(Boo
 const FLAGSHIPS = byIds(["claude-opus-5.5", "gpt-5.5-pro", "gemini-3.1-pro", "deepseek-v3.2", "qwen3-coder-480b", "mistral-large-3"]);
 const FAST = mixByProvider(MODEL_CATALOG.filter((m) => m.tags.includes("fast"))).slice(0, 5);
 const OPEN = mixByProvider(MODEL_CATALOG.filter((m) => m.tags.includes("open"))).slice(0, 5);
-const CODING = mixByProvider(MODEL_CATALOG.filter((m) => m.tags.includes("coding"))).slice(0, 5);
+const CODING = byIds(["claude-fable-5.1", "claude-sonnet-5.5", "gpt-5.6-terra", "gpt-6.1-terra"]);
 const PROVIDER_KEYS = [...new Set(MIXED_CATALOG.map((m) => m.provider))];
 const CAP_FILTERS: Capability[] = ["reasoning", "vision", "tools", "json"];
 const LONG = [...MODEL_CATALOG].sort((a, b) => b.context - a.context).filter((m, i, a) => a.findIndex((x) => x.provider === m.provider) === i).slice(0, 5);
 const MAX_CONTEXT = Math.max(...MODEL_CATALOG.map((m) => m.context));
-const FAMILY_KEYS: ProviderKey[] = ["anthropic", "openai", "google", "deepseek", "qwen"];
+const FAMILY_KEYS = PROVIDER_KEYS;
+const LARGEST_FAMILY = [...PROVIDER_KEYS].sort((a, b) => MODEL_CATALOG.filter(m => m.provider === b).length - MODEL_CATALOG.filter(m => m.provider === a).length)[0];
 
 function StatCard({ label, hint, model, value, unit, className }: {
   label: string; hint: string; model: CatalogModel; value: string; unit: string; className?: string;
@@ -413,9 +416,9 @@ export default function ModelsExplorer({ apiHref = "/dashboard/api", inShell = f
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <StatCard label="Default in Chat" hint="The model the dashboard chat opens on" model={getCatalogModel("claude-opus-5.5")!} value={price} unit="/M tokens" />
-          <StatCard label="Smartest open model" hint="Open-weight model with the most capability" model={getCatalogModel("qwen3-coder-480b")!} value="Open" unit="weights" />
-          <StatCard label="Fastest replies" hint="Light model for quick answers" model={getCatalogModel("gemini-3.7-flash")!} value={formatContext(getCatalogModel("gemini-3.7-flash")!.context)} unit="context" />
-          <StatCard label="Most models" hint="Provider with the most models on Jenvu" model={getCatalogModel("qwen3-coder-480b")!} value={String(MODEL_CATALOG.filter((m) => m.provider === "qwen").length)} unit="Qwen models" />
+          <StatCard label="Coding model" hint="A current model for code and agent tasks" model={getCatalogModel("claude-fable-5.1")!} value={price} unit="/M tokens" />
+          <StatCard label="Fast replies" hint="Light model for quick answers" model={getCatalogModel("gemini-3.1-flash-lite")!} value={formatContext(getCatalogModel("gemini-3.1-flash-lite")!.context)} unit="context" />
+          <StatCard label="Most models" hint="Provider with the most advertised models on Jenvu" model={MODEL_CATALOG.find(m => m.provider === LARGEST_FAMILY)!} value={String(MODEL_CATALOG.filter((m) => m.provider === LARGEST_FAMILY).length)} unit={`${PROVIDERS[LARGEST_FAMILY].label} models`} />
         </div>
       </div>
 
@@ -446,8 +449,8 @@ export default function ModelsExplorer({ apiHref = "/dashboard/api", inShell = f
       <div className="grid gap-4 lg:grid-cols-2">
         <MiniTable title="Fastest models" sub="Light models for quick, low-latency replies." rows={FAST} onPick={pick}
           cols={[{ head: "Context", cell: (m) => formatContext(m.context) }, { head: "Price", cell: () => `${price}/M` }]} />
-        <MiniTable title="Open-weight models" sub="Open models available through the same key." rows={OPEN} onPick={pick}
-          cols={[{ head: "Provider", cell: (m) => PROVIDERS[m.provider].label }, { head: "Context", cell: (m) => formatContext(m.context) }]} />
+        {OPEN.length > 0 && <MiniTable title="Open-weight models" sub="Open models available through the same key." rows={OPEN} onPick={pick}
+          cols={[{ head: "Provider", cell: (m) => PROVIDERS[m.provider].label }, { head: "Context", cell: (m) => formatContext(m.context) }]} />}
         <MiniTable title="Best for coding" sub="Models tuned for writing and reviewing code." rows={CODING} onPick={pick}
           cols={[{ head: "Tools", cell: (m) => (m.capabilities.includes("tools") ? "Yes" : "–") }, { head: "Context", cell: (m) => formatContext(m.context) }]} />
         <MiniTable title="Long context" sub="The largest window from each provider." rows={LONG} onPick={pick}
@@ -608,7 +611,7 @@ const CONSOLE_FEATURED: { id: string; kind: string; isNew?: boolean }[] = [
   { id: "gemini-3.1-pro", kind: "Long context", isNew: true },
 ];
 
-const CONSOLE_CODE_CHAT = ["claude-sonnet-5", "claude-fable-5.1", "gpt-5.6-terra", "qwen3-coder-480b"];
+const CONSOLE_CODE_CHAT = ["claude-sonnet-5.5", "claude-fable-5.1", "gpt-5.6-terra", "gpt-6.1-terra"];
 
 const CAPABILITY_TEXT: Record<string, string> = {
   tools: "Tool calling",

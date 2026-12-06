@@ -125,6 +125,13 @@ export const MODEL_CATALOG: CatalogModel[] = [
     m.vision ? ALL : TEXT, m.id.includes("mini") || m.id.includes("lite") || m.id.includes("flash") ? ["fast"] : m.id.includes("opus") || m.id.includes("astra") ? ["flagship"] : [])),
 ];
 
+/** Models advertised on both pages: current Lovable text models served by Jenvu.
+ * Keep the full service catalog above for existing API integrations. */
+export const DISPLAY_MODEL_CATALOG = MODEL_CATALOG.filter((model) =>
+  LOVABLE_TEXT_MODELS.some((current) => current.id === model.id) && PUBLIC_API_MODEL_IDS.includes(model.id),
+);
+export const MIXED_DISPLAY_CATALOG = mixByProvider(DISPLAY_MODEL_CATALOG);
+
 export function getCatalogModel(id: string): CatalogModel | undefined {
   return MODEL_CATALOG.find((m) => m.id === id);
 }
