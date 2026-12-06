@@ -98,8 +98,8 @@ function Hero() {
           <span className="block">No need to watch charts all day.</span>
         </span>
         <span className="hidden md:inline">
-          An H1 swing bot for MetaTrader 5. It trades Gold, Bitcoin and EUR/USD, confirms fresh swings and places broker stops
-          on every trade, while outage controls block new entries and keep local broker protection active.
+          An H1 swing bot for Meta Trader 5. It trades Gold, Bitcoin and EUR/USD, confirms fresh swings and places broker stops
+          on every trade, while outage controls block new entries and keep active.
         </span>
       </p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
