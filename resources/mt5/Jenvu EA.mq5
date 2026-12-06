@@ -5,7 +5,7 @@
 //+------------------------------------------------------------------+
 #property copyright   "Copyright 2026, Jenvu Platform"
 #property link        "https://www.jenvu.com"
-#property version     "8.07"
+#property version     "8.08"
 #property description "Jenvu H1 Swing Engine: full-lot dollar profit ladder + profit-only H1 trailing (EURUSD, XAUUSD, BTCUSD)"
 
 #include <Trade\Trade.mqh>
@@ -17,7 +17,7 @@ input string   MyIP              = "";        // MyIP (License & Plan Target Syn
 input ulong    InpMagic          = 9244;      // Magic Number
 
 //--- INTERNAL CONSTANTS (Terminal 1:1 values, hidden from trader)
-#define EA_VERSION               "8.07"
+#define EA_VERSION               "8.08"
 #define PROFIT_LADDER_START_USD   10.0
 #define PROFIT_LADDER_STEP_USD    5.0
 #define SWING_LEFT_BARS          7            // swing candle (bar 2) beats the 7 closed bars before it (bars 3..9)
@@ -78,9 +78,31 @@ bool IsWeekendBlock(int dayOfWeek, int hourUtc)
    return (dayOfWeek == 5 && hourUtc >= FRIDAY_FLAT_HOUR_UTC) || dayOfWeek == 6 || (dayOfWeek == 0 && hourUtc < 22);
 }
 
-bool DailyLossHit(double dayNet, double dayStartBalance)
+bool WeekendBlockedFor(int kind, bool btcWeekends, int dayOfWeek, int hourUtc)
 {
-   return dayStartBalance > 0.0 && dayNet <= -(dayStartBalance * DAILY_LOSS_PCT / 100.0);
+   return !(kind == 2 && btcWeekends) && IsWeekendBlock(dayOfWeek, hourUtc);
+}
+
+bool RemoteSettingsFresh(long now, long verifiedAt)
+{
+   return verifiedAt > 0 && now >= verifiedAt && now - verifiedAt < 120;
+}
+
+bool BrokerSessionContains(int day, int seconds, int sessionDay, int from, int until)
+{
+   if(from == until) return day == sessionDay;
+   if(from < until) return day == sessionDay && seconds >= from && seconds < until;
+   return (day == sessionDay && seconds >= from) || (day == (sessionDay + 1) % 7 && seconds < until);
+}
+
+double PercentageTargetUsd(double pct, double dayStartBalance)
+{
+   return pct > 0.0 ? MathFloor(MathMax(0.0, dayStartBalance) * pct + 0.5) / 100.0 : DailyTargetUsd(5.0, dayStartBalance);
+}
+
+bool DailyLossHit(double dayNet, double dayStartBalance, double lossPct = DAILY_LOSS_PCT)
+{
+   return dayStartBalance > 0.0 && dayNet <= -(dayStartBalance * lossPct / 100.0);
 }
 
 // ATR(14) of bar i and the 13 bars before it (true range).
@@ -337,7 +359,17 @@ double         g_day_start_balance   = 0.0;
 string         g_hud_day_status      = "Initializing";
 string         g_license_plan        = "Checking...";
 double         g_daily_target_usd    = 5.0;
-double         g_daily_target_pct    = 5.0;    // plan base USD per $2,500
+double         g_daily_target_pct    = 0.0;    // paid percentage; 0 keeps Free's existing dollar rule
+double         g_risk_pct            = RISK_PCT;
+double         g_loss_pct            = DAILY_LOSS_PCT;
+bool           g_btc_weekends        = true;
+bool           g_news_shield         = true;
+bool           g_news_known          = false;
+datetime       g_news_from           = 0;
+datetime       g_news_until          = 0;
+bool           g_admin_halt          = true; // fail closed until verified server settings arrive
+bool           g_admin_close         = false;
+datetime       g_controls_verified_at = 0;
 bool           g_license_verified    = false;
 datetime       g_last_license_check  = 0;
 datetime       g_last_license_attempt = 0;
@@ -376,6 +408,95 @@ string JsonText(string json, string key)
    return end < 0 ? "" : StringSubstr(json, start, end - start);
 }
 
+double JsonNumber(string json, string key)
+{
+   string token = "\"" + key + "\":";
+   int start = StringFind(json, token);
+   if(start < 0) return -1.0;
+   start += StringLen(token);
+   int end = start;
+   while(end < StringLen(json))
+   {
+      string c = StringSubstr(json, end, 1);
+      if(c == "," || c == "}") break;
+      if(StringFind("0123456789.", c) < 0) return -1.0;
+      end++;
+   }
+   if(end == start) return -1.0;
+   return StringToDouble(StringSubstr(json, start, end - start));
+}
+
+bool HasJsonBool(string json, string key)
+{
+   if(JsonTrue(json, key)) return true;
+   string token = "\"" + key + "\":false";
+   int at = StringFind(json, token);
+   if(at < 0) return false;
+   string d = StringSubstr(json, at + StringLen(token), 1);
+   return d == "," || d == "}";
+}
+
+bool ApplyRemoteControls(string response)
+{
+   if(JsonNumber(response, "controls_version") != 1.0) return false;
+   string keys[] = {"admin_halt", "close_positions", "btc_weekends", "news_shield", "news_known"};
+   for(int i = 0; i < ArraySize(keys); i++) if(!HasJsonBool(response, keys[i])) return false;
+   double pct = JsonNumber(response, "daily_target_pct"), risk = JsonNumber(response, "eur_risk_pct");
+   double loss = JsonNumber(response, "loss_guard_pct"), gold = JsonNumber(response, "gold_max_sl");
+   double btc = JsonNumber(response, "btc_max_sl"), eur = JsonNumber(response, "eur_max_sl_pips");
+   double from = JsonNumber(response, "news_block_from"), until = JsonNumber(response, "news_block_until");
+   if(pct < 0.0 || pct > 2.0 || risk < 0.1 || risk > RISK_PCT || loss < 0.1 || loss > DAILY_LOSS_PCT ||
+      gold < 2.5 || gold > 6.5 || btc < 150.0 || btc > 350.0 || eur < 8.0 || eur > 18.0 ||
+      from < 0 || until < from) return false;
+   bool halt = JsonTrue(response, "admin_halt"), close = JsonTrue(response, "close_positions");
+   g_admin_halt = halt || close;
+   g_admin_close = close;
+   if(g_admin_halt) { g_pending_swing = 0; g_pending_swing_time = 0; }
+   g_daily_target_pct = pct; g_risk_pct = risk; g_loss_pct = loss;
+   g_btc_weekends = JsonTrue(response, "btc_weekends");
+   g_news_shield = JsonTrue(response, "news_shield"); g_news_known = JsonTrue(response, "news_known");
+   g_news_from = (datetime)from; g_news_until = (datetime)until;
+   g_max_sl = g_symbol_kind == 0 ? eur * 0.0001 : g_symbol_kind == 1 ? gold : btc;
+   g_daily_target_usd = PercentageTargetUsd(pct, g_day_start_balance);
+   g_controls_verified_at = TimeGMT();
+   if(close) { GlobalVariableSet(GvKey("ADMIN_CLOSE"), 1.0); GlobalVariablesFlush(); }
+   return true;
+}
+
+bool RemoteEntriesBlocked()
+{
+   return g_admin_halt || GlobalVariableCheck(GvKey("ADMIN_CLOSE")) ||
+          !RemoteSettingsFresh((long)TimeGMT(), (long)g_controls_verified_at);
+}
+
+bool IsBrokerMarketOpen()
+{
+   if(SymbolInfoInteger(_Symbol, SYMBOL_TRADE_MODE) != SYMBOL_TRADE_MODE_FULL) return false;
+   MqlTick tick;
+   if(!SymbolInfoTick(_Symbol, tick) || tick.bid <= 0 || tick.ask <= 0 || TimeCurrent() - tick.time > 120) return false;
+   MqlDateTime broker; TimeToStruct(TimeTradeServer(), broker);
+   int seconds = broker.hour * 3600 + broker.min * 60 + broker.sec;
+   for(int offset = 0; offset <= 1; offset++)
+   {
+      int day = (broker.day_of_week + 7 - offset) % 7;
+      for(uint index = 0; index < 16; index++)
+      {
+         datetime from, until;
+         if(!SymbolInfoSessionTrade(_Symbol, (ENUM_DAY_OF_WEEK)day, index, from, until)) break;
+         if(BrokerSessionContains(broker.day_of_week, seconds, day, (int)(from % 86400), (int)(until % 86400))) return true;
+      }
+   }
+   return false;
+}
+
+void ManageAdminClose()
+{
+   string key = GvKey("ADMIN_CLOSE");
+   if(!GlobalVariableCheck(key)) return;
+   if(CountOpenPositions() > 0) CloseAllPositions("Jenvu Admin close command");
+   if(CountOpenPositions() == 0) { GlobalVariableDel(key); GlobalVariablesFlush(); }
+}
+
 //+------------------------------------------------------------------+
 //| License & Plan Target Sync (Server WebRequest + Secure Cache)    |
 //+------------------------------------------------------------------+
@@ -389,12 +510,11 @@ void CheckLicenseAndUpdatePlan()
    }
    datetime now = TimeGMT();
    if(g_last_license_attempt > 0 && now - g_last_license_attempt < 60) return;
-   if(g_license_verified && now - g_last_license_check < 3600) return;
    g_last_license_attempt = now;
 
    string url = "https://jenvu.com/api/public/licenses/validate";
    string headers = "Content-Type: application/json\r\n";
-   string postData = StringFormat("{\"ip\":\"%s\",\"mt5_account\":\"%I64d\"}", MyIP, AccountInfoInteger(ACCOUNT_LOGIN));
+   string postData = StringFormat("{\"ip\":\"%s\",\"mt5_account\":\"%I64d\",\"ea_version\":\"%s\",\"symbol\":\"%s\"}", MyIP, AccountInfoInteger(ACCOUNT_LOGIN), EA_VERSION, _Symbol);
    char post[], result[];
    string resultHeaders;
    int bytes = StringToCharArray(postData, post, 0, WHOLE_ARRAY, CP_UTF8);
@@ -408,13 +528,16 @@ void CheckLicenseAndUpdatePlan()
    // HTTP 200 alone is NOT a license: the service also returns refusals as 200.
    if(res == 200 && JsonTrue(response, "valid") && knownPlan)
    {
+      double pct = JsonNumber(response, "daily_target_pct");
+      if((plan == "free" && pct != 0.0) || (plan != "free" && pct < 0.1) || !ApplyRemoteControls(response))
+      {
+         g_license_verified = false;
+         g_license_plan = "Remote settings missing/invalid - publish v8.08 service first";
+         return;
+      }
       g_license_verified = true;
       g_last_license_check = now;
-      if(plan == "ultra") { g_license_plan = "Ultra ($20/2500)"; g_daily_target_pct = 20.0; }
-      else if(plan == "elite") { g_license_plan = "Elite ($10/2500)"; g_daily_target_pct = 10.0; }
-      else if(plan == "pro") { g_license_plan = "Pro ($5/2500)"; g_daily_target_pct = 5.0; }
-      else { g_license_plan = "Free ($5)"; g_daily_target_pct = 5.0; }
-      g_daily_target_usd = DailyTargetUsd(g_daily_target_pct, g_day_start_balance);
+      g_license_plan = plan == "free" ? "Free ($5 base)" : StringFormat("%s (%.2f%% daily cap)", plan, g_daily_target_pct);
       return;
    }
 
@@ -470,9 +593,9 @@ void SendBotReport(string event = "", string reason = "")
    double dayNet = GetTodayClosedProfit() + GetFloatingProfit();
    string effectiveEvent = event;
    if(effectiveEvent == "" && !g_report_started) effectiveEvent = "start";
-   string payload = StringFormat("{\"ip\":\"%s\",\"mt5_account\":\"%I64d\",\"symbol\":\"%s\",\"balance\":%.2f,\"equity\":%.2f,\"today_profit\":%.2f,\"trades_today\":%d,\"open_trades\":%d,\"open_lots\":%.8f,\"target_hit\":%s,\"event\":\"%s\",\"reason\":\"%s\"}",
+   string payload = StringFormat("{\"ip\":\"%s\",\"mt5_account\":\"%I64d\",\"symbol\":\"%s\",\"balance\":%.2f,\"equity\":%.2f,\"today_profit\":%.2f,\"trades_today\":%d,\"open_trades\":%d,\"open_lots\":%.8f,\"target_hit\":%s,\"event\":\"%s\",\"reason\":\"%s\",\"ea_version\":\"%s\"}",
       MyIP, AccountInfoInteger(ACCOUNT_LOGIN), _Symbol, balance, equity, dayNet,
-      tradesToday, CountOpenPositions(), openLots, (g_target_hit ? "true" : "false"), effectiveEvent, reason);
+      tradesToday, CountOpenPositions(), openLots, (g_target_hit ? "true" : "false"), effectiveEvent, reason, EA_VERSION);
    char post[], result[];
    string responseHeaders;
    int bytes = StringToCharArray(payload, post, 0, WHOLE_ARRAY, CP_UTF8);
@@ -480,7 +603,19 @@ void SendBotReport(string event = "", string reason = "")
    int status = WebRequest("POST", "https://jenvu.com/api/public/licenses/report", "Content-Type: application/json\r\n", 3000, post, result, responseHeaders);
    string response = CompactJson(CharArrayToString(result, 0, WHOLE_ARRAY, CP_UTF8));
    if(status == 200 && JsonTrue(response, "valid"))
+   {
       g_report_started = effectiveEvent != "stop";
+      if(effectiveEvent != "stop")
+      {
+         if(!ApplyRemoteControls(response)) g_controls_verified_at = 0;
+         if(JsonTrue(response, "stop"))
+         {
+            if(JsonText(response, "stop_reason") == "target") g_target_hit = true;
+            LockDay("Server daily risk stop");
+            CloseAllPositions("Server daily risk stop");
+         }
+      }
+   }
    else
       PrintFormat("Jenvu live report not accepted (HTTP %d). Check WebRequest permission and connection.", status);
 }
@@ -616,7 +751,7 @@ void CheckDayReset()
    }
    g_day_start_balance = GlobalVariableGet(balKey);
    if(g_day_start_balance <= 0.0) g_day_start_balance = AccountInfoDouble(ACCOUNT_BALANCE);
-   g_daily_target_usd = DailyTargetUsd(g_daily_target_pct, g_day_start_balance);
+   g_daily_target_usd = PercentageTargetUsd(g_daily_target_pct, g_day_start_balance);
    if(!IsDayLocked()) g_target_hit = false;
 }
 
@@ -953,7 +1088,7 @@ double RiskLot(bool buy, double entry, double sl)
    if(!OrderCalcProfit(buy ? ORDER_TYPE_BUY : ORDER_TYPE_SELL, _Symbol, 1.0, entry, sl, lossOneLot)) return 0.0;
    lossOneLot = MathAbs(lossOneLot);
    if(lossOneLot <= 0.0) return 0.0;
-   double lots = (balance * RISK_PCT / 100.0) / lossOneLot;
+   double lots = (balance * g_risk_pct / 100.0) / lossOneLot;
    double step = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_STEP);
    double minLot = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MIN);
    double maxLot = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MAX);
@@ -985,11 +1120,12 @@ bool TrySwingEntry(const JBars &b, int swing, int swingBar, string label, double
    g_last_signal_text = label + (swingBar == 2 ? " Candle 1: " : " Candle 2: ") + sweepTxt +
       (sweepTxt != "" && paTxt != "" ? " + " : "") + paTxt;
 
-   if(IsDayLocked() || !g_license_verified || CountOpenPositions() > 0) return false;
+   if(IsDayLocked() || !g_license_verified || CountOpenPositions() > 0 || RemoteEntriesBlocked()) return false;
+   if(!IsBrokerMarketOpen()) { g_last_signal_text += " (broker market closed)"; return false; }
    if(AccountInfoInteger(ACCOUNT_MARGIN_MODE) != ACCOUNT_MARGIN_MODE_RETAIL_HEDGING && PositionSelect(_Symbol))
    { g_last_signal_text += " (netting symbol already occupied)"; return false; }
    MqlDateTime utc; TimeGMT(utc);
-   if(IsWeekendBlock(utc.day_of_week, utc.hour)) { g_last_signal_text += " (weekend block)"; return false; }
+   if(WeekendBlockedFor(g_symbol_kind, g_btc_weekends, utc.day_of_week, utc.hour)) { g_last_signal_text += " (weekend block)"; return false; }
    if(IsNewsBlackoutTime()) { g_last_signal_text += " (news blackout)"; return false; }
 
    bool buy = !high;
@@ -1139,10 +1275,10 @@ void OnTick()
    {
       if(CountOpenPositions() > 0) CloseAllPositions(g_hud_day_status);
    }
-   else if(DailyLossHit(dayNet, g_day_start_balance))
+   else if(DailyLossHit(dayNet, g_day_start_balance, g_loss_pct))
    {
-      LockDay("Daily 4.5% loss breaker - locked until 00:00 UTC");
-      CloseAllPositions("Daily 4.5% loss breaker");
+      LockDay(StringFormat("Daily %.2f%% loss breaker - locked until 00:00 UTC", g_loss_pct));
+      CloseAllPositions("Daily loss breaker");
    }
    else if(dayNet >= g_daily_target_usd)
    {
@@ -1157,10 +1293,11 @@ void OnTick()
    }
 
    MqlDateTime utc; TimeGMT(utc);
-   if(IsWeekendBlock(utc.day_of_week, utc.hour) && CountOpenPositions() > 0)
+   ManageAdminClose();
+   if(WeekendBlockedFor(g_symbol_kind, g_btc_weekends, utc.day_of_week, utc.hour) && CountOpenPositions() > 0)
       CloseAllPositions("Friday 20:00 UTC weekend flat");
 
-   if(!IsDayLocked() && !IsWeekendBlock(utc.day_of_week, utc.hour))
+   if(!IsDayLocked() && !WeekendBlockedFor(g_symbol_kind, g_btc_weekends, utc.day_of_week, utc.hour))
    {
       ManageProfitLadder(); // every tick, independently of H1 candle confirmation
       ManageCandleTrail();  // can only improve, never loosen the ladder's broker SL
@@ -1175,15 +1312,19 @@ void OnTick()
 
    if(IsDayLocked()) return;
    if(!g_license_verified) g_hud_day_status = "License refused - new entries locked";
-   else if(IsWeekendBlock(utc.day_of_week, utc.hour)) g_hud_day_status = "Weekend shield (no entries)";
+   else if(RemoteEntriesBlocked()) g_hud_day_status = g_admin_halt ? "Suspended by Jenvu Admin (Safety Mode)" : "Settings stale - entries paused, exits protected";
+   else if(WeekendBlockedFor(g_symbol_kind, g_btc_weekends, utc.day_of_week, utc.hour)) g_hud_day_status = "Weekend shield (no entries)";
+   else if(!IsBrokerMarketOpen()) g_hud_day_status = "Broker market closed (no entries)";
    else if(CountOpenPositions() > 0) g_hud_day_status = "In trade - full lot / USD ladder + H1 trail / original 3R TP";
    else g_hud_day_status = "Scanning H1 for fresh high/low";
 }
 
 void OnTimer()
 {
+   CheckDayReset();
    CheckLicenseAndUpdatePlan();
    SendBotReport();
+   ManageAdminClose(); // retry even without new ticks; resume cannot cancel a latched close
 
    double dayNet = GetTodayClosedProfit() + GetFloatingProfit();
    string pos = "Flat";
@@ -1201,15 +1342,20 @@ void OnTimer()
    hud += "==============================================\n";
    hud += StringFormat(" License        : %s (%s)\n", g_license_verified ? "VALID" : "REFUSED", g_license_plan);
    hud += StringFormat(" Chart          : %s H1\n", _Symbol);
+   MqlDateTime utc; TimeGMT(utc);
+   bool weekend = WeekendBlockedFor(g_symbol_kind, g_btc_weekends, utc.day_of_week, utc.hour);
+   hud += StringFormat(" Market         : %s\n", weekend ? "OFF (Weekend Shield)" : !IsBrokerMarketOpen() ? "OFF (Broker session / quotes)" : g_symbol_kind == 2 && g_btc_weekends ? "ON (24/7 Crypto allowed)" : "ON");
+   hud += StringFormat(" Remote control : %s\n", RemoteEntriesBlocked() ? "PAUSED (admin / stale settings / close retry)" : "RUNNING");
+   hud += StringFormat(" News shield    : %s\n", !g_news_shield ? "OFF" : !g_news_known ? "UNKNOWN - new entries paused" : IsNewsBlackoutTime() ? "ON - blackout" : "ON - clear");
    hud += StringFormat(" State          : %s\n", g_hud_day_status);
    hud += StringFormat(" Last swing     : %s\n", g_last_swing_text);
    hud += StringFormat(" Last signal    : %s\n", g_last_signal_text);
    hud += StringFormat(" Position       : %s\n", pos);
    hud += StringFormat(" Profit ladder  : %s\n", CountOpenPositions() > 0 ? g_profit_ladder_text : "Flat / waits for +$10 net");
-   hud += StringFormat(" Today's P&L    : $%+.2f | Target $%.2f | Loss guard %.1f%%\n", dayNet, g_daily_target_usd, DAILY_LOSS_PCT);
+   hud += StringFormat(" Today's P&L    : $%+.2f | Target $%.2f (%.2f%%; Free 0 = USD) | Loss guard %.1f%%\n", dayNet, g_daily_target_usd, g_daily_target_pct, g_loss_pct);
    if(g_symbol_kind == 1 || g_symbol_kind == 2)
       hud += StringFormat(" Balance        : $%.2f | Tier lot: %.2f (SL-dependent risk)\n", AccountInfoDouble(ACCOUNT_BALANCE), TierLots(g_symbol_kind, AccountInfoDouble(ACCOUNT_BALANCE)));
    else
-      hud += StringFormat(" Balance        : $%.2f | Risk %.1f%% per trade\n", AccountInfoDouble(ACCOUNT_BALANCE), RISK_PCT);
+      hud += StringFormat(" Balance        : $%.2f | Risk %.1f%% per trade\n", AccountInfoDouble(ACCOUNT_BALANCE), g_risk_pct);
    Comment(hud);
 }

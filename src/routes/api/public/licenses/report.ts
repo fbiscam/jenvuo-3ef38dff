@@ -4,7 +4,7 @@ import { checkBotByIp } from "@/lib/mt5-ip-license.server";
 
 // Always HTTP 200: the MT5 bot reads the JSON body only.
 // The bot posts its account numbers about once a minute; the license key is the caller's proof.
-const ok = (body: unknown) => Response.json(body, { status: 200 });
+const ok = (body: unknown) => Response.json(body, { status: 200, headers: { "Cache-Control": "no-store" } });
 const num = (v: unknown, max = 1e12) => {
   const n = Number(v);
   return Number.isFinite(n) ? Math.max(-max, Math.min(max, n)) : 0;
@@ -73,6 +73,17 @@ export const Route = createFileRoute("/api/public/licenses/report")({
           // Fixed by the server: USD per $2,500 (Free/Pro $5, Elite $10, Ultra $20), scaled above $2,500; 4.7% drawdown from the day's peak closed balance (EA inputs can't change them).
           const profit = num(body?.today_profit);
           const d = dailyStopFor(r.plan, num(body?.balance), profit);
+          if (body?.ea_version === "8.08") {
+            const { botControlsFor } = await import("@/lib/bot-controls.server");
+            const { percentageDailyTarget } = await import("@/lib/mt5-licenses");
+            const controls = await botControlsFor(db, lic.id, r.plan, String(body?.symbol ?? "").slice(0,20));
+            const target = percentageDailyTarget(controls.daily_target_pct, startBalance);
+            const net = num(body?.equity) - startBalance;
+            const targetHit = startBalance > 0 && net >= target;
+            return ok({ valid: true, plan: r.plan, ...controls, daily_target: target, profit: net,
+              stop: targetHit || pd.hit || body?.target_hit === true,
+              stop_reason: pd.hit ? "drawdown" : targetHit || body?.target_hit === true ? "target" : null });
+          }
           const target = d.start > 0 ? d.target : r.daily_target;
           const s = sharedTargetStatus(target, [profit], body?.target_hit === true);
           const targetHit = d.reason === "target";

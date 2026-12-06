@@ -344,6 +344,88 @@ export type Database = {
         }
         Relationships: []
       }
+      bot_license_controls: {
+        Row: {
+          admin_halt: boolean
+          close_positions: boolean
+          license_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_halt?: boolean
+          close_positions?: boolean
+          license_id: string
+          updated_at?: string
+        }
+        Update: {
+          admin_halt?: boolean
+          close_positions?: boolean
+          license_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bot_license_controls_license_id_fkey"
+            columns: ["license_id"]
+            isOneToOne: true
+            referencedRelation: "mt5_licenses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bot_remote_settings: {
+        Row: {
+          admin_halt: boolean
+          btc_max_sl: number
+          btc_weekends: boolean
+          close_positions: boolean
+          elite_target_pct: number
+          eur_max_sl_pips: number
+          eur_risk_pct: number
+          gold_max_sl: number
+          id: number
+          loss_guard_pct: number
+          news_shield: boolean
+          pro_target_pct: number
+          ultra_target_pct: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_halt?: boolean
+          btc_max_sl?: number
+          btc_weekends?: boolean
+          close_positions?: boolean
+          elite_target_pct?: number
+          eur_max_sl_pips?: number
+          eur_risk_pct?: number
+          gold_max_sl?: number
+          id?: number
+          loss_guard_pct?: number
+          news_shield?: boolean
+          pro_target_pct?: number
+          ultra_target_pct?: number
+          updated_at?: string
+        }
+        Update: {
+          admin_halt?: boolean
+          btc_max_sl?: number
+          btc_weekends?: boolean
+          close_positions?: boolean
+          elite_target_pct?: number
+          eur_max_sl_pips?: number
+          eur_risk_pct?: number
+          gold_max_sl?: number
+          id?: number
+          loss_guard_pct?: number
+          news_shield?: boolean
+          pro_target_pct?: number
+          ultra_target_pct?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       chat_jobs: {
         Row: {
           created_at: string

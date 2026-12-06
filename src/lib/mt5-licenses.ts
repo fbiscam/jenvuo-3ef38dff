@@ -146,6 +146,11 @@ export function requestIp(headers: Headers) {
 /** Fixed daily target in USD per $2,500 of day-start balance (user cannot change it). */
 export const TARGET_BASE_BALANCE = 2500;
 export const DAILY_TARGET_USD: Record<BotPlanId, number> = { free: FREE_BOT.dailyTargetUsd, pro: 5, elite: 10, ultra: 20 };
+/** v8.08 percentage caps; zero retains Free's existing dollar rule. Legacy binaries keep their contract. */
+export function percentageDailyTarget(pct: number, dayStartBalance: number) {
+  if (pct <= 0) return dailyTargetUsdFor("free", dayStartBalance);
+  return Math.round(Math.max(0, dayStartBalance) * pct) / 100;
+}
 /** Accounts up to $2,500 keep the base target; larger accounts scale proportionally (same as the EA). */
 export function dailyTargetUsdFor(plan: BotPlanId, dayStartBalance: number) {
   const scale = dayStartBalance > TARGET_BASE_BALANCE ? dayStartBalance / TARGET_BASE_BALANCE : 1;

@@ -3,20 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import type { NewsEvent } from "./news-split";
 export type { NewsEvent } from "./news-split";
 
-type FFEvent = {
-  title: string;
-  country: string;
-  date: string;
-  impact: string;
-  forecast?: string;
-  previous?: string;
-};
-
-// Forex Factory weekly calendar — free, no key. The feed rate-limits, so the
-// last good copy is kept in memory and reused when a fetch fails.
-const FF_URL = "https://nfs.faireconomy.media/ff_calendar_thisweek.json";
-const CACHE_MS = 10 * 60_000;
-let cache: { at: number; raw: FFEvent[] } | null = null;
+import type { FFEvent } from "./news-calendar.server";
 
 /** Gold moves on every USD release plus any high-impact event worldwide. */
 function movesGold(e: FFEvent): boolean {
@@ -26,21 +13,8 @@ function movesGold(e: FFEvent): boolean {
 }
 
 async function loadCalendar(): Promise<FFEvent[]> {
-  if (cache && Date.now() - cache.at < CACHE_MS) return cache.raw;
-  try {
-    const res = await fetch(FF_URL, {
-      headers: { "User-Agent": "Mozilla/5.0", Accept: "application/json" },
-      signal: AbortSignal.timeout(8_000),
-    });
-    if (!res.ok) throw new Error(`calendar ${res.status}`);
-    const raw = (await res.json()) as FFEvent[];
-    if (!Array.isArray(raw)) throw new Error("calendar shape");
-    cache = { at: Date.now(), raw };
-    return raw;
-  } catch (err) {
-    if (cache) return cache.raw;
-    throw err;
-  }
+  const { loadCalendar: load } = await import("./news-calendar.server");
+  return load();
 }
 
 import { MAX_NEWS, splitNews } from "./news-split";
