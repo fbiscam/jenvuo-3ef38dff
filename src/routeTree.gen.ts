@@ -61,6 +61,7 @@ import { Route as JenvuOpsX9k2InboxRouteImport } from './routes/jenvu-ops-x9k2.i
 import { Route as OpsX9k27m4nIndexRouteImport } from './routes/ops-x9k2-7m4n.index'
 import { Route as OpsX9k27m4nAccuracyRouteImport } from './routes/ops-x9k2-7m4n.accuracy'
 import { Route as OpsX9k27m4nAnnouncementsRouteImport } from './routes/ops-x9k2-7m4n.announcements'
+import { Route as OpsX9k27m4nBotControlsRouteImport } from './routes/ops-x9k2-7m4n.bot-controls'
 import { Route as OpsX9k27m4nBugsRouteImport } from './routes/ops-x9k2-7m4n.bugs'
 import { Route as OpsX9k27m4nDocumentsRouteImport } from './routes/ops-x9k2-7m4n.documents'
 import { Route as OpsX9k27m4nEmailsRouteImport } from './routes/ops-x9k2-7m4n.emails'
@@ -403,6 +404,11 @@ const OpsX9k27m4nAnnouncementsRoute =
     path: '/announcements',
     getParentRoute: () => OpsX9k27m4nRoute,
   } as any)
+const OpsX9k27m4nBotControlsRoute = OpsX9k27m4nBotControlsRouteImport.update({
+  id: '/bot-controls',
+  path: '/bot-controls',
+  getParentRoute: () => OpsX9k27m4nRoute,
+} as any)
 const OpsX9k27m4nBugsRoute = OpsX9k27m4nBugsRouteImport.update({
   id: '/bugs',
   path: '/bugs',
@@ -909,6 +915,7 @@ export interface FileRoutesByFullPath {
   '/jenvu-ops-x9k2/inbox': typeof JenvuOpsX9k2InboxRoute
   '/ops-x9k2-7m4n/accuracy': typeof OpsX9k27m4nAccuracyRoute
   '/ops-x9k2-7m4n/announcements': typeof OpsX9k27m4nAnnouncementsRoute
+  '/ops-x9k2-7m4n/bot-controls': typeof OpsX9k27m4nBotControlsRoute
   '/ops-x9k2-7m4n/bugs': typeof OpsX9k27m4nBugsRoute
   '/ops-x9k2-7m4n/documents': typeof OpsX9k27m4nDocumentsRoute
   '/ops-x9k2-7m4n/emails': typeof OpsX9k27m4nEmailsRoute
@@ -1038,6 +1045,7 @@ export interface FileRoutesByTo {
   '/jenvu-ops-x9k2/inbox': typeof JenvuOpsX9k2InboxRoute
   '/ops-x9k2-7m4n/accuracy': typeof OpsX9k27m4nAccuracyRoute
   '/ops-x9k2-7m4n/announcements': typeof OpsX9k27m4nAnnouncementsRoute
+  '/ops-x9k2-7m4n/bot-controls': typeof OpsX9k27m4nBotControlsRoute
   '/ops-x9k2-7m4n/bugs': typeof OpsX9k27m4nBugsRoute
   '/ops-x9k2-7m4n/documents': typeof OpsX9k27m4nDocumentsRoute
   '/ops-x9k2-7m4n/emails': typeof OpsX9k27m4nEmailsRoute
@@ -1173,6 +1181,7 @@ export interface FileRoutesById {
   '/jenvu-ops-x9k2/inbox': typeof JenvuOpsX9k2InboxRoute
   '/ops-x9k2-7m4n/accuracy': typeof OpsX9k27m4nAccuracyRoute
   '/ops-x9k2-7m4n/announcements': typeof OpsX9k27m4nAnnouncementsRoute
+  '/ops-x9k2-7m4n/bot-controls': typeof OpsX9k27m4nBotControlsRoute
   '/ops-x9k2-7m4n/bugs': typeof OpsX9k27m4nBugsRoute
   '/ops-x9k2-7m4n/documents': typeof OpsX9k27m4nDocumentsRoute
   '/ops-x9k2-7m4n/emails': typeof OpsX9k27m4nEmailsRoute
@@ -1308,6 +1317,7 @@ export interface FileRouteTypes {
     | '/jenvu-ops-x9k2/inbox'
     | '/ops-x9k2-7m4n/accuracy'
     | '/ops-x9k2-7m4n/announcements'
+    | '/ops-x9k2-7m4n/bot-controls'
     | '/ops-x9k2-7m4n/bugs'
     | '/ops-x9k2-7m4n/documents'
     | '/ops-x9k2-7m4n/emails'
@@ -1437,6 +1447,7 @@ export interface FileRouteTypes {
     | '/jenvu-ops-x9k2/inbox'
     | '/ops-x9k2-7m4n/accuracy'
     | '/ops-x9k2-7m4n/announcements'
+    | '/ops-x9k2-7m4n/bot-controls'
     | '/ops-x9k2-7m4n/bugs'
     | '/ops-x9k2-7m4n/documents'
     | '/ops-x9k2-7m4n/emails'
@@ -1571,6 +1582,7 @@ export interface FileRouteTypes {
     | '/jenvu-ops-x9k2/inbox'
     | '/ops-x9k2-7m4n/accuracy'
     | '/ops-x9k2-7m4n/announcements'
+    | '/ops-x9k2-7m4n/bot-controls'
     | '/ops-x9k2-7m4n/bugs'
     | '/ops-x9k2-7m4n/documents'
     | '/ops-x9k2-7m4n/emails'
@@ -2094,6 +2106,13 @@ declare module '@tanstack/react-router' {
       path: '/announcements'
       fullPath: '/ops-x9k2-7m4n/announcements'
       preLoaderRoute: typeof OpsX9k27m4nAnnouncementsRouteImport
+      parentRoute: typeof OpsX9k27m4nRoute
+    }
+    '/ops-x9k2-7m4n/bot-controls': {
+      id: '/ops-x9k2-7m4n/bot-controls'
+      path: '/bot-controls'
+      fullPath: '/ops-x9k2-7m4n/bot-controls'
+      preLoaderRoute: typeof OpsX9k27m4nBotControlsRouteImport
       parentRoute: typeof OpsX9k27m4nRoute
     }
     '/ops-x9k2-7m4n/bugs': {
@@ -2807,6 +2826,7 @@ const JenvuOpsX9k2RouteWithChildren = JenvuOpsX9k2Route._addFileChildren(
 interface OpsX9k27m4nRouteChildren {
   OpsX9k27m4nAccuracyRoute: typeof OpsX9k27m4nAccuracyRoute
   OpsX9k27m4nAnnouncementsRoute: typeof OpsX9k27m4nAnnouncementsRoute
+  OpsX9k27m4nBotControlsRoute: typeof OpsX9k27m4nBotControlsRoute
   OpsX9k27m4nBugsRoute: typeof OpsX9k27m4nBugsRoute
   OpsX9k27m4nDocumentsRoute: typeof OpsX9k27m4nDocumentsRoute
   OpsX9k27m4nEmailsRoute: typeof OpsX9k27m4nEmailsRoute
@@ -2826,6 +2846,7 @@ interface OpsX9k27m4nRouteChildren {
 const OpsX9k27m4nRouteChildren: OpsX9k27m4nRouteChildren = {
   OpsX9k27m4nAccuracyRoute: OpsX9k27m4nAccuracyRoute,
   OpsX9k27m4nAnnouncementsRoute: OpsX9k27m4nAnnouncementsRoute,
+  OpsX9k27m4nBotControlsRoute: OpsX9k27m4nBotControlsRoute,
   OpsX9k27m4nBugsRoute: OpsX9k27m4nBugsRoute,
   OpsX9k27m4nDocumentsRoute: OpsX9k27m4nDocumentsRoute,
   OpsX9k27m4nEmailsRoute: OpsX9k27m4nEmailsRoute,

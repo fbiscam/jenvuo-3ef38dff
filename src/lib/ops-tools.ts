@@ -4,6 +4,7 @@
  * links forward here.
  */
 export const OPS_TOOL_SLUGS = [
+  "bot-controls",
   "accuracy",
   "announcements",
   "bugs",

@@ -52,6 +52,7 @@ type Tile = {
 };
 
 const TILES: Tile[] = [
+  { key: "bot-controls", title: "JX Bot Controls", desc: "Emergency pause, targets & IP controls", to: "/ops-x9k2-7m4n/bot-controls", icon: <ShieldCheck />, group: "Signals" },
   { key: "inbox", countKey: "inbox", title: "Support Inbox", desc: "Contact & live-chat messages", to: "/jenvu-ops-x9k2/inbox", icon: <Inbox />, group: "Customers" },
   { key: "announcements", title: "Site Notices", desc: "Updates, new bot & issue alerts for users", to: "/ops-x9k2-7m4n/announcements", icon: <Megaphone />, group: "Customers" },
   { key: "emails", title: "Email Box", desc: "Send from support@ or sales@jenvu.com", to: "/ops-x9k2-7m4n/emails", icon: <Mail />, group: "Customers" },

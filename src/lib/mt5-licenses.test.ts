@@ -47,7 +47,7 @@ describe("mt5 licenses", () => {
   });
   it("valid IP on paid plan returns targets", () => {
     const r = evaluateIpLicense(IP, IP, "12345678", lic, paid("elite"));
-    expect(r.valid && [r.plan, r.daily_target, r.monthly_target]).toEqual(["elite", 75, 1500]);
+    expect(r.valid && [r.plan, r.daily_target, r.monthly_target]).toEqual(["elite", 10, 200]);
   });
   it("rejects when the bot's real IP differs from the entered IP", () => {
     expect(evaluateIpLicense(IP, "198.51.100.7", "12345678", lic, paid("pro"))).toEqual({ valid: false, reason: "ip_mismatch" });
@@ -57,11 +57,11 @@ describe("mt5 licenses", () => {
     expect(first.valid && first.bind).toBe(true);
     expect(evaluateIpLicense(IP, IP, "222", lic, paid("pro"))).toEqual({ valid: false, reason: "account_mismatch" });
   });
-  it("Free accounts, trials and expired plans run the Free tier: $10/day, 1 IP", () => {
+  it("Free accounts, trials and expired plans retain the legacy Free tier: $5/day, 1 IP", () => {
     for (const sub of [{ plan_id: "free", status: "active", is_trial: false, current_period_end: null }, { ...paid("pro"), is_trial: true }, { ...paid("pro"), current_period_end: "2000-01-01T00:00:00Z" }]) {
       const r = evaluateIpLicense(IP, IP, "12345678", lic, sub);
       expect(r.valid && r.plan).toBe("free");
-      expect(r.valid && r.daily_target).toBe(10);
+      expect(r.valid && r.daily_target).toBe(5);
     }
     expect(licenseLimit("free")).toBe(1);
     expect(evaluateIpLicense(IP, IP, "12345678", lic, null)).toEqual({ valid: false, reason: "no_plan" });
@@ -112,12 +112,12 @@ describe("bot on/off sessions", () => {
 });
 
 describe('owner follows plan target', () => {
-  it('imgakhar@gmail.com gets $1,000 daily, others keep plan targets', async () => {
+  it('owner and other accounts use the same legacy plan target', async () => {
     const { targetsFor, evaluateIpLicense } = await import('./mt5-licenses')
-    expect(targetsFor('ultra', '5af751fb-de3b-4a24-aefd-aed53ef44378').daily).toBe(150)
-    expect(targetsFor('ultra', 'someone-else').daily).toBe(150)
+    expect(targetsFor('ultra', '5af751fb-de3b-4a24-aefd-aed53ef44378').daily).toBe(20)
+    expect(targetsFor('ultra', 'someone-else').daily).toBe(20)
     const r = evaluateIpLicense('203.0.113.25', '203.0.113.25', '12345', { mt5_account: '203.0.113.25#12345', revoked_at: null, user_id: '5af751fb-de3b-4a24-aefd-aed53ef44378' }, { plan_id: 'ultra', status: 'active', is_trial: false, current_period_end: null })
-    expect(r.valid && r.daily_target).toBe(150)
+    expect(r.valid && r.daily_target).toBe(20)
   })
 })
 

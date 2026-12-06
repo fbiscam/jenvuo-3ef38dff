@@ -1,4 +1,4 @@
-import { botMarket, botNewsWindow, botSettingsSchema, botTargetPct, effectiveBotControls } from "./bot-controls";
+import { botCalendarCurrent, botMarket, botNewsWindow, botSettingsSchema, botTargetPct, effectiveBotControls } from "./bot-controls";
 import type { BotPlanId } from "./mt5-licenses";
 
 /** Only called after the existing registered-IP/account check succeeds. Never cache halt state. */
@@ -10,12 +10,15 @@ export async function botControlsFor(db: any, licenseId: string, plan: BotPlanId
   const { data: individual, error: licenseError } = await db.from("bot_license_controls").select("admin_halt,close_positions").eq("license_id", licenseId).maybeSingle();
   if (licenseError) throw new Error("Bot controls unavailable");
   const control = effectiveBotControls(settings, individual);
+  const market = botMarket(symbol);
+  if (!market) throw new Error("Unsupported bot market");
   let news = { news_block_from: 0, news_block_until: 0 }, newsKnown = !settings.news_shield;
   if (settings.news_shield && botMarket(symbol)) {
     try {
       const { loadCalendar } = await import("./news-calendar.server");
       const events = await loadCalendar(true);
-      news = botNewsWindow(events, botMarket(symbol), Date.now());
+      if (!botCalendarCurrent(events, Date.now())) throw new Error("Stale news calendar");
+      news = botNewsWindow(events, market, Date.now());
       newsKnown = true;
     } catch { /* Unknown calendar pauses new entries; open-position protection continues. */ }
   }

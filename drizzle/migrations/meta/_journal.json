@@ -582,6 +582,13 @@
       "when": 1796528451680,
       "tag": "0082_bot_remote_controls_v808",
       "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1796529991096,
+      "tag": "0083_restrict_bot_control_privileges",
+      "breakpoints": true
     }
   ]
 }

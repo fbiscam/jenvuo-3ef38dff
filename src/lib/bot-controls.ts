@@ -47,3 +47,18 @@ export function botNewsWindow(events: { date: string; country: string; impact: s
   for (const w of windows.slice(1)) { if (w.from > until) break; until = Math.max(until, w.until); }
   return { news_block_from: Math.floor(first.from / 1000), news_block_until: Math.floor(until / 1000) };
 }
+/** A successful HTTP reply must never hide a failed database operation. */
+export function requireBotDbResult<T>(result: { data: T; error: unknown }): T {
+  if (result.error) throw new Error("Bot database unavailable");
+  return result.data;
+}
+
+/** Reject empty, malformed or previous-week news feeds, including at UTC rollover. */
+export function botCalendarCurrent(events: { date: string }[], now: number): boolean {
+  const day = new Date(now);
+  day.setUTCHours(0, 0, 0, 0);
+  day.setUTCDate(day.getUTCDate() - (day.getUTCDay() + 6) % 7);
+  const start = day.getTime(), end = start + 7 * 86400000;
+  return events.length > 0 && events.every(e => Number.isFinite(Date.parse(e.date))) &&
+    events.some(e => Date.parse(e.date) >= start && Date.parse(e.date) < end);
+}

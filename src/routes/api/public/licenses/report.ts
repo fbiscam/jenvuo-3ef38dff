@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { DAILY_DRAWDOWN_PCT, TARGET_BASE_BALANCE, dailyStopFor, peakDrawdown, reportDayProfit, reportDayStart, sessionStep, sharedTargetStatus } from "@/lib/mt5-licenses";
+import { requireBotDbResult } from "@/lib/bot-controls";
 import { checkBotByIp } from "@/lib/mt5-ip-license.server";
 
 // Always HTTP 200: the MT5 bot reads the JSON body only.
@@ -30,25 +31,25 @@ export const Route = createFileRoute("/api/public/licenses/report")({
           const nowIso = new Date().toISOString();
           const event = body?.event === "start" || body?.event === "stop" ? body.event : undefined;
           const reason = String(body?.reason ?? "").toLowerCase().replace(/[^a-z]/g, "").slice(0, 20) || null;
-          const { data: last } = await db.from("mt5_bot_sessions").select("id,last_seen_at,ended_at").eq("license_id", lic.id).order("started_at", { ascending: false }).limit(1).maybeSingle();
+          const last = requireBotDbResult<any>(await db.from("mt5_bot_sessions").select("id,last_seen_at,ended_at").eq("license_id", lic.id).order("started_at", { ascending: false }).limit(1).maybeSingle());
           if (sessionStep(last ?? null, Date.now(), event) === "new") {
-            if (last && !last.ended_at) await db.from("mt5_bot_sessions").update({ ended_at: last.last_seen_at, end_reason: "lost" }).eq("id", last.id);
-            await db.from("mt5_bot_sessions").insert({ license_id: lic.id, user_id: lic.user_id, mt5_account: account, started_at: nowIso, last_seen_at: nowIso, ...(event === "stop" ? { ended_at: nowIso, end_reason: reason } : {}) });
+            if (last && !last.ended_at) requireBotDbResult(await db.from("mt5_bot_sessions").update({ ended_at: last.last_seen_at, end_reason: "lost" }).eq("id", last.id));
+            requireBotDbResult(await db.from("mt5_bot_sessions").insert({ license_id: lic.id, user_id: lic.user_id, mt5_account: account, started_at: nowIso, last_seen_at: nowIso, ...(event === "stop" ? { ended_at: nowIso, end_reason: reason } : {}) }));
           } else {
-            await db.from("mt5_bot_sessions").update({ last_seen_at: nowIso, ...(event === "stop" ? { ended_at: nowIso, end_reason: reason } : {}) }).eq("id", last.id);
+            requireBotDbResult(await db.from("mt5_bot_sessions").update({ last_seen_at: nowIso, ...(event === "stop" ? { ended_at: nowIso, end_reason: reason } : {}) }).eq("id", last.id));
           }
           if (event === "stop") return ok({ valid: true, recorded: true });
 
           const day = new Date().toISOString().slice(0, 10);
           // Saved profit = closed balance gain since this UTC day began (broker rollover can't reset it).
-          const { data: cur } = await db.from("mt5_bot_reports").select("start_balance,peak_balance").eq("license_id", lic.id).eq("day", day).maybeSingle();
-          const { data: prev } = cur?.start_balance == null
-            ? await db.from("mt5_bot_reports").select("balance").eq("user_id", lic.user_id).eq("mt5_account", account).lt("day", day).order("day", { ascending: false }).order("updated_at", { ascending: false }).limit(1).maybeSingle()
-            : { data: null };
+          const cur = requireBotDbResult<any>(await db.from("mt5_bot_reports").select("start_balance,peak_balance").eq("license_id", lic.id).eq("day", day).maybeSingle());
+          const prev = cur?.start_balance == null
+            ? requireBotDbResult<any>(await db.from("mt5_bot_reports").select("balance").eq("user_id", lic.user_id).eq("mt5_account", account).lt("day", day).order("day", { ascending: false }).order("updated_at", { ascending: false }).limit(1).maybeSingle())
+            : null;
           const startBalance = reportDayStart(cur?.start_balance, prev?.balance, num(body?.equity), num(body?.today_profit));
           // Drawdown guard reference: highest closed balance today (start + profit already closed).
           const pd = peakDrawdown(startBalance, cur?.peak_balance, num(body?.balance), num(body?.equity));
-          await db.from("mt5_bot_reports").upsert(
+          requireBotDbResult(await db.from("mt5_bot_reports").upsert(
             {
               license_id: lic.id,
               day,
@@ -67,7 +68,7 @@ export const Route = createFileRoute("/api/public/licenses/report")({
               updated_at: new Date().toISOString(),
             },
             { onConflict: "license_id,day" },
-          );
+          ));
 
           // Each license has its own daily target: only this account's profit today counts.
           // Fixed by the server: USD per $2,500 (Free/Pro $5, Elite $10, Ultra $20), scaled above $2,500; 4.7% drawdown from the day's peak closed balance (EA inputs can't change them).

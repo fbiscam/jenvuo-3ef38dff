@@ -95,11 +95,6 @@ bool BrokerSessionContains(int day, int seconds, int sessionDay, int from, int u
    return (day == sessionDay && seconds >= from) || (day == (sessionDay + 1) % 7 && seconds < until);
 }
 
-double PercentageTargetUsd(double pct, double dayStartBalance)
-{
-   return pct > 0.0 ? MathFloor(MathMax(0.0, dayStartBalance) * pct + 0.5) / 100.0 : DailyTargetUsd(5.0, dayStartBalance);
-}
-
 bool DailyLossHit(double dayNet, double dayStartBalance, double lossPct = DAILY_LOSS_PCT)
 {
    return dayStartBalance > 0.0 && dayNet <= -(dayStartBalance * lossPct / 100.0);
@@ -323,6 +318,11 @@ double DailyTargetUsd(double baseUsd, double dayStartBalance)
    return MathFloor(baseUsd * scale * 100.0 + 0.5) / 100.0;
 }
 
+double PercentageTargetUsd(double pct, double dayStartBalance)
+{
+   return pct > 0.0 ? MathFloor(MathMax(0.0, dayStartBalance) * pct + 0.5) / 100.0 : DailyTargetUsd(5.0, dayStartBalance);
+}
+
 // Balance tiers for Gold/BTC lots; above $2,500 scales from the top tier.
 double TierLots(int kind, double balance)
 {
@@ -377,6 +377,7 @@ datetime       g_last_report_attempt = 0;
 bool           g_initialized         = false;
 bool           g_report_started      = false;
 bool           g_target_hit          = false;
+bool           g_target_configured   = false;
 string         g_profit_ladder_text  = "Waiting for +$10 net / +$5 floor";
 
 string CompactJson(string value)
@@ -458,6 +459,7 @@ bool ApplyRemoteControls(string response)
    g_news_from = (datetime)from; g_news_until = (datetime)until;
    g_max_sl = g_symbol_kind == 0 ? eur * 0.0001 : g_symbol_kind == 1 ? gold : btc;
    g_daily_target_usd = PercentageTargetUsd(pct, g_day_start_balance);
+   g_target_configured = true;
    g_controls_verified_at = TimeGMT();
    if(close) { GlobalVariableSet(GvKey("ADMIN_CLOSE"), 1.0); GlobalVariablesFlush(); }
    return true;
@@ -473,7 +475,7 @@ bool IsBrokerMarketOpen()
 {
    if(SymbolInfoInteger(_Symbol, SYMBOL_TRADE_MODE) != SYMBOL_TRADE_MODE_FULL) return false;
    MqlTick tick;
-   if(!SymbolInfoTick(_Symbol, tick) || tick.bid <= 0 || tick.ask <= 0 || TimeCurrent() - tick.time > 120) return false;
+   if(!SymbolInfoTick(_Symbol, tick) || tick.bid <= 0 || tick.ask <= 0 || TimeTradeServer() - tick.time > 120) return false;
    MqlDateTime broker; TimeToStruct(TimeTradeServer(), broker);
    int seconds = broker.hour * 3600 + broker.min * 60 + broker.sec;
    for(int offset = 0; offset <= 1; offset++)
@@ -504,6 +506,7 @@ void CheckLicenseAndUpdatePlan()
 {
    if(StringLen(MyIP) < 7)
    {
+      g_controls_verified_at = 0;
       g_license_verified = false;
       g_license_plan = "Unregistered (Set MyIP)";
       return;
@@ -532,6 +535,7 @@ void CheckLicenseAndUpdatePlan()
       if((plan == "free" && pct != 0.0) || (plan != "free" && pct < 0.1) || !ApplyRemoteControls(response))
       {
          g_license_verified = false;
+         g_controls_verified_at = 0;
          g_license_plan = "Remote settings missing/invalid - publish v8.08 service first";
          return;
       }
@@ -541,7 +545,8 @@ void CheckLicenseAndUpdatePlan()
       return;
    }
 
-   // Grace is only for transport/service outages, never for revoked/mismatched licenses.
+   g_controls_verified_at = 0; // Any refused/failed heartbeat immediately locks NEW entries.
+   // License grace only keeps local position management alive; it cannot authorize entries.
    bool retryable = res == -1 || res >= 500 || (res == 200 && JsonText(response, "reason") == "server_error");
    if(CanUseCachedLicense((long)now, (long)g_last_license_check, retryable))
    {
@@ -617,7 +622,10 @@ void SendBotReport(string event = "", string reason = "")
       }
    }
    else
-      PrintFormat("Jenvu live report not accepted (HTTP %d). Check WebRequest permission and connection.", status);
+   {
+      g_controls_verified_at = 0;
+      PrintFormat("Jenvu live report not accepted (HTTP %d). New entries paused; local exits protected.", status);
+   }
 }
 
 string StopReason(int reason)
@@ -707,6 +715,10 @@ bool HighImpactNews(string currency, datetime from, datetime to)
 
 bool IsNewsBlackoutTime()
 {
+   if(!g_news_shield) return false;
+   if(!g_news_known || !RemoteSettingsFresh((long)TimeGMT(), (long)g_controls_verified_at)) return true;
+   datetime utcNow = TimeGMT();
+   if(g_news_from > 0 && utcNow >= g_news_from && utcNow <= g_news_until) return true;
    datetime now = TimeTradeServer();
    datetime from = now - NEWS_AFTER_MINUTES * 60;
    datetime to   = now + NEWS_BEFORE_MINUTES * 60;
@@ -1244,14 +1256,16 @@ int OnInit()
    if(!g_license_verified)
    {
       Alert("Jenvu EA license: ", g_license_plan, ". MyIP aur https://jenvu.com WebRequest permission check karein.");
-      return INIT_FAILED;
+      if(CountOpenPositions() == 0) return INIT_FAILED;
+      // Existing owned positions must retain local protection during a service outage.
+      Alert("Jenvu Safety Mode: new entries disabled; existing owned trade protection active.");
    }
    SeedSwings();
    g_last_bar_time = iTime(_Symbol, PERIOD_H1, 0);
    if(!EventSetTimer(3)) return INIT_FAILED;
    g_initialized = true;
    g_hud_day_status = "Scanning H1";
-   Alert("Jenvu EA v", EA_VERSION, ": License verified. Plan: ", g_license_plan, " | ", _Symbol, " H1");
+   if(g_license_verified) Alert("Jenvu EA v", EA_VERSION, ": License verified. Plan: ", g_license_plan, " | ", _Symbol, " H1");
    SendBotReport("start");
    OnTimer();
    return INIT_SUCCEEDED;
@@ -1280,7 +1294,7 @@ void OnTick()
       LockDay(StringFormat("Daily %.2f%% loss breaker - locked until 00:00 UTC", g_loss_pct));
       CloseAllPositions("Daily loss breaker");
    }
-   else if(dayNet >= g_daily_target_usd)
+   else if(g_target_configured && dayNet >= g_daily_target_usd)
    {
       g_target_hit = true;
       LockDay(StringFormat("Daily target reached (+$%.2f) - locked", dayNet));
@@ -1297,8 +1311,7 @@ void OnTick()
    if(WeekendBlockedFor(g_symbol_kind, g_btc_weekends, utc.day_of_week, utc.hour) && CountOpenPositions() > 0)
       CloseAllPositions("Friday 20:00 UTC weekend flat");
 
-   if(!IsDayLocked() && !WeekendBlockedFor(g_symbol_kind, g_btc_weekends, utc.day_of_week, utc.hour))
-   {
+   { // Local protection is independent of server/news availability; rejected closes still need protection.
       ManageProfitLadder(); // every tick, independently of H1 candle confirmation
       ManageCandleTrail();  // can only improve, never loosen the ladder's broker SL
    }
@@ -1325,6 +1338,8 @@ void OnTimer()
    CheckLicenseAndUpdatePlan();
    SendBotReport();
    ManageAdminClose(); // retry even without new ticks; resume cannot cancel a latched close
+   ManageProfitLadder();
+   ManageCandleTrail();
 
    double dayNet = GetTodayClosedProfit() + GetFloatingProfit();
    string pos = "Flat";
@@ -1345,6 +1360,7 @@ void OnTimer()
    MqlDateTime utc; TimeGMT(utc);
    bool weekend = WeekendBlockedFor(g_symbol_kind, g_btc_weekends, utc.day_of_week, utc.hour);
    hud += StringFormat(" Market         : %s\n", weekend ? "OFF (Weekend Shield)" : !IsBrokerMarketOpen() ? "OFF (Broker session / quotes)" : g_symbol_kind == 2 && g_btc_weekends ? "ON (24/7 Crypto allowed)" : "ON");
+   hud += StringFormat(" Server / DB    : %s\n", RemoteSettingsFresh((long)TimeGMT(), (long)g_controls_verified_at) ? "ONLINE" : "OFFLINE (new entries locked; local safe-landing active)");
    hud += StringFormat(" Remote control : %s\n", RemoteEntriesBlocked() ? "PAUSED (admin / stale settings / close retry)" : "RUNNING");
    hud += StringFormat(" News shield    : %s\n", !g_news_shield ? "OFF" : !g_news_known ? "UNKNOWN - new entries paused" : IsNewsBlackoutTime() ? "ON - blackout" : "ON - clear");
    hud += StringFormat(" State          : %s\n", g_hud_day_status);
