@@ -37,6 +37,15 @@ int main(){
   assert(!WeekendBlockedFor(2,true,5,20));assert(!WeekendBlockedFor(2,true,6,12));assert(!WeekendBlockedFor(2,true,0,21));
   assert(WeekendBlockedFor(2,false,6,12));assert(WeekendBlockedFor(1,true,6,12));assert(WeekendBlockedFor(0,true,0,21));
   assert(AccountCapacityAllows(10000,PlanAccountCapacity("pro")));assert(!AccountCapacityAllows(10001,PlanAccountCapacity("pro")));assert(AccountCapacityAllows(400000,PlanAccountCapacity("vip")));assert(!AccountCapacityAllows(400001,PlanAccountCapacity("vip")));
+  assert(BotStatusCode(false,true,false,true,true,false,true,false)==0);
+  assert(BotStatusCode(false,true,false,true,true,false,true,true)==1);
+  assert(BotStatusCode(true,true,false,true,true,false,true,false)==2);
+  assert(BotStatusCode(false,false,false,true,true,false,true,false)==3);
+  assert(BotStatusCode(false,true,true,true,true,false,true,false)==4);
+  assert(BotStatusCode(false,true,false,false,true,false,true,false)==5);
+  assert(BotStatusCode(false,true,false,true,false,false,true,false)==6);
+  assert(BotStatusCode(false,true,false,true,true,true,true,false)==7);
+  assert(BotStatusCode(false,true,false,true,true,false,false,false)==8);
   assert(ValidPlanTarget("pro",1));assert(ValidPlanTarget("elite",1.5));assert(ValidPlanTarget("ultra",2));assert(ValidPlanTarget("premium",2));assert(ValidPlanTarget("vip",2));assert(ValidPlanTarget("free",0));
   assert(!ValidPlanTarget("unknown",1));assert(!ValidPlanTarget("pro",0));assert(!ValidPlanTarget("vip",2.1));assert(!ValidPlanTarget("free",1));
   assert(near(PercentageTargetUsd(1,2500),25));assert(near(PercentageTargetUsd(1.5,2500),37.5));assert(near(PercentageTargetUsd(2,2500),50));

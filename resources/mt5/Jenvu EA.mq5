@@ -108,6 +108,20 @@ bool AccountCapacityAllows(double balance, double capacity)
    return capacity <= 0.0 || (balance > 0.0 && balance <= capacity);
 }
 
+// Same priority drives the colored HUD; code 0/1 alone are ACTIVE.
+int BotStatusCode(bool locked, bool licensed, bool weekend, bool brokerOpen,
+                  bool capacityOk, bool news, bool tradingAllowed, bool inTrade)
+{
+   if(locked) return 2;
+   if(!licensed) return 3;
+   if(weekend) return 4;
+   if(!brokerOpen) return 5;
+   if(!capacityOk) return 6;
+   if(news) return 7;
+   if(!tradingAllowed) return 8;
+   return inTrade ? 1 : 0;
+}
+
 bool BrokerSessionContains(int day, int seconds, int sessionDay, int from, int until)
 {
    if(from == until) return day == sessionDay;
@@ -1315,15 +1329,22 @@ void OnTick()
 void DrawBotStatus()
 {
    MqlDateTime utc; TimeGMT(utc);
+   bool tradingAllowed = TerminalInfoInteger(TERMINAL_TRADE_ALLOWED) && MQLInfoInteger(MQL_TRADE_ALLOWED) &&
+                         AccountInfoInteger(ACCOUNT_TRADE_ALLOWED) && AccountInfoInteger(ACCOUNT_TRADE_EXPERT);
+   int code = BotStatusCode(IsDayLocked(), g_license_verified,
+      WeekendBlockedFor(g_symbol_kind, g_btc_weekends, utc.day_of_week, utc.hour),
+      IsBrokerMarketOpen(), AccountCapacityAllows(AccountInfoDouble(ACCOUNT_BALANCE), g_plan_capacity),
+      IsNewsBlackoutTime(), tradingAllowed, CountOpenPositions() > 0);
+   bool active = code == 0 || code == 1;
    string status;
-   bool active = false;
-   if(IsDayLocked()) status = "LOCKED (" + g_hud_day_status + ")";
-   else if(!g_license_verified) status = "REFUSED (" + g_license_plan + ")";
-   else if(WeekendBlockedFor(g_symbol_kind, g_btc_weekends, utc.day_of_week, utc.hour)) status = "PAUSED (Weekend shield)";
-   else if(!IsBrokerMarketOpen()) status = "PAUSED (Broker market closed)";
-   else if(!AccountCapacityAllows(AccountInfoDouble(ACCOUNT_BALANCE), g_plan_capacity)) status = "PAUSED (Plan account capacity)";
-   else if(IsNewsBlackoutTime()) status = "PAUSED (MT5 high-impact news)";
-   else { active = true; status = CountOpenPositions() > 0 ? "ACTIVE (In trade)" : "ACTIVE (Scanning H1 swings)"; }
+   if(code == 2) status = "LOCKED (" + g_hud_day_status + ")";
+   else if(code == 3) status = "REFUSED (" + g_license_plan + ")";
+   else if(code == 4) status = "PAUSED (Weekend shield)";
+   else if(code == 5) status = "PAUSED (Broker market closed)";
+   else if(code == 6) status = "PAUSED (Plan account capacity)";
+   else if(code == 7) status = "PAUSED (MT5 high-impact news)";
+   else if(code == 8) status = "PAUSED (Algo Trading permission off)";
+   else status = code == 1 ? "ACTIVE (In trade)" : "ACTIVE (Scanning H1 swings)";
    string name = "JenvuStatus_" + (string)InpMagic;
    if(ObjectFind(0, name) < 0) ObjectCreate(0, name, OBJ_LABEL, 0, 0, 0);
    ObjectSetInteger(0, name, OBJPROP_CORNER, CORNER_LEFT_UPPER);

@@ -37,7 +37,8 @@ Actual-token image/audio generation with prepaid wallet reservation is not imple
 - [x] 193 related tests and 118 native EA checks pass; latest builds clean. Real test-account Billing checked; admin selection UI checked with synthetic responses, visitor lock checked live. No real code creation/redemption, email, payment or MT5 execution performed.
 
 ## Approved clean bot and UI update
-- [ ] v8.09: remove external news/freshness and admin commands; retain MT5 calendar, license/risk protection and single colored status; deliver source only.
-- [ ] Remove duplicate WorkspaceModels displays from both explorers.
-- [ ] Match Add IP modal to Create API Key without advanced settings; restore six description word counts.
-- [ ] Run native bot tests, related app tests, browser checks and typecheck.
+- [x] v8.09: remove external news/freshness and admin commands; retain MT5 calendar, license/risk protection and single colored status; deliver source only.
+- [x] Remove duplicate WorkspaceModels displays from both explorers.
+- [x] Match Add IP modal to Create API Key without advanced settings; restore six description word counts.
+- [x] 117 native bot checks and 71 related app tests passed; test-account desktop/mobile dialog and both model searches checked; build clean. Reported utils error absent.
+- [ ] Owner MetaEditor compilation and MT5 demo verification of v8.09 HUD/trades, then provide compiled EX5 before customer release.

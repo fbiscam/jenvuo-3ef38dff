@@ -22,3 +22,5 @@
 - Sync only validated plan targets from licensing; keep fixed local risk/SL/weekend rules and never process legacy ADMIN_CLOSE flags, so upgrades cannot replay retired admin commands.
 
 - Website contract: bot-controls.ts/server.ts + Ops BotControlsPage; server-verified Ops authorization and admin-only RLS guard commands so local EA safety cannot be bypassed through the UI.
+
+- Clean v8.09 bot target responses use `cleanBotTarget` after the shared IP/license check and skip remote/news reads; retain v8.08 wire responses for released binaries to avoid breaking existing installations.
