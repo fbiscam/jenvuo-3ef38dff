@@ -279,7 +279,7 @@ function BotUsagePage() {
         <div className="console-card mt-4 flex flex-wrap items-center gap-2 px-4 py-3 text-[13px] text-muted-foreground">
           <Bot className="h-4 w-4" />
           {data.allowed
-            ? "No bot data yet. Add your IP on the JX Bot page, type it into MyIP in the latest JX Bot and allow https://jenvu.com in MT5 WebRequest. Data appears within a minute."
+            ? "No bot data yet. Add your IP on the JX Bot page and allow https://jenvu.com in MT5 WebRequest. Data appears within a minute."
             : "JX Bot needs a paid Pro, Elite or Ultra plan."}
           <Link to={data.allowed ? "/dashboard/jx-bot" : "/dashboard/billing"} className="font-medium text-foreground underline underline-offset-2">{data.allowed ? "Open JX Bot" : "See plans"}</Link>
         </div>
