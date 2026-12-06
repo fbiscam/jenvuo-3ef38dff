@@ -40,8 +40,8 @@ export function BotStatsBar() {
     },
     {
       key: "bot",
-      value: "65% Wins",
-      to: 65,
+      value: "72% Wins",
+      to: 72,
       suffix: <>% <span className="font-[Sora,sans-serif]">Wins</span></>,
       label: (
         <span className="inline-flex items-start gap-3">
