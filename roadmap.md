@@ -32,6 +32,6 @@ Actual-token image/audio generation with prepaid wallet reservation is not imple
 - [x] 81 related tests pass; desktop/390px/320px all tiers, metrics, integrated action and no overlap checked; latest builds clean, utils error absent.
 
 ## Pricing alignment, promos and Founding values
-- [ ] Align desktop details card with the left stack and keep mobile rows clear.
-- [ ] Synchronize all-tier promo console/perks and Pro/Elite Founding retail values.
-- [ ] Run related regressions, native bot tests and browser checks; verify live promo/plan configuration.
+- [x] Align desktop details card with the left stack; browser checked at 1280/390/320px, all five tiers and concise rows.
+- [x] Synchronize all-tier promo console/perks, Hub/Billing copy and Pro/Elite Founding retail values; live table/RPC already accepts all five tiers.
+- [x] 193 related tests and 118 native EA checks pass; latest builds clean. Real test-account Billing checked; admin selection UI checked with synthetic responses, visitor lock checked live. No real code creation/redemption, email, payment or MT5 execution performed.
