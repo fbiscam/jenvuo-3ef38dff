@@ -248,7 +248,7 @@ export default function ModelsExplorer({ apiHref = "/dashboard/api", inShell = f
                   {f.isNew && <span className="shrink-0 text-[13px] text-[#f97316]">New</span>}
                 </div>
                 <p className="mt-1.5 text-[14px] text-muted-foreground">
-                  {f.kind} · {formatContext(m.context)} Context
+                  {f.kind} · Coding 
                 </p>
                 <p className="mt-2 line-clamp-3 text-[14px] leading-6 text-muted-foreground">{m.description}</p>
                 <div className="mt-auto pt-4">
