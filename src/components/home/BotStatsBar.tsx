@@ -29,9 +29,9 @@ export function BotStatsBar() {
     { key: "tokens", value: "47M+", to: 47, suffix: "M+", label: "Monthly API token processing" },
     {
       key: "founding",
-      value: "49+",
+      value: "49+ Seats",
       to: 49,
-      suffix: "+",
+      suffix: "+ Seats",
       label: (
         <span className="inline-flex flex-wrap items-center gap-3">
           Founding seats by <HaseebMark />
