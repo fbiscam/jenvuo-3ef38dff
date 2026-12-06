@@ -37,7 +37,7 @@
 
 - Each public host serves its own `/sitemap.xml` + `/robots.txt` (`sitemap-hosts.ts`, tested): Google missed subdomain pages listed on the apex.
 - Every approved plan order, including paid Founding renewals, sets `current_period_end` via `paidPeriodEnd` (`plan-pricing.ts`, tested; same plan adds 30 days to the time left, a switch runs 30 days from payment) in `applyPlanForPayment`: `process_paid_plan_expiry()` skips rows without an end date, so a plan without one never returned to Free.
-- Promo redemption uses `redeemPromoCode` in `promo-rules.ts` (tested) to route email-locked plan gifts and free API-credit codes without the purchase/top-up gate; database gift validation remains authoritative, and paid orders never carry promo codes: redeeming a gift must never create an unpaid invoice.
+- Promo redemption uses `redeemPromoCode` in `promo-rules.ts` (tested) to route email-locked plan gifts and free API-credit codes without the purchase/top-up gate; database gift validation remains authoritative, and paid orders only carry validated purchase discounts, never gift codes: redeeming a gift must never create an unpaid invoice.
 - API-credit promo redemption uses `redeem_api_credit_promo` to lock the code and grant credit, record redemption and count usage together; new Ops credit codes pass `assertCreditPromoType`: retries cannot double-credit or require a paid top-up.
 - Ask Jenvu answers signed-out visitors (owner's choice); `askJenvu` limits speed per account or `anon` + visitor IP bucket (tested in `ask-jenvu.functions.test.js`): no sign-in wall, but the AI can't be hammered from one address.
 - The news alert job (`/api/public/hooks/news-alerts`) posts only in-app bell notifications, no emails: owner switched news emails off.
@@ -55,3 +55,6 @@
 - Current workspace text models are declared once in `lovable-text-models.ts` and use `lovable-text.server.ts` SDK native streams and usage through existing API/Chat wallet guards; legacy IDs retain their routing and model names: avoids silently changing existing integrations. Media discovery in `WorkspaceModels` is not an API entitlement; never fabricate tokens from seconds or images.
 
 - Funded tier prices, credits, balance capacity and selector boundaries come from `funded-tiers.ts`; public account choices and server license checks share inclusive upper capacities, and DB `plans.wallet_usd` must match for both purchases and Founding grants.
+
+- Purchase discounts use purchase-promos.ts/server.ts and service-only purchase_promotions/claims; claim_purchase_promo serializes same-account claims before plan mutation, preserving full tier API credit and separating gifts from purchases.
+- Customer bot title and signed filename come from bot-release.ts, updated only alongside a verified compiled release; source version may be newer.

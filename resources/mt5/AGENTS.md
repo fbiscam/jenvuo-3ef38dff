@@ -24,3 +24,6 @@
 - Website contract: bot-controls.ts/server.ts + Ops BotControlsPage; server-verified Ops authorization and admin-only RLS guard commands so local EA safety cannot be bypassed through the UI.
 
 - Clean v8.09 bot target responses use `cleanBotTarget` after the shared IP/license check and skip remote/news reads; retain v8.08 wire responses for released binaries to avoid breaking existing installations.
+
+- License requests trim MyIP for both validation and reports, use bounded transient-only retry with forced attach check, and retain protection-only attachment on transient failure; explicit refusals cannot use cached grace.
+- Render status inline in Comment HUD and use a separate top-right compact badge to avoid DPI-dependent row collisions.

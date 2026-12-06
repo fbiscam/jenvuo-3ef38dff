@@ -51,7 +51,7 @@ static void TimeGMT(MqlDateTime &d){d.day_of_week=1;d.hour=10;}
 static bool IsBrokerMarketOpen(){return true;}
 static bool IsNewsBlackoutTime(){return false;}
 static bool heartbeatGood=false;
-static void CheckLicenseAndUpdatePlan(){g_license_verified=heartbeatGood;}
+static void CheckLicenseAndUpdatePlan(bool force=false){g_license_verified=heartbeatGood;}
 static void SendBotReport(string event="",string reason=""){}
 static int SymbolKind(string){return g_symbol_kind;}
 static void SetupSymbolRules(){} static void SeedSwings(){}

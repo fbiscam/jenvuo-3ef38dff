@@ -51,8 +51,10 @@ Actual-token image/audio generation with prepaid wallet reservation is not imple
 - [ ] Restore notify.jenvu.com sender in current workspace; waits on owner email-domain setup. Founding notifications failed no_matching_sender; delivery not certified.
 
 ## Current bot attach, promo and Models update
-- [ ] Retry transient license failures on attach, trim MyIP, fix status overlap and shorten properties heading; source only until owner compiles/tests.
-- [ ] Match customer download title/filename to actual released version.
-- [ ] Add FIRST30 first-purchase 30% and CYBERMONDAY20 event 20%, server-enforced all-tier discounts and copy controls; event Dec 6 06:56–Dec 13 06:56 UTC.
-- [ ] Feature Fable 5.1, center provider cards and remove Long context section on Models.
-- [ ] Check app, payment rules and EA tests; deliver new source package.
+- [x] v8.10 source: transient license retries, forced attach check, trimmed MyIP; service errors no longer masquerade as missing IP. Inline status + top-right badge and short properties heading.
+- [x] Customer title and signed filename match released v8.09; actual dashboard ZIP download matches prior SHA256 and 94,480 bytes.
+- [x] FIRST30 first-purchase 30% and CYBERMONDAY20 event 20%, service-only atomic claims, full plan credit retained, public/payment copy controls; event Dec 6 06:56–Dec 13 06:56 UTC.
+- [x] Feature Fable 5.1 on both Models pages, centered public provider cards, removed Long context comparison.
+- [x] 143 app tests + 125 native EA checks pass; live test-account quotes/invalid code, desktop/mobile layouts, actual download and rollback-only DB promo claim checks pass. Source ZIP delivered; latest platform build clean.
+- [ ] Release v8.10 customer binary: waits on owner-compiled EX5 and MT5 demo verification. Customer v8.09 remains unchanged.
+- Real broker execution and real paid transaction approval were not exercised. Preview emitted pre-hydration input-style warnings; no page errors in checked flows.
