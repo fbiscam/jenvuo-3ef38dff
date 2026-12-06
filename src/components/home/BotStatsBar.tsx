@@ -46,7 +46,7 @@ export function BotStatsBar() {
       label: (
         <span className="inline-flex items-start gap-3">
           <JxBotLogo />
-          <span>JX Bot: automated EUR/USD Strategies</span>
+          <span>JX Bot: automated Liquidity Strategies</span>
         </span>
       ),
     },
