@@ -462,7 +462,7 @@ export default function ModelsExplorer({ apiHref = "/dashboard/api", inShell = f
             ["reasoning", "Reasoning", "Multi-step thinking for analysis, maths and planning."],
             ["vision", "Image understanding", "Read screenshots, charts, documents and photos."],
             ["tools", "Tool calling", "Let the model call your functions\n and APIs."],
-            ["json", "Structured output", "Get clean JSON your app can parse directly."],
+            ["json", "Structured output", "Get clean JSON your app can\nparse directly."],
           ] as const).map(([key, title, text]) => {
             const Icon = CAP_META[key].icon;
             return (
