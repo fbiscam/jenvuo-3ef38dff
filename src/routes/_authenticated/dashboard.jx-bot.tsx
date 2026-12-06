@@ -291,7 +291,7 @@ function JxBotPage() {
                   <td colSpan={6} className="py-14 text-center">
                     <Bot className="mx-auto h-10 w-10 text-muted-foreground" strokeWidth={1.25} />
                     <div className="mt-4 text-[15px] font-medium text-foreground">No IPs yet</div>
-                    <p className="mx-auto mt-1 max-w-md text-[14px] text-muted-foreground">Add the IP of your PC or RDP, download the bot and type the same IP in MyIP.</p>
+                    <p className="mx-auto mt-1 max-w-md text-[14px] text-muted-foreground">Add the IP of your PC or RDP, download the bot and type the IP</p>
                     <button onClick={() => setShowCreate(true)} disabled={!canCreate} className="console-pill console-pill-solid mt-5 disabled:cursor-not-allowed disabled:opacity-45">
                       <Plus className="h-4 w-4" /> Add IP
                     </button>
