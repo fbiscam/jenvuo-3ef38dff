@@ -21,6 +21,7 @@ import { classifySwingSweep, type SwingSweep } from "./swing-sweep";
 import { classifySwingPriceAction, type SwingPriceAction } from "./swing-price-action";
 import { strongSwingKeys } from "./swing-strength";
 import { computeSwingTradePlan, type SwingTradePlan } from "./swing-trade-plan";
+import { computeSwingBreakPlan, type SwingBreakPlan } from "./swing-break";
 import { computeEarlyEntry, type EarlyEntry } from "./early-entry";
 import {
   isHighProbabilityLiquiditySweep,
@@ -150,6 +151,7 @@ export type SmcOverlay = {
   swingSweeps?: Record<number, SwingSweep>;
   /** 1H fresh-swing Entry/SL/TP (price action and/or sweep). */
   swingPlan?: SwingTradePlan | null;
+  swingBreak?: SwingBreakPlan | null;
   /** Candle 1 early entry trigger (Entry/SL/TP) at the newest fresh extreme. */
   earlyEntry?: EarlyEntry | null;
 };
@@ -288,6 +290,8 @@ export type SmcToggles = {
   swingSweep?: boolean;
   /** 1H fresh-swing Entry/SL/TP from price action / sweep. */
   swingPlan?: boolean;
+  /** 15M Swing Break Entry/SL/TP (body close past the swing candle). */
+  swingBreak?: boolean;
   /** Candle 1 early entry lines (1H and higher). */
   earlyEntry?: boolean;
 };
@@ -308,6 +312,7 @@ export const DEFAULT_SMC: SmcToggles = {
   freshFvg: true,
   priceAction: true,
   swingSweep: true,
+  swingBreak: true,
 };
 
 type Candle = { t: number; o: number; h: number; l: number; c: number; v?: number };
@@ -976,10 +981,15 @@ export function computeSmcOverlay(
       sweepOk: isHighProbabilitySweep(swingSweeps[p.t]),
     })).filter((p) => p.index >= 0),
   );
+  const swingBreak = computeSwingBreakPlan(
+    fractalBars,
+    [...pivotsLabelled, ...livePivots].map((p) => ({ index: closedIdx.get(p.t) ?? -1, kind: p.kind })).filter((p) => p.index >= 0),
+  );
   const earlyEntry = computeEarlyEntry(fractalBars);
   return {
     earlyEntry,
     swingPlan,
+    swingBreak,
     swingSweeps,
     priceAction,
     freshFvgs,
@@ -1601,6 +1611,11 @@ export function renderSmcOverlay(
   if (toggles.swingPlan && smc.swingPlan) {
     const p = smc.swingPlan;
     sdPlan({ t: p.t, plan: { side: `${p.side} ${p.grade}`, entry: p.entry, sl: p.sl, tp1: p.tp1, tp2: p.tp2 } } as unknown as SdZone);
+  }
+  // 15M Swing Break: lines start on the break candle — user request.
+  if (toggles.swingBreak && smc.swingBreak) {
+    const b = smc.swingBreak;
+    sdPlan({ t: b.entryT, plan: { side: `${b.side} Swing Break`, entry: b.entry, sl: b.sl, tp1: b.tp1, tp2: b.tp2 } } as unknown as SdZone);
   }
   // Candle 1 early entry: lines start on the trigger candle — user request.
   if (toggles.earlyEntry && smc.earlyEntry) {
