@@ -1,5 +1,9 @@
 # Roadmap
 
+## Current Gold chart stability
+- [ ] Stabilize refreshed closed candles and forming extrema; align swing labels to the same history.
+- [ ] Check regression tests, signed-in Terminal and typecheck; reported utils error absent in current source.
+
 ## Phase 1 — v8.08 bot and remote controls
 - [x] Finish BTC weekend schedule, percentage targets, market/server HUD and outage-safe owned-position management.
 - [x] Finish Ops global halt/close, per-license pause/close and bounded risk/news settings.

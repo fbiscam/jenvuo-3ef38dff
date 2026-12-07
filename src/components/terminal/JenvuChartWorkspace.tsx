@@ -84,6 +84,7 @@ import { PERIOD_TIMEFRAME, TerminalPeriodReturns, TerminalSymbolHeader, Terminal
 import { DemoTradingPanel, OrderTicket, PaperTradingPanel, QuickTradeButtons, useDemoTrading } from "./DemoTradingPanel";
 import { positionPnl, type DemoSide } from "@/lib/chart/demo-trading";
 import { buildLiveBars, liveStreamMatchesHistory } from "@/lib/chart/live-candle";
+import { stabilizeGoldBars } from "@/lib/chart/stable-gold-bars";
 import { sessionBucketMs } from "@/lib/chart/session-buckets";
 import { useLivePriceStream } from "@/hooks/useLivePriceStream";
 import { isMarketClosed } from "@/lib/signals/qualification";
@@ -378,7 +379,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
     queryFn: () => fetchChart({ data: { timeframe: timeframe.key, asset } }),
     // History refresh only; the forming candle follows the live price stream.
     // Every refresh is a paid server call, so 15s and paused when the tab is hidden.
-    refetchInterval: goldClosed ? false : 3_000,
+    refetchInterval: goldClosed ? false : 15_000,
     // Only reuse the previous payload for the SAME pair and timeframe; showing
     // another timeframe's candles while switching made the chart look broken.
     placeholderData: (prev) =>
@@ -416,24 +417,34 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
     const fed = payload?.bars ?? [];
     const next = hasWeekendClose(asset) ? fed.filter((b) => !isMarketClosed(new Date(Number(b.time) * 1000))) : fed;
     if (next.length) {
-      lastGoodBarsRef.current = { key, bars: next };
-      return next;
+      const previous = lastGoodBarsRef.current?.key === key ? lastGoodBarsRef.current.bars : [];
+      const stable = asset === "XAUUSD"
+        ? stabilizeGoldBars(previous, next, payload?.stepSeconds ?? 1800, payload?.serverTime ?? Date.now())
+        : next;
+      lastGoodBarsRef.current = { key, bars: stable };
+      return stable;
     }
     return lastGoodBarsRef.current?.key === key ? lastGoodBarsRef.current.bars : next;
   }, [payload, asset, timeframe.key]);
   // Never draw EURUSDT ticks into interbank EUR/USD candles: that creates
   // artificial jumps/wicks. Forex candles update with their own 15s payload.
   const streamMatchesHistory = liveStreamMatchesHistory(asset, payload?.provider);
-  const livePrice = useLivePriceStream(goldClosed || !streamMatchesHistory ? undefined : asset, rawBars.at(-1)?.close ?? null, undefined, { intervalMs: 1000 });
+  const livePrice = useLivePriceStream(goldClosed || !streamMatchesHistory ? undefined : asset, rawBars.at(-1)?.close ?? null, undefined, { intervalMs: 1000, exchangeStream: asset !== "XAUUSD", smooth: asset !== "XAUUSD" });
   const stepSeconds = payload?.stepSeconds ?? 1800;
+  const liveBarsRef = useRef<{ key: string; bars: OhlcvBar[] } | null>(null);
   const bars = useMemo(() => {
     if (goldClosed || !streamMatchesHistory) return rawBars;
     const liveBucket =
       hasWeekendClose(asset)
         ? Math.floor(sessionBucketMs(Date.now(), stepSeconds * 1000) / 1000)
         : Math.floor(Date.now() / (stepSeconds * 1000)) * stepSeconds;
-    return buildLiveBars(rawBars, livePrice, liveBucket);
-  }, [rawBars, livePrice, stepSeconds, goldClosed, asset, streamMatchesHistory]);
+    const key = `${asset}:${timeframe.key}`;
+    const previous = liveBarsRef.current?.key === key ? liveBarsRef.current.bars : [];
+    const base = asset === "XAUUSD" ? stabilizeGoldBars(previous, rawBars, stepSeconds, payload?.serverTime ?? Date.now()) : rawBars;
+    const next = buildLiveBars(base, livePrice, liveBucket);
+    liveBarsRef.current = { key, bars: next };
+    return next;
+  }, [rawBars, livePrice, stepSeconds, goldClosed, asset, streamMatchesHistory, timeframe.key, payload?.serverTime]);
   const activeBar = bars.at(-1);
   const currentPrice = activeBar?.close ?? null;
   const demo = useDemoTrading(currentPrice, activeBar ? {

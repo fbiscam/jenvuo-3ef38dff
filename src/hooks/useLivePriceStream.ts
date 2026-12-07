@@ -38,11 +38,13 @@ export function useLivePriceStream(
   symbol: string | undefined,
   seedPrice: number | null,
   onTick?: LiveTickHandler,
-  opts?: { intervalMs?: number },
+  opts?: { intervalMs?: number; exchangeStream?: boolean; smooth?: boolean },
 ) {
   const [price, setPrice] = useState<number | null>(seedPrice ?? null);
   const fetchTick = useServerFn(getLiveTick);
   const intervalMs = opts?.intervalMs ?? 1000;
+  const exchangeStream = opts?.exchangeStream ?? true;
+  const smooth = opts?.smooth ?? true;
 
   const targetRef = useRef<number | null>(seedPrice ?? null);
   const displayRef = useRef<number | null>(seedPrice ?? null);
@@ -68,7 +70,7 @@ export function useLivePriceStream(
       if (!Number.isFinite(p)) return;
       const prev = displayRef.current;
       targetRef.current = p;
-      if (prev == null || Math.abs(p - prev) / p > 0.0025) {
+      if (!smooth || prev == null || Math.abs(p - prev) / p > 0.0025) {
         displayRef.current = p;
         setPrice(p);
       }
@@ -111,7 +113,7 @@ export function useLivePriceStream(
       void tick();
     };
 
-    const stream = binanceStreamFor(symbol);
+    const stream = exchangeStream ? binanceStreamFor(symbol) : null;
     let lastStreamPrice: number | null = null;
     let lastStreamAt = 0;
     let lastSpot: number | null = null;
@@ -203,7 +205,7 @@ export function useLivePriceStream(
     };
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [symbol, intervalMs]);
+  }, [symbol, intervalMs, exchangeStream, smooth]);
 
 
   return price;
