@@ -40,13 +40,13 @@ export function BotStatsBar() {
     },
     {
       key: "bot",
-      value: "72% Wins",
-      to: 72,
-      suffix: <>% <span className="font-[Sora,sans-serif]">Wins</span></>,
+      value: "3 Markets",
+      to: 3,
+      suffix: " Markets",
       label: (
         <span className="inline-flex items-start gap-3">
-          <JxBotLogo />
-          <span>JX Bot: automated Liquidity Strategies</span>
+          
+          <span>Terminal: charts, indicators and AI</span>
         </span>
       ),
     },

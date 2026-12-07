@@ -27,7 +27,7 @@ export const Route = createFileRoute('/about')({
   head: () => ({
     meta: [
       { title: 'Why Jenvu — Your AI Trading Workspace' },
-      { name: 'description', content: 'Explore Jenvu: Gold chart analysis, conversational AI, model APIs and free News Trading in one workspace.' },
+      { name: 'description', content: 'Explore Jenvu: Gold chart analysis, conversational AI, model APIs and paid News Trading in one workspace.' },
       { property: 'og:title', content: 'Why Jenvu — Your AI Trading Workspace' },
       { property: 'og:description', content: 'A chart-first Terminal, conversational AI and API access. Apply through Founding and choose monthly tiers matching your desk.' },
       { property: 'og:type', content: 'website' },
@@ -40,25 +40,25 @@ export const Route = createFileRoute('/about')({
 
 const products = [
   { title: 'Read Gold with the Terminal', text: 'Structure, liquidity and chart-first ICT/SMC analysis, together in one workspace.', href: 'https://dash.jenvu.com/terminal', link: 'Open the Terminal', icon: CandlestickChart, type: 'terminal' },
-  { title: 'Stay ahead with News Trading', text: 'Follow US high-impact releases and explore historical Gold reactions. Free on every plan.', href: 'https://dash.jenvu.com/news', link: 'Explore News Trading', icon: Newspaper, type: 'chat' },
-  { title: 'Automate with JX Bot', text: 'An H1 bot for Gold, Bitcoin and EUR/USD with percentage caps, outage protection and live Bot Usage reports.', href: 'https://jenvu.com/jx-bot', link: 'Explore JX Bot', icon: CandlestickChart, type: 'terminal' },
+  { title: 'Stay ahead with News Trading', text: 'Follow US high-impact releases and explore historical Gold reactions. Pairs follow your plan.', href: 'https://dash.jenvu.com/news', link: 'Explore News Trading', icon: Newspaper, type: 'chat' },
+  { title: 'Analyse with chart AI', text: 'A chart AI for Gold, Bitcoin and EUR/USD with technical context, liquidity analysis and clear daily usage limits.', href: 'https://dash.jenvu.com/terminal', link: 'Explore chart AI', icon: CandlestickChart, type: 'terminal' },
   { title: 'Build on the Jenvu API', text: 'Bring reasoning, coding and conversational models into your own tools and products.', href: 'https://jenvu.com/platform', link: 'Explore the API', icon: Code2, type: 'api' },
 ]
-const workspaceMarks = [['Terminal', TerminalLogo], ['News Trading', NewsLogo], ['JX Bot', JxBotLogo], ['Platform', PlatformLogo]] as const
+const workspaceMarks = [['Terminal', TerminalLogo], ['News Trading', NewsLogo], ['Chart AI', PlatformLogo], ['Platform', PlatformLogo]] as const
 const benefits = [
-  { icon: Layers, title: 'One connected workspace', text: 'Terminal, JX Bot, News and API, with your account and plan in one place with top models.' },
+  { icon: Layers, title: 'One connected workspace', text: 'Terminal, chart AI, News and API, with your account and plan in one place with top models.' },
   { icon: ShieldCheck, title: 'Limits you can see', text: 'Clear plan allowances for API keys, daily tokens and Terminal indicator hours with daily limits.' },
   { icon: Users, title: 'A team in your corner', text: 'Account help, product guides and a Founding Program for one time 30 day Pro or Elite plan.' },
-  { icon: Newspaper, title: 'News Trading, always free', text: 'Follow the next US high-impact release, with countdowns and beat-or-miss context every plan.' },
+  { icon: Newspaper, title: 'News Trading, plan based', text: 'Follow the next US high-impact release, with countdowns and beat-or-miss context by plan.' },
 ]
 const faqs = [
   ['What’s in the workspace?', 'Terminal, News Trading and Platform share your Jenvu account. Use chart analysis, follow US economic releases, build with model APIs without separate product accounts. Each product keeps its own plan allowances.'],
   ['Can I start on the Free plan?', 'Apply through Founding. Approved accounts retain Free allowances before verification; verified members receive their selected plan. Public sign-up remains closed.'],
-  ['How many Terminal hours?', `Free includes ${TERMINAL_DAILY_HOURS.free} hours per UTC day, Pro ${TERMINAL_DAILY_HOURS.pro}, Elite ${TERMINAL_DAILY_HOURS.elite}, and Ultra/Premium/VIP ${TERMINAL_DAILY_HOURS.ultra}. When the allowance runs out, paid indicators lock until the next UTC day. The Terminal remains accessible.`],
-  ['How many API keys?', `API keys: Free ${PLAN_API_KEYS.free}, Pro ${PLAN_API_KEYS.pro}, Elite ${PLAN_API_KEYS.elite}, Ultra/Premium/VIP ${PLAN_API_KEYS.ultra}.`],
+  ['How many Terminal hours?', `Free includes ${TERMINAL_DAILY_HOURS.free} hours per UTC day, Pro ${TERMINAL_DAILY_HOURS.pro}, Elite ${TERMINAL_DAILY_HOURS.elite}, and Ultra ${TERMINAL_DAILY_HOURS.ultra}. When the allowance runs out, paid indicators lock until the next UTC day. The Terminal remains accessible.`],
+  ['How many API keys?', `API keys: Free ${PLAN_API_KEYS.free}, Pro ${PLAN_API_KEYS.pro}, Elite ${PLAN_API_KEYS.elite}, Ultra ${PLAN_API_KEYS.ultra}.`],
   ['How does Founding work?', 'Apply for Pro or Elite. If approved, complete ID verification to start a one-time 30-day plan grant with that plan’s API credit. After the month ends, continue on Free or purchase a plan.'],
   ['Can I have multiple accounts?', 'No. One person may hold only one Jenvu account. Each email address belongs to one account. Jenvu is invite-only; existing members sign in and new applicants apply through the Founding Program.'],
-  ['Is JX Bot included?', `Yes, on every tier. Free ${FREE_BOT.licenses} IP retains $${FREE_BOT.dailyTargetUsd} base stop. Paid caps: Pro ${DAILY_TARGET_PCT.pro}%, Elite ${DAILY_TARGET_PCT.elite}%, Ultra/Premium/VIP ${DAILY_TARGET_PCT.ultra}%, per account to UTC day-start balance. BTC weekends require open brokers. Offline servers block new entries, retaining protection. Profit is never guaranteed.`],
+  ['Is chart AI included?', `Yes, on paid tiers. Pro offers 10 hours, Elite 18 hours, Ultra 24 hours per UTC day. Terminal AI reads chart context using included credit. Exhausted hours disable indicators and AI until reset. Analysis cannot guarantee perfect accuracy or trading profits.`],
   ['What if API credit runs out?', 'API usage stops when there is insufficient credit. Plans are available from Payments; separate credit top-ups are not offered.'],
 ]
 const samples = [
@@ -66,9 +66,9 @@ const samples = [
   { name: 'Daniel', role: 'Day trader', image: portrait3, quote: 'One workspace for the chart, the news calendar and the questions I want to research. That is the kind of trading desk I would want to build.' },
   { name: 'Maya', role: 'Crypto trader', image: portrait8, quote: 'Knowing exactly what each plan includes matters. The API keys, daily tokens and Terminal hours are visible before choosing anything. I would rather work with clear limits than find out halfway through a session that the tool I need has a different subscription.' },
   { name: 'Lina', role: 'Algorithmic trader', image: portrait2, quote: 'The API side is what interests me most. A familiar request format, different models to explore and a place to check usage. I could keep a small research tool beside the Terminal instead of piecing together a completely separate account for every part of the workflow.' },
-  { name: 'Alex', role: 'News trader', image: portrait7, quote: 'The news countdown belongs next to the chart. Historical reactions can add context without pretending to predict what Gold will do at the next release. Keeping News Trading free makes that information much easier to explore.' },
+  { name: 'Alex', role: 'News trader', image: portrait7, quote: 'The news countdown belongs next to the chart. Historical reactions can add context without pretending to predict what Gold will do at the next release. Keeping News Trading together makes that information much easier to explore.' },
   { name: 'Amara', role: 'Price action trader', image: portrait4, quote: 'My ideal workflow starts with a question, not a trade. What is the range? Where is the liquidity? What would change the idea? A chart-first workspace with conversational AI gives those questions a natural place to live. The final decision still belongs to the person using it.' },
-  { name: 'Sophie', role: 'Swing trader', image: portrait6, quote: 'Starting on Free gives me room to understand the workspace before choosing a plan. I can look at the Terminal, explore News Trading and try the API with the monthly credit. Then compare the actual allowances rather than buying a collection of unrelated tools. For me, the useful part is the connection between them: research, chart context and account controls together, while Gold analysis stays separate from the EUR/USD bot. That distinction makes the whole desk easier to understand.' },
+  { name: 'Sophie', role: 'Swing trader', image: portrait6, quote: 'Starting on Free gives me room to understand the workspace before choosing a plan. I can look at the Terminal, explore News Trading and try the API with the monthly credit. Then compare the actual allowances rather than buying a collection of unrelated tools. For me, the useful part is the connection between them: research, chart context and account controls together, while chart analysis stays separate from the API tools. That distinction makes the whole desk easier to understand.' },
   { name: 'Marcus', role: 'Scalper', image: portrait9, quote: 'Less switching between tools, more attention on the question in front of me. A simple workspace with clear product boundaries is a good starting point.' },
 ]
 const reviewPlatforms: ReviewPlatform[] = ['mt5', 'tradingview', 'binance', 'etoro', 'webull', 'trading212', 'coinbase', 'robinhood', 'kucoin']
@@ -87,7 +87,7 @@ function AboutPage() {
       <section className="why-hero why-wrap">
         <div className="why-hero-copy">
           <h1>Everything you<br />need for your<br />trading workspace</h1>
-          <p className="mb-9 mt-7 max-w-[550px] text-[17px] leading-7 text-gc-ink-muted">Analysis and support across Terminal, JX Bot, News Trading and the Jenvu API, all in one place with different strategies.</p>
+          <p className="mb-9 mt-7 max-w-[550px] text-[17px] leading-7 text-gc-ink-muted">Analysis and support across Terminal, chart AI, News Trading and the Jenvu API, all in one place with different strategies.</p>
           <Actions />
         </div>
         <WhyWorkspaceScene />

@@ -1,8 +1,8 @@
 /** Funded subscription tiers. Higher tiers retain Ultra's existing product limits. */
 export const FUNDED_TIERS = [
-  { id: "pro", name: "Pro", label: "$10K", range: "$2.5K–$10K", maxBalance: 10000, price: 229, credit: 57.25, targetPct: 1 },
-  { id: "elite", name: "Elite", label: "$25K", range: "Over $10K–$25K", maxBalance: 25000, price: 449, credit: 112.25, targetPct: 1.5 },
-  { id: "ultra", name: "Ultra", label: "$50K", range: "Over $25K–$50K", maxBalance: 50000, price: 799, credit: 199.75, targetPct: 2 },
+  { id: "pro", name: "Pro", label: "$10K", range: "$2.5K–$10K", maxBalance: 10000, price: 29, credit: 5.80, targetPct: 1 },
+  { id: "elite", name: "Elite", label: "$25K", range: "Over $10K–$25K", maxBalance: 25000, price: 49, credit: 9.80, targetPct: 1.5 },
+  { id: "ultra", name: "Ultra", label: "$50K", range: "Over $25K–$50K", maxBalance: 50000, price: 79, credit: 15.80, targetPct: 2 },
   { id: "premium", name: "Premium", label: "$100K", range: "Over $50K–$100K", maxBalance: 100000, price: 1299, credit: 324.75, targetPct: 2 },
   { id: "vip", name: "VIP", label: "$400K", range: "Over $100K–$400K", maxBalance: 400000, price: 2499, credit: 624.75, targetPct: 2 },
 ] as const;
@@ -29,3 +29,6 @@ export function fundedTierForBalance(balance: number) {
   if (!Number.isFinite(balance) || balance < 2500) return undefined;
   return FUNDED_TIERS.find(t => balance <= t.maxBalance);
 }
+
+/** Legacy tiers remain readable for existing subscriptions, never offered for new purchases. */
+export const TERMINAL_PLANS = FUNDED_TIERS.filter(t => t.id === "pro" || t.id === "elite" || t.id === "ultra");

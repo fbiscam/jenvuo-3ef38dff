@@ -15,8 +15,8 @@ export type StrategyTier = "free" | "pro" | "elite" | "ultra" | "premium" | "vip
 /** Hours a day the paid Terminal indicators stay on, per plan (UTC day). 24 = no limit. */
 export const TERMINAL_DAILY_HOURS: Record<Exclude<StrategyTier, "unlimited">, number> = {
   free: 2,
-  pro: 8,
-  elite: 16,
+  pro: 10,
+  elite: 18,
   ultra: 24,
   premium: 24,
   vip: 24,

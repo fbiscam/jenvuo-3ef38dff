@@ -8,6 +8,8 @@ export type UpcomingRelease = Release & { title: string };
 export const getNewsImpact = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const pairs = await (await import("./news-access.server")).readNewsPairs(context);
+    if (!pairs.includes("XAUUSD")) throw new Error("News requires an active paid plan.");
     let pending = 0;
     let feedError = false;
     try {

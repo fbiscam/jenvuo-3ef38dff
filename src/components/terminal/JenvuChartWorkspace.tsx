@@ -404,9 +404,10 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   const wantsSwingSweep = (smcToggles.swingSweep ?? true) && SWING_SWEEP_TIMEFRAMES.has(timeframe.key);
   const wantsPriceAction = (smcToggles.priceAction ?? true) && SWING_SWEEP_TIMEFRAMES.has(timeframe.key);
   const wantsSwingBreak = (smcToggles.swingBreak ?? true) && SWING_BREAK_TIMEFRAMES.has(timeframe.key);
-  const strategyAccess = useStrategyAccess(wantsZones || wantsSwingSweep || wantsPriceAction || wantsSwingBreak);
+  const strategyAccess = useStrategyAccess(true);
   const strategiesUnlocked = strategyAccess.allowed;
   const chartSmcToggles = useMemo<SmcToggles>(() => {
+    if (!strategiesUnlocked) return Object.fromEntries(Object.keys(smcToggles).map(key => [key, false])) as SmcToggles;
     const zonesOn = wantsZones && strategiesUnlocked;
     const historyOn = (smcToggles.sdHistory ?? false) && SD_HISTORY_TIMEFRAMES.has(timeframe.key) && strategiesUnlocked;
     return { ...smcToggles, sdZones: zonesOn, sdStrategy: zonesOn, sdHistory: historyOn, sdPlan: true, swingSweep: wantsSwingSweep && strategiesUnlocked, sweeps: (smcToggles.sweeps ?? true) && SWING_SWEEP_TIMEFRAMES.has(timeframe.key), priceAction: wantsPriceAction && strategiesUnlocked, swingPlan: false, swingBreak: wantsSwingBreak && strategiesUnlocked, earlyEntry: false };
@@ -753,11 +754,12 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
       <IndicatorLibrary
         open={indicatorLibraryOpen} onOpenChange={setIndicatorLibraryOpen} theme={theme}
         indicators={indicators}
+        locked={!strategiesUnlocked}
         onToggle={(id) => setIndicators((cur) => cur.includes(id) ? cur.filter((v) => v !== id) : [...cur, id])}
         overlays={SMC_LABELS.map((item) => ({
           ...item,
           available: (item.key !== "sdStrategy" || SD_ZONE_TIMEFRAMES.has(timeframe.key)) && (item.key !== "sdHistory" || SD_HISTORY_TIMEFRAMES.has(timeframe.key)) && ((item.key !== "swingSweep" && item.key !== "sweeps" && item.key !== "priceAction") || SWING_SWEEP_TIMEFRAMES.has(timeframe.key)) && (item.key !== "swingBreak" || SWING_BREAK_TIMEFRAMES.has(timeframe.key)),
-          locked: !strategiesUnlocked && (LOCKED_TOGGLE_KEYS.has(item.key) || item.key === "sdHistory"),
+          locked: !strategiesUnlocked,
           active: Boolean(chartSmcToggles[item.key]),
         }))}
         onOverlayToggle={(key) => setSmcToggles((cur) => ({ ...cur, [key]: !(cur[key] ?? DEFAULT_SMC[key]) }))}
@@ -939,7 +941,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
               bars={bars}
               stepSeconds={stepSeconds}
               sundayGridBreak={hasWeekendClose(asset)}
-              indicators={indicators}
+              indicators={strategiesUnlocked ? indicators : []}
               scripts={chartScripts}
               smc={smc}
               smcToggles={chartSmcToggles}

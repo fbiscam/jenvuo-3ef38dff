@@ -4,7 +4,7 @@ import { planPrice, planCoveredBy, orderCreditToAdd, PLAN_API_CREDIT, planOrderC
 
 describe("plan pricing", () => {
   const tiers = [
-    ["pro", 229, 57.25], ["elite", 449, 112.25], ["ultra", 799, 199.75], ["premium", 1299, 324.75], ["vip", 2499, 624.75],
+    ["pro", 29, 5.80], ["elite", 49, 9.80], ["ultra", 79, 15.80],
   ] as const;
   for (const [id, price, credit] of tiers) {
     it(`${id} charges $${price} monthly and grants only $${credit} API credit`, () => {
@@ -19,15 +19,15 @@ describe("plan pricing", () => {
       expect(planCoveredBy(price)).toBe(id);
     });
   }
-  it("Founding uses the corresponding 25% API allocation", () => {
-    expect(FOUNDING_API_CREDIT).toEqual({ pro: 57.25, elite: 112.25 });
+  it("Founding uses the corresponding 20% API allocation", () => {
+    expect(FOUNDING_API_CREDIT).toEqual({ pro: 5.80, elite: 9.80 });
   });
   it("the switch credit cannot be awarded twice", () => {
-    expect(orderCreditToAdd({ planId: "elite", topupCreditUsd: 449, gainedFromPlanSwitch: 112.25 })).toBe(0);
-    expect(orderCreditToAdd({ planId: "elite", topupCreditUsd: 449, gainedFromPlanSwitch: 9 })).toBe(103.25);
+    expect(orderCreditToAdd({ planId: "elite", topupCreditUsd: 449, gainedFromPlanSwitch: 9.80 })).toBe(0);
+    expect(orderCreditToAdd({ planId: "elite", topupCreditUsd: 449, gainedFromPlanSwitch: 9 })).toBe(0.80);
   });
   it("Free and unknown plan orders never count as paid plans", () => {
-    expect(planCoveredBy(228)).toBe(null);
+    expect(planCoveredBy(28)).toBe(null);
     expect(planOrderCovers({ planId: "free", payUsd: 2499 })).toBe(false);
   });
 });

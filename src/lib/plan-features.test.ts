@@ -3,16 +3,16 @@ import { expect } from "./chart/test-expect";
 import { planFeatures } from "./plan-features";
 
 describe("billing plan features", () => {
-  it("lists JX Bot in every funded plan", () => {
+  it("omits the retired bot from every plan", () => {
     for (const p of ["pro", "elite", "ultra", "premium", "vip"] as const) {
-      expect(planFeatures(p).some((f) => f.includes("JX Bot"))).toBe(true);
+      expect(planFeatures(p).some((f) => f.includes("JX Bot"))).toBe(false);
     }
   });
   it("lists Terminal, News, API credit and keys", () => {
     const f = planFeatures("ultra");
     expect(f).toContain("Terminal paid strategies");
-    expect(f).toContain("News");
-    expect(f).toContain("$199.75 API credit");
+    expect(f).toContain("News for 3 pairs");
+    expect(f).toContain("$15.8 API credit");
     expect(f).toContain("9 API keys");
   });
 });

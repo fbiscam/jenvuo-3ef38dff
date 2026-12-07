@@ -1,3 +1,4 @@
+import { useStrategyAccess } from "@/components/terminal/useStrategyAccess";
 import JenvuMark from "@/components/JenvuMark";
 import { AskJenvuComposer } from "@/components/AskJenvuComposer";
 import { parseChartCommands } from "@/lib/chart/chart-commands";
@@ -310,6 +311,7 @@ function TerminalPage() {
       /* storage unavailable */
     }
   };
+  const terminalAllowance = useStrategyAccess(false);
   const [deskOpen, setDeskOpen] = useState(false);
   const [deskDrag, setDeskDrag] = useState({ x: 0, y: 0 });
   const deskPanelRef = useRef<HTMLElement | null>(null);
@@ -328,10 +330,10 @@ function TerminalPage() {
     return () => window.removeEventListener("resize", clamp);
   }, [deskOpen]);
   useEffect(() => {
-    const open = () => setDeskOpen(true);
+    const open = () => { if (terminalAllowance.allowed) setDeskOpen(true); };
     window.addEventListener("jenvu:terminal-ask-ai", open);
     return () => window.removeEventListener("jenvu:terminal-ask-ai", open);
-  }, []);
+  }, [terminalAllowance.allowed]);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   // Only an explicit pick (side-rail switch or Settings) turns the Terminal dark.
   const pickedLookRef = useRef<"light" | "dark" | null>(null);
@@ -621,6 +623,7 @@ function TerminalPage() {
   );
 
   async function send(message: { text: string; files?: FileUIPart[] }) {
+    if (!terminalAllowance.allowed) { setVoiceError("Daily Terminal hours unavailable. Indicators and AI reset at 00:00 UTC."); return; }
     const image = message.files?.find((file) => file.mediaType?.startsWith("image/") && file.url);
     const query = message.text.trim() || (image ? "Analyze this chart screenshot." : "");
     if (!query || sendLockedRef.current || ask.isPending) return;
@@ -669,6 +672,7 @@ function TerminalPage() {
   }
 
   async function startRecording() {
+    if (!terminalAllowance.allowed) return;
     setVoiceError("");
     if (!navigator.mediaDevices?.getUserMedia) {
       setVoiceError("Voice recording is not supported in this browser.");
@@ -1063,8 +1067,8 @@ function TerminalPage() {
                     inputRef={textareaRef}
                     value={input}
                     onChange={setInput}
-                    disabled={ask.isPending || voice.isPending || isRecording}
-                    sendDisabled={ask.isPending || voice.isPending || isRecording || !input.trim()}
+                    disabled={!terminalAllowance.allowed || ask.isPending || voice.isPending || isRecording}
+                    sendDisabled={!terminalAllowance.allowed || ask.isPending || voice.isPending || isRecording || !input.trim()}
                     placeholder={messages.length === 0 ? "Ask a question" : "Ask a follow-up"}
                   />
                 </PromptInput>

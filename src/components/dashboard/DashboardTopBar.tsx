@@ -1,3 +1,4 @@
+import { useStrategyAccess } from "@/components/terminal/useStrategyAccess";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { siteSearch, type SearchHit } from "@/lib/site-search.functions";
@@ -71,6 +72,7 @@ export default function DashboardTopBar({
   const [answer, setAnswer] = useState<{ q: string; res: AskJenvuResult | null } | null>(null);
   const pathname = useRouterState({ select: (st) => st.location.pathname });
   const onTerminal = pathname === "/dashboard/terminal";
+  const terminalAllowance = useStrategyAccess(false, onTerminal);
 
   // "/" focuses the search box (as on Google Cloud), unless the user is already typing somewhere.
   useEffect(() => {
@@ -283,7 +285,8 @@ export default function DashboardTopBar({
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent("jenvu:terminal-ask-ai"))}
             aria-label="Ask Jenvu"
-            title="Ask Jenvu"
+            disabled={!terminalAllowance.allowed}
+            title={terminalAllowance.allowed ? "Ask Jenvu" : "Daily Terminal hours unavailable"}
             className="ask-jenvu-launcher inline-flex h-9 items-center gap-2 rounded-xl px-2.5 text-[13px] font-medium transition-all hover:brightness-95 sm:px-3.5"
           >
             <JenvuMark className="h-3.5 w-3.5 shrink-0" />

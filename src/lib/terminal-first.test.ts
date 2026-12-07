@@ -1,0 +1,11 @@
+import { it } from "node:test";
+import assert from "node:assert/strict";
+import { newsPairsForPlan } from "./news-entitlements";
+import { PAID_PLAN_IDS, planOrderCovers } from "./plan-pricing";
+import { botDistributionAllowed } from "./bot-retirement";
+it("only Pro Elite Ultra are purchasable", () => { assert.deepEqual(PAID_PLAN_IDS, ["pro","elite","ultra"]); for (const planId of ["premium","vip"]) assert.equal(planOrderCovers({ planId, payUsd: 10000 }), false); });
+it("Pro news is Gold only", () => assert.deepEqual(newsPairsForPlan("pro",true),["XAUUSD"]));
+it("Elite news is Gold and Bitcoin", () => assert.deepEqual(newsPairsForPlan("elite",true),["XAUUSD","BTCUSD"]));
+it("Ultra news includes all three pairs", () => assert.deepEqual(newsPairsForPlan("ultra",true),["XAUUSD","BTCUSD","EURUSD"]));
+it("unpaid or expired accounts receive no paid news", () => { assert.deepEqual(newsPairsForPlan("pro",false),[]); assert.deepEqual(newsPairsForPlan("free",true),[]); });
+it("bot cannot be downloaded or newly registered", () => assert.equal(botDistributionAllowed(),false));

@@ -76,7 +76,6 @@ const columns: FooterGroup[][] = [
   [
     { label: "Products", links: [
       { to: "/dashboard/terminal", label: "Jenvu Terminal" },
-      { to: "/jx-bot", label: "JX Bot" },
       { to: "/models", label: "Models" },
     ] },
     { label: "Download", links: [

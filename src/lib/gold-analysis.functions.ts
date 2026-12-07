@@ -3070,6 +3070,9 @@ export const analyzeGold = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     if (data.chartImage || data.advisor) {
+      const { readTerminalAccess } = await import("./terminal-quota.server");
+      const allowance = await readTerminalAccess(context, true);
+      if (!allowance.allowed) throw new Error("Daily Terminal hours used. Indicators and AI reset at 00:00 UTC.");
       let terminalRequestId: string | null = null;
       if (data.advisor) {
         const { getExtensionEntitlement } = await import("@/lib/extension-billing.server");

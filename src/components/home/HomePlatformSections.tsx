@@ -123,7 +123,7 @@ export function HomeReadAskAutomate() {
             </div>
             <h3 className="mt-5 text-xl font-medium text-gc-ink">Automate</h3>
             <p className="mt-2 text-[15px] leading-relaxed text-gc-ink">
-              Run JX Bot on MetaTrader 5, verified by your own IP, with a daily auto-stop at your plan's target.
+              Explore chart AI with technical context, liquidity sweeps and market structure, within your daily Terminal allowance.
             </p>
           </Link>
         </div>
@@ -152,7 +152,7 @@ const TRUST = [
   },
   {
     t: "Risk-first analysis",
-    items: ["WAIT when the evidence isn't there", "Stop loss on every JX Bot trade", "Daily auto-stop at your target"],
+    items: ["WAIT when the evidence isn't there", "Chart context for every research question", "Daily allowance visible on your plan"],
   },
   {
     t: "Help when you need it",
@@ -190,7 +190,7 @@ export function HomeGetStarted() {
             <div className="flex flex-1 flex-col p-7 sm:p-8">
               <h3 className="text-2xl font-medium text-gc-ink">Trade with Jenvu</h3>
               <div className="flex-1">
-                <Ticks items={["Free plan: $35 API credit every month", "Jenvu Terminal and AI desk", "JX Bot in every paid plan"]} />
+                <Ticks items={["Free plan: $35 API credit every month", "Jenvu Terminal and AI desk", "Chart AI in every paid plan"]} />
               </div>
               <div className="mt-8">
                 <SignUpCta className={pillDark} />

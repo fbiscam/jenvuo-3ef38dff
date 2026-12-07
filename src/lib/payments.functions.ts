@@ -62,7 +62,7 @@ export const createTopupOrder = createServerFn({ method: "POST" })
     const { isPaidPlanId, PLAN_API_CREDIT, planPrice } = await import("@/lib/plan-pricing");
     if (data.planId && !isPaidPlanId(data.planId)) return { ok: false as const, error: "Pick a plan to continue." };
     // Every paid plan comes with JX Bot (no seat limit).
-    const withBot = isPaidPlanId(data.planId);
+    const withBot = false;
     const amountUsd = isPaidPlanId(data.planId) ? planPrice(data.planId) : data.amountUsd;
     // Plan discounts are separate from Billing's email-locked gifts/credit codes.
     const { promoCodeForOrder } = await import("@/lib/promo-rules");

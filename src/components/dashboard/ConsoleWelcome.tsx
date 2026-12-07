@@ -124,42 +124,14 @@ function useTodayPnl() {
 }
 
 /** Overview right card: JX Bot (EUR/USD H1 EA) today's P&L and quick links. */
-function JxBotCard() {
-  const { access } = useMt5Access();
-  const plan = access && isBotPlan(access.plan) ? access.plan : "free";
-  const used = access ? countIpLicenses(access.licenses) : 0;
-  const { pnl, balance } = useTodayPnl();
-  const pnlText = `${pnl < 0 ? "-" : "+"}$${Math.abs(pnl).toFixed(2)}`;
-  const retPct = balance > 0 ? (pnl / balance) * 100 : 0;
-  const retText = `${retPct < 0 ? "-" : "+"}${Math.abs(retPct).toFixed(2)}%`;
-  return (
-    <div className="console-card flex min-h-[184px] min-w-0 flex-col p-6">
-      <div className="flex items-center gap-3">
-        <JxFace className="h-9 w-9" />
-        <div>
-          <p className="text-[16px] font-medium text-foreground">JX Bot</p>
-          <p className="text-[13px] text-muted-foreground">EUR/USD H1 bot for MetaTrader 5</p>
-        </div>
-      </div>
-      {/* Button sits on the number's line, exactly like the left card's "Upgrade plan". */}
-      <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
-        <p className={`text-[40px] font-medium leading-none tracking-tight tabular-nums ${pnl < 0 ? "pl-down" : "pl-up"}`}>{access ? <>{pnlText}<span className="text-muted-foreground"> · {retText}</span></> : "—"}</p>
-        <Link to="/dashboard/jx-bot" className="console-pill console-pill-white">Open JX Bot</Link>
-      </div>
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-[14px]">
-        <span className="text-muted-foreground">{access ? `  IPs registered: ${used} of ${access.limit}` : "Loading…"}</span>
-        <Link to="/dashboard/bot-usage" className="font-medium text-foreground underline-offset-4 hover:underline">Bot Usage →</Link>
-      </div>
-      <div className="min-h-5 flex-1" aria-hidden="true" />
-      <div className="grid grid-cols-5 items-center gap-1 border-t border-border pt-4" aria-label="Trading platforms">
-        {TRADING_PLATFORMS.map((p) => (
-          <span key={p.name} title={p.name} className="flex min-w-0 flex-col items-center gap-1.5 whitespace-nowrap text-[9px] font-medium text-foreground sm:text-[11px]">
-            <img src={p.logo.url} alt={p.name} className={`h-6 w-6 object-contain sm:h-7 sm:w-7 ${p.mono ? "dark:invert" : ""}`} loading="lazy" />
-            {p.name}
-          </span>))}
-      </div>
-    </div>
-  );
+function TerminalCard() {
+  return <div className="console-card flex min-h-[184px] min-w-0 flex-col p-6">
+    <p className="text-[16px] font-medium text-foreground">Jenvu Terminal</p>
+    <p className="mt-2 text-[13px] text-muted-foreground">Gold, Bitcoin and EUR/USD analysis in one chart workspace.</p>
+    <p className="mt-6 text-[26px] font-medium">Charts · Indicators · AI</p>
+    <Link to="/dashboard/terminal" className="console-pill console-pill-white mt-6 self-start">Open Terminal</Link>
+    <p className="mt-6 border-t border-border pt-4 text-[13px] text-muted-foreground">Daily plan hours cover indicators and the chart AI desk.</p>
+  </div>;
 }
 
 /** xAI console-style dashboard home: welcome line, two start cards, product grid. */
@@ -210,7 +182,7 @@ export default function ConsoleWelcome({ name: profileName, keysCount }: { name?
           </div>
         </div>
 
-        <JxBotCard />
+        <TerminalCard />
       </div>
 
       <div className="mt-12 grid gap-4 md:grid-cols-3">

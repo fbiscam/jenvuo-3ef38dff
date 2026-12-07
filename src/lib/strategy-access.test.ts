@@ -6,8 +6,8 @@ import { FREE_PLAN_API_KEYS, FREE_PLAN_CREDIT_USD, TERMINAL_DAILY_HOURS } from "
 const H = 3600;
 
 describe("Terminal paid indicators: hours per day by plan", () => {
-  test("plan hours are Free 2, Pro 8, Elite 16, Ultra 24", () => {
-    expect(TERMINAL_DAILY_HOURS).toEqual({ free: 2, pro: 8, elite: 16, ultra: 24, premium: 24, vip: 24 });
+  test("plan hours are Free 2, Pro 10, Elite 18, Ultra 24", () => {
+    expect(TERMINAL_DAILY_HOURS).toEqual({ free: 2, pro: 10, elite: 18, ultra: 24, premium: 24, vip: 24 });
   });
 
   test("Free account gets them until 2 hours are used", () => {
@@ -19,14 +19,14 @@ describe("Terminal paid indicators: hours per day by plan", () => {
     expect(evaluateStrategyAccess({ allowed: false, reason: "no_plan" }, null, 2 * H)).toEqual({ allowed: false, reason: "time_used", tier: "free", secondsLeft: 0 });
   });
 
-  test("Pro locks after 8 hours, not before", () => {
-    expect(evaluateStrategyAccess({ allowed: true, reason: "paid" }, "pro", 8 * H - 1).allowed).toBe(true);
-    expect(evaluateStrategyAccess({ allowed: true, reason: "paid" }, "pro", 8 * H).allowed).toBe(false);
+  test("Pro locks after 10 hours, not before", () => {
+    expect(evaluateStrategyAccess({ allowed: true, reason: "paid" }, "pro", 10 * H - 1).allowed).toBe(true);
+    expect(evaluateStrategyAccess({ allowed: true, reason: "paid" }, "pro", 10 * H).allowed).toBe(false);
   });
 
-  test("Elite locks after 16 hours", () => {
+  test("Elite locks after 18 hours", () => {
     expect(evaluateStrategyAccess({ allowed: true, reason: "paid" }, "elite", 10 * H).allowed).toBe(true);
-    expect(evaluateStrategyAccess({ allowed: true, reason: "paid" }, "elite", 16 * H).allowed).toBe(false);
+    expect(evaluateStrategyAccess({ allowed: true, reason: "paid" }, "elite", 18 * H).allowed).toBe(false);
   });
 
   test("Ultra and admins have no daily limit", () => {
@@ -38,8 +38,8 @@ describe("Terminal paid indicators: hours per day by plan", () => {
     expect(evaluateStrategyAccess({ allowed: false, reason: "trial_ended" }, "pro", 3 * H).allowed).toBe(false);
   });
 
-  test("running trial counts as Pro (8 hours)", () => {
-    expect(evaluateStrategyAccess({ allowed: true, reason: "trial" }, "pro", 5 * H).secondsLeft).toBe(3 * H);
+  test("running trial counts as Pro (10 hours)", () => {
+    expect(evaluateStrategyAccess({ allowed: true, reason: "trial" }, "pro", 5 * H).secondsLeft).toBe(5 * H);
   });
 });
 

@@ -17,11 +17,12 @@ type Props = {
   indicators: IndicatorId[]; onToggle: (id: IndicatorId) => void;
   overlays: Overlay[]; onOverlayToggle: (key: keyof SmcToggles) => void;
   onDefaults: () => void;
+  locked?: boolean;
 };
 const FAVORITES_KEY = "jenvu:terminal:indicator-favorites:v1";
 const categories: Category[] = ["Favorites", "Technicals", "Anti-fakeout", "SMC Concepts", "ICT", "Strategies"];
 
-export function IndicatorLibrary({ open, onOpenChange, theme, indicators, onToggle, overlays, onOverlayToggle, onDefaults }: Props) {
+export function IndicatorLibrary({ open, onOpenChange, theme, indicators, onToggle, overlays, onOverlayToggle, onDefaults, locked = false }: Props) {
   const [category, setCategory] = useState<Category>("Technicals");
   const [search, setSearch] = useState("");
   const [favorites, setFavorites] = useState<string[]>([]);
@@ -38,7 +39,7 @@ export function IndicatorLibrary({ open, onOpenChange, theme, indicators, onTogg
     try { localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites)); } catch { /* storage unavailable */ }
   }, [favorites, ready]);
   const rows = [
-    ...INDICATOR_LIST.map((spec) => ({ id: spec.id, name: spec.name, hint: spec.description, category: (EXTRA_IDS.has(spec.id) ? "Anti-fakeout" : "Technicals") as Category, active: indicators.includes(spec.id), locked: false, available: true, toggle: () => onToggle(spec.id) })),
+    ...INDICATOR_LIST.map((spec) => ({ id: spec.id, name: spec.name, hint: spec.description, category: (EXTRA_IDS.has(spec.id) ? "Anti-fakeout" : "Technicals") as Category, active: indicators.includes(spec.id), locked, available: true, toggle: () => onToggle(spec.id) })),
     ...overlays.map((item) => ({ id: `smc:${item.key}`, name: item.label, hint: item.hint, category: (item.key === "sdStrategy" || item.key === "sdHistory" || item.key === "priceAction" || item.key === "swingSweep" || item.key === "swingBreak" ? "Strategies" : item.key === "freshFvg" || item.key === "orderBlocks" || item.key === "liquidity" || item.key === "sweeps" ? "ICT" : "SMC Concepts") as Category, active: item.active, locked: item.locked, available: item.available, toggle: () => onOverlayToggle(item.key) })),
   ];
   const query = search.trim().toLowerCase();
@@ -67,13 +68,13 @@ export function IndicatorLibrary({ open, onOpenChange, theme, indicators, onTogg
             {visible.map((row) => <div key={row.id} className="flex min-h-14 items-center gap-1 rounded-md hover:bg-accent/60">
               <Button variant="ghost" size="icon-sm" aria-label={`${favorites.includes(row.id) ? "Unfavorite" : "Favorite"} ${row.name}`} aria-pressed={favorites.includes(row.id)} onClick={() => setFavorites((cur) => cur.includes(row.id) ? cur.filter((id) => id !== row.id) : [...cur, row.id])} className="shrink-0 text-muted-foreground"><Star className={cn(favorites.includes(row.id) && "fill-current text-foreground")} /></Button>
               <Button variant="ghost" aria-pressed={row.active} disabled={row.locked || !row.available} onClick={row.toggle} className="h-auto min-h-14 min-w-0 flex-1 justify-between whitespace-normal px-2 py-2 text-left font-normal">
-                <span className="min-w-0"><span className="block text-sm">{row.name}</span><span className="block text-xs text-muted-foreground">{!row.available ? "Available on supported timeframes" : row.locked ? "Daily strategy hours used" : row.hint}</span></span>
+                <span className="min-w-0"><span className="block text-sm">{row.name}</span><span className="block text-xs text-muted-foreground">{!row.available ? "Available on supported timeframes" : row.locked ? "Daily Terminal hours unavailable" : row.hint}</span></span>
                 {row.active && <Check className="ml-2 shrink-0" />}
               </Button>
             </div>)}
           </div>
         </div>
-        <div className="flex shrink-0 items-center justify-between gap-2 border-t border-border px-5 py-3 text-xs text-muted-foreground"><span>{indicators.length} selected</span><Button variant="secondary" size="sm" className="font-normal" onClick={onDefaults}>Restore defaults</Button></div>
+        <div className="flex shrink-0 items-center justify-between gap-2 border-t border-border px-5 py-3 text-xs text-muted-foreground"><span>{indicators.length} selected</span><Button variant="secondary" size="sm" className="font-normal" disabled={locked} onClick={onDefaults}>Restore defaults</Button></div>
       </DialogContent>
     </Dialog>
   );

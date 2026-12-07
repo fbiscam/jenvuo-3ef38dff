@@ -1,4 +1,4 @@
-import { FUNDED_TIERS, FUNDED_CREDITS } from "./funded-tiers";
+import { TERMINAL_PLANS, FUNDED_CREDITS } from "./funded-tiers";
 import type { PaidPlanId } from "@/lib/plan-features";
 import { PLAN_PRICE_NO_BOT, PLAN_PRICE_WITH_BOT } from "@/lib/bot-seats";
 
@@ -9,7 +9,7 @@ import { PLAN_PRICE_NO_BOT, PLAN_PRICE_WITH_BOT } from "@/lib/bot-seats";
 export const TERMINAL_API_PRICE: Record<PaidPlanId, number> = PLAN_PRICE_WITH_BOT;
 export const TERMINAL_API_PRICE_NO_BOT: Record<PaidPlanId, number> = PLAN_PRICE_NO_BOT;
 
-export const PAID_PLAN_IDS: PaidPlanId[] = FUNDED_TIERS.map(t => t.id);
+export const PAID_PLAN_IDS: PaidPlanId[] = TERMINAL_PLANS.map(t => t.id);
 
 export function isPaidPlanId(id: unknown): id is PaidPlanId {
   return typeof id === "string" && PAID_PLAN_IDS.includes(id as PaidPlanId);

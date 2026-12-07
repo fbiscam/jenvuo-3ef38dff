@@ -80,7 +80,7 @@ export function CloudAnnouncement() {
     <div className="border-b border-gc-line bg-gc-blue-soft">
       <div className="mx-auto flex max-w-[1296px] flex-wrap items-center justify-center gap-x-2 gap-y-1 px-5 py-2.5 text-center text-[13px] text-gc-ink sm:text-sm">
         <span className="rounded bg-gc-blue px-1.5 py-0.5 text-[11px] font-medium text-gc-on-blue">New</span>
-        <span>JX Bot for MetaTrader 5 is here: automated EUR/USD trading with a daily auto-stop.</span>
+        <span>Terminal chart AI is here: Gold, Bitcoin and EUR/USD analysis with clear daily allowances.</span>
         <Link to="/pricing" className="inline-flex items-center gap-1 font-medium text-gc-blue hover:underline">
           See plans <ArrowRight className="h-3.5 w-3.5" />
         </Link>
@@ -230,7 +230,7 @@ const AUDIENCES: Array<{ key: string; label: string; cards: AudienceCard[] }> = 
     label: "Traders",
     cards: [
       { tag: "NEW TRADERS", text: "Apply through the invite-only Founding Program for access to Jenvu", to: "/founding", img: tradeNeonStart },
-      { tag: "JX BOT", text: "Run JX Bot on MetaTrader 5 with a daily auto-stop at your plan's target", to: "/pricing", img: tradeNeonPractice },
+      { tag: "CHART AI", text: "Read charts with technical indicators and AI within your daily plan allowance", to: "/pricing", img: tradeNeonPractice },
       { tag: "LEARN", text: "Read daily Gold insights and guides on sweeps, zones and order blocks", to: "/insights", img: tradeNeonLearn },
     ],
   },
@@ -248,15 +248,15 @@ const AUDIENCES: Array<{ key: string; label: string; cards: AudienceCard[] }> = 
     label: "Special programs",
     cards: [
       { tag: "FOUNDING PROGRAM", text: "Apply to the invite-only Founding Program for 1 month of Pro or Elite with API credit", to: "/founding", img: progFounding },
-      { tag: "PLANS", text: "Pro $229, Elite $449 or Ultra $799, JX Bot included in every paid plan", to: "/pricing", img: progPlans },
-      { tag: "SUPPORT", text: "Questions about plans, billing or JX Bot? Ask our support team", to: "/contact", img: progSupport },
+      { tag: "PLANS", text: "Pro $29, Elite $49 or Ultra $79, chart AI included in every paid plan", to: "/pricing", img: progPlans },
+      { tag: "SUPPORT", text: "Questions about plans, billing or Chart AI? Ask our support team", to: "/contact", img: progSupport },
     ],
   },
 ];
 
 const AUDIENCE_TITLE: Record<string, string> = {
   "NEW TRADERS": "Free plan",
-  "JX BOT": "JX Bot for MT5",
+  "CHART AI": "Chart AI for MT5",
   LEARN: "Learn Gold trading",
   "TOP-TIER MODELS": "Top-tier models",
   "API & EXTENSION": "API & extension",
@@ -346,11 +346,11 @@ const BUILD_ITEMS: Array<{ key: string; title: string; points: BuildPart[][] }> 
     ],
   },
   {
-    key: "jx-bot",
-    title: "JX Bot for MetaTrader 5",
+    key: "chart-ai",
+    title: "Terminal chart AI",
     points: [
-      ["Automate EUR/USD on MT5 with ", { link: "JX Bot", hash: "jx-bot" }, ", verified by your own IP and installed in a few steps"],
-      ["The bot pauses for the day at your daily target and stops at your plan's monthly target"],
+      ["Read Gold, Bitcoin and EUR/USD with ", { link: "Chart AI", hash: "chart-ai" }, ", technical context and daily allowances in one workspace"],
+      ["Indicators and chart AI lock when your daily Terminal allowance is exhausted until the next UTC day"],
     ],
   },
   {
@@ -377,7 +377,7 @@ export function CloudBuildWith() {
             <span className="whitespace-nowrap text-gc-blue-deep">designed for traders and AI</span>
           </h2>
           <p className="mt-4 max-w-[540px] text-[14px] leading-[1.55] text-gc-ink-muted sm:mt-5 sm:text-[16px] sm:leading-[1.6]">
-            Apply through the invite-only Founding Program for access to Jenvu. JX Bot comes with every paid plan.
+            Apply through the invite-only Founding Program for access to Jenvu. Chart AI comes with every paid plan.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-7">
             <SignUpCta className="inline-flex h-12 items-center justify-center rounded-full bg-gc-blue px-6 text-[15px] font-medium text-gc-on-blue transition hover:bg-gc-blue-hover" />
@@ -495,10 +495,10 @@ const USE_CASES: Array<{ key: string; title: string; body: string; points: strin
     tone: "red",
   },
   {
-    key: "jx-bot",
-    title: "JX Bot",
-    body: "Jenvu's Expert Advisor trades EUR/USD on MetaTrader 5 and stops at the daily and monthly targets of your plan.",
-    points: ["2 to 4 IPs by plan, no license key", "Daily auto-stop at target", "One-click download and setup guide"],
+    key: "chart-ai",
+    title: "Chart AI",
+    body: "Jenvu chart AI reads Gold, Bitcoin and EUR/USD with your technical indicators and visible daily Terminal allowances.",
+    points: ["10, 18 or 24 Terminal hours by plan", "Daily auto-stop at target", "Chart questions and technical context"],
     Icon: Bot,
     tone: "green",
   },
@@ -560,9 +560,9 @@ export function CloudUseCases() {
 
 /* ---------------- Pricing band ---------------- */
 const PLANS = [
-  { name: "Pro", price: "$229", note: "Terminal, AI desk and JX Bot on 1 IP.", tone: "blue" as Tone },
-  { name: "Elite", price: "$449", note: "More AI usage and JX Bot on 3 IPs.", tone: "green" as Tone },
-  { name: "Ultra", price: "$799", note: "The highest limits and JX Bot on 4 IPs.", tone: "red" as Tone },
+  { name: "Pro", price: "$29", note: "10 daily Terminal hours and Gold news.", tone: "blue" as Tone },
+  { name: "Elite", price: "$49", note: "18 daily Terminal hours and Gold + Bitcoin news.", tone: "green" as Tone },
+  { name: "Ultra", price: "$79", note: "24 daily Terminal hours and all three news pairs.", tone: "red" as Tone },
 ];
 
 export function CloudPricing() {
@@ -573,7 +573,7 @@ export function CloudPricing() {
           <div>
             <h2 className="text-[32px] font-medium tracking-tight leading-[1.2] text-gc-ink sm:text-[40px]">Simple, monthly pricing</h2>
             <p className="line-clamp-2 max-sm:line-clamp-none mt-4 text-[17px] leading-[1.6] text-gc-ink-muted">
-              Every plan includes monthly API credit. Every paid plan also includes JX Bot. Extra AI usage is $9.57 per million tokens.
+              Every plan includes monthly API credit. Every paid plan also includes chart AI. Extra AI usage is $9.57 per million tokens.
             </p>
             <div className="mt-8">
               <PrimaryButton to="/pricing">Compare plans</PrimaryButton>

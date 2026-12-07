@@ -15,15 +15,11 @@ export const PLAN_PRICE_NO_BOT = PLAN_PRICE;
 type BotSub = { plan_id: string | null; status: string | null; is_trial: boolean | null; bot_included?: boolean | null } | null | undefined;
 
 /** Already holds the bot: an active, non-trial paid plan. */
-export function holdsBotSeat(sub: BotSub): boolean {
-  if (!sub || sub.is_trial || sub.status !== "active") return false;
-  const id = String(sub.plan_id || "").toLowerCase();
-  return id === "pro" || id === "elite" || id === "ultra" || id === "premium" || id === "vip";
-}
+export function holdsBotSeat(_sub: BotSub): boolean { return false; }
 
-/** Every plan purchase includes JX Bot. */
-export function botOffer(_input?: { holder?: boolean }): { withBot: true; newSeat: false } {
-  return { withBot: true, newSeat: false };
+/** No new purchases distribute the retired bot. */
+export function botOffer(_input?: { holder?: boolean }): { withBot: false; newSeat: false } {
+  return { withBot: false, newSeat: false };
 }
 
 export function priceFor(plan: PaidPlanId, _withBot = true): number {

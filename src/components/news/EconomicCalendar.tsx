@@ -2,7 +2,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { CalendarDays, Loader2, RefreshCw } from "lucide-react";
-import { getPairNewsWeek } from "@/lib/news.functions";
+import { getPairNewsWeek, getNewsAccess } from "@/lib/news.functions";
 import { NEWS_PAIRS, type NewsPair } from "@/lib/pair-news";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -11,15 +11,17 @@ import { isUpcomingHighImpact } from "./upcoming-news";
 
 const PAIR_LABEL: Record<NewsPair, string> = { XAUUSD: "XAU/USD", EURUSD: "EUR/USD", BTCUSD: "BTC/USD" };
 
-function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+function Chip({ on, onClick, children, disabled = false }: { on: boolean; onClick: () => void; children: React.ReactNode; disabled?: boolean }) {
   return (
-    <Button type="button" variant="ghost" size="sm" aria-pressed={on} onClick={onClick} className={cn("console-pill h-8 shrink-0 rounded-full border border-border px-3 text-xs", on ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}>
+    <Button type="button" variant="ghost" size="sm" aria-pressed={on} disabled={disabled} onClick={onClick} className={cn("console-pill h-8 shrink-0 rounded-full border border-border px-3 text-xs", on ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}>
       {children}
     </Button>
   );
 }
 
 export function EconomicCalendar({ now }: { now: number }) {
+  const readAccess = useServerFn(getNewsAccess);
+  const access = useQuery({ queryKey: ["news-access"], queryFn: () => readAccess(), staleTime: 30_000 });
   const fetchWeek = useServerFn(getPairNewsWeek);
   const q = useQuery({ queryKey: ["pair-news-week"], queryFn: () => fetchWeek(), staleTime: 5 * 60_000, refetchInterval: 10 * 60_000, retry: 2 });
   const [pair, setPair] = useState<"All" | NewsPair>("All");
@@ -32,9 +34,10 @@ export function EconomicCalendar({ now }: { now: number }) {
   return (
     <NewsSection icon={CalendarDays} title="Economic Calendar" sub="Upcoming high-impact news · Gold, EUR/USD and Bitcoin · Local time." id="economic-calendar-heading"
       action={<Button variant="ghost" size="icon-sm" className="console-pill shrink-0" aria-label="Refresh calendar" title="Refresh calendar" onClick={() => void q.refetch()}><RefreshCw className={cn("h-4 w-4", q.isFetching && "animate-spin")} /></Button>}>
+      {!access.isPending && !access.data?.length && <p role="status" className="px-5 py-3 text-sm text-muted-foreground">News requires an active Pro, Elite or Ultra plan.</p>}
       <div className="flex gap-2 overflow-x-auto border-b border-border px-5 py-3 [scrollbar-width:none]">
         <Chip on={pair === "All"} onClick={() => setPair("All")}>All pairs</Chip>
-        {NEWS_PAIRS.map((p) => <Chip key={p} on={pair === p} onClick={() => setPair(p)}>{PAIR_LABEL[p]}</Chip>)}
+        {NEWS_PAIRS.map((p) => <Chip key={p} disabled={!access.data?.includes(p)} on={pair === p} onClick={() => setPair(p)}>{PAIR_LABEL[p]}</Chip>)}
       </div>
       {q.isPending ? (
         <p className="flex min-h-[180px] items-center justify-center gap-2 p-5 text-[14px] text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Loading calendar…</p>

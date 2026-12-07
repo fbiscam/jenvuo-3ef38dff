@@ -1,13 +1,13 @@
 import { evaluatePlanAccess } from "./terminal-access.server";
 import { it } from "node:test";
 import assert from "node:assert/strict";
-import { FUNDED_TIERS, fundedTierForBalance, fundedBalanceBlock, botWirePlan } from "./funded-tiers";
+import { FUNDED_TIERS, TERMINAL_PLANS, fundedTierForBalance, fundedBalanceBlock, botWirePlan } from "./funded-tiers";
 import { licenseLimit, isPaidBotSub } from "./mt5-licenses";
 import { strategyTier, dailyLimitSeconds } from "./free-plan";
 import { getPlanCapabilities } from "./plan-entitlements";
 const expected = [
-  ["pro", 10000, 229, 57.25, 1], ["elite", 25000, 449, 112.25, 1.5],
-  ["ultra", 50000, 799, 199.75, 2], ["premium", 100000, 1299, 324.75, 2], ["vip", 400000, 2499, 624.75, 2],
+  ["pro", 10000, 29, 5.80, 1], ["elite", 25000, 49, 9.80, 1.5],
+  ["ultra", 50000, 79, 15.80, 2], ["premium", 100000, 1299, 324.75, 2], ["vip", 400000, 2499, 624.75, 2],
 ] as const;
 for (const [id, capacity, price, credit, targetPct] of expected) {
   it(`${id} has the owner's price, credit, capacity and daily cap`, () => {
@@ -36,6 +36,6 @@ it("inclusive bracket boundaries select the correct fixed monthly tier", () => {
   }
   for (const balance of [NaN,0,2499,400001]) assert.equal(fundedTierForBalance(balance), undefined);
 });
-it("each paid allocation is exactly 25 percent, never the entire payment", () => {
-  for (const tier of FUNDED_TIERS) assert.equal(tier.credit, tier.price * 0.25);
+it("each paid allocation is exactly 20 percent, never the entire payment", () => {
+  for (const tier of TERMINAL_PLANS) assert.equal(Math.round(tier.credit * 100), Math.round(tier.price * 0.20 * 100));
 });

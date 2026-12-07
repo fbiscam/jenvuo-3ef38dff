@@ -60,10 +60,11 @@ function HelpCenterPage() {
   const toggle = (s: string) => setPicked((p) => (p.includes(s) ? p.filter((x) => x !== s) : [...p, s]));
 
   const faqs = [
+    { q: "What do the paid plans cost?", a: "Pro $29, Elite $49, Ultra $79 monthly. Each includes 20% API credit ($5.80, $9.80, $15.80) and 10, 18 or 24 daily Terminal hours. News covers Gold on Pro, Gold + Bitcoin on Elite, all three pairs on Ultra." },
     { q: "How do I cancel my plan?", a: "Open Dashboard → Billing and choose Cancel plan. You keep access until the end of the period you already paid for. See the Cancellation policy for details." },
     { q: "How do I get a Jenvu account?", a: "Jenvu is invite-only. Existing members sign in at auth.jenvu.com/sign-in; new applicants apply through the Founding Program at jenvu.com/founding. One person may hold only one account, and each email belongs to one account. Every new account starts on the Free plan: $35 API credit every month, 1 API key and 2 hours a day of the Terminal's paid indicators." },
-    { q: "Who can use the Terminal?", a: "Every signed-in account can open the Terminal. Its paid indicators (Fresh sweep, price action, Zone + FVG) run a set time each UTC day: Free 2 hours, Pro 8, Elite 16 and Ultra all day, then lock until 00:00 UTC. Credit never unlocks the Terminal." },
-    { q: "How many API keys do I get?", a: "Free 1, Pro 3, Elite 5 and Ultra 7. Create and revoke them on Dashboard → API Keys." },
+    { q: "Who can use the Terminal?", a: "Every signed-in account can open the Terminal. Its paid indicators (Fresh sweep, price action, Zone + FVG) run a set time each UTC day: Free 2 hours, Pro 10, Elite 18 and Ultra 24 hours, then indicators and the chart AI desk lock until 00:00 UTC. Credit never extends daily Terminal hours." },
+    { q: "How many API keys do I get?", a: "Free 1, Pro 5, Elite 7 and Ultra 9. Create and revoke them on Dashboard → API Keys." },
     { q: "How do I contact Jenvu support?", a: "Email support@jenvu.com or use the Contact page. We reply within one business day, Monday to Friday." },
   ];
 
