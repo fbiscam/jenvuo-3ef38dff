@@ -1,8 +1,8 @@
 # Roadmap
 
 ## Current Swing Break entry and TP1
-- [ ] Body-break entry and immediate opposing live-swing TP1; preserve SL, TP2 and MT5 bot.
-- [ ] Verify focused chart tests and current typecheck; check the running chart where access allows.
+- [x] Body-break entry and immediate opposing live-swing TP1; SL, TP2 and MT5 bot unchanged.
+- [x] 32 focused chart tests pass, including forming-low TP1 integration; platform build OK; test-account XAU/USD 15M chart loaded. Browser live-target transition not verified: Swing Break switch did not remain enabled; one run emitted "Object is disposed". Reported utils error absent in current seven-line file.
 
 ## Current Gold chart stability
 - [x] Stabilize refreshed closed candles and forming extrema; align swing labels to the same history.

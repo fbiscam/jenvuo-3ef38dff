@@ -22,6 +22,25 @@ const bar = (i: number, mid: number): OhlcvBar => ({
 });
 
 describe("smc overlay fractal labels", () => {
+  it("moves Swing Break TP1 to the displayed forming low without waiting for confirmation", () => {
+    const bars = Array.from({ length: 48 }, (_, i) => ({ ...bar(i, 100), time: 1_700_000_000 + i * 900 }));
+    bars[15] = { ...bars[15]!, open: 105, high: 111, low: 104, close: 106 };
+    bars[28] = { ...bars[28]!, open: 94, high: 96, low: 89, close: 95 };
+    bars[40] = { ...bars[40]!, open: 104, high: 108, low: 102, close: 105 };
+    for (let i = 41; i < 48; i++) {
+      const step = (i - 41) * 0.5;
+      bars[i] = { ...bars[i]!, open: 104 - step, high: 104.5 - step, low: 102.5 - step, close: 103 - step };
+    }
+    const forming = { ...bar(48, 98), time: 1_700_000_000 + 48 * 900, open: 99, high: 99.5, low: 97 };
+    const smc = computeSmcOverlay(bars, 98, forming);
+    const low = smc.livePivots?.find((p) => p.kind === "low" && p.onFormingCandle);
+    expect(low?.price).toBe(97);
+    expect(smc.swingBreak?.entryT).toBe(bars[41]!.time * 1000);
+    expect(smc.swingBreak?.tp1).toBe(97);
+    const moved = computeSmcOverlay(bars, 97, { ...forming, low: 96, close: 97 });
+    expect(moved.swingBreak?.tp1).toBe(96);
+    expect(moved.swingBreak?.tp2).toBe(smc.swingBreak?.tp2);
+  });
   it("confirms a fixed swing after seven closed candles, not six", () => {
     expect(FRACTAL_RADIUS).toBe(7);
     const bars = Array.from({ length: 50 }, (_, i) => bar(i, 100 + i * 0.01));
