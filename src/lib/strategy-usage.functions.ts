@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { evaluateStrategyAccess, type StrategyAccess } from "@/lib/strategy-access";
+import { type StrategyAccess } from "@/lib/strategy-access";
 
 
 /**
@@ -12,8 +12,7 @@ export const getStrategyAccess = createServerFn({ method: "GET" })
   .handler(async ({ context }): Promise<StrategyAccess> => (await import("./terminal-quota.server")).readTerminalAccess(context as any, false));
 
 /**
- * Called about once a minute while the Terminal is open, visible and a paid indicator is
- * on: the server adds the real time since the last call (capped) and returns the answer.
+ * Called every 15 seconds while the Terminal chart is open and visible: the server adds the real time since the last call (capped) and returns the answer.
  */
 export const tickStrategyUsage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

@@ -137,7 +137,7 @@ function FoundingPage() {
           <div className="rounded-xl bg-gc-surface px-5 py-4">
             <p className="text-[12px] text-gc-ink-muted">How it works</p>
             <p className="mt-1.5 text-[15px] leading-relaxed text-foreground">
-              Verify your ID within 2 days to start. After 30 days, we report if the bot reached $200 profit for payout.
+              Verify your ID within 2 days to start. After 30 days, your Founding plan ends; choose a monthly plan to continue.
             </p>
           </div>
         </div>

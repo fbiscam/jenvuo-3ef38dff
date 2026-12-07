@@ -36,7 +36,7 @@ export function strategyTier(reason: string | null | undefined, planId: string |
 export function dailyLimitSeconds(tier: StrategyTier): number | null {
   if (tier === "unlimited") return null;
   const hours = TERMINAL_DAILY_HOURS[tier];
-  return hours >= 24 ? null : hours * 3600;
+  return tier === "premium" || tier === "vip" ? null : hours * 3600;
 }
 
 /** Seconds left today (null = no limit). */

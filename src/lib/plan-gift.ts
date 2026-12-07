@@ -1,6 +1,5 @@
 import { TERMINAL_PLANS, type FundedTierId } from "./funded-tiers";
 import { PLAN_API_KEYS, TERMINAL_DAILY_HOURS } from "./free-plan";
-import { licenseLimit } from "./mt5-licenses";
 import { getPlanApiRpm, PLAN_DAILY_TOKEN_LIMITS } from "./plan-entitlements";
 /**
  * Plan promo codes ("plan gifts"): the Ops console gives one email address

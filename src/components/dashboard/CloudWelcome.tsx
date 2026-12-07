@@ -31,7 +31,7 @@ const RESOURCES: Record<string, Resource[]> = {
     { title: "Developer docs", text: "Clear guides help you connect, test and ship your project.", to: "/help" },
   ],
   "Billing and plans": [
-    { title: "Plans and pricing", text: "Pro $229, Elite $449, Ultra $799, Terminal, News and API.", to: "/pricing" },
+    { title: "Plans and pricing", text: "Pro $29, Elite $49, Ultra $79, Terminal, News and API.", to: "/pricing" },
     { title: "Manage billing", text: "Change plan and see your invoices.", to: "/dashboard/billing" },
     { title: "Founding Program", text: "1 month of Pro or Elite with the plan's API credit, Terminal access and News.", to: "/founding" },
   ],

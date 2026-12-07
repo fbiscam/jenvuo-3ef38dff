@@ -307,7 +307,7 @@ export async function approveOrder(orderId: string, by: string) {
     const before = await balanceOf();
     let applied: string | null = null;
     const payUsd = Number(order.pay_amount_usd ?? 0);
-    const withBot = (order as any).with_bot !== false;
+    const withBot = false;
     const covers = planOrderCovers({
       planId: order.target_plan_id,
       payUsd,

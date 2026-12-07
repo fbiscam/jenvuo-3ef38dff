@@ -9,7 +9,7 @@ const promo = (code: string): PurchasePromo => {
 };
 const quote = (code = "FIRST30", extra = {}) => purchasePromoQuote({ planId: "pro", code, promo: promo(code), hasPaidPurchase: false, alreadyClaimed: false, now, ...extra });
 describe("paid plan purchase offers", () => {
-  for (const [code, expected] of [["FIRST30", [160.30,314.30,559.30,909.30,1749.30]], ["CYBERMONDAY20", [183.20,359.20,639.20,1039.20,1999.20]]] as const) {
+  for (const [code, expected] of [["FIRST30", [20.30,34.30,55.30]], ["CYBERMONDAY20", [23.20,39.20,63.20]]] as const) {
     PAID_PLAN_IDS.forEach((id, i) => it(`${code} discounts ${id} and preserves its full API credit`, () => {
       const q = quote(code, { planId: id });
       assert.equal(q.payUsd, expected[i]);
@@ -36,7 +36,7 @@ describe("paid plan purchase offers", () => {
     for (const code of ["FIRST30 CYBERMONDAY20", "JNV-PRO-1M-GIFT", "CREDIT35"]) assert.match(purchasePromoQuote({ planId: "pro", code, promo: null, hasPaidPurchase: false, alreadyClaimed: false, now }).error!, /Invalid/);
   });
   it("normalizes code whitespace without accepting an invalid tier", () => {
-    assert.equal(quote("FIRST30", { code: " first30 " }).payUsd, 160.3);
+    assert.equal(quote("FIRST30", { code: " first30 " }).payUsd, 20.3);
     assert.match(quote("FIRST30", { planId: "free" }).error!, /Pick a plan/);
   });
   it("inactive offers and tampered percentages fail closed", () => {

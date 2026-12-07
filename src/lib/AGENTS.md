@@ -58,3 +58,7 @@
 
 - Purchase discounts use purchase-promos.ts/server.ts and service-only purchase_promotions/claims; claim_purchase_promo serializes same-account claims before plan mutation, preserving full tier API credit and separating gifts from purchases.
 - Customer bot title, signed filename and versioned private storage path come from bot-release.ts, updated only alongside a verified compiled release; source version may be newer, and older releases remain archived for rollback.
+
+- New Terminal subscriptions and gifts offer only `TERMINAL_PLANS`; legacy funded tiers remain readable, never newly purchasable. Prices/20% wallets originate in funded-tiers.ts and match DB plans.wallet_usd to keep payment and Founding grants aligned.
+- Terminal indicator/AI allowance uses terminal-quota.server.ts and one `terminal-daily-access` cache; the visible chart ticks shared UTC usage, AI checks it server-side, and exhausted controls disable. News handlers independently enforce news-entitlements.ts before any feed/cache response.
+- Customer bot distribution is retired through bot-retirement.ts: deny downloads/new IP registrations and omit bot grants on purchases; legacy validator/report paths stay intact so retirement does not strip existing broker protection. Removed bot URLs permanently redirect, and Why copy replacements retain word counts/layout.

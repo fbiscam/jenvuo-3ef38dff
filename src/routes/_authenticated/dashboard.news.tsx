@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, CalendarClock, Minus, Newspaper, RefreshCw, Zap } from "lucide-react";
+import { getNewsAccess } from "@/lib/news.functions";
 import { getNewsImpact, type UpcomingRelease } from "@/lib/news-impact.functions";
 import {
   eventDef,
@@ -56,9 +57,12 @@ function countdown(ms: number) {
 const sideWord = (o: Outlook) => (o.dir === "up" ? "UP" : o.dir === "down" ? "DOWN" : o.dir === "mixed" ? "mixed" : "unclear");
 
 function NewsImpactPage() {
+  const readAccess = useServerFn(getNewsAccess);
+  const access = useQuery({ queryKey: ["news-access"], queryFn: () => readAccess(), staleTime: 30_000 });
   const fetchNews = useServerFn(getNewsImpact);
   const qc = useQueryClient();
   const { data, isFetching, refetch } = useQuery({
+    enabled: !!access.data?.length,
     queryKey: ["news-impact"],
     queryFn: async () => {
       const r = await fetchNews();
@@ -80,6 +84,9 @@ function NewsImpactPage() {
 
   const releases = data?.releases ?? [];
   const nextTracked = (data?.upcoming ?? []).find((u) => u.event_key !== "other" && isUpcomingHighImpact({ date: u.released_at, impact: "High", actual: u.actual }, now));
+
+  if (access.isPending) return <p role="status" className="p-6">Checking News access…</p>;
+  if (!access.data?.length) return <div className="console-card mx-auto max-w-[900px] p-6"><h1 className="text-2xl">News Impact</h1><p className="mt-3">News requires an active Pro, Elite or Ultra plan. Pro includes Gold, Elite Gold + Bitcoin, Ultra all three pairs.</p></div>;
 
   return (
     <div className="mx-auto w-full max-w-[900px] pb-10 text-foreground">

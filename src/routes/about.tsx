@@ -7,8 +7,7 @@ import PublicFaqs from '@/components/PublicFaqs'
 import { useAuthUser } from '@/hooks/useAuthUser'
 import { PLAN_API_KEYS, TERMINAL_DAILY_HOURS } from '@/lib/free-plan'
 import { WhyProductPreview, WhyWorkspaceScene } from '@/components/WhyWorkspaceScene'
-import { JxBotLogo, NewsLogo, PlatformLogo, TerminalLogo } from '@/components/brand/ProductLogos'
-import { DAILY_DRAWDOWN_PCT, DAILY_TARGET_PCT, FREE_BOT, MT5_PLANS } from '@/lib/mt5-licenses'
+import { NewsLogo, PlatformLogo, TerminalLogo } from '@/components/brand/ProductLogos'
 
 function ShieldMark({ className = '' }: { className?: string }) {
   return <ShieldCheck className={className} strokeWidth={1.5} aria-hidden="true" />

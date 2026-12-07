@@ -13,12 +13,12 @@ describe("plan gift codes", () => {
     expect(isGiftMonths(13)).toBe(false);
     expect(looksLikeGiftCode(makeGiftCode("pro", 7, rnd))).toBe(true);
   });
-  it("offers the five funded tiers", () => {
-    expect(GIFT_PLANS).toEqual(["pro", "elite", "ultra", "premium", "vip"]);
+  it("offers only the three Terminal tiers", () => {
+    expect(GIFT_PLANS).toEqual(["pro", "elite", "ultra"]);
     expect(isGiftPlan("free")).toBe(false);
   });
   it("generates redeemable codes for every paid plan and duration", () => {
-    for (const plan of ["pro", "elite", "ultra", "premium", "vip"] as const) {
+    for (const plan of ["pro", "elite", "ultra"] as const) {
       expect(isGiftPlan(plan)).toBe(true);
       for (const months of GIFT_MONTHS) {
         expect(looksLikeGiftCode(makeGiftCode(plan, months, rnd))).toBe(true);
@@ -37,14 +37,12 @@ describe("plan gift codes", () => {
   it("normalizes case and spaces", () => {
     expect(normalizeGiftCode(" jnv-pro-1m-abcd-efgh ")).toBe("JNV-PRO-1M-ABCD-EFGH");
   });
-  it("shows the selected plan's current API credit and MT5 allowance", () => {
-    const expected = [
-      ["pro", 57.25, 1, 2], ["elite", 112.25, 1.5, 3],
-      ["ultra", 199.75, 2, 4], ["premium", 324.75, 2, 5], ["vip", 624.75, 2, 6],
-    ] as const;
-    for (const [plan, credit, target, ips] of expected) {
+  it("shows current credit, Terminal hours and news without the retired bot", () => {
+    for (const [plan, credit, hours, pairs] of [["pro", 5.80, 10, 1], ["elite", 9.80, 18, 2], ["ultra", 15.80, 24, 3]] as const) {
       expect(GIFT_PLAN_PERKS[plan].perks.includes(`$${credit.toFixed(2)} API credit every month`)).toBe(true);
-      expect(GIFT_PLAN_PERKS[plan].perks.includes(`JX Bot with a ${target}% daily cap on ${ips} IPs`)).toBe(true);
+      expect(GIFT_PLAN_PERKS[plan].perks.includes(`${hours} hours of Terminal strategies a day`)).toBe(true);
+      expect(GIFT_PLAN_PERKS[plan].perks.includes(`Chart AI and ${pairs} news pairs`)).toBe(true);
+      expect(GIFT_PLAN_PERKS[plan].perks.some(p => p.includes("JX Bot"))).toBe(false);
     }
   });
   it("checks recipient email", () => {
