@@ -291,7 +291,7 @@ export type SmcToggles = {
   swingSweep?: boolean;
   /** 1H fresh-swing Entry/SL/TP from price action / sweep. */
   swingPlan?: boolean;
-  /** 15M Swing Break Entry/SL/TP (body close past the swing candle). */
+  /** 15M Swing Break: body-break entry, TP1 follows fresh opposing swings. */
   swingBreak?: boolean;
   /** Candle 1 early entry lines (1H and higher). */
   earlyEntry?: boolean;
@@ -1013,6 +1013,7 @@ export function computeSmcOverlay(
   const swingBreak = computeSwingBreakPlan(
     fractalBars,
     [...pivotsLabelled, ...livePivots].map((p) => ({ index: closedIdx.get(p.t) ?? -1, kind: p.kind })).filter((p) => p.index >= 0),
+    [...pivotsLabelled, ...livePivots],
   );
   const earlyEntry = computeEarlyEntry(fractalBars);
   return {

@@ -1,5 +1,9 @@
 # Roadmap
 
+## Current Swing Break entry and TP1
+- [ ] Body-break entry and immediate opposing live-swing TP1; preserve SL, TP2 and MT5 bot.
+- [ ] Verify focused chart tests and current typecheck; check the running chart where access allows.
+
 ## Current Gold chart stability
 - [x] Stabilize refreshed closed candles and forming extrema; align swing labels to the same history.
 - [x] 26 candle/swing regression tests pass; temporary-account H1 Terminal stayed stable through two real refreshes; platform build OK. Reported utils error absent in current source. Broker-identical OHLC and a full candle rollover were not browser-tested.

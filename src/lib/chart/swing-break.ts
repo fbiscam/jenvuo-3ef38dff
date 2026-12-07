@@ -1,9 +1,11 @@
 /**
  * 15M Swing Break strategy (XAU/USD, BTC/USD, EUR/USD). Closed candles only.
  * After a swing low (Low/HL/LL), the first later candle whose BODY closes above
- * the swing candle's high = BUY; after a swing high, a body close below the
- * swing candle's low = SELL. No sweep or price-action filter (user rule).
- * Entry = that close, SL = swing wick ± 0.05 ATR(14), TP1 = 2R, TP2 = 3R.
+ * swing candle's body top = BUY; after a swing high, a body close below the
+ * swing candle's body bottom = SELL. No sweep or price-action filter (user rule).
+ * Entry = that close, SL = swing wick ± 0.05 ATR(14), TP2 = 3R.
+ * TP1 starts at 2R, then follows the newest post-entry opposing swing wick,
+ * including live, unconfirmed swings on the profitable side of entry.
  * A setup dies if price takes the swing wick before the break, or if no break
  * prints within MAX_BREAK_BARS; an open plan is dropped once a closed candle's
  * wick hits SL or TP2.
@@ -46,8 +48,8 @@ export function swingBreakFor(closed: Bar[], index: number, kind: "high" | "low"
     const b = closed[k];
     // Wick took the swing extreme first: the swing failed.
     if (high ? b.h > sw.h : b.l < sw.l) return null;
-    // Body close beyond the swing candle's opposite end confirms the swing.
-    if (!(high ? b.c < sw.l : b.c > sw.h)) continue;
+    // Break the body, not the distant opposite wick: do not delay the entry.
+    if (!(high ? b.c < Math.min(sw.o, sw.c) : b.c > Math.max(sw.o, sw.c))) continue;
     const buf = atr(closed, index) * SWING_BREAK_SL_ATR;
     const entry = b.c;
     const sl = high ? sw.h + buf : sw.l - buf;
@@ -70,6 +72,10 @@ export function swingBreakFor(closed: Bar[], index: number, kind: "high" | "low"
 export function computeSwingBreakPlan(
   closed: Bar[],
   swings: Array<{ index: number; kind: "high" | "low" }>,
+  targets: Array<{ t: number; price: number; kind: "high" | "low" }> = swings.flatMap((s) => {
+    const b = closed[s.index];
+    return b ? [{ t: b.t, price: s.kind === "high" ? b.h : b.l, kind: s.kind }] : [];
+  }),
 ): SwingBreakPlan | null {
   const plans = swings
     .map((s) => swingBreakFor(closed, s.index, s.kind))
@@ -83,5 +89,10 @@ export function computeSwingBreakPlan(
     const buy = p.side === "BUY";
     if (buy ? b.l <= p.sl || b.h >= p.tp2 : b.h >= p.sl || b.l <= p.tp2) return null;
   }
-  return p;
+  const target = targets
+    .filter((s) => s.t > p.entryT && (p.side === "BUY"
+      ? s.kind === "high" && s.price > p.entry
+      : s.kind === "low" && s.price < p.entry))
+    .sort((a, b) => b.t - a.t)[0];
+  return target ? { ...p, tp1: target.price } : p;
 }
