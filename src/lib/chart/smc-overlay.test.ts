@@ -88,21 +88,17 @@ describe("smc overlay fractal labels", () => {
     }
   });
 
-  it("shows a fresh high only after the next closed candle reverses (Candle 1)", () => {
+  it("shows a fresh high instantly, even on the forming candle (ZigZag timing)", () => {
     const base = Array.from({ length: 40 }, (_, i) => ({ t: i, o: 100, h: 101 + (i === 15 ? 5 : 0), l: 99, c: 100 }));
     const confirmed = [{ index: 15, confirmedIndex: 25, t: 15, price: 106, kind: "high" as const, label: "H" as const }];
     const peak = { t: 40, o: 100, h: 110, l: 99.5, c: 108 };
-    // Peak still forming, or closed with no reversal candle yet: no label.
-    expect(computeLivePivots(base, peak, confirmed).find((p) => p.kind === "high")).toBe(undefined);
-    expect(computeLivePivots([...base, peak], null, confirmed).find((p) => p.kind === "high")).toBe(undefined);
-    // Candle 1 closes bullish: still no label.
+    const live = computeLivePivots(base, peak, confirmed, FRACTAL_RADIUS, true).find((p) => p.kind === "high");
+    expect(live?.label).toBe("HH");
+    expect(live?.price).toBe(110);
+    expect(live?.onFormingCandle).toBe(true);
+    // Next candle closes bullish without a new extreme: label stays on the peak.
     const up = { t: 41, o: 108, h: 109, l: 107, c: 108.5 };
-    expect(computeLivePivots([...base, peak, up], null, confirmed).find((p) => p.kind === "high")).toBe(undefined);
-    // Candle 1 closes red below the peak close: HH shows.
-    const down = { t: 41, o: 108, h: 109, l: 105, c: 105.5 };
-    const high = computeLivePivots([...base, peak, down], null, confirmed).find((p) => p.kind === "high");
-    expect(high?.label).toBe("HH");
-    expect(high?.price).toBe(110);
+    expect(computeLivePivots([...base, peak, up], null, confirmed, FRACTAL_RADIUS, true).find((p) => p.kind === "high")?.price).toBe(110);
   });
 
   it("derives BOS/CHoCH and liquidity only from confirmed seven-bar pivots", () => {

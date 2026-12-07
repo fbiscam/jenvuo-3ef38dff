@@ -491,6 +491,8 @@ export function computeLivePivots(
   forming: Candle | null,
   confirmed: StructurePivot[],
   radius = FRACTAL_RADIUS,
+  /** Terminal display: show the newest extreme at once (ZigZag). The bot keeps Candle-1 confirmation. */
+  instant = false,
 ): LivePivot[] {
   const all = forming ? [...closed, forming] : closed;
   const firstUnconfirmed = Math.max(radius, closed.length - radius);
@@ -500,17 +502,20 @@ export function computeLivePivots(
     const beats = (a: number, b: number) => (kind === "high" ? a > b : a < b);
     // Pick the most extreme candle in the unconfirmed tail (latest wins ties),
     // so the newest low/high — including the forming candle — always gets its label.
-    // 1-candle reversal confirmation: only closed candles are candidates, and the
-    // label appears only after the next closed candle reverses (bearish close below
-    // the peak's close for a high, bullish close above it for a low). No tick repaint.
+    // Instant ZigZag (user request): the newest extreme shows as soon as it prints,
+    // including on the forming candle, with no reversal-candle wait.
     let best = -1;
-    for (let i = firstUnconfirmed; i < closed.length; i++) {
-      if (best < 0 || !beats(val(closed[best]), val(closed[i]))) best = i;
+    const pool = instant ? all : closed;
+    for (let i = firstUnconfirmed; i < pool.length; i++) {
+      if (best < 0 || !beats(val(pool[best]), val(pool[i]))) best = i;
     }
-    if (forming && best >= 0 && beats(val(forming), val(closed[best]))) best = -1;
-    const nxt = best >= 0 ? closed[best + 1] : undefined;
-    if (!nxt) best = -1;
-    else if (kind === "high" ? !(nxt.c < nxt.o && nxt.c < closed[best].c) : !(nxt.c > nxt.o && nxt.c > closed[best].c)) best = -1;
+    if (!instant) {
+      // Bot path: 1-candle reversal confirmation on closed candles only.
+      if (forming && best >= 0 && beats(val(forming), val(closed[best]))) best = -1;
+      const nxt = best >= 0 ? closed[best + 1] : undefined;
+      if (!nxt) best = -1;
+      else if (kind === "high" ? !(nxt.c < nxt.o && nxt.c < closed[best].c) : !(nxt.c > nxt.o && nxt.c > closed[best].c)) best = -1;
+    }
     if (best < 0) continue;
     for (let i = best; i >= 0 && i === best; i--) {
       const v = val(all[i]);
@@ -668,7 +673,7 @@ export function computeSmcOverlay(
   // Fixed highs/lows only: unconfirmed (live, forming) swings are never drawn or
   // used, so a high/low that appears on the chart never shifts to a later candle.
   const livePivots: LivePivot[] = SHOW_LIVE_SWINGS
-    ? computeLivePivots(fractalBars, forming ? toCandle(forming) : null, fractal.pivots)
+    ? computeLivePivots(fractalBars, forming ? toCandle(forming) : null, fractal.pivots, FRACTAL_RADIUS, true)
         .map((p) => (p.confirmedByOpposite && p.label.length === 2 ? lockLabel(p) : p))
         .filter((p) => !pivotsLabelled.some((q) => q.kind === p.kind && q.t === p.t))
         // ZigZag: a live swing of the same kind as the last confirmed one is only a
