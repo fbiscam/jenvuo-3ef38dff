@@ -23,7 +23,7 @@ function atrAt(bars: ReactionBar[], i: number): number {
   return n ? sum / n : 0;
 }
 
-export function evaluateEaReaction(bars: ReactionBar[], i: number, kind: "high" | "low", strictH1 = false): EaReaction {
+export function evaluateEaReaction(bars: ReactionBar[], i: number, kind: "high" | "low"): EaReaction {
   const empty: EaReaction = { pa: "none", sweep: 0, level: null, buyers: 50, reaction: 0, expired: false };
   const s = bars[i], first = bars[i + 1], high = kind === "high";
   if (!s || i < 7 || !first) return empty;
@@ -64,12 +64,7 @@ export function evaluateEaReaction(bars: ReactionBar[], i: number, kind: "high" 
         sweep = inside && wick >= Math.max(body, avg * 0.05) * 1.5 ? 2 : 1;
       }
     }
-    // Terminal H1 is stricter than the released EA: isolated Candle-1 evidence
-    // must not freeze out a valid joint Candle-2 reaction.
-    const qualifies = strictH1
-      ? pa !== "none" && sweep > 0 && atr > 0 && Math.abs(current.c - current.o) >= 0.35 * atr
-      : pa !== "none" || sweep > 0;
-    if (qualifies) return { pa, sweep, level, buyers, reaction: r === 1 ? 1 : 2, expired: true };
+    if (pa !== "none" || sweep > 0) return { pa, sweep, level, buyers, reaction: r === 1 ? 1 : 2, expired: true };
     if (r === 2) return { ...empty, level, buyers, expired: true };
   }
   return empty;

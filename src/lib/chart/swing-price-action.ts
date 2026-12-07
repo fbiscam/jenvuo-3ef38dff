@@ -8,9 +8,9 @@ export type SwingPriceAction = {
   reactionBars?: 0 | 1 | 2;
 };
 export const PA_REACTION_BARS = EA_REACTION_BARS;
-export function classifySwingPriceAction(closed: ReactionBar[], i: number, kind: "high" | "low", _buyerPct?: number | null, strictH1 = false): SwingPriceAction {
+export function classifySwingPriceAction(closed: ReactionBar[], i: number, kind: "high" | "low", _buyerPct?: number | null): SwingPriceAction {
   // EA control is an OHLC close-location proxy, independent of chart pressure/volume.
-  const e = evaluateEaReaction(closed, i, kind, strictH1);
+  const e = evaluateEaReaction(closed, i, kind);
   const control: SwingControl = e.buyers >= 55 ? "buyers" : e.buyers <= 45 ? "sellers" : "balanced";
   const reacted = e.pa !== "none";
   const pattern: SwingPattern = reacted ? e.pa : e.expired ? "none" : "pending";
