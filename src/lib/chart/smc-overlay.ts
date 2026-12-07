@@ -19,6 +19,7 @@ import { computeLiquidityMap, type LiquidityMap } from "./liquidity-sweeps";
 import { computeFreshFvgs, FVG_MAX_TOTAL, type FreshFvg } from "./fresh-fvgs";
 import { classifySwingSweep, type SwingSweep } from "./swing-sweep";
 import { classifySwingPriceAction, type SwingPriceAction } from "./swing-price-action";
+import { hasStrictH1Confluence, isH1Series } from "./strict-h1";
 import { strongSwingKeys } from "./swing-strength";
 import { computeSwingTradePlan, type SwingTradePlan } from "./swing-trade-plan";
 import { computeEarlyEntry, type EarlyEntry } from "./early-entry";
@@ -962,10 +963,16 @@ export function computeSmcOverlay(
   const strongKeys = strongSwingKeys(fractalBars, [...pivotsLabelled, ...livePivots]);
   const priceAction: Record<number, SwingPriceAction> = {};
   const swingSweeps: Record<number, SwingSweep> = {};
+  const strictH1 = isH1Series(bars, opts.seriesKey);
   for (const p of [...pivotsLabelled, ...livePivots]) {
     if (!strongKeys.has(`${p.kind}:${p.t}`)) continue;
-    priceAction[p.t] = classifySwingPriceAction(fractalBars, closedIdx.get(p.t) ?? -1, p.kind, pressure[p.t]);
-    swingSweeps[p.t] = classifySwingSweep(fractalBars, closedIdx.get(p.t) ?? -1, p.kind);
+    const pa = classifySwingPriceAction(fractalBars, closedIdx.get(p.t) ?? -1, p.kind, pressure[p.t], strictH1);
+    const sweep = classifySwingSweep(fractalBars, closedIdx.get(p.t) ?? -1, p.kind, strictH1);
+    // Store neither tag unless both pass: renderers, plans and audit callers
+    // consume the same filtered evidence instead of independent OR checks.
+    if (strictH1 && !hasStrictH1Confluence(pa, sweep, p.kind, pressure[p.t])) continue;
+    priceAction[p.t] = pa;
+    swingSweeps[p.t] = sweep;
   }
   const swingPlan = computeSwingTradePlan(
     fractalBars,

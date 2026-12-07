@@ -1,5 +1,9 @@
 # Roadmap
 
+## Strict H1 Terminal signals
+- [ ] Apply joint Sweep + Price Action, 60% reversal pressure and 0.35 ATR closed-body confirmation on XAUUSD/EURUSD/BTCUSD H1, without changing MT5.
+- [ ] Test missing evidence, threshold boundaries, Candle-2 retry and timeframe isolation; check current utils error and app.
+
 ## Phase 1 — v8.08 bot and remote controls
 - [x] Finish BTC weekend schedule, percentage targets, market/server HUD and outage-safe owned-position management.
 - [x] Finish Ops global halt/close, per-license pause/close and bounded risk/news settings.

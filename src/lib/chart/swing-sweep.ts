@@ -9,8 +9,8 @@ export const SWEEP_WICK_BODY_RATIO = 1.5;
 export const SWEEP_MIN_DEPTH = 0.1;
 export const SWEEP_MIN_CONFIRM_BODY = 0.3;
 export const SWEEP_MIN_CLEAR = 0.1;
-export function classifySwingSweep(closed: ReactionBar[], i: number, kind: "high" | "low"): SwingSweep {
-  const e = evaluateEaReaction(closed, i, kind);
+export function classifySwingSweep(closed: ReactionBar[], i: number, kind: "high" | "low", strictH1 = false): SwingSweep {
+  const e = evaluateEaReaction(closed, i, kind, strictH1);
   if (e.sweep > 0) return { status: "confirmed", level: e.level, text: e.sweep === 2 ? "Sweep ✓ strong" : "Sweep ✓ confirmed", strong: e.sweep === 2, held: true, reactionBars: e.reaction };
   const status = e.expired ? "none" : "pending";
   return { status, level: e.level, text: status === "pending" ? "Sweep – waiting move" : "No sweep", held: false, reactionBars: 0 };
