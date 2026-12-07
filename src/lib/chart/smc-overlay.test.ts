@@ -26,6 +26,7 @@ describe("smc overlay fractal labels", () => {
     expect(FRACTAL_RADIUS).toBe(7);
     const bars = Array.from({ length: 50 }, (_, i) => bar(i, 100 + i * 0.01));
     bars[15] = bar(15, 110);
+    bars[28] = bar(28, 95);
     bars[40] = bar(40, 120);
     const pivotTime = bars[40]?.time;
     if (pivotTime === undefined) throw new Error("Missing test peak");
@@ -40,6 +41,15 @@ describe("smc overlay fractal labels", () => {
     expect(later.pivots.find((p) => p.t === pivotTime * 1000)?.price).toBe(121);
   });
 
+  it("alternates highs and lows like ZigZag: a lower second high is not labelled", () => {
+    const bars = Array.from({ length: 70 }, (_, i) => bar(i, 100));
+    bars[15] = bar(15, 120);
+    bars[30] = bar(30, 112);
+    bars[45] = bar(45, 90);
+    const smc = computeSmcOverlay(bars, 100);
+    expect(smc.pivots.some((p) => p.t === bars[30]!.time * 1000)).toBe(false);
+  });
+
   it("keeps structure and break labels inside the chart at extreme wicks", () => {
     expect(structureBadgeTop(1, true, 300)).toBe(2);
     expect(structureBadgeTop(299, false, 300)).toBe(280);
@@ -50,6 +60,7 @@ describe("smc overlay fractal labels", () => {
   it("labels an equal-low double bottom once after seven candles from the last touch", () => {
     const bars = Array.from({ length: 55 }, (_, i) => bar(i, 100));
     bars[15] = bar(15, 90);
+    bars[28] = bar(28, 110);
     bars[40] = bar(40, 95);
     bars[42] = bar(42, 95);
     const lastTouch = bars[42]?.time;

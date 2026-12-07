@@ -7,6 +7,7 @@ import {
   detectMarketStructureEvidence,
   type StructureBreak,
   type StructurePivot,
+  alternateSwings,
 } from "@/lib/analysis/market-structure-evidence";
 import {
   detectPoiEvidence,
@@ -647,13 +648,36 @@ export function computeSmcOverlay(
     }
     fractal.pivots.sort((a, b) => a.index - b.index || (a.kind === "high" ? -1 : 1));
   }
-  const pivotsLabelled = fractal.pivots.filter((p) => p.label.length === 2).map(lockLabel);
+  // Displayed labels follow TradingView ZigZag: highs and lows alternate and each
+  // label compares with the previous swing of the same kind in that sequence.
+  const zigzag = alternateSwings(fractal.pivots).map((p) => ({ ...p }));
+  {
+    let ph: number | null = null;
+    let pl: number | null = null;
+    for (const p of zigzag) {
+      if (p.kind === "high") {
+        p.label = ph == null ? "H" : p.price > ph ? "HH" : "LH";
+        ph = p.price;
+      } else {
+        p.label = pl == null ? "L" : p.price < pl ? "LL" : "HL";
+        pl = p.price;
+      }
+    }
+  }
+  const pivotsLabelled = zigzag.filter((p) => p.label.length === 2).map(lockLabel);
   // Fixed highs/lows only: unconfirmed (live, forming) swings are never drawn or
   // used, so a high/low that appears on the chart never shifts to a later candle.
   const livePivots: LivePivot[] = SHOW_LIVE_SWINGS
     ? computeLivePivots(fractalBars, forming ? toCandle(forming) : null, fractal.pivots)
         .map((p) => (p.confirmedByOpposite && p.label.length === 2 ? lockLabel(p) : p))
         .filter((p) => !pivotsLabelled.some((q) => q.kind === p.kind && q.t === p.t))
+        // ZigZag: a live swing of the same kind as the last confirmed one is only a
+        // continuation; show it only when it extends that swing.
+        .filter((p) => {
+          const lastP = zigzag[zigzag.length - 1];
+          if (!lastP || lastP.kind !== p.kind) return true;
+          return p.kind === "high" ? p.price > lastP.price : p.price < lastP.price;
+        })
     : [];
   const selectedPois = selectHighConfidencePois(poi, price);
 

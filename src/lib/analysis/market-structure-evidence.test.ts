@@ -186,3 +186,15 @@ describe("mapMarketStructure", () => {
     assert.deepEqual(consensus.bearish, ["1d"]);
   });
 });
+
+test("ZigZag alternation keeps only the more extreme of two same-kind swings", async () => {
+  const { alternateSwings } = await import("./market-structure-evidence");
+  const out = alternateSwings([
+    { kind: "high" as const, price: 10 },
+    { kind: "high" as const, price: 8 },
+    { kind: "low" as const, price: 5 },
+    { kind: "low" as const, price: 4 },
+    { kind: "high" as const, price: 12 },
+  ]);
+  assert.deepEqual(out.map((p) => `${p.kind}${p.price}`), ["high10", "low4", "high12"]);
+});

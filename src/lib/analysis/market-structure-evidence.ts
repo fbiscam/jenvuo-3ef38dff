@@ -108,6 +108,25 @@ function atrAt(candles: StructureCandle[], index: number, period = 14): number {
  * Equal extremes within the window use the last touch: equality is allowed
  * on the left, never on the right, so one plateau produces one fixed pivot.
  */
+/**
+ * ZigZag-style alternation (like TradingView ZigZag): highs and lows must
+ * alternate. Two same-kind swings in a row keep only the more extreme one
+ * (the later one wins ties), so no extra lower HH and no missing swing leg.
+ */
+export function alternateSwings<T extends { kind: "high" | "low"; price: number }>(list: T[]): T[] {
+  const out: T[] = [];
+  for (const p of list) {
+    const last = out[out.length - 1];
+    if (!last || last.kind !== p.kind) {
+      out.push(p);
+      continue;
+    }
+    const more = p.kind === "high" ? p.price >= last.price : p.price <= last.price;
+    if (more) out[out.length - 1] = p;
+  }
+  return out;
+}
+
 export function detectMarketStructureEvidence(
   input: StructureCandle[],
   radius = 2,
