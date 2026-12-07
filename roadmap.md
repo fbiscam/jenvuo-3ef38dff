@@ -1,8 +1,8 @@
 # Roadmap
 
 ## Current Gold chart stability
-- [ ] Stabilize refreshed closed candles and forming extrema; align swing labels to the same history.
-- [ ] Check regression tests, signed-in Terminal and typecheck; reported utils error absent in current source.
+- [x] Stabilize refreshed closed candles and forming extrema; align swing labels to the same history.
+- [x] 26 candle/swing regression tests pass; temporary-account H1 Terminal stayed stable through two real refreshes; platform build OK. Reported utils error absent in current source. Broker-identical OHLC and a full candle rollover were not browser-tested.
 
 ## Phase 1 — v8.08 bot and remote controls
 - [x] Finish BTC weekend schedule, percentage targets, market/server HUD and outage-safe owned-position management.
