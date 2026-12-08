@@ -56,7 +56,7 @@ export function OverviewSeasonals() {
                   </span>
                 ))}
               </div>
-              <p className="mt-1 text-[10px] text-muted-foreground">Past yearly patterns only, not a forecast.</p>
+              <p className="mt-1 text-[13px] text-muted-foreground">Past yearly patterns only, not a forecast.</p>
     </>}
   </section>;
 }
