@@ -8,7 +8,7 @@
  * including live, unconfirmed swings on the profitable side of entry.
  * A setup dies if price takes the swing wick before the break, or if no break
  * prints within MAX_BREAK_BARS; an open plan is dropped once a closed candle's
- * wick hits SL or TP2.
+ * wick hits SL or the projected TP1. TP2 is compatibility data only, never displayed or used as an exit.
  */
 type Bar = { t: number; o: number; h: number; l: number; c: number };
 
@@ -81,13 +81,21 @@ export function computeSwingBreakPlan(
     .map((s) => swingBreakFor(closed, s.index, s.kind))
     .filter((p): p is SwingBreakPlan => !!p)
     .sort((a, b) => b.entryT - a.entryT);
-  const p = plans[0];
-  if (!p) return null;
+  const newest = plans[0];
+  if (!newest) return null;
+  // Previous opposing wick is the observable destination for the next swing.
+  // If it is not on the profit side, retain a labelled estimate of 2R.
+  const prior = swings.filter(s => {
+    const b = closed[s.index];
+    return b && b.t < newest.t && (newest.side === "BUY" ? s.kind === "high" && b.h > newest.entry : s.kind === "low" && b.l < newest.entry);
+  }).sort((a, b) => b.index - a.index)[0];
+  const priorBar = prior ? closed[prior.index] : undefined;
+  const p = priorBar ? { ...newest, tp1: newest.side === "BUY" ? priorBar.h : priorBar.l } : newest;
   const start = closed.findIndex((b) => b.t === p.entryT);
   for (let k = start + 1; k > 0 && k < closed.length; k++) {
     const b = closed[k];
     const buy = p.side === "BUY";
-    if (buy ? b.l <= p.sl || b.h >= p.tp2 : b.h >= p.sl || b.l <= p.tp2) return null;
+    if (buy ? b.l <= p.sl || b.h >= p.tp1 : b.h >= p.sl || b.l <= p.tp1) return null;
   }
   const target = targets
     .filter((s) => s.t > p.entryT && (p.side === "BUY"

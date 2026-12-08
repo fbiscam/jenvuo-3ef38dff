@@ -190,10 +190,9 @@ const TOOLS: Array<{ id: DrawingTool; icon: LucideIcon | ((p: { className?: stri
 ];
 
 const SMC_LABELS: Array<{ key: keyof SmcToggles; label: string; hint: string }> = [
-  { key: "structure", label: "Swing structure", hint: "HH / HL / LH / LL labels" },
   { key: "pressure", label: "Buyer / seller pressure", hint: "Percentages and confirmed levels" },
   { key: "priceAction", label: "Swing price action", hint: "Pattern + buyers / sellers each" },
-  { key: "swingBreak", label: "15M Swing Break", hint: "Entry / SL / TP on body close" },
+  { key: "swingBreak", label: "High / Low strategy", hint: "Wick-linked swings + Entry / SL / TP1 (estimated next swing); 15M entries" },
   { key: "swingSweep", label: "Fresh sweep (1H–1D)", hint: "Did the fresh high / low sweep \n" },
   { key: "breaks", label: "BOS / CHoCH", hint: "Confirmed close-through breaks" },
   { key: "sdStrategy", label: "Zone + FVG strategy", hint: "Supply / demand zones, their FVG" },
@@ -410,7 +409,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
     if (!strategiesUnlocked) return Object.fromEntries(Object.keys(smcToggles).map(key => [key, false])) as SmcToggles;
     const zonesOn = wantsZones && strategiesUnlocked;
     const historyOn = (smcToggles.sdHistory ?? false) && SD_HISTORY_TIMEFRAMES.has(timeframe.key) && strategiesUnlocked;
-    return { ...smcToggles, sdZones: zonesOn, sdStrategy: zonesOn, sdHistory: historyOn, sdPlan: true, swingSweep: wantsSwingSweep && strategiesUnlocked, sweeps: (smcToggles.sweeps ?? true) && SWING_SWEEP_TIMEFRAMES.has(timeframe.key), priceAction: wantsPriceAction && strategiesUnlocked, swingPlan: false, swingBreak: wantsSwingBreak && strategiesUnlocked, earlyEntry: false };
+    return { ...smcToggles, structure: (smcToggles.swingBreak ?? true) && strategiesUnlocked, sdZones: zonesOn, sdStrategy: zonesOn, sdHistory: historyOn, sdPlan: true, swingSweep: wantsSwingSweep && strategiesUnlocked, sweeps: (smcToggles.sweeps ?? true) && SWING_SWEEP_TIMEFRAMES.has(timeframe.key), priceAction: wantsPriceAction && strategiesUnlocked, swingPlan: false, swingBreak: wantsSwingBreak && strategiesUnlocked, earlyEntry: false };
   }, [smcToggles, timeframe.key, wantsZones, wantsSwingSweep, wantsPriceAction, wantsSwingBreak, strategiesUnlocked]);
   // Keep the last non-empty history for this pair/timeframe so a failed or
   // empty poll never blanks the chart.
@@ -771,11 +770,11 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
         onToggle={(id) => setIndicators((cur) => cur.includes(id) ? cur.filter((v) => v !== id) : [...cur, id])}
         overlays={SMC_LABELS.map((item) => ({
           ...item,
-          available: (item.key !== "sdStrategy" || SD_ZONE_TIMEFRAMES.has(timeframe.key)) && (item.key !== "sdHistory" || SD_HISTORY_TIMEFRAMES.has(timeframe.key)) && ((item.key !== "swingSweep" && item.key !== "sweeps" && item.key !== "priceAction") || SWING_SWEEP_TIMEFRAMES.has(timeframe.key)) && (item.key !== "swingBreak" || SWING_BREAK_TIMEFRAMES.has(timeframe.key)),
+          available: (item.key !== "sdStrategy" || SD_ZONE_TIMEFRAMES.has(timeframe.key)) && (item.key !== "sdHistory" || SD_HISTORY_TIMEFRAMES.has(timeframe.key)) && ((item.key !== "swingSweep" && item.key !== "sweeps" && item.key !== "priceAction") || SWING_SWEEP_TIMEFRAMES.has(timeframe.key)),
           locked: !strategiesUnlocked,
-          active: Boolean(chartSmcToggles[item.key]),
+          active: item.key === "swingBreak" ? Boolean(chartSmcToggles.structure) : Boolean(chartSmcToggles[item.key]),
         }))}
-        onOverlayToggle={(key) => setSmcToggles((cur) => ({ ...cur, [key]: !(cur[key] ?? DEFAULT_SMC[key]) }))}
+        onOverlayToggle={(key) => setSmcToggles((cur) => ({ ...cur, [key]: !(cur[key] ?? DEFAULT_SMC[key]), ...(key === "swingBreak" ? { structure: !(cur[key] ?? DEFAULT_SMC[key]) } : {}) }))}
         onDefaults={() => { setIndicators(["volume", "rvol", "ema20", "ema50"]); setSmcToggles({ ...DEFAULT_SMC }); }}
       />
       {toolbarHost && !fullscreen ? (

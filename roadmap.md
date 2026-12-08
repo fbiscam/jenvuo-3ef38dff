@@ -23,3 +23,8 @@
 ## Overview Seasonals — Dec 8
 - [x] Remove compact Seasonals pair buttons and replace Overview right card with Gold-only historical lines.
 - [x] Check the updated Overview in the browser and typecheck.
+
+## Account and High / Low strategy — Dec 8
+- [x] Approve and administratively verify the requested existing Google account without changing credentials.
+- [ ] Unify swing labels / wick-linked legs / Entry / SL / TP1 and remove TP2 / Swing Break wording.
+- [ ] Verify strategy tests, account access and final code checks.

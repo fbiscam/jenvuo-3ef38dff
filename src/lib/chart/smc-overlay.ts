@@ -1332,17 +1332,17 @@ export function renderSmcOverlay(
   };
 
   // Entry / SL / TP1 / TP2 lines for a fresh zone's limit-order plan.
-  const sdPlan = (z: SdZone) => {
+  const sdPlan = (z: SdZone, singleTarget = false) => {
     const plan = z.plan;
     if (!plan) return;
     const x0 = pr.x(z.t / 1000);
     if (x0 == null || x0 > pr.width) return;
     const x = Math.max(0, x0);
     const rows: Array<[string, number, string]> = [
-      [`${plan.side} ENTRY`, plan.entry, "#FD5510"],
+      [singleTarget ? "ENTRY" : `${plan.side} ENTRY`, plan.entry, "#FD5510"],
       ["SL", plan.sl, "rgb(239,68,68)"],
       ["TP1", plan.tp1, "rgb(16,185,129)"],
-      ["TP2", plan.tp2, "rgb(5,150,105)"],
+      ...(!singleTarget ? [["TP2", plan.tp2, "rgb(5,150,105)"] as [string, number, string]] : []),
     ];
     ctx.save();
     ctx.font = "700 11px 'JetBrains Mono', ui-monospace, monospace";
@@ -1541,6 +1541,22 @@ export function renderSmcOverlay(
     ctx.restore();
   };
   if (toggles.structure) {
+    // Lines consume the exact same wick coordinates as the displayed labels.
+    const points = [...smc.pivots, ...(smc.livePivots ?? [])].sort((a, b) => a.t - b.t);
+    ctx.save();
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([]);
+    for (let i = 1; i < points.length; i++) {
+      const a = points[i - 1]!;
+      const b = points[i]!;
+      if (a.kind === b.kind) continue;
+      const ax = pr.x(a.t / 1000), ay = pr.y(a.price);
+      const bx = pr.x(b.t / 1000), by = pr.y(b.price);
+      if (ax == null || ay == null || bx == null || by == null) continue;
+      ctx.strokeStyle = b.price >= a.price ? "#089981" : "#f23645";
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+    }
+    ctx.restore();
     for (const p of smc.pivots) {
       const x = pr.x(p.t / 1000);
       const y = pr.y(p.price);
@@ -1645,7 +1661,7 @@ export function renderSmcOverlay(
   // 15M Swing Break: lines start on the break candle — user request.
   if (toggles.swingBreak && smc.swingBreak) {
     const b = smc.swingBreak;
-    sdPlan({ t: b.entryT, plan: { side: `${b.side} Swing Break`, entry: b.entry, sl: b.sl, tp1: b.tp1, tp2: b.tp2 } } as unknown as SdZone);
+    sdPlan({ t: b.entryT, plan: { side: b.side, entry: b.entry, sl: b.sl, tp1: b.tp1, tp2: b.tp2 } } as unknown as SdZone, true);
   }
   // Candle 1 early entry: lines start on the trigger candle — user request.
   if (toggles.earlyEntry && smc.earlyEntry) {
