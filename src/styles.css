@@ -3084,3 +3084,12 @@ html.dark body .console-pill.console-pill-white {
 @media (prefers-reduced-motion: reduce) {
   .value-flash-up, .value-flash-down { animation: none; }
 }
+
+html body .jenvu-zoom-dashboard main .console-card.overview-seasonals {
+  background-color: #ffffff !important;
+  border: 1px solid #000000 !important;
+  --foreground: #000000;
+  --muted-foreground: #525252;
+  --border: #d4d4d4;
+  color: #000000;
+}

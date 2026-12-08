@@ -133,6 +133,8 @@ const RANGE_DAYS: Record<RangeKey, number | null> = {
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   ssr: false,
+  validateSearch: (search: Record<string, unknown>): { seasonalAsset?: string } =>
+    typeof search["seasonalAsset"] === "string" ? { seasonalAsset: search["seasonalAsset"] } : {},
   head: () => ({
     meta: [
       { title: "Dashboard — Jenvu" },
