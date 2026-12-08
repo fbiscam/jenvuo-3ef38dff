@@ -22,8 +22,10 @@ import {
 } from "lucide-react";
 import type { FileUIPart } from "ai";
 import { analyzeGold, type GoldSignal } from "@/lib/gold-analysis.functions";
-import { getGoldNews, MAX_NEWS, type NewsEvent } from "@/lib/news.functions";
-import { toast } from "sonner";
+import { getNewsAccess, getPairNewsWeek, MAX_NEWS, type NewsEvent } from "@/lib/news.functions";
+import { terminalFollowUps } from "@/lib/terminal-follow-ups";
+import { terminalNewsReminder } from "@/lib/terminal-news";
+import { TerminalResponseActions } from "@/components/terminal/TerminalResponseActions";
 import {
   JenvuChartWorkspace,
   type JenvuChartHandle,
@@ -365,10 +367,13 @@ function TerminalPage() {
   const activeThreadIdRef = useRef<string | null>(null);
   const analyze = useServerFn(analyzeGold);
   const transcribe = useServerFn(transcribeVoiceMessage);
-  const fetchGoldNews = useServerFn(getGoldNews);
+  const fetchNewsAccess = useServerFn(getNewsAccess);
+  const fetchPairNews = useServerFn(getPairNewsWeek);
+  const newsAccess = useQuery({ queryKey: ["news-access"], queryFn: fetchNewsAccess, staleTime: 60_000 });
   const newsQuery = useQuery({
-    queryKey: ["terminal-gold-news"],
-    queryFn: fetchGoldNews,
+    queryKey: ["terminal-pair-news"],
+    queryFn: fetchPairNews,
+    enabled: !!newsAccess.data?.length,
     staleTime: 5 * 60_000,
     refetchInterval: 5 * 60_000,
     refetchIntervalInBackground: false,
@@ -381,31 +386,12 @@ function TerminalPage() {
     return () => window.clearInterval(id);
   }, []);
   // Show the nearest important event; keep it on screen for 30 min after release.
-  const relevantNews = (newsQuery.data ?? []).filter(
-    (event: NewsEvent) => new Date(event.date).getTime() > newsNow - 30 * 60_000,
-  );
-  const nextGoldNews: NewsEvent | undefined = relevantNews[0];
-
-  // Pop-up reminders 30 min, 5 min before and at release — visible even when
-  // the AI desk hides the news strip.
-  const newsAlertedRef = useRef<Set<string>>(new Set());
-  useEffect(() => {
-    for (const event of relevantNews) {
-      const mins = (new Date(event.date).getTime() - newsNow) / 60_000;
-      const stage = mins <= 0 && mins > -5 ? "now" : mins <= 5 && mins > 0 ? "5" : mins <= 30 && mins > 5 ? "30" : null;
-      if (!stage) continue;
-      const key = `${event.date}|${event.title}|${stage}`;
-      if (newsAlertedRef.current.has(key)) continue;
-      newsAlertedRef.current.add(key);
-      const stamp = formatNewYorkNewsTime(event.date);
-      const lead = stage === "now" ? "Releasing now" : `In ${Math.max(1, Math.round(mins))} min`;
-      const show = event.impact === "High" ? toast.warning : toast.info;
-      // One-line pill, same look as every other site notification.
-      show(`${lead}: ${event.country} ${event.title} · ${event.impact} · ${stamp.time} NY`, {
-        duration: stage === "30" ? 10_000 : 20_000,
-      });
-    }
-  }, [relevantNews, newsNow]);
+  const eventsFor = (selected: ChartAsset): NewsEvent[] => (newsQuery.data ?? [])
+    .filter(event => event.pairs.includes(selected) && Date.parse(event.date) > newsNow - 30 * 60_000)
+    .map(event => ({ ...event, forecast: event.forecast ?? undefined, previous: event.previous ?? undefined, minutesUntil: Math.round((Date.parse(event.date) - newsNow) / 60_000) }));
+  const relevantNews = eventsFor(infoAsset);
+  const nextGoldNews = relevantNews[0];
+  const newsReminder = terminalNewsReminder(eventsFor(asset), newsNow);
 
   function addMessage(message: ChatMsg) {
     const previous = messagesRef.current.at(-1);
@@ -743,6 +729,7 @@ function TerminalPage() {
               theme === "dark" && "bg-background",
             )}
           >
+            {newsReminder && <div role="status" aria-label="News reminder" className="mx-3 my-2 flex min-w-0 items-start gap-2 rounded-lg border border-border bg-secondary px-3 py-2 text-xs"><Newspaper className="h-4 w-4 shrink-0" /><span className="min-w-0 break-words">{newsReminder}</span></div>}
             <JenvuChartWorkspace
               ref={chartRef}
               timeframes={TIMEFRAMES}
@@ -816,8 +803,9 @@ function TerminalPage() {
               onAssetChange={(next) => selectMarket({ target: "info", asset: next })}
               news={nextGoldNews}
               upcomingNews={relevantNews.slice(0, MAX_NEWS)}
-              newsLoading={newsQuery.isPending}
-              newsFailed={newsQuery.isError && !newsQuery.data}
+              newsLoading={newsAccess.isPending || (newsQuery.isPending && !!newsAccess.data?.length)}
+              newsNeedsPlan={!!newsAccess.data && !newsAccess.data.includes(infoAsset)}
+              newsFailed={newsAccess.isError || (newsQuery.isError && !newsQuery.data)}
               onClose={() => setWatchlistOpen(false)}
             />
           )}
@@ -1014,6 +1002,21 @@ function TerminalPage() {
                           m.text
                         )}
                       </MessageContent>
+                      {m.role === "assistant" && <TerminalResponseActions
+                        text={m.text}
+                        disabled={ask.isPending || !terminalAllowance.allowed}
+                        followUps={i === messages.length - 1 ? terminalFollowUps(messages.slice(0, i).filter(item => item.role === "user").at(-1)?.text ?? "", asset) : []}
+                        onAsk={question => { void send({ text: question }); }}
+                        onRetry={() => {
+                          const userIndex = messages.slice(0, i).map((item, index) => item.role === "user" ? index : -1).filter(index => index >= 0).at(-1) ?? -1;
+                          const user = messages[userIndex];
+                          if (!user || ask.isPending || !terminalAllowance.allowed) return;
+                          const previous = messages.slice(0, userIndex);
+                          messagesRef.current = previous;
+                          setMessages(previous);
+                          void send({ text: user.text, files: user.files });
+                        }}
+                      />}
                       {m.role === "user" && m.chartSynced && (
                         <span className="ml-auto inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
                           <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-chart-2" />

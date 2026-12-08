@@ -12,3 +12,10 @@
 ## External checks still pending
 - [ ] Owner MT5 broker/demo execution checks (not possible here).
 - [ ] Actual recipient email receipt awaits a working mailbox; support@jenvu.com was suppressed as unreachable_mx.
+
+## Terminal finishing work — Dec 8
+- [ ] Keep news reminders inside the chart and distinguish paid access from feed errors.
+- [ ] Add Ask Jenvu response actions and related questions.
+- [ ] Add three-market Seasonals selectors and preserve chart selection rules.
+- [ ] Investigate candle freshness without mixing market feeds.
+- [ ] Verify stats removal, darker chart blocks, navigation links, tests and browser flows.

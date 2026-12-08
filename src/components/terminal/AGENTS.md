@@ -12,3 +12,8 @@
 - Desktop and mobile share IndicatorLibrary, with entries backed by indicator-specs or the existing SMC switches; presets restore existing defaults and never bypass plan/timeframe gates. This avoids decorative or nonfunctional indicator listings.
 - Terminal and public Ask Jenvu share AskJenvuComposer for identical message-box styling while retaining separate services; Terminal keeps chart context, attachments, voice and history, with pointer-captured dragging and viewport clamping so its narrower panel stays reachable.
 - Terminal display grid uses a bottom-layer day-grid primitive with UTC day boundaries and a Sunday reference break for weekend-close markets; it never changes candle timestamps or feed/session bucketing. This keeps wide background blocks independent of candle logic.
+
+- News reminders render inline above the chart, using the same entitlement-filtered pair events as the side panel; never use global toasts for calendar releases because they cover the price scale.
+- Terminal response controls use AI Elements actions; contextual follow-ups never assert outcomes, and retries replace the prior turn while retaining earlier history and attachments.
+- Both Seasonals views use the shared market catalog and per-market history cache; side-panel market selection never switches the main chart.
+- The forming-candle bucket has a local boundary clock independent of price changes; preserve closed candles and existing network cadence to avoid late rollover and extra Cloud calls.

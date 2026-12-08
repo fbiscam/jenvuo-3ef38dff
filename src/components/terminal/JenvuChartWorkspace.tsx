@@ -436,20 +436,33 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   const streamMatchesHistory = liveStreamMatchesHistory(asset, payload?.provider);
   const livePrice = useLivePriceStream(goldClosed || !streamMatchesHistory ? undefined : asset, rawBars.at(-1)?.close ?? null, undefined, { intervalMs: 1000, exchangeStream: asset !== "XAUUSD", smooth: asset !== "XAUUSD" });
   const stepSeconds = payload?.stepSeconds ?? 1800;
+  // Advance the forming candle on a time boundary even if the quote is unchanged.
+  // This clock adds no network requests and does not touch closed history.
+  const [liveBucket, setLiveBucket] = useState(0);
+  useEffect(() => {
+    if (goldClosed || !streamMatchesHistory) return;
+    const advance = () => {
+      if (document.visibilityState === "hidden") return;
+      const now = Date.now();
+      setLiveBucket(hasWeekendClose(asset)
+        ? Math.floor(sessionBucketMs(now, stepSeconds * 1000) / 1000)
+        : Math.floor(now / (stepSeconds * 1000)) * stepSeconds);
+    };
+    advance();
+    const timer = window.setInterval(advance, 1000);
+    document.addEventListener("visibilitychange", advance);
+    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", advance); };
+  }, [asset, stepSeconds, goldClosed, streamMatchesHistory]);
   const liveBarsRef = useRef<{ key: string; bars: OhlcvBar[] } | null>(null);
   const bars = useMemo(() => {
     if (goldClosed || !streamMatchesHistory) return rawBars;
-    const liveBucket =
-      hasWeekendClose(asset)
-        ? Math.floor(sessionBucketMs(Date.now(), stepSeconds * 1000) / 1000)
-        : Math.floor(Date.now() / (stepSeconds * 1000)) * stepSeconds;
     const key = `${asset}:${timeframe.key}`;
     const previous = liveBarsRef.current?.key === key ? liveBarsRef.current.bars : [];
     const base = asset === "XAUUSD" ? stabilizeGoldBars(previous, rawBars, stepSeconds, payload?.serverTime ?? Date.now()) : rawBars;
     const next = buildLiveBars(base, livePrice, liveBucket);
     liveBarsRef.current = { key, bars: next };
     return next;
-  }, [rawBars, livePrice, stepSeconds, goldClosed, asset, streamMatchesHistory, timeframe.key, payload?.serverTime]);
+  }, [rawBars, livePrice, stepSeconds, goldClosed, asset, streamMatchesHistory, timeframe.key, payload?.serverTime, liveBucket]);
   const activeBar = bars.at(-1);
   const currentPrice = activeBar?.close ?? null;
   const demo = useDemoTrading(currentPrice, activeBar ? {

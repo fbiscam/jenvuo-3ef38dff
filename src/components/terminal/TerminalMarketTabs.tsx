@@ -9,7 +9,7 @@ import { PERIODS, type PeriodKey } from "@/lib/chart/gold-history";
 import type { OhlcvBar } from "@/lib/chart/indicators";
 import { ratingFor, type TechReading, type TechVerdict } from "@/lib/chart/technicals";
 import { cn } from "@/lib/utils";
-import { AssetLogo, assetInfo, type ChartAsset } from "./terminal-assets";
+import { AssetLogo, CHART_ASSETS, assetInfo, type ChartAsset } from "./terminal-assets";
 import { num, useTechnicals, useWatchQuotes } from "./terminal-market";
 import { getMarketSnapshotsBatch } from "@/lib/gold-analysis.functions";
 
@@ -412,9 +412,10 @@ const SEASON_COLORS = ["text-season-1", "text-season-2", "text-season-3", "text-
 const SEASON_BG = ["bg-season-1", "bg-season-2", "bg-season-3", "bg-season-4", "bg-season-5"];
 
 function SeasonalsTab() {
+  const [asset, setAsset] = useState<ChartAsset>("XAUUSD");
   const fetchSeasonals = useServerFn(getGoldSeasonals);
-  const query = useQuery({ queryKey: ["terminal-gold-seasonals"], queryFn: () => fetchSeasonals(), staleTime: 30 * 60_000 });
-  const series = query.data?.series ?? [];
+  const query = useQuery({ queryKey: ["terminal-seasonals", asset], queryFn: () => fetchSeasonals({ data: { asset } }), staleTime: 30 * 60_000 });
+  const series = (query.data?.series ?? []).slice(-3);
   const W = 1000;
   const H = 360;
   const geo = useMemo(() => {
@@ -436,14 +437,15 @@ function SeasonalsTab() {
     <div>
       <h3 className="text-[24px] font-medium text-gc-ink">Historical seasonal performance</h3>
       <p className="mt-2 max-w-[680px] text-[14px] leading-6 text-gc-ink-muted">
-        How gold moved through each calendar year, as % change from the start of the year. Seasonality shows past patterns only; it is not a forecast.
+        How {assetInfo(asset).label} moved through each calendar year, as % change from the start of the year. Seasonality shows past patterns only; it is not a forecast.
       </p>
+      <div role="group" aria-label="Seasonal market" className="mt-4 flex flex-wrap gap-2">{CHART_ASSETS.map(item => <button key={item.symbol} type="button" aria-pressed={asset === item.symbol} onClick={() => setAsset(item.symbol)} className={cn("rounded-full border px-4 py-2 text-sm", asset === item.symbol ? "bg-primary text-primary-foreground" : "border-border text-foreground")}>{item.label}</button>)}</div>
       {!geo ? (
         <p className="py-12 text-center text-[13px] text-gc-ink-muted">{query.data?.error ?? "Loading seasonal history…"}</p>
       ) : (
         <div className="mt-6 flex gap-3">
           <div className="relative h-[360px] min-w-0 flex-1">
-            <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full" role="img" aria-label="Gold seasonal performance by year">
+            <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full" role="img" aria-label={`${assetInfo(asset).label} seasonal performance by year`}>
               {MONTH_DAY.slice(1).map((d) => (
                 <line key={d} x1={geo.x(d)} x2={geo.x(d)} y1="0" y2={H} strokeDasharray="3 5" strokeWidth="1" vectorEffect="non-scaling-stroke" className="stroke-gc-line" />
               ))}

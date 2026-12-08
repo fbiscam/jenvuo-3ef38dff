@@ -38,3 +38,17 @@ describe("live candle normalization", () => {
     expect(result.some((bar) => bar.high < bar.low)).toBe(false);
   });
 });
+ it("starts a new forming candle at the time boundary even with an unchanged price", () => {
+    const last = bars.at(-1)!;
+    const result = buildLiveBars(bars, last.close, last.time + 1800);
+    expect(result.length).toBe(bars.length + 1);
+    expect(result.at(-1)?.time).toBe(last.time + 1800);
+    expect(result.at(-1)?.close).toBe(last.close);
+    expect(result[result.length - 2]?.low).toBe(last.low);
+ });
+ it("shows a fresh live low immediately without moving earlier candles", () => {
+    const last = bars.at(-1)!;
+    const result = buildLiveBars(bars, last.low - 1, last.time);
+    expect(result.at(-1)?.low).toBe(last.low - 1);
+    expect(result[0]?.low).toBe(bars[0]?.low);
+ });
