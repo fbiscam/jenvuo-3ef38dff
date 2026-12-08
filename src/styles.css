@@ -3086,5 +3086,5 @@ html.dark body .console-pill.console-pill-white {
 }
 
 html body .jenvu-zoom-dashboard main .console-card.overview-seasonals {
-  border: 1px solid #000000 !important;
+  border: 0 !important;
 }
