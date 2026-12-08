@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { OverviewSeasonals } from "@/components/dashboard/OverviewSeasonals";
 import { useState } from "react";
 import { Plus, Copy, Check, Globe, File, GitPullRequest } from "lucide-react";
 import { GitHubBrand, SlackBrand } from "@/components/dashboard/CodeBrandIcons";
@@ -123,17 +124,6 @@ function useTodayPnl() {
   return { pnl: sum, balance: balanceSum };
 }
 
-/** Overview right card: JX Bot (EUR/USD H1 EA) today's P&L and quick links. */
-function TerminalCard() {
-  return <div className="console-card flex min-h-[184px] min-w-0 flex-col p-6">
-    <p className="text-[16px] font-medium text-foreground">Jenvu Terminal</p>
-    <p className="mt-2 text-[13px] text-muted-foreground">Gold, Bitcoin and EUR/USD analysis in one chart workspace.</p>
-    <p className="mt-6 text-[26px] font-medium">Charts · Indicators · AI</p>
-    <Link to="/dashboard/terminal" className="console-pill console-pill-white mt-6 self-start">Open Terminal</Link>
-    <p className="mt-6 border-t border-border pt-4 text-[13px] text-muted-foreground">Daily plan hours cover indicators and the chart AI desk.</p>
-  </div>;
-}
-
 /** xAI console-style dashboard home: welcome line, two start cards, product grid. */
 export default function ConsoleWelcome({ name: profileName, keysCount }: { name?: string; keysCount: number | null }) {
   const { user } = useAuthUser();
@@ -182,7 +172,7 @@ export default function ConsoleWelcome({ name: profileName, keysCount }: { name?
           </div>
         </div>
 
-        <TerminalCard />
+        <OverviewSeasonals />
       </div>
 
       <div className="mt-12 grid gap-4 md:grid-cols-3">

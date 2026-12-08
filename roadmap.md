@@ -19,3 +19,7 @@
 - [ ] Add three-market Seasonals selectors and preserve chart selection rules.
 - [ ] Investigate candle freshness without mixing market feeds.
 - [ ] Verify stats removal, darker chart blocks, navigation links, tests and browser flows.
+
+## Overview Seasonals — Dec 8
+- [x] Remove compact Seasonals pair buttons and replace Overview right card with Gold-only historical lines.
+- [x] Check the updated Overview in the browser and typecheck.

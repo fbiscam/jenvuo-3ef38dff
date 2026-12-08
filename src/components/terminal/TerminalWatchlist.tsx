@@ -320,7 +320,6 @@ export function TerminalWatchlist({
         {/* Seasonals */}
         <section className="border-b-4 border-terminal-line dark:border-border px-4 py-4">
           <h3 className="text-[14px] font-semibold text-foreground">Seasonals</h3>
-          <div role="group" aria-label="Seasonal market" className="mt-3 flex flex-wrap gap-1.5">{CHART_ASSETS.map(item => <button key={item.symbol} type="button" aria-pressed={asset === item.symbol} onClick={() => onAssetChange(item.symbol)} className={cn("rounded-full border px-2 py-1 text-[11px]", asset === item.symbol ? "bg-primary text-primary-foreground" : "border-border text-foreground")}>{item.label}</button>)}</div>
           {!geo ? (
             <p className="py-6 text-center text-[12px] text-muted-foreground">
               {seasonals.data?.error ?? "Loading seasonal history…"}
