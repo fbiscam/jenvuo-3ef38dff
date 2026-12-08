@@ -77,6 +77,7 @@ const columns: FooterGroup[][] = [
     { label: "Products", links: [
       { to: "/dashboard/terminal", label: "Jenvu Terminal" },
       { to: "/models", label: "Models" },
+      { to: "/dashboard/api", label: "API Keys" },
     ] },
     { label: "Download", links: [
       { to: "/download", label: "Jenvu App" },

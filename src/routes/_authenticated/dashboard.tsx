@@ -101,6 +101,7 @@ import {
   Cpu,
   Terminal,
   Newspaper,
+  LifeBuoy,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -209,6 +210,7 @@ const NAV_GROUPS: Array<{ label: string; items: TabItem[] }> = [
     items: [
       // Billing, Payments, Documents and profile pages live inside Settings (see SettingsNav).
       { to: "/dashboard/settings", label: "Settings", icon: Settings2 },
+      { to: "/help", label: "Help Center", icon: LifeBuoy },
     ],
   },
 ];

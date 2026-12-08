@@ -102,6 +102,7 @@ export function TerminalWatchlist({
   upcomingNews = [],
   newsLoading,
   newsFailed,
+  newsNeedsPlan,
   className,
 }: {
   asset: ChartAsset;
@@ -110,6 +111,8 @@ export function TerminalWatchlist({
   upcomingNews?: NewsEvent[];
   newsLoading: boolean;
   newsFailed?: boolean;
+  /** Account has no paid news pair: say so instead of blaming the feed. */
+  newsNeedsPlan?: boolean;
   onClose: () => void;
   className?: string;
 }) {
@@ -250,9 +253,11 @@ export function TerminalWatchlist({
                 ? "Checking news…"
                 : news
                   ? news.title
-                  : newsFailed
-                    ? "News feed unavailable — check the calendar before trading"
-                    : "No important news ahead"}
+                  : newsNeedsPlan
+                    ? "News needs a Pro, Elite or Ultra plan"
+                    : newsFailed
+                      ? "News feed unavailable — check the calendar before trading"
+                      : "No important news ahead"}
             </p>
             {news && (news.forecast || news.previous) && (
               <p className="mt-1 text-[11px] text-muted-foreground">

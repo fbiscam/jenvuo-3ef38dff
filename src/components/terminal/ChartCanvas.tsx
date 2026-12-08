@@ -40,11 +40,13 @@ import { createDayGrid } from "./day-grid";
 
 export type ChartTheme = "light" | "dark";
 
-export const CHART_THEMES: Record<ChartTheme, { bg: string; text: string; grid: string; border: string; up: string; down: string; insideBar: string; insideBarCandle: string }> = {
+export const CHART_THEMES: Record<ChartTheme, { bg: string; text: string; grid: string; dayGrid: string; border: string; up: string; down: string; insideBar: string; insideBarCandle: string }> = {
   light: {
     bg: "#ffffff",
     text: "#131722",
     grid: "#e6e9f0",
+    // Wide day blocks read a shade stronger than the fine price grid (user request).
+    dayGrid: "#d2d7e2",
     border: "#d6dae3",
     up: "#089981",
     down: "#f23645",
@@ -56,6 +58,7 @@ export const CHART_THEMES: Record<ChartTheme, { bg: string; text: string; grid: 
     bg: "#000000",
     text: "#f2f2f2",
     grid: "#222222",
+    dayGrid: "#333333",
     border: "#1f1f1f",
     up: "#089981",
     down: "#f23645",
@@ -343,7 +346,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
   useEffect(() => {
     const candles = candleRef.current;
     if (!candles) return;
-    const grid = createDayGrid(CHART_THEMES[props.theme ?? "light"].grid, props.sundayGridBreak ?? false);
+    const grid = createDayGrid(CHART_THEMES[props.theme ?? "light"].dayGrid, props.sundayGridBreak ?? false);
     candles.attachPrimitive(grid);
     return () => { candles.detachPrimitive(grid); };
   }, [props.theme, props.sundayGridBreak]);
