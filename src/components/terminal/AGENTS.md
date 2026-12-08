@@ -15,5 +15,5 @@
 
 - News reminders render inline above the chart, using the same entitlement-filtered pair events as the side panel; never use global toasts for calendar releases because they cover the price scale.
 - Terminal response controls use AI Elements actions; contextual follow-ups never assert outcomes, and retries replace the prior turn while retaining earlier history and attachments.
-- Terminal Seasonals uses per-market history without extra pair buttons; dashboard Overview renders `OverviewSeasonals` beside API credit with URL-backed logo-only market selection and the shared per-market seasonal cache. Keep the main chart market controls independent.
+- Terminal Seasonals uses per-market history without extra pair buttons; dashboard Overview renders `OverviewSeasonals` beside API credit with URL-backed logo-only market selection and the shared per-market seasonal cache. Keep the main chart market controls independent. The Overview card shows no forecast-disclaimer note, keeps month and year labels at 13px, and puts the selected pair's logo on a white circle.
 - The forming-candle bucket has a local boundary clock independent of price changes; preserve closed candles and existing network cadence to avoid late rollover and extra Cloud calls.

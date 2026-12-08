@@ -38,12 +38,12 @@ export function OverviewSeasonals() {
         {(["XAUUSD", "EURUSD", "BTCUSD"] as const).map(market => <button
           key={market} type="button" aria-label={`${market} seasonals`} aria-pressed={asset === market}
           onClick={() => { void navigate({ to: "/dashboard", search: prev => ({ ...prev, seasonalAsset: market }), replace: true, resetScroll: false }); }}
-          className="flex h-10 w-10 items-center justify-center rounded-full border-0 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+          className={cn("flex h-10 w-10 items-center justify-center rounded-full border-0 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current", asset === market && "bg-white")}
         ><AssetLogo asset={market} size={28} /></button>)}
       </div>
     </div>
     {!series.length ? <p role="status" className="py-6 text-[13px] text-muted-foreground">{seasonals.data?.error ?? (seasonals.isError ? "Seasonal history is unavailable right now." : "Loading seasonal history…")}</p> : <>
-              <div className="mt-3 flex gap-3 text-[11px] text-muted-foreground">
+              <div className="mt-3 flex gap-3 text-[13px] text-muted-foreground">
                 {series.map((s, i) => (
                   <span key={s.year} className="flex items-center gap-1">
                     <span className={cn("h-2 w-2 rounded-full", SEASON_DOT[i])} />
@@ -63,14 +63,13 @@ export function OverviewSeasonals() {
                   })}
                 </svg>
               </div>
-              <div className="relative mt-1 h-4 text-[10px] text-muted-foreground">
+              <div className="relative mt-1 h-5 text-[13px] text-muted-foreground">
                 {[0, 4, 8].map((m) => (
                   <span key={m} className="absolute" style={{ left: `${(MONTH_DAY[m]! / 365) * 100}%` }}>
                     {["Jan", "May", "Sep"][m / 4]}
                   </span>
                 ))}
               </div>
-              <p className="mt-1 text-[13px] text-muted-foreground">Past yearly patterns only, not a forecast.</p>
     </>}
   </section>;
 }

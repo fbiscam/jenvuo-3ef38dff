@@ -3088,3 +3088,7 @@ html.dark body .console-pill.console-pill-white {
 html body .jenvu-zoom-dashboard main .console-card.overview-seasonals {
   border: 0 !important;
 }
+/* Selected seasonal market: a pure white chip (the dashboard's white rule repaints .bg-white grey). */
+html body .jenvu-zoom-dashboard main .console-card.overview-seasonals button[aria-pressed="true"] {
+  background-color: #ffffff !important;
+}
