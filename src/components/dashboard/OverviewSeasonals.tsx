@@ -38,7 +38,7 @@ export function OverviewSeasonals() {
         {(["XAUUSD", "EURUSD", "BTCUSD"] as const).map(market => <button
           key={market} type="button" aria-label={`${market} seasonals`} aria-pressed={asset === market}
           onClick={() => { void navigate({ to: "/dashboard", search: prev => ({ ...prev, seasonalAsset: market }), replace: true, resetScroll: false }); }}
-          className={cn("flex h-10 w-10 items-center justify-center rounded-full border transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current", asset === market ? "border-current" : "border-transparent")}
+          className="flex h-10 w-10 items-center justify-center rounded-full border-0 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
         ><AssetLogo asset={market} size={28} /></button>)}
       </div>
     </div>
