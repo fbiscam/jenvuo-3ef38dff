@@ -3116,5 +3116,5 @@ html body .jenvu-zoom-dashboard main .console-card.overview-seasonals button[ari
 .terminal-timeframe-menu { scrollbar-width: thin; scrollbar-color: var(--muted-foreground) transparent; }
 @media (hover: hover) {
   .terminal-timeframe-menu { scrollbar-color: transparent transparent; }
-  .terminal-timeframe-menu:hover, .terminal-timeframe-menu:focus-within { scrollbar-color: var(--muted-foreground) transparent; }
+  .terminal-timeframe-menu:hover, .terminal-timeframe-menu:has(button:focus-visible) { scrollbar-color: var(--muted-foreground) transparent; }
 }

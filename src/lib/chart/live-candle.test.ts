@@ -13,6 +13,13 @@ const bars: OhlcvBar[] = Array.from({ length: 24 }, (_, index) => ({
 }));
 
 describe("live candle normalization", () => {
+  it("keeps live Gold updates enabled on the restored free Gate feed", () => {
+    expect(liveStreamMatchesHistory("XAUUSD", "Gate")).toBe(true);
+    const last = bars.at(-1)!;
+    const updated = buildLiveBars(bars, last.close + 1, last.time);
+    expect(updated.at(-1)?.close).toBe(last.close + 1);
+    expect(updated.at(-1)?.open).toBe(last.open);
+  });
   it("does not inject other spot or exchange ticks into Twelve Data Gold history", () => {
     expect(liveStreamMatchesHistory("XAUUSD", "Twelve Data")).toBe(false);
   });

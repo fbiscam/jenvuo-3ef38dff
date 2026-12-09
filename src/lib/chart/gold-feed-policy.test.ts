@@ -8,6 +8,10 @@ describe("terminal gold history providers", () => {
     expect(isTerminalGoldProvider("Binance")).toBe(true);
   });
 
+  it("does not re-enable the rejected Twelve Data source", () => {
+    expect(isTerminalGoldProvider("Twelve Data")).toBe(false);
+  });
+
   it("rejects the Gemini feed that produced flat bodies and giant wicks", () => {
     expect(isTerminalGoldProvider("Gemini")).toBe(false);
   });

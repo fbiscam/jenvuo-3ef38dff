@@ -77,4 +77,4 @@
 ## Compact Terminal and free feed — Dec 9
 - [x] Compact centered drawing tools/header, single-line OHLC/indicator names, bold timeframe groups and hover/focus scrolling.
 - [x] Restore free Gate-first Gold feed without deleting the stored private key.
-- [ ] Verify typecheck, candle recovery tests and signed-in layout/live refresh checks.
+- [x] Latest build OK; 23 candle/feed/grid tests pass. Temporary-account browser checks cover compact toolbar/header, non-wrapping OHLC/indicator names, hover scroll, actual Gate/Binance chart/quote responses, tab-return refresh and phone menu.

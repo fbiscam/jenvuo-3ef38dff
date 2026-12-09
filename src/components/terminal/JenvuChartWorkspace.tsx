@@ -471,7 +471,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   const liveBarsRef = useRef<{ key: string; bars: OhlcvBar[] } | null>(null);
   const bars = useMemo(() => {
     if (goldClosed || !streamMatchesHistory) return rawBars;
-    const key = `${asset}:${timeframe.key}`;
+    const key = `${asset}:${timeframe.key}:${payload?.provider ?? ""}`;
     const previous = liveBarsRef.current?.key === key ? liveBarsRef.current.bars : [];
     const base = reconcileLiveBars(rawBars, previous, liveBucket);
     const next = buildLiveBars(base, livePrice, liveBucket);
