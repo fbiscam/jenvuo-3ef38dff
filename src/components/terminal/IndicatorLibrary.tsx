@@ -46,9 +46,9 @@ export function IndicatorLibrary({ open, onOpenChange, theme, indicators, onTogg
   const visible = rows.filter((r) => query ? `${r.name} ${r.hint} ${r.category}`.toLowerCase().includes(query) : category === "Favorites" ? favorites.includes(r.id) : category === "SMC Concepts" ? r.category !== "Technicals" && r.category !== "Anti-fakeout" : r.category === category);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent overlayClassName="bg-transparent backdrop-filter-none" aria-describedby="indicator-library-description" className={cn("flex h-[min(540px,calc(100dvh-2rem))] w-[calc(100vw-1rem)] max-w-[700px] flex-col gap-0 overflow-hidden rounded-lg border-border bg-background p-0 text-foreground font-sans", theme === "dark" && "dark terminal-dark")}>
+      <DialogContent overlayClassName="bg-transparent backdrop-filter-none" aria-describedby="indicator-library-description" className={cn("flex h-[min(540px,calc(100dvh-2rem))] w-[calc(100vw-1rem)] max-w-[900px] flex-col gap-0 overflow-hidden rounded-lg border-border bg-background p-0 text-foreground font-sans", theme === "dark" && "dark terminal-dark")}>
         <div className="px-5 pb-3 pt-5">
-          <DialogTitle className="pr-7 text-lg font-normal leading-6 tracking-normal sm:text-xl">Indicators, metrics, and strategies</DialogTitle>
+          <DialogTitle className="whitespace-nowrap pr-7 text-base font-normal leading-6 tracking-normal sm:text-lg">Indicators, metrics, and strategies</DialogTitle>
           <DialogDescription id="indicator-library-description" className="sr-only">Jenvu chart indicators and smart-money overlays</DialogDescription>
           <div className="relative mt-3">
             <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
@@ -62,13 +62,13 @@ export function IndicatorLibrary({ open, onOpenChange, theme, indicators, onTogg
               return <Button key={name} variant="ghost" onClick={() => { setCategory(name); setSearch(""); }} aria-pressed={category === name} className={cn("h-10 shrink-0 justify-start gap-3 rounded-lg px-3 font-normal", category === name && "bg-accent text-accent-foreground")}><Icon />{name}</Button>;
             })}
           </nav>
-          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto px-3 pb-3 sm:pr-6">
+          <div className="min-h-0 min-w-0 flex-1 overflow-auto px-3 pb-3 sm:pr-6">
             <div className="flex h-9 items-center justify-between px-2 text-[11px] uppercase text-muted-foreground"><span>{query ? "Search results" : category}</span><span>{visible.length}</span></div>
             {visible.length === 0 && <p className="px-2 py-10 text-sm text-muted-foreground">{category === "Favorites" && !query ? "No favorites yet." : "No matching indicators."}</p>}
-            {visible.map((row) => <div key={row.id} className="flex min-h-14 items-center gap-1 rounded-md hover:bg-accent/60">
+            {visible.map((row) => <div key={row.id} className="flex min-h-14 min-w-max items-center gap-1 rounded-md hover:bg-accent/60">
               <Button variant="ghost" size="icon-sm" aria-label={`${favorites.includes(row.id) ? "Unfavorite" : "Favorite"} ${row.name}`} aria-pressed={favorites.includes(row.id)} onClick={() => setFavorites((cur) => cur.includes(row.id) ? cur.filter((id) => id !== row.id) : [...cur, row.id])} className="shrink-0 text-muted-foreground"><Star className={cn(favorites.includes(row.id) && "fill-current text-foreground")} /></Button>
-              <Button variant="ghost" aria-pressed={row.active} disabled={row.locked || !row.available} onClick={row.toggle} className="h-auto min-h-14 min-w-0 flex-1 justify-between whitespace-normal px-2 py-2 text-left font-normal">
-                <span className="min-w-0"><span className="block text-sm">{row.name}</span><span className="block text-xs text-muted-foreground">{!row.available ? "Available on supported timeframes" : row.locked ? "Daily Terminal hours unavailable" : row.hint}</span></span>
+              <Button variant="ghost" aria-pressed={row.active} disabled={row.locked || !row.available} onClick={row.toggle} className="h-auto min-h-14 min-w-0 flex-1 justify-between whitespace-nowrap px-2 py-2 text-left font-normal">
+                <span className="min-w-0"><span className="block whitespace-nowrap text-sm">{row.name}</span><span className="block whitespace-nowrap text-xs text-muted-foreground">{!row.available ? "Available on supported timeframes" : row.locked ? "Daily Terminal hours unavailable" : row.hint}</span></span>
                 {row.active && <Check className="ml-2 shrink-0" />}
               </Button>
             </div>)}

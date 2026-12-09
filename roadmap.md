@@ -13,7 +13,7 @@
 - [x] Center Overview API line and remove redundant Usage pill.
 - [x] Extend native grid/time axis into future whitespace, preserve actual candle data and improve same-provider refresh.
 - [x] 30 candle/swing/grid tests pass; temporary-account browser checks cover desktop/phone menus, OHLC, drawing alignment, Overview, Usage, visibility refresh and future grid; latest build OK.
-- [ ] Millisecond Gold streaming and identical TradingView/OANDA wicks require a suitable live-data entitlement/source; not guaranteed by Twelve Data REST.
+- [ ] Millisecond Gold streaming and identical TradingView/OANDA wicks require a suitable live-data entitlement/source; not guaranteed by free proxy feeds.
 
 ## White sidebar selection — Dec 9
 - [x] Change light dashboard and Terminal selected-page backgrounds to pure white; leave drawing tools and card surfaces unchanged.
@@ -73,3 +73,8 @@
 - [x] Restore desktop website rail, original top-bar logo/link and pair spacing.
 - [x] Add private Twelve Data Gold history with original OHLC and no cross-provider chart ticks.
 - [x] 25 regressions pass; latest build OK; temporary-account browser confirms Twelve Data chart response, restored rail/inset/logo and menu open/close. Exact OANDA wick equivalence is not promised.
+
+## Compact Terminal and free feed — Dec 9
+- [x] Compact centered drawing tools/header, single-line OHLC/indicator names, bold timeframe groups and hover/focus scrolling.
+- [x] Restore free Gate-first Gold feed without deleting the stored private key.
+- [ ] Verify typecheck, candle recovery tests and signed-in layout/live refresh checks.

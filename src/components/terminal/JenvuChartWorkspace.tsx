@@ -244,7 +244,7 @@ function ToolButton({
           disabled={disabled}
           onClick={onClick}
           className={cn(
-            "terminal-drawing-tool flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40 [&>svg]:h-7 [&>svg]:w-7",
+            "terminal-drawing-tool flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40 [&>svg]:h-[22px] [&>svg]:w-[22px]",
             active && "bg-accent text-foreground ring-1 ring-border",
           )}
         >
@@ -717,11 +717,11 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
             <ChevronDown className="h-3 w-3 opacity-70" />
           </button>
         </PopoverTrigger>
-        <PopoverContent side="bottom" align="start" className={cn("w-44 max-h-[70vh] overflow-y-auto p-1", popClass)}>
+        <PopoverContent side="bottom" align="start" className={cn("terminal-timeframe-menu w-44 max-h-[70vh] overflow-y-auto p-1", popClass)}>
           {timeframes.map((item, index) => (
             <div key={item.key}>
             {(index === 0 || item.key.slice(-1) !== timeframes[index - 1]?.key.slice(-1)) && (
-              <p className="px-2 pb-1 pt-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+              <p className="px-2 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
                 {item.key.endsWith("m") ? "Minutes" : item.key.endsWith("h") ? "Hours" : "Days"}
               </p>
             )}
@@ -789,7 +789,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   );
 
   return (
-    <div ref={workspaceRef} className={cn("relative flex h-full min-h-0 w-full bg-background", toolbarHost && !fullscreen ? "" : "md:pt-12")}>
+    <div ref={workspaceRef} className={cn("relative flex h-full min-h-0 w-full bg-background", toolbarHost && !fullscreen ? "" : "md:pt-10")}>
       <IndicatorLibrary
         open={indicatorLibraryOpen} onOpenChange={setIndicatorLibraryOpen} theme={theme}
         indicators={indicators}
@@ -807,7 +807,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
       {toolbarHost && !fullscreen ? (
         createPortal(rail, toolbarHost)
       ) : (
-        <div className="terminal-toolbar absolute inset-x-0 top-0 z-[5] hidden h-12 items-center border-b-4 border-terminal-line dark:border-border bg-background px-2 md:flex">{rail}</div>
+        <div className="terminal-toolbar absolute inset-x-0 top-0 z-[5] hidden h-10 items-center border-b border-terminal-line dark:border-border bg-background px-2 md:flex">{rail}</div>
       )}
       <div className={cn("flex min-h-0 min-w-0 flex-1 flex-col", sidePanelOpen && "terminal-page-scroll lg:gap-3 lg:overflow-y-auto lg:p-3")}>
       {sidePanelOpen && (
@@ -940,7 +940,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
         <nav
           aria-label="Drawing tools"
           className={cn(
-            "w-[52px] shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-border py-2 [scrollbar-width:none] md:!flex [&::-webkit-scrollbar]:hidden",
+            "w-[44px] shrink-0 flex-col items-center gap-0.5 overflow-y-auto border-r border-border py-1 [scrollbar-width:none] md:!flex [&::-webkit-scrollbar]:hidden",
             mobileToolsOpen ? "flex" : "hidden",
           )}
         >
@@ -991,24 +991,24 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
             {/* Legend */}
             <div
               className={cn(
-                "pointer-events-none absolute left-2 top-1.5 z-[3] max-w-[70%] space-y-0.5 font-sans text-[11px] font-normal leading-4",
+                "pointer-events-none absolute left-2 top-1.5 z-[3] max-w-[calc(100%-85px)] space-y-0.5 font-sans text-[11px] font-normal leading-4",
                 "text-foreground",
               )}
             >
-              <div className="mb-2 flex flex-wrap items-center gap-x-2">
+              <div className="mb-1 flex flex-nowrap items-center gap-x-1 whitespace-nowrap">
                 {hovered && (
                   <>
                     <span>
-                      O <span className={hovered.close >= hovered.open ? "text-[#089981]" : "text-[#f23645]"}>{formatPrice(hovered.open)}</span>
+                      O<span className={hovered.close >= hovered.open ? "text-[#089981]" : "text-[#f23645]"}>{formatPrice(hovered.open)}</span>
                     </span>
                     <span>
-                      H <span className={hovered.close >= hovered.open ? "text-[#089981]" : "text-[#f23645]"}>{formatPrice(hovered.high)}</span>
+                      H<span className={hovered.close >= hovered.open ? "text-[#089981]" : "text-[#f23645]"}>{formatPrice(hovered.high)}</span>
                     </span>
                     <span>
-                      L <span className={hovered.close >= hovered.open ? "text-[#089981]" : "text-[#f23645]"}>{formatPrice(hovered.low)}</span>
+                      L<span className={hovered.close >= hovered.open ? "text-[#089981]" : "text-[#f23645]"}>{formatPrice(hovered.low)}</span>
                     </span>
                     <span>
-                      C <span className={hovered.close >= hovered.open ? "text-[#089981]" : "text-[#f23645]"}>{formatPrice(hovered.close)}</span>
+                      C<span className={hovered.close >= hovered.open ? "text-[#089981]" : "text-[#f23645]"}>{formatPrice(hovered.close)}</span>
                     </span>
                     {change != null && (
                       <span className={change.amount >= 0 ? "text-[#089981]" : "text-[#f23645]"}>
@@ -1056,7 +1056,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
                 </div>
               )}
               {legendIndicators.map(({ spec, values }) => (
-                <div key={spec.id} className="flex flex-wrap gap-x-2 text-muted-foreground">
+                <div key={spec.id} className="flex flex-nowrap gap-x-2 whitespace-nowrap text-muted-foreground">
                   <span>{spec.name}</span>
                   {spec.lines.map((l, i) => {
                     const v = hoveredIdx >= 0 ? values[i][hoveredIdx] : NaN;
@@ -1069,7 +1069,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
                 </div>
               ))}
               {chartScripts.map((s) => (
-                <div key={s.id} className="flex flex-wrap gap-x-2 text-muted-foreground">
+                <div key={s.id} className="flex flex-nowrap gap-x-2 whitespace-nowrap text-muted-foreground">
                   <span>{s.result.name}</span>
                   {s.result.plots.map((p) => {
                     const v = hoveredIdx >= 0 ? p.values[hoveredIdx] : NaN;

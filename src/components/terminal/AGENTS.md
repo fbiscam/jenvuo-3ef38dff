@@ -21,6 +21,8 @@
 - Terminal Seasonals uses per-market history without extra pair buttons; dashboard Overview renders `OverviewSeasonals` beside API credit with URL-backed logo-only market selection and the shared per-market seasonal cache. Keep the main chart market controls independent. The Overview card shows no forecast-disclaimer note, keeps month and year labels at 13px, and puts the selected pair's logo on a white circle.
 - The forming-candle bucket has a local boundary clock independent of price changes; preserve closed candles and existing network cadence to avoid late rollover and extra Cloud calls.
 
-- Twelve Data Gold uses tested decoding in `src/lib/twelve-data.ts` and private fetches in `twelve-data.server.ts`; it consumes raw provider OHLC and updates from server history only; key history state by provider so old proxy bars cannot contaminate a source change.
+- Gold uses the owner-selected free Gate-first feed, not the saved Twelve Data key; retain provider-keyed history to avoid contamination after source changes.
 
-- Drawing tools use a centered 52px rail and 40px buttons. Desktop/phone share the same grouped timeframe menu; labels are display-only and never replace timeframe keys.
+- Drawing tools use a centered compact 44px rail and 32px buttons with 22px icons; Terminal headers stay compact. Desktop/phone share the same grouped timeframe menu; labels are display-only and never replace timeframe keys.
+
+- Timeframe scroll chrome appears on hover/focus and remains visible on touch; OHLC and indicator legend rows never wrap, and the indicator library permits horizontal scrolling for full names.

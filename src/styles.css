@@ -3111,3 +3111,10 @@ html body .jenvu-zoom-dashboard main .console-card.overview-seasonals {
 html body .jenvu-zoom-dashboard main .console-card.overview-seasonals button[aria-pressed="true"] {
   background-color: #ffffff !important;
 }
+
+/* Timeframe scrolling is always available; pointer chrome appears on demand. */
+.terminal-timeframe-menu { scrollbar-width: thin; scrollbar-color: var(--muted-foreground) transparent; }
+@media (hover: hover) {
+  .terminal-timeframe-menu { scrollbar-color: transparent transparent; }
+  .terminal-timeframe-menu:hover, .terminal-timeframe-menu:focus-within { scrollbar-color: var(--muted-foreground) transparent; }
+}

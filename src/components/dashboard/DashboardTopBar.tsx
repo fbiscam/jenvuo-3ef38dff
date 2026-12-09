@@ -148,7 +148,7 @@ export default function DashboardTopBar({
   const seeAll = () => { const t = q.trim(); if (!t) return; close(); void navigate({ to: "/search", search: { q: t } }); };
 
   return (
-    <header className={`dashboard-topbar sticky top-0 z-30 ${pinned && !onTerminal ? "flex lg:hidden" : "flex"} ${white ? "h-[52px] gap-2 px-2 sm:gap-3 sm:px-3" : "h-14 gap-2 px-2 sm:gap-3 sm:px-3"} shrink-0 items-center ${white ? "bg-background" : "console-topbar bg-background"}`}>
+    <header className={`dashboard-topbar sticky top-0 z-30 ${pinned && !onTerminal ? "flex lg:hidden" : "flex"} ${white ? "h-11 gap-2 px-2 sm:gap-3 sm:px-3" : "h-14 gap-2 px-2 sm:gap-3 sm:px-3"} shrink-0 items-center ${white ? "bg-background" : "console-topbar bg-background"}`}>
       <button
         type="button"
         onClick={onMenu}

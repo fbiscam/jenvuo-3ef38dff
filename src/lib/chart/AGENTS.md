@@ -47,4 +47,4 @@
 
 - Reconcile chart live state with `reconcileLiveBars`: server closed OHLC overrides synthetic ticks; retain pending/current tails so tab returns cannot freeze placeholders.
 
-- When the market-data key is configured, Gold uses Twelve Data spot OHLC without scaling, synthesized gaps or unrelated ticks; only legacy unconfigured installs use the proxy policies above. Same-source stale history may be retained during a brief failure, never swap sources silently.
+- Gold Terminal uses the free Gate-first/Binance-backup proxy regardless of the stored market-data key: the owner rejected Twelve Data delays. Retain forming-candle recovery and source-keyed stability; never promise OANDA-identical wicks.
