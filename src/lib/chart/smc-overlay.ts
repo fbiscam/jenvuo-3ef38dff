@@ -1571,8 +1571,8 @@ export function renderSmcOverlay(
        const yy = up ? y - 24 : y + 5;
        const xx = x;
       swingText(p.label, xx, yy, color);
-      pressureBadge(p.t, xx, yy, up);
-      priceActionTag(p.t, xx, yy, up);
+      if (toggles.structure) pressureBadge(p.t, xx, yy, up);
+      if (toggles.structure) priceActionTag(p.t, xx, yy, up);
     }
     // Live (unconfirmed) swings: outlined dashed badge that follows the forming candle.
     for (const p of smc.livePivots ?? []) {
@@ -1590,8 +1590,8 @@ export function renderSmcOverlay(
       if (p.confirmedByOpposite) {
         // Solid badge, same as a confirmed pivot — no countdown.
         swingText(text, xx, yy, color);
-        pressureBadge(p.t, xx, yy, up);
-      priceActionTag(p.t, xx, yy, up);
+        if (toggles.structure) pressureBadge(p.t, xx, yy, up);
+      if (toggles.structure) priceActionTag(p.t, xx, yy, up);
         continue;
       }
       // Early "High"/"Low" marker on the running swing (no countdown box).
@@ -1599,8 +1599,8 @@ export function renderSmcOverlay(
         // New swing shown immediately with its real label (HH/HL/LH/LL)
         // plus fresh buyer/seller pressure as soon as the high/low forms.
         swingText(text, xx, yy, color);
-        pressureBadge(p.t, xx, yy, up);
-      priceActionTag(p.t, xx, yy, up);
+        if (toggles.structure) pressureBadge(p.t, xx, yy, up);
+      if (toggles.structure) priceActionTag(p.t, xx, yy, up);
         continue;
       }
       ctx.fillStyle = plate(ctx, 0.92);
@@ -1615,8 +1615,8 @@ export function renderSmcOverlay(
       ctx.setLineDash([]);
       ctx.fillStyle = color;
        ctx.fillText(text, xx - w / 2 + 7, yy + 13.5);
-      pressureBadge(p.t, xx, yy, up);
-      priceActionTag(p.t, xx, yy, up);
+      if (toggles.structure) pressureBadge(p.t, xx, yy, up);
+      if (toggles.structure) priceActionTag(p.t, xx, yy, up);
       // Confirmation tracker: candles left + invalidation level.
       const left = p.confirmIn ?? 0;
       const done = FRACTAL_RADIUS - left;

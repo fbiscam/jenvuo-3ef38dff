@@ -30,6 +30,6 @@
 - [ ] Verify strategy tests, account access and final code checks.
 
 ## Chart stability and presentation — Dec 9
-- [ ] Preserve forming candles during tick gaps and replace synthetic closed candles with server history on tab return.
-- [ ] Add standalone High / Low labels, larger drawing icons, aligned grid and readable scales / normal OHLC.
-- [ ] Run candle regression tests, check the chart in browser and save changes.
+- [x] Preserve forming candles during tick gaps and replace synthetic closed candles with server history on tab return.
+- [x] Add standalone High / Low labels, larger drawing icons, aligned grid and readable scales / normal OHLC.
+- [x] Run candle regression tests, check the chart in browser and save changes.
