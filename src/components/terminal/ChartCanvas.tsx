@@ -38,6 +38,7 @@ import { DemoOrderOverlay, type DemoOrderActions } from "./DemoOrderOverlay";
 import { formatVolume } from "@/lib/chart/relative-volume";
 import { buildIndicatorSeries, renderedIndicatorIds, type IndicatorId } from "./indicator-specs";
 import { futureChartTimes } from "@/lib/chart/presentation";
+import { createDayGrid } from "./day-grid";
 
 export type ChartTheme = "light" | "dark";
 
@@ -237,7 +238,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
         borderColor: themeColors.border,
         timeVisible: true,
         secondsVisible: false,
-        rightOffset: 24,
+        rightOffset: 48,
         barSpacing: 6,
         // HH:mm labels need less space than the default eight-character budget.
         // Native ticks keep the vertical grid aligned while zooming/resizing.
@@ -470,6 +471,14 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
     ] : []);
   }, [props.bars, props.stepSeconds]);
 
+  useEffect(() => {
+    const candles = candleRef.current;
+    if (!candles) return;
+    const grid = createDayGrid(CHART_THEMES[props.theme ?? "light"].dayGrid, props.sundayGridBreak ?? false);
+    candles.attachPrimitive(grid);
+    return () => { candles.detachPrimitive(grid); };
+  }, [props.theme, props.sundayGridBreak]);
+
   // ------------------------------------------------------------ area style
   useEffect(() => {
     const area = areaRef.current;
@@ -563,7 +572,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
       const n = propsRef.current.bars.length;
       if (n > 0) {
         try {
-          chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - 160), to: n + 24 });
+          chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - 100), to: n + 48 });
         } catch {
           /* chart hidden or disposed */
         }
@@ -1047,7 +1056,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
       const n = propsRef.current.bars.length;
       if (n === 0) return;
       try {
-        chartRef.current?.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - 160), to: n + 24 });
+        chartRef.current?.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - 100), to: n + 48 });
         chartRef.current?.priceScale("right").applyOptions({ autoScale: true });
       } catch {
         /* chart hidden or disposed (e.g. phone layout with the AI panel open) */

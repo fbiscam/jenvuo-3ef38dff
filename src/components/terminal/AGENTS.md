@@ -14,7 +14,7 @@
 - Desktop and mobile share IndicatorLibrary, with entries backed by indicator-specs or the existing SMC switches; presets restore existing defaults and never bypass plan/timeframe gates. This avoids decorative or nonfunctional indicator listings.
 - Terminal and public Ask Jenvu share AskJenvuComposer for identical message-box styling while retaining separate services; Terminal keeps chart context, attachments, voice and history, with pointer-captured dragging and viewport clamping so its narrower panel stays reachable.
 - Native vertical/horizontal chart grid creates time/price-aligned blocks without changing candle timestamps; simple High / Low renders labels independently of the wick-linked strategy.
-- Time-axis ticks use a five-character label budget with native adaptive spacing so intraday labels are denser without detached grid lines or overlapping custom labels.
+- Time-axis ticks use native adaptive spacing and half-hour-aligned intraday labels; a transparent time-only series extends grid/ticks into future whitespace without adding candles. `chart/presentation.ts` owns future timestamps and candle-open change maths.
 
 - News reminders render inline above the chart, using the same entitlement-filtered pair events as the side panel; never use global toasts for calendar releases because they cover the price scale.
 - Terminal response controls use AI Elements actions; contextual follow-ups never assert outcomes, and retries replace the prior turn while retaining earlier history and attachments.
@@ -22,3 +22,5 @@
 - The forming-candle bucket has a local boundary clock independent of price changes; preserve closed candles and existing network cadence to avoid late rollover and extra Cloud calls.
 
 - Twelve Data Gold uses tested decoding in `src/lib/twelve-data.ts` and private fetches in `twelve-data.server.ts`; it consumes raw provider OHLC and updates from server history only; key history state by provider so old proxy bars cannot contaminate a source change.
+
+- Drawing tools use a centered 52px rail and 40px buttons. Desktop/phone share the same grouped timeframe menu; labels are display-only and never replace timeframe keys.

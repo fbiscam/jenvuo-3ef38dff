@@ -291,6 +291,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   const chartStyle = "candles" as const;
   const [marketTab, setMarketTab] = useState<MarketTab>("overview");
   const [tfMenuOpen, setTfMenuOpen] = useState(false);
+  const [mobileTfMenuOpen, setMobileTfMenuOpen] = useState(false);
   // Desktop chart toolbar is rendered into the dashboard top bar (in place of the old price strip).
   const [toolbarHost, setToolbarHost] = useState<HTMLElement | null>(null);
   useEffect(() => {
@@ -708,6 +709,40 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   const railBtn = "relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-medium text-gc-ink-muted transition-colors hover:bg-gc-console-search hover:text-gc-ink data-[state=open]:bg-gc-blue-soft data-[state=open]:text-gc-blue dark:text-muted-foreground dark:hover:bg-accent dark:data-[state=open]:bg-accent dark:data-[state=open]:text-foreground";
 
 
+  const renderTimeframeMenu = (mobile = false) => (
+      <Popover open={mobile ? mobileTfMenuOpen : tfMenuOpen} onOpenChange={mobile ? setMobileTfMenuOpen : setTfMenuOpen}>
+        <PopoverTrigger asChild>
+          <button type="button" aria-label="Chart timeframe" title="Chart timeframe" className={cn(railBtn, "px-2 font-semibold text-foreground")}>
+            {timeframe.label}
+            <ChevronDown className="h-3 w-3 opacity-70" />
+          </button>
+        </PopoverTrigger>
+        <PopoverContent side="bottom" align="start" className={cn("w-44 max-h-[70vh] overflow-y-auto p-1", popClass)}>
+          {timeframes.map((item, index) => (
+            <div key={item.key}>
+            {(index === 0 || item.key.slice(-1) !== timeframes[index - 1]?.key.slice(-1)) && (
+              <p className="px-2 pb-1 pt-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                {item.key.endsWith("m") ? "Minutes" : item.key.endsWith("h") ? "Hours" : "Days"}
+              </p>
+            )}
+            <button
+              type="button"
+              key={item.key}
+              onClick={() => { onTimeframeChange(item); (mobile ? setMobileTfMenuOpen : setTfMenuOpen)(false); }}
+              aria-pressed={item.key === timeframe.key}
+              className={cn(
+                "flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-[13px] text-foreground hover:bg-accent",
+                item.key === timeframe.key && "bg-accent font-semibold",
+              )}
+            >
+              {item.label}
+            </button>
+            </div>
+          ))}
+        </PopoverContent>
+      </Popover>
+  );
+
   const rail = (
     <nav aria-label="Chart tools" className="flex min-w-0 flex-1 items-center gap-0.5">
       <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto md:-ml-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -731,37 +766,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
         ))}
       </div>
       <span className="mx-1 h-5 w-px shrink-0 bg-gc-line" aria-hidden="true" />
-      <Popover open={tfMenuOpen} onOpenChange={setTfMenuOpen}>
-        <PopoverTrigger asChild>
-          <button type="button" aria-label="Chart timeframe" title="Chart timeframe" className={cn(railBtn, "px-2 font-semibold text-foreground")}>
-            {timeframe.label}
-            <ChevronDown className="h-3 w-3 opacity-70" />
-          </button>
-        </PopoverTrigger>
-        <PopoverContent side="bottom" align="start" className={cn("w-44 max-h-[70vh] overflow-y-auto p-1", popClass)}>
-          {timeframes.map((item, index) => (
-            <div key={item.key}>
-            {(index === 0 || item.key.slice(-1) !== timeframes[index - 1]?.key.slice(-1)) && (
-              <p className="px-2 pb-1 pt-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                {item.key.endsWith("m") ? "Minutes" : item.key.endsWith("h") ? "Hours" : "Days"}
-              </p>
-            )}
-            <button
-              type="button"
-              key={item.key}
-              onClick={() => { onTimeframeChange(item); setTfMenuOpen(false); }}
-              aria-pressed={item.key === timeframe.key}
-              className={cn(
-                "flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-[13px] text-foreground hover:bg-accent",
-                item.key === timeframe.key && "bg-accent font-semibold",
-              )}
-            >
-              {item.label}
-            </button>
-            </div>
-          ))}
-        </PopoverContent>
-      </Popover>
+      {renderTimeframeMenu()}
       <span className="mx-1 h-5 w-px shrink-0 bg-gc-line" aria-hidden="true" />
       <Button variant="ghost" type="button" onClick={() => setIndicatorLibraryOpen(true)} aria-label="Indicators" title="Indicators" className={railBtn}>
         <Activity className="h-4 w-4" />
@@ -859,29 +864,13 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
               )}
             >
               <AssetLogo asset={a} size={14} />
-              <span>{label}</span>
+              <span className="hidden sm:inline">{label}</span>
             </button>
           ))}
         </div>
         <span className="mx-1 h-5 w-px shrink-0 bg-border md:hidden" aria-hidden="true" />
 
-        <div className="flex shrink-0 items-center md:hidden" role="group" aria-label="Chart timeframe">
-          {timeframes.map((item) => (
-            <button
-              type="button"
-              key={item.key}
-              onClick={() => onTimeframeChange(item)}
-              aria-pressed={item.key === timeframe.key}
-              className={cn(
-                "h-7 rounded-md px-2 font-mono text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
-                item.key === timeframe.key && "bg-accent text-foreground",
-                item.key === timeframe.key && theme === "dark" && "bg-[#2a2a2a] text-white hover:bg-[#2a2a2a] hover:text-white",
-              )}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
+        <div className="shrink-0 md:hidden">{renderTimeframeMenu(true)}</div>
         <span className="mx-1 h-5 w-px shrink-0 bg-border md:hidden" aria-hidden="true" />
 
         <Button variant="ghost" type="button" onClick={() => setIndicatorLibraryOpen(true)} aria-label="Indicators" title="Indicators" className="flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-muted-foreground md:hidden">

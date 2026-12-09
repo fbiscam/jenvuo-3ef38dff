@@ -1,10 +1,10 @@
 # Roadmap
 
 ## Chart and page refinements — Dec 9
-- [ ] Widen/center drawing tools, expand timeframe labels, format OHLC and signed candle changes.
-- [ ] Center Overview API line and remove redundant Usage pill.
-- [ ] Extend native grid/time axis into future whitespace, preserve actual candle data and improve same-provider refresh.
-- [ ] Run regression tests and browser checks.
+- [x] Widen/center drawing tools, expand timeframe labels, format OHLC and signed candle changes.
+- [x] Center Overview API line and remove redundant Usage pill.
+- [x] Extend native grid/time axis into future whitespace, preserve actual candle data and improve same-provider refresh.
+- [x] 30 candle/swing/grid tests pass; temporary-account browser checks cover desktop/phone menus, OHLC, drawing alignment, Overview, Usage, visibility refresh and future grid; latest build OK.
 - [ ] Millisecond Gold streaming and identical TradingView/OANDA wicks require a suitable live-data entitlement/source; not guaranteed by Twelve Data REST.
 
 ## White sidebar selection — Dec 9
