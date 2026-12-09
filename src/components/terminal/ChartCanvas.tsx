@@ -36,14 +36,13 @@ import type { DemoPosition } from "@/lib/chart/demo-trading";
 import { DemoOrderOverlay, type DemoOrderActions } from "./DemoOrderOverlay";
 import { formatVolume } from "@/lib/chart/relative-volume";
 import { buildIndicatorSeries, renderedIndicatorIds, type IndicatorId } from "./indicator-specs";
-import { createDayGrid } from "./day-grid";
 
 export type ChartTheme = "light" | "dark";
 
 export const CHART_THEMES: Record<ChartTheme, { bg: string; text: string; grid: string; dayGrid: string; border: string; up: string; down: string; insideBar: string; insideBarCandle: string }> = {
   light: {
     bg: "#ffffff",
-    text: "#131722",
+    text: "#000000",
     grid: "#e6e9f0",
     // Wide day blocks read a shade stronger than the fine price grid (user request).
     dayGrid: "#d2d7e2",
@@ -222,11 +221,11 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
         background: { type: ColorType.Solid, color: themeColors.bg },
         textColor: themeColors.text,
         fontFamily: "'Google Sans Flex','Google Sans', 'Poppins', system-ui, sans-serif",
-        fontSize: 11,
+        fontSize: 12,
         panes: { separatorColor: themeColors.border, enableResize: true },
       },
       grid: {
-        vertLines: { visible: false, color: themeColors.grid },
+        vertLines: { visible: true, color: themeColors.grid },
         horzLines: { visible: true, color: themeColors.grid },
       },
       crosshair: { mode: CrosshairMode.Normal },
@@ -336,20 +335,14 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
         textColor: t.text,
         panes: { separatorColor: t.border, enableResize: true },
       },
-      grid: { vertLines: { visible: false, color: t.grid }, horzLines: { visible: true, color: t.grid } },
+      grid: { vertLines: { visible: true, color: t.grid }, horzLines: { visible: true, color: t.grid } },
       rightPriceScale: { borderColor: t.border },
       timeScale: { borderColor: t.border },
     });
     dirtyRef.current += 1;
   }, [props.theme]);
 
-  useEffect(() => {
-    const candles = candleRef.current;
-    if (!candles) return;
-    const grid = createDayGrid(CHART_THEMES[props.theme ?? "light"].dayGrid, props.sundayGridBreak ?? false);
-    candles.attachPrimitive(grid);
-    return () => { candles.detachPrimitive(grid); };
-  }, [props.theme, props.sundayGridBreak]);
+
 
   const visibleDrawings = () => {
     const p = propsRef.current;
@@ -1100,12 +1093,12 @@ function CandleCountdown({
   // One block: live price on top, time left underneath — covers the axis label so they never drift apart.
   return (
     <div
-      className="pointer-events-none absolute right-0 z-[3] flex flex-col pl-2 text-left font-mono font-normal text-[11px] leading-[15px] tabular-nums"
+      className="pointer-events-none absolute right-0 z-[3] flex flex-col pl-2 text-left font-mono font-normal text-[12px] leading-[16px] tabular-nums"
       style={{ top: s.y - 8, width: s.w, background: c, color: "#ffffff", paddingTop: 1, paddingBottom: 2 }}
       aria-label="Live price and time left on current candle"
     >
       <span>{s.price}</span>
-      <span className="opacity-90">{s.text}</span>
+      <span>{s.text}</span>
     </div>
   );
 }

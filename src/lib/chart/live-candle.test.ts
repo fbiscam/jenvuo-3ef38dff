@@ -52,3 +52,37 @@ describe("live candle normalization", () => {
     expect(result.at(-1)?.low).toBe(last.low - 1);
     expect(result[0]?.low).toBe(bars[0]?.low);
  });
+
+import { reconcileLiveBars } from "./live-candle";
+import assert from "node:assert/strict";
+
+describe("forming candle recovery", () => {
+  it("keeps the candle visible during a null quote and preserves both wicks", () => {
+    const last = bars.at(-1)!;
+    const bucket = last.time + 1800;
+    const first = buildLiveBars(bars, last.close, bucket);
+    const high = buildLiveBars(first, last.close + 5, bucket);
+    const low = buildLiveBars(high, last.close - 5, bucket);
+    const recovered = buildLiveBars(reconcileLiveBars(bars, low, bucket), null, bucket);
+    assert.equal(recovered.at(-1)?.time, bucket);
+    assert.equal(recovered.at(-1)?.open, last.close);
+    assert.equal(recovered.at(-1)?.high, last.close + 5);
+    assert.equal(recovered.at(-1)?.low, last.close - 5);
+  });
+  it("uses real closed server OHLC after returning from a background tab", () => {
+    const last = bars.at(-1)!;
+    const bucket = last.time + 1800;
+    const synthetic = buildLiveBars(bars, last.close, bucket);
+    const actual = { ...synthetic.at(-1)!, high: last.close + 12, close: last.close + 10 };
+    const server = [...bars, actual, { ...actual, time: bucket + 1800 }];
+    const recovered = reconcileLiveBars(server, synthetic, bucket + 1800);
+    assert.deepEqual(recovered.find(bar => bar.time === bucket), actual);
+  });
+  it("retains current observed extrema across a server refresh without freezing closed bars", () => {
+    const last = bars.at(-1)!;
+    const observed = buildLiveBars(bars, last.high + 2, last.time);
+    const recovered = reconcileLiveBars(bars, observed, last.time);
+    assert.equal(recovered.at(-1)?.high, last.high + 2);
+    assert.equal(recovered.at(-1)?.open, last.open);
+  });
+});

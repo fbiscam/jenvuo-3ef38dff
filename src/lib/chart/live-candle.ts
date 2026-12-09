@@ -57,3 +57,18 @@ export function buildLiveBars(rawBars: OhlcvBar[], livePrice: number | null, liv
   };
   return next;
 }
+
+/** Server closed OHLC wins; only the current bucket retains observed ticks. */
+export function reconcileLiveBars(server: OhlcvBar[], previous: OhlcvBar[], bucket: number): OhlcvBar[] {
+  if (!server.length) return previous;
+  const old = new Map(previous.map(bar => [bar.time, bar]));
+  const lastTime = server.at(-1)!.time;
+  const merged = server.map(bar => {
+    const live = old.get(bar.time);
+    if (!live || bar.time !== bucket) return bar;
+    return { ...bar, open: live.open, close: live.close,
+      high: Math.max(bar.high, live.high), low: Math.min(bar.low, live.low) };
+  });
+  // Keep a locally observed tail until history catches up, including quote gaps.
+  return [...merged, ...previous.filter(bar => bar.time > lastTime && bar.time <= bucket)];
+}

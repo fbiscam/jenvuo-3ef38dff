@@ -28,3 +28,8 @@
 - [x] Approve and administratively verify the requested existing Google account without changing credentials.
 - [ ] Unify swing labels / wick-linked legs / Entry / SL / TP1 and remove TP2 / Swing Break wording.
 - [ ] Verify strategy tests, account access and final code checks.
+
+## Chart stability and presentation — Dec 9
+- [ ] Preserve forming candles during tick gaps and replace synthetic closed candles with server history on tab return.
+- [ ] Add standalone High / Low labels, larger drawing icons, aligned grid and readable scales / normal OHLC.
+- [ ] Run candle regression tests, check the chart in browser and save changes.

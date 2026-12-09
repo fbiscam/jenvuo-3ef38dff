@@ -268,6 +268,8 @@ export function legBuyerPercent(candles: PCandle[], start: number, end: number):
 
 export type SmcToggles = {
   structure: boolean;
+  /** Independent labels-only indicator, never creates trade lines. */
+  simpleSwings?: boolean;
   pressure: boolean;
   breaks: boolean;
   fvg: boolean;
@@ -1540,13 +1542,13 @@ export function renderSmcOverlay(
     ctx.fillText(text, xx - ctx.measureText(text).width / 2, yy + 13.5);
     ctx.restore();
   };
-  if (toggles.structure) {
+  if (toggles.structure || toggles.simpleSwings) {
     // Lines consume the exact same wick coordinates as the displayed labels.
     const points = [...smc.pivots, ...(smc.livePivots ?? [])].sort((a, b) => a.t - b.t);
     ctx.save();
     ctx.lineWidth = 1.5;
     ctx.setLineDash([]);
-    for (let i = 1; i < points.length; i++) {
+    for (let i = 1; toggles.structure && i < points.length; i++) {
       const a = points[i - 1]!;
       const b = points[i]!;
       if (a.kind === b.kind) continue;

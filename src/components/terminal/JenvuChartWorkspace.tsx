@@ -62,7 +62,7 @@ function UtcClock() {
     const id = window.setInterval(tick, 1000);
     return () => window.clearInterval(id);
   }, []);
-  return <span className="ml-auto font-mono text-[12px] tabular-nums text-foreground/80">{now ? `${now} UTC` : ""}</span>;
+  return <span className="ml-auto font-mono text-[13px] tabular-nums text-foreground">{now ? `${now} UTC` : ""}</span>;
 }
 import { useStrategyAccess } from "./useStrategyAccess";
 
@@ -83,7 +83,7 @@ import { buildChartContext } from "./chart-context";
 import { PERIOD_TIMEFRAME, TerminalPeriodReturns, TerminalSymbolHeader, TerminalTabBody, type MarketTab } from "./TerminalMarketTabs";
 import { DemoTradingPanel, OrderTicket, PaperTradingPanel, QuickTradeButtons, useDemoTrading } from "./DemoTradingPanel";
 import { positionPnl, type DemoSide } from "@/lib/chart/demo-trading";
-import { buildLiveBars, liveStreamMatchesHistory } from "@/lib/chart/live-candle";
+import { buildLiveBars, liveStreamMatchesHistory, reconcileLiveBars } from "@/lib/chart/live-candle";
 import { stabilizeGoldBars } from "@/lib/chart/stable-gold-bars";
 import { sessionBucketMs } from "@/lib/chart/session-buckets";
 import { useLivePriceStream } from "@/hooks/useLivePriceStream";
@@ -193,6 +193,7 @@ const SMC_LABELS: Array<{ key: keyof SmcToggles; label: string; hint: string }> 
   { key: "pressure", label: "Buyer / seller pressure", hint: "Percentages and confirmed levels" },
   { key: "priceAction", label: "Swing price action", hint: "Pattern + buyers / sellers each" },
   { key: "swingBreak", label: "High / Low strategy", hint: "Wick-linked swings + Entry / SL / TP1 (estimated next swing); 15M entries" },
+  { key: "simpleSwings", label: "High / Low (Swings)", hint: "Simple wick-aligned HH / HL / LH / LL labels only; no lines or trade plan" },
   { key: "swingSweep", label: "Fresh sweep (1H–1D)", hint: "Did the fresh high / low sweep \n" },
   { key: "breaks", label: "BOS / CHoCH", hint: "Confirmed close-through breaks" },
   { key: "sdStrategy", label: "Zone + FVG strategy", hint: "Supply / demand zones, their FVG" },
@@ -242,7 +243,7 @@ function ToolButton({
           disabled={disabled}
           onClick={onClick}
           className={cn(
-            "flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40",
+            "flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40 [&>svg]:h-7 [&>svg]:w-7",
             active && "bg-accent text-foreground ring-1 ring-border",
           )}
         >
@@ -393,6 +394,13 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   });
 
   const payload = chartQuery.data;
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === "visible" && !goldClosed) void chartQuery.refetch();
+    };
+    document.addEventListener("visibilitychange", refresh);
+    return () => document.removeEventListener("visibilitychange", refresh);
+  }, [goldClosed, chartQuery.refetch]);
   const pairLabel = assetInfo(asset).label;
   const showSmcPressure = smcToggles.pressure && PRESSURE_TIMEFRAMES.has(timeframe.key) && (asset === "XAUUSD" || asset === "BTCUSD");
   // One "Zone + FVG strategy" switch drives zones, their FVGs and Entry/SL/TP
@@ -457,7 +465,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
     if (goldClosed || !streamMatchesHistory) return rawBars;
     const key = `${asset}:${timeframe.key}`;
     const previous = liveBarsRef.current?.key === key ? liveBarsRef.current.bars : [];
-    const base = asset === "XAUUSD" ? stabilizeGoldBars(previous, rawBars, stepSeconds, payload?.serverTime ?? Date.now()) : rawBars;
+    const base = reconcileLiveBars(rawBars, previous, liveBucket);
     const next = buildLiveBars(base, livePrice, liveBucket);
     liveBarsRef.current = { key, bars: next };
     return next;
@@ -988,16 +996,16 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
                 {hovered && (
                   <>
                     <span>
-                      O <b className={hovered.close >= hovered.open ? "text-[#089981]" : "text-[#f23645]"}>{hovered.open.toFixed(5)}</b>
+                      O <span className={hovered.close >= hovered.open ? "text-[#089981]" : "text-[#f23645]"}>{hovered.open.toFixed(5)}</span>
                     </span>
                     <span>
-                      H <b className={hovered.close >= hovered.open ? "text-[#089981]" : "text-[#f23645]"}>{hovered.high.toFixed(5)}</b>
+                      H <span className={hovered.close >= hovered.open ? "text-[#089981]" : "text-[#f23645]"}>{hovered.high.toFixed(5)}</span>
                     </span>
                     <span>
-                      L <b className={hovered.close >= hovered.open ? "text-[#089981]" : "text-[#f23645]"}>{hovered.low.toFixed(5)}</b>
+                      L <span className={hovered.close >= hovered.open ? "text-[#089981]" : "text-[#f23645]"}>{hovered.low.toFixed(5)}</span>
                     </span>
                     <span>
-                      C <b className={hovered.close >= hovered.open ? "text-[#089981]" : "text-[#f23645]"}>{hovered.close.toFixed(5)}</b>
+                      C <span className={hovered.close >= hovered.open ? "text-[#089981]" : "text-[#f23645]"}>{hovered.close.toFixed(5)}</span>
                     </span>
                     {change != null && (
                       <span className={change >= 0 ? "text-[#089981]" : "text-[#f23645]"}>
@@ -1118,7 +1126,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
                   if (next && next.key !== timeframe.key) onTimeframeChange(next);
                   else chartRef.current?.fit();
                 }}
-                className="h-6 rounded px-1.5 text-[12px] font-medium text-foreground/80 hover:bg-accent hover:text-foreground"
+                className="h-6 rounded px-1.5 text-[13px] font-normal text-foreground hover:bg-accent hover:text-foreground"
               >
                 {r.label}
               </button>
