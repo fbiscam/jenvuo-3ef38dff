@@ -2027,7 +2027,7 @@ html.dark body :is(h1,h2,h3,h4,h5,h6,p,span,li,a,label,small,dt,dd,td,th,figcapt
   --console-line: #262626;
 }
 .jenvu-zoom-dashboard .dashboard-sidebar-root.console-sidebar {
-  --gc-nav-active: #f4f4f4;
+  --gc-nav-active: #ffffff;
   --gc-notice: #f4f4f4;
   --gc-line: #e5e5e5;
   --gc-ink: #000000;
@@ -2614,8 +2614,8 @@ html body :is(.dark, .dash-dark) .vsc-studio .tok-var { color: #a8dcff !importan
 .terminal-topbar svg.lucide { width: 15px !important; height: 15px !important; }
 .terminal-rail .sidebar-quick-btn { width: 30px; height: 30px; }
 
-/* Selected Terminal navigation and drawing tools mirror the Ask Jenvu launcher. */
-.dashboard-terminal-sidebar,
+/* Sidebar selection stays white; drawing tools mirror the Ask Jenvu launcher. */
+.dashboard-terminal-sidebar { --terminal-selection-bg: #fff; }
 .terminal-drawing-tool { --terminal-selection-bg: #F4F4F4; }
 body:has(.terminal-dark) :is(.dashboard-terminal-sidebar, .terminal-drawing-tool, .ask-jenvu-launcher) {
   --terminal-selection-bg: #fff;

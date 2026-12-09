@@ -1,5 +1,9 @@
 # Roadmap
 
+## White sidebar selection — Dec 9
+- [x] Change light dashboard and Terminal selected-page backgrounds to pure white; leave drawing tools and card surfaces unchanged.
+- [ ] Check selected Home/Terminal backgrounds and Overview canvas in the browser; check latest errors.
+
 ## Terminal selected controls — Dec 9
 - [x] Hide duplicate desktop top-bar menu and brand, preserving the website rail and phone menu.
 - [x] Match selected Terminal sidebar pages and drawing tools to Ask Jenvu in both themes.
