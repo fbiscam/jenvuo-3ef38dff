@@ -1,4 +1,4 @@
-import { createStart, createMiddleware } from "@tanstack/react-start";
+import { createStart, createMiddleware, createCsrfMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
 // Project-specific attacher (refreshes expiring sessions) replaces the generated one.
@@ -25,7 +25,9 @@ const errorMiddleware = createMiddleware().server(async ({ request, next }) => {
   }
 });
 
+const csrfMiddleware = createCsrfMiddleware({ filter: (ctx) => ctx.handlerType === "serverFn" });
+
 export const startInstance = createStart(() => ({
   functionMiddleware: [attachFreshSupabaseAuth],
-  requestMiddleware: [errorMiddleware],
+  requestMiddleware: [errorMiddleware, csrfMiddleware],
 }));

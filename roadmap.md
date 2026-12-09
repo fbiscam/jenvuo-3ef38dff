@@ -1,5 +1,11 @@
 # Roadmap
 
+## Legal pages and site audit — Dec 9
+- [ ] Make Privacy and Terms text-focused without decorative imagery.
+- [ ] Audit payment/Founding rules and fix verified issues without changing customer data.
+- [ ] Run site regression tests and desktop/mobile page checks; record external checks honestly.
+
+
 ## Chart and page refinements — Dec 9
 - [x] Widen/center drawing tools, expand timeframe labels, format OHLC and signed candle changes.
 - [x] Center Overview API line and remove redundant Usage pill.

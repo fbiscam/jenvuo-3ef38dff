@@ -28,10 +28,13 @@ export function PageShell({
   highlight,
   wide = false,
   oneLine = false,
+  plain = false,
   children,
 }: {
   /** Story pages: title and intro on one line on tablet/desktop, wrapping on phones. */
   oneLine?: boolean;
+  /** Text-focused legal pages omit promotional controls and decorative imagery. */
+  plain?: boolean;
   eyebrow?: string;
   title: ReactNode;
   intro?: string;
@@ -71,14 +74,14 @@ export function PageShell({
               {intro}
             </p>
           )}
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+          {!plain && <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
             <HeroPrimaryCta />
             {!oneLine && (
               <Link to="/contact" className={pillOutline}>
                 Contact sales <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
             )}
-          </div>
+          </div>}
         </div>
       </section>
 
@@ -86,7 +89,7 @@ export function PageShell({
 
       {highlight && (
         <div className="mx-auto max-w-[82.5rem] px-5 pt-10 [&>section]:max-w-none">
-          <Banner title={highlight.title}>{highlight.text}</Banner>
+          <Banner title={highlight.title} plain={plain}>{highlight.text}</Banner>
         </div>
       )}
 
@@ -105,7 +108,7 @@ export function PageShell({
         )}
       </main>
 
-      <NextStep />
+      {!plain && <NextStep />}
 
       <div className="hide-in-pwa"><SiteFooter /></div>
     </div>
@@ -157,10 +160,10 @@ function PolicyHub() {
 }
 
 /** Soft bordered box with an aurora glow and centred text. */
-export function Banner({ title, children }: { title: string; children: ReactNode }) {
+export function Banner({ title, children, plain = false }: { title: string; children: ReactNode; plain?: boolean }) {
   return (
     <section className="relative mx-auto max-w-[1200px] overflow-hidden rounded-md border border-gc-line bg-background px-6 py-12 text-center sm:px-10">
-      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-40" style={{ backgroundImage: "var(--platform-aurora-2)" }} />
+      {!plain && <div aria-hidden className="pointer-events-none absolute inset-0 opacity-40" style={{ backgroundImage: "var(--platform-aurora-2)" }} />}
       <div className="relative">
         <h2 className="text-[26px] font-medium tracking-tight text-gc-ink sm:text-[30px]">{title}</h2>
         <div className="mx-auto mt-4 max-w-[720px] text-[15px] leading-[1.65] text-gc-ink-muted [&_a]:font-medium [&_a]:text-gc-blue [&_a]:underline [&_a]:underline-offset-2">

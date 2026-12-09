@@ -5,9 +5,11 @@ export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
       { title: "Privacy Policy — Jenvu" },
-      { name: "description", content: "How Jenvu collects, processes, retains and protects your personal data across the TradingView extension, signals and account dashboard." },
+      { name: "description", content: "How Jenvu handles personal data across the Terminal, chart AI, API and account dashboard." },
       { property: "og:title", content: "Privacy Policy — Jenvu" },
-      { property: "og:description", content: "How Jenvu collects, processes, retains and protects your personal data across the TradingView extension, signals and account dashboard." },
+      { property: "og:description", content: "How Jenvu handles personal data across the Terminal, chart AI, API and account dashboard." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { property: "og:url", content: "https://jenvu.com/privacy" },
     ],
     links: [{ rel: "canonical", href: "https://jenvu.com/privacy" }],
@@ -18,10 +20,11 @@ export const Route = createFileRoute("/privacy")({
 function PrivacyPage() {
   return (
     <PageShell
+      plain
       eyebrow="\n"
       highlight={{ title: 'Your data, your control', text: 'This policy explains what we collect, how long we keep it, and how you can ask us to access, correct, export or delete your personal data.' }}
       title="Privacy Policy"
-      intro="Jenvu ('we', 'us', 'our') respects your privacy. This policy explains what we collect when you use jenvu.com or our TradingView extension, how we use it, and the rights you have over that data."
+      intro="Jenvu ('we', 'us', 'our') respects your privacy. This policy explains what we collect when you use our website, Terminal, chart AI, API and account dashboard, how we use it, and the rights you have over that data."
     >
       <section className="space-y-3">
         <H2>1. Information we collect</H2>

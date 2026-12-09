@@ -269,137 +269,40 @@ export async function applyPlanForPayment(userId: string, paidUsd: number, targe
   return earned.id as string;
 }
 
-/** Approve an order: credit the wallet once, log redemption, mark approved. */
-export async function approveOrder(orderId: string, by: string) {
-  const { data: order } = await supabaseAdmin
-    .from("payment_orders")
-    .select("*")
-    .eq("id", orderId)
-    .maybeSingle();
-  if (!order) throw new Error("Order not found.");
-  if (order.status === "approved") return { ok: true as const, alreadyDone: true };
-
-  const { isPaidPlanId, orderCreditToAdd, planOrderCovers, planPrice } = await import("@/lib/plan-pricing");
-  const isPlanOrder = isPaidPlanId(order.target_plan_id);
-  const { isPurchasePromo } = await import("../purchase-promos");
-  const purchaseOffer = isPlanOrder && isPurchasePromo(order.promo_code);
-  if (purchaseOffer) {
-    const { claimPurchasePromo } = await import("../purchase-promos.server");
-    await claimPurchasePromo(order.id);
+/** One database transaction owns order, renewal, credit and final decision. */
+export async function approveOrder(orderId: string, by: string, expectedHash: string | null = null) {
+  const { data: result, error } = await supabaseAdmin.rpc("approve_payment_order_atomic", {
+    _order_id: orderId, _by: by, ...(expectedHash === null ? {} : { _expected_hash: expectedHash }),
+  });
+  if (error || !result || typeof result !== "object" || Array.isArray(result)) {
+    throw new Error("The payment could not be approved. Please retry or request manual review.");
   }
-  const meta = {
-    order_id: order.id,
-    network: order.network,
-    tx_hash: order.tx_hash,
-    promo_code: order.promo_code,
-    bonus_usd: Number(order.bonus_usd ?? 0),
-    approved_by: by,
-  };
-  let credit: number;
-
-  if (isPlanOrder) {
-    // Plan payment: start the plan, then add only that plan's API credit. The rest of the
-    // price pays for Terminal / JX Bot access and never lands in the wallet.
-    const balanceOf = async () => {
-      const { data } = await supabaseAdmin.from("credit_balances").select("balance").eq("user_id", order.user_id).maybeSingle();
-      return Number(data?.balance ?? 0);
-    };
-    const before = await balanceOf();
-    let applied: string | null = null;
-    const payUsd = Number(order.pay_amount_usd ?? 0);
-    const withBot = false;
-    const covers = planOrderCovers({
-      planId: order.target_plan_id,
-      payUsd,
-      discountUsd: order.promo_code ? Number(order.bonus_usd ?? 0) : 0,
-      withBot,
-    });
-    // A covered order (discount promos included) counts as the full plan price; an
-    // underpaid one only buys whatever plan the amount actually covers.
-    const paidForPlan = covers && isPaidPlanId(order.target_plan_id) ? Math.max(payUsd, planPrice(order.target_plan_id, withBot)) : payUsd;
+  const alreadyDone = result["alreadyDone"] === true;
+  if (!alreadyDone) {
     try {
-      applied = await applyPlanForPayment(order.user_id, paidForPlan, order.target_plan_id, withBot);
-      // The plan now carries JX Bot only if this order was bought with it (a seat or a renewal).
-      if (applied || covers) {
-        await (supabaseAdmin as any).from("user_subscriptions").update({ bot_included: withBot }).eq("user_id", order.user_id);
+      const { data: order } = await supabaseAdmin.from("payment_orders").select("*").eq("id", orderId).single();
+      if (order) {
+        const { sendPaymentEmail } = await import("./email.server");
+        await sendPaymentEmail({ kind: "approved", order });
       }
-      if (withBot) await ensureMt5License(order.user_id);
-    } catch (e) {
-      console.error("plan upgrade on approval failed", (e as Error)?.message);
-      throw new Error("The plan could not be activated; the payment has not been marked approved. Please retry.");
-    }
-    const after = await balanceOf();
-    const creditPlan = applied ?? (covers ? order.target_plan_id : null);
-    credit = orderCreditToAdd({ planId: creditPlan, topupCreditUsd: 0, gainedFromPlanSwitch: after - before });
-    if (credit > 0) {
-      await creditWallet({ userId: order.user_id, amount: credit, reason: "plan_credit", metadata: { ...meta, plan_id: creditPlan } });
-    }
-    credit = Math.round(Math.max(0, after - before + credit) * 100) / 100;
-  } else {
-    // Credit top-up: adds exactly the credit bought and never changes the plan.
-    credit = orderCreditToAdd({ planId: null, topupCreditUsd: Number(order.credit_usd) });
-    if (credit > 0) {
-      await creditWallet({ userId: order.user_id, amount: credit, reason: "topup_crypto", metadata: meta });
-    }
+    } catch { console.error("payment approval email failed"); }
   }
-
-  if (order.promo_code && !purchaseOffer) {
-    await supabaseAdmin.from("promo_redemptions").insert({
-      code: order.promo_code,
-      user_id: order.user_id,
-      order_id: order.id,
-      pay_amount_usd: Number(order.pay_amount_usd),
-      bonus_usd: Number(order.bonus_usd ?? 0),
-    });
-    await bumpPromoUsage(order.promo_code);
-  }
-
-
-
-  await supabaseAdmin
-    .from("payment_orders")
-    .update({
-      status: "approved",
-      credited_usd: credit,
-      decided_at: new Date().toISOString(),
-      decided_by: by,
-    })
-    .eq("id", order.id);
-
-  try {
-    const { sendPaymentEmail } = await import("./email.server");
-    await sendPaymentEmail({ kind: "approved", order: { ...order, credited_usd: credit } });
-  } catch (e) {
-    console.error("payment approve email failed", (e as Error)?.message);
-  }
-
-  return { ok: true as const, alreadyDone: false };
+  return { ok: true as const, alreadyDone };
 }
 
 export async function rejectOrder(orderId: string, reason: string, by: string) {
-  const { data: order } = await supabaseAdmin
-    .from("payment_orders")
-    .select("*")
-    .eq("id", orderId)
-    .maybeSingle();
-  if (!order) throw new Error("Order not found.");
-  if (order.status === "approved") throw new Error("Order is already approved.");
-
-  await supabaseAdmin
-    .from("payment_orders")
-    .update({
-      status: "rejected",
-      reject_reason: reason,
-      decided_at: new Date().toISOString(),
-      decided_by: by,
-    })
-    .eq("id", order.id);
-
-  try {
-    const { sendPaymentEmail } = await import("./email.server");
-    await sendPaymentEmail({ kind: "rejected", order: { ...order, reject_reason: reason } });
-  } catch (e) {
-    console.error("payment reject email failed", (e as Error)?.message);
+  const { data: changed, error } = await supabaseAdmin.rpc("reject_payment_order_atomic", {
+    _order_id: orderId, _reason: reason, _by: by,
+  });
+  if (error) throw new Error("The payment cannot be rejected; refresh its current status.");
+  if (changed) {
+    try {
+      const { data: order } = await supabaseAdmin.from("payment_orders").select("*").eq("id", orderId).single();
+      if (order) {
+        const { sendPaymentEmail } = await import("./email.server");
+        await sendPaymentEmail({ kind: "rejected", order });
+      }
+    } catch { console.error("payment rejection email failed"); }
   }
   return { ok: true as const };
 }

@@ -118,7 +118,7 @@ function renderApplicantEmail(kind: ApplicantEmailKind, name: string, plan: stri
       `<strong>${escapeHtml(meta.label)}</strong> plan for ${FOUNDING_PLAN_DAYS} days`,
       `$${foundingCreditFor(plan)} API credit (the plan's own) for the same ${FOUNDING_PLAN_DAYS} days`,
       "Jenvu Terminal for Gold, Bitcoin and EUR/USD",
-      "JX Bot for MetaTrader 5 once your ID is verified",
+      "Terminal indicators, chart AI and plan-based market news once your ID is verified",
     ]);
 
   const n = escapeHtml(name);
@@ -161,8 +161,8 @@ function renderApplicantEmail(kind: ApplicantEmailKind, name: string, plan: stri
            ${perks()}
            <p style="margin:0 0 8px;font-weight:500;color:#09090b">Two steps to start</p>
            <p style="margin:0 0 6px">1. Set your password with the secure link below. It works once and is tied to this email.</p>
-           <p style="margin:0 0 12px">2. Verify your ID on the Documents page within <strong>2 days</strong>. That keeps the Terminal open, unlocks JX Bot, and lets you buy a plan later.</p>
-           <p style="margin:0;color:#71717a">After ${FOUNDING_PLAN_DAYS} days the plan, credit and bot access end. We'll tell you whether the bot reached $200 profit, and you can buy a plan to continue.</p>`,
+           <p style="margin:0 0 12px">2. Verify your ID on the Documents page within <strong>2 days</strong> to start your Founding plan and unlock its Terminal features.</p>
+           <p style="margin:0;color:#71717a">After ${FOUNDING_PLAN_DAYS} days the Founding plan and its credit end. You can buy a paid plan to continue.</p>`,
           { label: "Set my password", href: resetUrl },
           { label: "Verify my ID", href: `${APP_URL}/dashboard/documents` },
         ),
@@ -174,8 +174,8 @@ function renderApplicantEmail(kind: ApplicantEmailKind, name: string, plan: stri
         html: wrap(
           `You're in, ${n}.`,
           "Founding Program · Account ready",
-          `<p style="margin:0 0 12px">Your password is set and your <strong>${escapeHtml(meta.label)}</strong> Founding plan is active on this account.</p>
-           <p style="margin:0">If you haven't yet, verify your ID on the Documents page within 2 days of approval to keep the Terminal open and unlock JX Bot.</p>`,
+          `<p style="margin:0 0 12px">Your password is set and your Jenvu account is ready.</p>
+           <p style="margin:0">If you haven't yet, verify your ID on the Documents page within 2 days of approval to start your <strong>${escapeHtml(meta.label)}</strong> Founding plan.</p>`,
           { label: "Open my dashboard", href: `${APP_URL}/dashboard` },
           { label: "Verify my ID", href: `${APP_URL}/dashboard/documents` },
         ),
@@ -261,7 +261,7 @@ function renderApplicantEmail(kind: ApplicantEmailKind, name: string, plan: stri
           `Congratulations, ${n} 🎉`,
           "Documents · Approved",
           `<p style="margin:0 0 12px">Your identity documents have been reviewed and <strong>approved</strong>. Your Founding Trader account is fully verified.</p>
-           <p style="margin:0 0 12px">Your <strong>${escapeHtml(meta.label)}</strong> Founding plan stays active for its ${FOUNDING_PLAN_DAYS} days and JX Bot is now unlocked — open the JX Bot page to add your IP and download it.</p>
+           <p style="margin:0 0 12px">Your verified account is ready for your <strong>${escapeHtml(meta.label)}</strong> Founding plan. Once activated, it provides ${FOUNDING_PLAN_DAYS} days of Terminal features and the plan's API credit. Open your dashboard to check activation and remaining access.</p>
            <p style="margin:0">Thanks for keeping the program transparent.</p>`,
           { label: "Open my dashboard", href: `${APP_URL}/dashboard` },
         ),
@@ -552,8 +552,13 @@ export const updateFoundingApplication = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .maybeSingle();
 
+    if (!prior) throw new Error("Application not found.");
+    const p = prior as any;
     // Funding (approved -> active) adds the Founding API credit, and only once the ID is verified.
     const funding = data.status === "active" && (prior as any)?.status === "approved";
+    if (data.status === "active" && !["approved", "active"].includes(String((prior as any)?.status))) {
+      throw new Error("Approve this application before funding it.");
+    }
     if (funding && String((prior as any)?.document_status || "") !== "verified") {
       throw new Error("Verify this member's ID first. Credit can only be funded after ID verification.");
     }
@@ -563,11 +568,30 @@ export const updateFoundingApplication = createServerFn({ method: "POST" })
       data.plan = foundingPlanFor(data.plan ?? (prior as any)?.requested_plan);
     }
 
+    // FUND: approved + ID-verified member gets the Founding API credit now (admin action).
+    if (funding) {
+      const admin = await getServiceClient();
+      let uid: string | null = (prior as any)?.user_id ?? null;
+      if (!uid && p?.email) {
+        const target = String(p.email).toLowerCase();
+        for (let page = 1; page <= 20 && !uid; page++) {
+          const { data: list } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+          uid = list?.users?.find((u) => u.email?.toLowerCase() === target)?.id ?? null;
+          if (!list?.users?.length || list.users.length < 1000) break;
+        }
+      }
+      if (!uid) throw new Error("This member has no account yet, so no credit was added.");
+      await linkApplicationToUser(admin, data.id, uid);
+      const { error: creditErr } = await admin.rpc("fund_founding_application_atomic", { _application_id: data.id, _user_id: uid });
+      if (creditErr) throw new Error(`credit: ${creditErr.message}`);
+    }
+
+
     const patch: Record<string, any> = { updated_at: new Date().toISOString() };
     if (data.status) {
-      patch.status = data.status;
+      if (!funding) patch.status = data.status;
       // Funding an approved member keeps their original approval date (the 30-day clock).
-      if (data.status === "approved" || (data.status === "active" && !funding)) {
+      if (data.status === "approved" && p.status !== "approved") {
         patch.approved_at = new Date().toISOString();
         patch.seat_month = new Date().toISOString().slice(0, 7);
       }
@@ -579,8 +603,6 @@ export const updateFoundingApplication = createServerFn({ method: "POST" })
       .update(patch)
       .eq("id", data.id);
     if (error) throw new Error(error.message);
-
-    const p = prior as any;
 
     // On APPROVED: don't activate the plan yet — just generate a secure
     // set-password link so the user can sign in. Plan activation happens
@@ -603,27 +625,7 @@ export const updateFoundingApplication = createServerFn({ method: "POST" })
           if (found) existingUserId = found.id;
           if (!userList?.users?.length || (userList.users.length < 1000)) break;
         }
-        // Fresh account on approval: wipe ALL user-scoped data so the new
-        // founding trader starts clean — no old alerts, notifications,
-        // trades, credits, referrals, devices, etc.
-        if (existingUserId) {
-          const uid = existingUserId;
-          const tables = [
-            "user_notifications", "signal_alert_subscribers", "alert_preferences",
-            "credit_ledger", "credit_lots", "credit_balances", "credit_charge_audit",
-            "ai_cost_log", "trade_journal", "trade_setup_links", "trade_setups",
-            "saved_signals", "voice_history", "trusted_devices", "account_devices",
-            "email_change_requests", "email_change_audit", "user_subscriptions",
-            "referral_codes", "mail_message_state",
-          ];
-          for (const t of tables) {
-            const { error: wErr } = await admin.from(t as any).delete().eq("user_id", uid);
-            if (wErr) console.error(`[founding] fresh-wipe ${t} failed:`, wErr.message);
-          }
-          const { error: refErr } = await admin.from("referrals" as any).delete().or(`referrer_id.eq.${uid},referred_user_id.eq.${uid}`);
-          if (refErr) console.error("[founding] fresh-wipe referrals failed:", refErr.message);
-        }
-        try {
+            try {
           const linkType = existingUserId ? "recovery" : "invite";
           const { data: linkData, error: linkErr } = await admin.auth.admin.generateLink({
             type: linkType as any,
@@ -687,23 +689,6 @@ export const updateFoundingApplication = createServerFn({ method: "POST" })
           if (rpcErr) throw new Error(`plan activation: ${rpcErr.message}`);
         }
       }
-    }
-
-    // FUND: approved + ID-verified member gets the Founding API credit now (admin action).
-    if (funding) {
-      const admin = await getServiceClient();
-      let uid: string | null = (prior as any)?.user_id ?? null;
-      if (!uid && p?.email) {
-        const target = String(p.email).toLowerCase();
-        for (let page = 1; page <= 20 && !uid; page++) {
-          const { data: list } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
-          uid = list?.users?.find((u) => u.email?.toLowerCase() === target)?.id ?? null;
-          if (!list?.users?.length || list.users.length < 1000) break;
-        }
-      }
-      if (!uid) throw new Error("This member has no account yet, so no credit was added.");
-      const { error: creditErr } = await admin.rpc("release_founding_credit" as any, { _user_id: uid });
-      if (creditErr) throw new Error(`credit: ${creditErr.message}`);
     }
 
     // Referral reward ($5 each) is now awarded when the referred user upgrades
@@ -982,8 +967,7 @@ export const adminUpdateDocumentStatus = createServerFn({ method: "POST" })
       .eq("id", data.id);
     if (error) throw new Error(error.message);
 
-    // ID verified → the member gets their plan's API credit right away.
-    // release_founding_credit grants once per Founding period, so re-verifying never doubles it.
+    // ID verification starts access; only the explicit Fund action releases credit.
     if (data.document_status === "verified") {
       let uid: string | null = prior?.user_id ?? null;
       if (!uid && prior?.email) {
@@ -1002,8 +986,7 @@ export const adminUpdateDocumentStatus = createServerFn({ method: "POST" })
           const { error: monthErr } = await admin.rpc("start_founding_month" as any, { _user_id: uid });
           if (monthErr) console.error("[founding] month start on ID verify failed:", monthErr.message);
         }
-        const { error: creditErr } = await admin.rpc("release_founding_credit" as any, { _user_id: uid });
-        if (creditErr) console.error("[founding] credit on ID verify failed:", creditErr.message);
+
       }
     }
 

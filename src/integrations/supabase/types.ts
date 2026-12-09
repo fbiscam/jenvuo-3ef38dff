@@ -4492,6 +4492,10 @@ export type Database = {
         }[]
       }
       apply_referral_code: { Args: { _code: string }; Returns: Json }
+      approve_payment_order_atomic: {
+        Args: { _by: string; _expected_hash?: string; _order_id: string }
+        Returns: Json
+      }
       award_founding_referral: {
         Args: { _application_id: string }
         Returns: Json
@@ -4563,6 +4567,10 @@ export type Database = {
       founding_bot_check: { Args: { _user_id: string }; Returns: Json }
       free_trial_eligible: {
         Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      fund_founding_application_atomic: {
+        Args: { _application_id: string; _user_id: string }
         Returns: boolean
       }
       get_guest_messages: {
@@ -4748,6 +4756,10 @@ export type Database = {
       redeem_plan_gift: {
         Args: { _code: string; _user_id: string }
         Returns: Json
+      }
+      reject_payment_order_atomic: {
+        Args: { _by: string; _order_id: string; _reason: string }
+        Returns: boolean
       }
       release_founding_credit: { Args: { _user_id: string }; Returns: boolean }
       renew_founding_plan: {

@@ -124,6 +124,7 @@ export const submitTxHash = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { verifyPayment } = await import("@/lib/payments/verify.server");
     const { approveOrder } = await import("@/lib/payments/core.server");
+    const { claimPaymentHash, markPaymentReview } = await import("@/lib/payments/submission.server");
 
     const { data: order } = await supabaseAdmin
       .from("payment_orders")
@@ -143,10 +144,8 @@ export const submitTxHash = createServerFn({ method: "POST" })
       .maybeSingle();
     if (dupe) return { ok: false as const, error: "This transaction ID has already been used." };
 
-    await supabaseAdmin
-      .from("payment_orders")
-      .update({ tx_hash: hash, status: "verifying", submitted_at: new Date().toISOString() })
-      .eq("id", order.id);
+    const claim = await claimPaymentHash(supabaseAdmin, order.id, userId, hash);
+    if (!claim.ok) return claim;
 
     try {
       const { sendPaymentEmail } = await import("@/lib/payments/email.server");
@@ -161,20 +160,18 @@ export const submitTxHash = createServerFn({ method: "POST" })
     });
 
     if (result.ok) {
-      await supabaseAdmin.from("payment_orders").update({ auto_result: result as never }).eq("id", order.id);
+      await supabaseAdmin.from("payment_orders").update({ auto_result: result as never })
+        .eq("id", order.id).eq("tx_hash", hash).eq("status", "verifying");
       try {
-        await approveOrder(order.id, "auto-verify");
+        await approveOrder(order.id, "auto-verify", hash);
       } catch {
-        await supabaseAdmin.from("payment_orders").update({ status: "needs_review" }).eq("id", order.id);
+        await markPaymentReview(supabaseAdmin, order.id, hash);
         return { ok: true as const, status: "needs_review" as const, detail: "Payment received; the plan or offer needs manual review before activation." };
       }
       return { ok: true as const, status: "approved" as const, detail: result.reason };
     }
 
-    await supabaseAdmin
-      .from("payment_orders")
-      .update({ status: "needs_review", auto_result: result as never })
-      .eq("id", order.id);
+    await markPaymentReview(supabaseAdmin, order.id, hash, result);
     return { ok: true as const, status: "needs_review" as const, detail: result.reason };
   });
 

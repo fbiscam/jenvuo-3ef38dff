@@ -5,7 +5,7 @@ export const Route = createFileRoute("/terms")({
   head: () => ({
     meta: [
       { title: "Terms of Service — Jenvu" },
-      { name: "description", content: "The contract between you and Jenvu when you use our website, TradingView extension, A+ signals, journal and trading analysis." },
+      { name: "description", content: "Terms for Jenvu accounts, Terminal research, chart AI, API access and paid plans." },
       { property: "og:title", content: "Terms of Service — Jenvu" },
       { property: "og:description", content: "Terms for Jenvu accounts, paid subscriptions and educational trading tools." },
       { property: "og:type", content: "website" },
@@ -20,6 +20,7 @@ export const Route = createFileRoute("/terms")({
 function TermsPage() {
   return (
     <PageShell
+      plain
       eyebrow="\n"
       highlight={{ title: 'Using Jenvu fairly', text: 'Jenvu provides educational market analysis tools. You are responsible for your own trading decisions, your account security and following these Terms.' }}
       title="Terms of Service"
@@ -54,7 +55,7 @@ function TermsPage() {
 
       <section className="space-y-3">
         <H2>4. Subscriptions & billing</H2>
-        <P>Paid plans (all tiers) renew on a recurring basis until cancelled. You can cancel anytime; cancellation takes effect at the end of the current billing period and is not refundable for the unused portion unless required by law. Prices may change with at least 30 days' notice for existing subscribers.</P>
+        <P>Paid access is activated only after payment is approved. Each monthly plan lasts 30 days; continuing access requires an approved renewal payment. Without renewal, the account returns to Free when the paid period ends. API credit is subject to its expiry and usage limits. See the Refund Policy and Cancellation Policy for payment and cancellation conditions.</P>
       </section>
 
       <section className="space-y-3">

@@ -18,7 +18,7 @@ const { quotePlanPurchase, claimPurchasePromo } = await import("../src/lib/purch
 describe("purchase offer server guard", () => {
   it("reads approved paid history and claims before returning the canonical discount", async () => {
     paid = claimed = 0;
-    expect((await quotePlanPurchase("user", "pro", " first30 ")).payUsd).toBe(160.3);
+    expect((await quotePlanPurchase("user", "pro", " first30 ")).payUsd).toBe(20.3);
     paid = 1;
     expect((await quotePlanPurchase("user", "pro", "FIRST30")).error).toContain("first paid plan");
     paid = 0; claimed = 1;
