@@ -48,4 +48,4 @@
 ## Twelve Data and restored layout — Dec 9
 - [x] Restore desktop website rail, original top-bar logo/link and pair spacing.
 - [x] Add private Twelve Data Gold history with original OHLC and no cross-provider chart ticks.
-- [ ] Run regressions, current code checks and signed-in Terminal browser verification.
+- [x] 25 regressions pass; latest build OK; temporary-account browser confirms Twelve Data chart response, restored rail/inset/logo and menu open/close. Exact OANDA wick equivalence is not promised.
