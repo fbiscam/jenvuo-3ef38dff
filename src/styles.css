@@ -1997,8 +1997,8 @@ html[data-dash-theme="dark"] .ask-jenvu-root {
 
 /* Frontier-heading type everywhere + theme-based Ask Jenvu button */
 h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.025em; }
-.ask-jenvu-launcher { background: #F4F4F4; color: #000; border: 1px solid rgb(0 0 0 / 0.06); }
-.dark .ask-jenvu-launcher { background: #fff; color: #000; border-color: transparent; }
+.ask-jenvu-launcher { --terminal-selection-bg: #F4F4F4; background: var(--terminal-selection-bg); color: #000; border: 1px solid rgb(0 0 0 / 0.06); }
+.dark .ask-jenvu-launcher { --terminal-selection-bg: #fff; background: var(--terminal-selection-bg); color: #000; border-color: transparent; }
 
 /* Black theme: all text pure white (public pages + dashboard). Terminal keeps its own theme. */
 .dark:not(.terminal-dark) { --foreground: #ffffff; --muted-foreground: #ffffff; --card-foreground: #ffffff; --popover-foreground: #ffffff; }
@@ -2613,6 +2613,25 @@ html body :is(.dark, .dash-dark) .vsc-studio .tok-var { color: #a8dcff !importan
 .terminal-topbar button.w-8, .terminal-topbar button.w-9, .terminal-topbar button.w-10 { width: 28px !important; }
 .terminal-topbar svg.lucide { width: 15px !important; height: 15px !important; }
 .terminal-rail .sidebar-quick-btn { width: 30px; height: 30px; }
+
+/* Selected Terminal navigation and drawing tools mirror the Ask Jenvu launcher. */
+.dashboard-terminal-sidebar,
+.terminal-drawing-tool { --terminal-selection-bg: #F4F4F4; }
+body:has(.terminal-dark) :is(.dashboard-terminal-sidebar, .terminal-drawing-tool, .ask-jenvu-launcher) {
+  --terminal-selection-bg: #fff;
+}
+.dashboard-terminal-sidebar .dashboard-sidebar-link[aria-current="page"],
+.terminal-drawing-tool[aria-pressed="true"] {
+  background-color: var(--terminal-selection-bg) !important;
+  color: #000 !important;
+}
+body:has(.terminal-dark) .dashboard-terminal-sidebar .dashboard-sidebar-link[aria-current="page"],
+body:has(.terminal-dark) .dashboard-terminal-sidebar .dashboard-sidebar-link[aria-current="page"] *,
+body:has(.terminal-dark) .terminal-drawing-tool[aria-pressed="true"],
+body:has(.terminal-dark) .terminal-drawing-tool[aria-pressed="true"] * {
+  background-color: var(--terminal-selection-bg) !important;
+  color: #000 !important;
+}
 
 /* Homepage "For developers" code frame (xAI-style warm grain) */
 .dev-api-frame {

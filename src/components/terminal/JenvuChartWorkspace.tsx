@@ -243,7 +243,7 @@ function ToolButton({
           disabled={disabled}
           onClick={onClick}
           className={cn(
-            "flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40 [&>svg]:h-7 [&>svg]:w-7",
+            "terminal-drawing-tool flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40 [&>svg]:h-7 [&>svg]:w-7",
             active && "bg-accent text-foreground ring-1 ring-border",
           )}
         >

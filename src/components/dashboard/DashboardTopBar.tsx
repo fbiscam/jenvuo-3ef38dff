@@ -153,11 +153,11 @@ export default function DashboardTopBar({
         type="button"
         onClick={onMenu}
         aria-label="Open menu"
-        className={`${pinned ? "inline-flex lg:hidden" : "inline-flex"} h-10 w-10 shrink-0 items-center justify-center rounded-full text-gc-ink-muted hover:bg-gc-notice`}
+        className={`${pinned || onTerminal ? "inline-flex lg:hidden" : "inline-flex"} h-10 w-10 shrink-0 items-center justify-center rounded-full text-gc-ink-muted hover:bg-gc-notice`}
       >
         <Menu className="h-5 w-5" />
       </button>
-      <Link to="/dashboard" className={`${pinned ? "flex lg:hidden" : "flex"} shrink-0 items-center gap-2 pr-2`}>
+      <Link to="/dashboard" className={`${pinned || onTerminal ? "flex lg:hidden" : "flex"} shrink-0 items-center gap-2 pr-2`}>
         <JenvuMark className="h-5 w-5 text-foreground" />
         <span className="text-[20px] font-medium tracking-tight text-foreground">Jenvu</span>
       </Link>
