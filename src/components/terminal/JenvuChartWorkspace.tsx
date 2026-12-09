@@ -45,7 +45,7 @@ import { CalendarRange, ChevronDown, Menu, PanelLeftClose, PanelLeftOpen } from 
 const RANGE_BUTTONS = [
   { key: "1d", label: "1D" },
   { key: "5d", label: "5D" },
-  { key: "1m", label: "1M" },
+  { key: "1m", label: "1 minutes" },
   { key: "3m", label: "3M" },
   { key: "6m", label: "6M" },
   { key: "ytd", label: "YTD" },
