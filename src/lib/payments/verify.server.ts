@@ -82,7 +82,7 @@ export async function verifyPayment(args: {
     if (args.network === "bep20")
       return await verifyEvm(56, BSC_USDT, 18, args.txHash, args.address, args.expectedUsd);
     return await verifyEvm(1, ETH_USDT, 6, args.txHash, args.address, args.expectedUsd);
-  } catch (e) {
-    return { ok: false, reason: `Auto-check unavailable (${(e as Error)?.message ?? "error"}) — sent for manual review.`, checkedAt: now };
+  } catch {
+    return { ok: false, reason: "Automatic verification is unavailable. Your payment has been sent for manual review.", checkedAt: now };
   }
 }

@@ -641,17 +641,11 @@ export const updateFoundingApplication = createServerFn({ method: "POST" })
             console.error(`[founding] generateLink(${linkType}) failed:`, linkErr.message);
           }
           approvedResetUrl = (linkData as any)?.properties?.action_link || null;
-          // Approved members get their selected plan right away (Terminal
-          // unlocks too; Pro or Elite for 30 days + that plan's API credit ending with it; ID verification within 2 days).
+          // Approval links the account only; ID verification starts its Founding month.
           const planUserId = existingUserId || (linkData as any)?.user?.id || null;
           if (planUserId) {
             // Link the application to the account so Documents/ID upload finds it.
             await linkApplicationToUser(admin, data.id, planUserId);
-            const { error: planErr } = await admin.rpc("activate_founding_trial" as any, {
-              _user_id: planUserId,
-              _plan_id: planId,
-            });
-            if (planErr) console.error("[founding] plan activation on approval failed:", planErr.message);
           }
         } catch (e) {
           console.error("[founding] generateLink threw:", (e as Error)?.message);

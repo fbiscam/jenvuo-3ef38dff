@@ -1,9 +1,11 @@
 # Roadmap
 
 ## Legal pages and site audit — Dec 9
-- [ ] Make Privacy and Terms text-focused without decorative imagery.
-- [ ] Audit payment/Founding rules and fix verified issues without changing customer data.
-- [ ] Run site regression tests and desktop/mobile page checks; record external checks honestly.
+- [x] Make Privacy and Terms text-focused without decorative imagery and correct billing description.
+- [x] Atomic payment approval/rejection, conditional hash reservation, Fund-only credit, retry-safe funding, no automatic account wipe on approval, server-function CSRF protection.
+- [x] 795 TypeScript tests + 35 isolated JS/server tests pass; 13 public pages, mobile legal layouts, temporary-account Billing/Payments/Terminal browser checks pass. Rollback-only Cloud test exercises repeated approval, 30-day duration, immutable final decisions and repeated funding.
+- [ ] Real USDT transfer and recipient email delivery remain untested; require an actual payment/mailbox.
+- [ ] Qualified legal review of jurisdiction, retention and processor commitments requires owner/legal confirmation; no legal compliance guarantee.
 
 
 ## Chart and page refinements — Dec 9
