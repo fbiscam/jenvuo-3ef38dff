@@ -38,3 +38,9 @@
 - [x] Remove purchase-offer banner and purchase promo input; preserve separate billing gift redemption.
 - [x] Increase native intraday time-label density without altering OHLC or swing timestamps.
 - [x] Run 21 candle/swing regression tests, passing error check and temporary-account payment/loaded-chart browser verification. Exact OANDA wick equivalence and fixed 90-minute ticks at every zoom are not verified or guaranteed.
+
+## Terminal layout and server candle recovery — Dec 9
+- [x] Remove website rail / left inset; align menu logo over drawing tools and move pairs right.
+- [x] Replace synthetic closed Gold buckets with real refreshed server OHLC, preserving forming extrema and uniform scale stability.
+- [ ] Run regression tests and check loaded Terminal / menu in the browser.
+- [ ] Match the requested TradingView broker feed: awaiting broker identification and an accessible historical OHLC source; do not claim proxy wicks are identical.

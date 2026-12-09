@@ -22,14 +22,20 @@ describe("stable Gold chart", () => {
     assert.equal(result[5].low, 3980);
     assert.equal(result[5].close, bars[5].close);
   });
-  it("finalizes the old forming bar once on rollover then freezes it", () => {
+  it("accepts closed server corrections after rollover", () => {
     const final = bars.map((b, i) => i === 5 ? { ...b, high: 4025, close: 4020 } : b);
     const next = { ...bars[5], time: bars[5].time + step, open: 4020, high: 4022, low: 4018, close: 4021 };
     const time = (next.time + 10) * 1000;
     const result = stabilizeGoldBars(bars, [...final, next], step, time);
     assert.equal(result[5].high, 4025);
     const repoll = stabilizeGoldBars(result, [...bars, next], step, time);
-    assert.deepEqual(repoll[5], result[5]);
+    assert.deepEqual(repoll[5], bars[5]);
+  });
+  it("replaces an older synthetic candle with its real server wicks on tab return", () => {
+    const synthetic = bars.map((b, i) => i === 2 ? { ...b, high: b.open, low: b.open, close: b.open, volume: 0 } : b);
+    const actual = bars.map((b, i) => i === 2 ? { ...b, high: b.high + 15, low: b.low - 10, close: b.close + 12 } : b);
+    const result = stabilizeGoldBars(synthetic, actual, step, now);
+    assert.deepEqual(result[2], actual[2]);
   });
   it("keeps the last history on an empty poll", () => {
     assert.deepEqual(stabilizeGoldBars(bars, [], step, now), bars);
