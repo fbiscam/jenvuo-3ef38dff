@@ -148,21 +148,19 @@ export default function DashboardTopBar({
   const seeAll = () => { const t = q.trim(); if (!t) return; close(); void navigate({ to: "/search", search: { q: t } }); };
 
   return (
-    <header className={`dashboard-topbar sticky top-0 z-30 ${pinned && !onTerminal ? "flex lg:hidden" : "flex"} ${onTerminal ? "terminal-topbar h-11 gap-0 pl-0 pr-2" : white ? "h-[52px] gap-2 px-2 sm:gap-3 sm:px-3" : "h-14 gap-2 px-2 sm:gap-3 sm:px-3"} shrink-0 items-center ${white ? "bg-background" : "console-topbar bg-background"}`}>
+    <header className={`dashboard-topbar sticky top-0 z-30 ${pinned && !onTerminal ? "flex lg:hidden" : "flex"} ${white ? "h-[52px] gap-2 px-2 sm:gap-3 sm:px-3" : "h-14 gap-2 px-2 sm:gap-3 sm:px-3"} shrink-0 items-center ${white ? "bg-background" : "console-topbar bg-background"}`}>
       <button
         type="button"
         onClick={onMenu}
         aria-label="Open menu"
-        className={`${onTerminal ? "hidden" : pinned ? "inline-flex lg:hidden" : "inline-flex"} h-10 w-10 shrink-0 items-center justify-center rounded-full text-gc-ink-muted hover:bg-gc-notice`}
+        className={`${pinned ? "inline-flex lg:hidden" : "inline-flex"} h-10 w-10 shrink-0 items-center justify-center rounded-full text-gc-ink-muted hover:bg-gc-notice`}
       >
         <Menu className="h-5 w-5" />
       </button>
-      {onTerminal ? <button type="button" onClick={onMenu} aria-label="Open menu" className="terminal-brand flex h-11 w-11 shrink-0 items-center justify-center" title="Jenvu menu">
-        <JenvuMark className="h-5 w-5 text-foreground" />
-      </button> : <Link to="/dashboard" className={`${pinned ? "flex lg:hidden" : "flex"} shrink-0 items-center gap-2 pr-2`}>
+      <Link to="/dashboard" className={`${pinned ? "flex lg:hidden" : "flex"} shrink-0 items-center gap-2 pr-2`}>
         <JenvuMark className="h-5 w-5 text-foreground" />
         <span className="text-[20px] font-medium tracking-tight text-foreground">Jenvu</span>
-      </Link>}
+      </Link>
 
       {/* The Terminal's chart toolbar is placed here. The slot always stays mounted (hidden off the
           Terminal) so the toolbar never floats over the page while leaving the Terminal. */}

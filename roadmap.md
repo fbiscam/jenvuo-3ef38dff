@@ -43,4 +43,9 @@
 - [x] Remove website rail / left inset; align menu logo over drawing tools and move pairs right.
 - [x] Replace synthetic closed Gold buckets with real refreshed server OHLC, preserving forming extrema and uniform scale stability.
 - [x] 22 candle/swing regressions pass; temporary-account browser confirms no rail, zero inset, logo menu and visibility refresh.
-- [ ] Match the requested TradingView broker feed: OANDA confirmed; secure connection was declined, so source migration is blocked. Existing Gate proxy remains; do not claim identical wicks.
+- [x] OANDA connection declined; user instead chose Twelve Data and saved MARKET_DATA_API_KEY. Provider returned Gold candles in the secure availability check.
+
+## Twelve Data and restored layout — Dec 9
+- [x] Restore desktop website rail, original top-bar logo/link and pair spacing.
+- [x] Add private Twelve Data Gold history with original OHLC and no cross-provider chart ticks.
+- [ ] Run regressions, current code checks and signed-in Terminal browser verification.

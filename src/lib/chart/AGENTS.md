@@ -46,3 +46,5 @@
 - Chart HH/HL/LH/LL use ZigZag alternation (`alternateSwings`, tested): two same-kind swings in a row keep only the more extreme; a live swing of the same kind as the last confirmed one shows only if it extends it. Why: user wants labels to match TradingView ZigZag (depth 7).
 
 - Reconcile chart live state with `reconcileLiveBars`: server closed OHLC overrides synthetic ticks; retain pending/current tails so tab returns cannot freeze placeholders.
+
+- When the market-data key is configured, Gold uses Twelve Data spot OHLC without scaling, synthesized gaps or unrelated ticks; only legacy unconfigured installs use the proxy policies above. Same-source stale history may be retained during a brief failure, never swap sources silently.

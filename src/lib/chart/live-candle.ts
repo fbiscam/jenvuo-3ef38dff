@@ -2,6 +2,7 @@ import type { OhlcvBar } from "./indicators";
 
 /** The EUR/USD browser stream is EURUSDT, not an interbank forex quote. */
 export function liveStreamMatchesHistory(asset: string, provider: string | undefined): boolean {
+  if (asset === "XAUUSD" && provider === "Twelve Data") return false;
   return asset !== "EURUSD" || provider === "Binance";
 }
 

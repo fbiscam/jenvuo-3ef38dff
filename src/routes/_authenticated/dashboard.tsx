@@ -1195,8 +1195,8 @@ function DashboardLayout() {
   const drawerMode = !embedMode;
   const pinned = drawerMode && pathname !== "/dashboard/terminal";
   const onTerminal = pathname === "/dashboard/terminal";
-  // Terminal uses the chart's drawing toolbar; the website menu is a drawer only.
-  const terminalRail = false;
+  // Terminal retains its original compact desktop website rail.
+  const terminalRail = drawerMode && onTerminal && !mobileNavOpen;
   const navCollapsed = drawerMode ? terminalRail : sidebarCollapsed && !mobileNavOpen;
   // White/black switch covers every dashboard page; the Terminal keeps its own switch.
   const themeApplies = pathname !== "/dashboard/terminal";
@@ -1221,7 +1221,7 @@ function DashboardLayout() {
         />
       )}
 
-      {!embedMode && (!onTerminal || mobileNavOpen) && (
+      {!embedMode && (
         /* Sidebar (xAI console-style) */
         <aside
           className={`dashboard-sidebar-root ${pinned ? "console-sidebar" : ""} ${onTerminal && !terminalRail ? "jenvu-zoom-chrome" : ""} ${
@@ -1427,7 +1427,7 @@ function DashboardLayout() {
 
       {/* Right column */}
       <div
-        className={`dashboard-right-col flex min-w-0 min-h-0 flex-1 flex-col ${pathname === "/dashboard/terminal" ? "bg-background" : "bg-background"} ${pinned ? "lg:pl-[260px]" : embedMode || drawerMode ? "" : sidebarCollapsed ? "collapsed lg:pl-[60px]" : "lg:pl-[224px]"}`}
+        className={`dashboard-right-col flex min-w-0 min-h-0 flex-1 flex-col ${pathname === "/dashboard/terminal" ? "bg-background" : "bg-background"} ${pinned ? "lg:pl-[260px]" : !embedMode && onTerminal ? "lg:pl-[52px]" : embedMode || drawerMode ? "" : sidebarCollapsed ? "collapsed lg:pl-[60px]" : "lg:pl-[224px]"}`}
       >
         {drawerMode && (
           <div className={pathname === "/dashboard/terminal" ? "jenvu-zoom-chrome relative z-30 shrink-0" : "contents"}>

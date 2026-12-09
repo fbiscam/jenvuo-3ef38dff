@@ -423,14 +423,14 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   // empty poll never blanks the chart.
   const lastGoodBarsRef = useRef<{ key: string; bars: OhlcvBar[] } | null>(null);
   const rawBars: OhlcvBar[] = useMemo(() => {
-    const key = `${asset}:${timeframe.key}`;
+    const key = `${asset}:${timeframe.key}:${payload?.provider ?? ""}`;
     // Gold feed trades 24/7, but real gold is shut Fri 21:00 → Sun 22:00 UTC.
     // Drop candles that open inside that window so the chart matches TradingView.
     const fed = payload?.bars ?? [];
     const next = hasWeekendClose(asset) ? fed.filter((b) => !isMarketClosed(new Date(Number(b.time) * 1000))) : fed;
     if (next.length) {
       const previous = lastGoodBarsRef.current?.key === key ? lastGoodBarsRef.current.bars : [];
-      const stable = asset === "XAUUSD"
+      const stable = asset === "XAUUSD" && payload?.provider !== "Twelve Data"
         ? stabilizeGoldBars(previous, next, payload?.stepSeconds ?? 1800, payload?.serverTime ?? Date.now())
         : next;
       lastGoodBarsRef.current = { key, bars: stable };
@@ -702,7 +702,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
 
   const rail = (
     <nav aria-label="Chart tools" className="flex min-w-0 flex-1 items-center gap-0.5">
-      <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto md:pl-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto md:-ml-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <div role="group" aria-label="Pair" className="mr-1 flex shrink-0 items-center gap-0.5 rounded-lg bg-muted/60 p-0.5">
         {CHART_ASSETS.map(({ symbol: a, label }) => (
           <button

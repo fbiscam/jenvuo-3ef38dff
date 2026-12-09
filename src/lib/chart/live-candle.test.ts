@@ -13,6 +13,9 @@ const bars: OhlcvBar[] = Array.from({ length: 24 }, (_, index) => ({
 }));
 
 describe("live candle normalization", () => {
+  it("does not inject other spot or exchange ticks into Twelve Data Gold history", () => {
+    expect(liveStreamMatchesHistory("XAUUSD", "Twelve Data")).toBe(false);
+  });
   it("does not mix the EURUSDT stream into Yahoo forex history", () => {
     expect(liveStreamMatchesHistory("EURUSD", "Yahoo Finance")).toBe(false);
     expect(liveStreamMatchesHistory("EURUSD", undefined)).toBe(false);

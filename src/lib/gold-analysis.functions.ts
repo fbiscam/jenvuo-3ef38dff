@@ -1778,6 +1778,30 @@ async function loadEurTerminalChart(tf: string): Promise<TerminalChartPayload> {
 export async function loadTerminalChart(tf: string, asset: TerminalAsset = "EURUSD"): Promise<TerminalChartPayload> {
   if (asset === "BTCUSD") return loadBtcTerminalChart(tf);
   if (asset === "EURUSD") return loadEurTerminalChart(tf);
+  const marketKey = process.env["MARKET_DATA_API_KEY"];
+  if (marketKey) {
+    const key = `Twelve Data:${tf}`;
+    const previous = terminalChartCache.get(key);
+    if (previous && Date.now() - previous.at < 60_000) return { ...previous.data, serverTime: Date.now() };
+    try {
+      const { fetchTwelveDataGold } = await import("./twelve-data.server");
+      const sourceTf = terminalSourceTf(tf);
+      const incoming = await fetchTwelveDataGold(sourceTf, terminalSourceLimit(tf), marketKey);
+      const step = TF_MS[tf] ?? TF_MS["30m"];
+      const buckets = new Map<number, (typeof incoming)[number]>();
+      for (const bar of incoming) {
+        const time = sourceTf === tf ? bar.time : sessionBucketMs(bar.time * 1000, step) / 1000;
+        const prior = buckets.get(time);
+        buckets.set(time, prior ? { ...prior, high: Math.max(prior.high, bar.high), low: Math.min(prior.low, bar.low), close: bar.close } : { ...bar, time });
+      }
+      const data: TerminalChartPayload = { timeframe: tf, asset, source: "spot", provider: "Twelve Data", serverTime: Date.now(), stepSeconds: step / 1000, bars: [...buckets.values()] };
+      terminalChartCache.set(key, { at: Date.now(), data });
+      return data;
+    } catch {
+      if (previous && Date.now() - previous.at < TERMINAL_STALE_MAX) return { ...previous.data, serverTime: Date.now() };
+      throw new Error("Twelve Data Gold feed unavailable");
+    }
+  }
   const cached = terminalChartCache.get(tf);
   // Never restore a spot-token fallback whose thin book produced giant wicks.
   const hit = cached && isTerminalGoldProvider(cached.data.provider) ? cached : undefined;

@@ -1,6 +1,6 @@
 # Terminal UI rules
 
-- Terminal's drawing toolbar owns the left edge; the top-bar logo uses the same 44px column and opens the website menu drawer, with pair controls inset to its right. Never restore a desktop website rail.
+- Terminal keeps the restored compact desktop website rail, original top-bar Jenvu logo/text link and original pair spacing; keep the chart inset aligned with the rail.
 
 - Terminal dashboard cards share live quotes and technicals through `src/components/terminal/terminal-market.tsx`: one cache, so the top cards and Market Watch never show different prices.
 - Desktop Terminal follows the TradingView symbol-page layout: `TerminalSymbolHeader` (name, live price, tabs) on top; the Overview tab shows the main chart, range-return buttons (each switches the chart timeframe) and the market cards; other tabs hide the chart with CSS so it stays mounted. The main chart defaults to Candles and offers Line (area, coloured against the previous UTC-day close), remembering explicit picks per browser. Range-return buttons read the charted market's own history (Gold = COMEX futures, BTC-USD, EURUSD=X) and the header's "Moves …" box lists that market's movers; the Seasonals tab reads gold history (daily 10y + monthly max) and headlines (Google News RSS) through `src/lib/terminal-overview.functions.ts`, fetched one after another with an in-memory cache; maths lives in `src/lib/chart/gold-history.ts` (tested): parallel bursts get rate-limited by the price source.
@@ -20,3 +20,5 @@
 - Terminal response controls use AI Elements actions; contextual follow-ups never assert outcomes, and retries replace the prior turn while retaining earlier history and attachments.
 - Terminal Seasonals uses per-market history without extra pair buttons; dashboard Overview renders `OverviewSeasonals` beside API credit with URL-backed logo-only market selection and the shared per-market seasonal cache. Keep the main chart market controls independent. The Overview card shows no forecast-disclaimer note, keeps month and year labels at 13px, and puts the selected pair's logo on a white circle.
 - The forming-candle bucket has a local boundary clock independent of price changes; preserve closed candles and existing network cadence to avoid late rollover and extra Cloud calls.
+
+- Twelve Data Gold uses tested decoding in `src/lib/twelve-data.ts` and private fetches in `twelve-data.server.ts`; it consumes raw provider OHLC and updates from server history only; key history state by provider so old proxy bars cannot contaminate a source change.
