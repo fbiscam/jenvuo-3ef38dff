@@ -12,6 +12,7 @@
 - Desktop and mobile share IndicatorLibrary, with entries backed by indicator-specs or the existing SMC switches; presets restore existing defaults and never bypass plan/timeframe gates. This avoids decorative or nonfunctional indicator listings.
 - Terminal and public Ask Jenvu share AskJenvuComposer for identical message-box styling while retaining separate services; Terminal keeps chart context, attachments, voice and history, with pointer-captured dragging and viewport clamping so its narrower panel stays reachable.
 - Native vertical/horizontal chart grid creates time/price-aligned blocks without changing candle timestamps; simple High / Low renders labels independently of the wick-linked strategy.
+- Time-axis ticks use a five-character label budget with native adaptive spacing so intraday labels are denser without detached grid lines or overlapping custom labels.
 
 - News reminders render inline above the chart, using the same entitlement-filtered pair events as the side panel; never use global toasts for calendar releases because they cover the price scale.
 - Terminal response controls use AI Elements actions; contextual follow-ups never assert outcomes, and retries replace the prior turn while retaining earlier history and attachments.

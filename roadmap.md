@@ -33,3 +33,8 @@
 - [x] Preserve forming candles during tick gaps and replace synthetic closed candles with server history on tab return.
 - [x] Add standalone High / Low labels, larger drawing icons, aligned grid and readable scales / normal OHLC.
 - [x] Run candle regression tests, check the chart in browser and save changes.
+
+## Payment cleanup and chart time scale — Dec 9
+- [x] Remove purchase-offer banner and purchase promo input; preserve separate billing gift redemption.
+- [x] Increase native intraday time-label density without altering OHLC or swing timestamps.
+- [ ] Run regression tests, error check and browser verification.

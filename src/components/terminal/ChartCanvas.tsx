@@ -236,6 +236,10 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
         secondsVisible: false,
         rightOffset: 8,
         barSpacing: 6,
+        // HH:mm labels need less space than the default eight-character budget.
+        // Native ticks keep the vertical grid aligned while zooming/resizing.
+        tickMarkMaxCharacterLength: 5,
+        uniformDistribution: false,
       },
       // Fixed locale: some browsers report tags like "en-US@posix" that make
       // Intl throw and stop the chart from drawing candles.
