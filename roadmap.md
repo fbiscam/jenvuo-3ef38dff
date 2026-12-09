@@ -37,4 +37,4 @@
 ## Payment cleanup and chart time scale — Dec 9
 - [x] Remove purchase-offer banner and purchase promo input; preserve separate billing gift redemption.
 - [x] Increase native intraday time-label density without altering OHLC or swing timestamps.
-- [ ] Run regression tests, error check and browser verification.
+- [x] Run 21 candle/swing regression tests, passing error check and temporary-account payment/loaded-chart browser verification. Exact OANDA wick equivalence and fixed 90-minute ticks at every zoom are not verified or guaranteed.
