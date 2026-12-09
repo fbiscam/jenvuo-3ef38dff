@@ -42,5 +42,5 @@
 ## Terminal layout and server candle recovery — Dec 9
 - [x] Remove website rail / left inset; align menu logo over drawing tools and move pairs right.
 - [x] Replace synthetic closed Gold buckets with real refreshed server OHLC, preserving forming extrema and uniform scale stability.
-- [ ] Run regression tests and check loaded Terminal / menu in the browser.
-- [ ] Match the requested TradingView broker feed: awaiting broker identification and an accessible historical OHLC source; do not claim proxy wicks are identical.
+- [x] 22 candle/swing regressions pass; temporary-account browser confirms no rail, zero inset, logo menu and visibility refresh.
+- [ ] Match the requested TradingView broker feed: OANDA confirmed; awaiting an accessible OANDA historical OHLC source; do not claim proxy wicks are identical.
