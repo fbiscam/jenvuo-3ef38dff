@@ -157,11 +157,10 @@ export default function ConsoleWelcome({ name: profileName, keysCount }: { name?
             </p>
             <Link to="/dashboard/pay" className="console-pill console-pill-white">Upgrade plan</Link>
           </div>
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-[14px]">
+          <div className="flex min-h-20 flex-1 flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-border text-center text-[14px] mt-6">
             <span className="text-muted-foreground">{hasKeys ? ` You have ${keysCount} API key${keysCount === 1 ? "" : "s"}` : "Create your first API Key"}</span>
             <Link to="/dashboard/api" className="font-medium text-foreground underline-offset-4 hover:underline">{hasKeys ? "Manage API keys →" : "Create API key →"}</Link>
           </div>
-          <div className="min-h-5 flex-1" aria-hidden="true" />
           <div className="grid grid-cols-5 items-center gap-1 border-t border-border pt-4" aria-label="Compatible developer tools">
             {WORKS_WITH.map((w) => (
               <span key={w.name} className="flex min-w-0 flex-col items-center gap-1.5 whitespace-nowrap text-[9px] font-medium text-foreground sm:text-[11px]">

@@ -9,6 +9,7 @@ import {
   LastPriceAnimationMode,
   LineStyle,
   LineType,
+  TickMarkType,
   createChart,
   createSeriesMarkers,
   type IChartApi,
@@ -36,6 +37,7 @@ import type { DemoPosition } from "@/lib/chart/demo-trading";
 import { DemoOrderOverlay, type DemoOrderActions } from "./DemoOrderOverlay";
 import { formatVolume } from "@/lib/chart/relative-volume";
 import { buildIndicatorSeries, renderedIndicatorIds, type IndicatorId } from "./indicator-specs";
+import { futureChartTimes } from "@/lib/chart/presentation";
 
 export type ChartTheme = "light" | "dark";
 
@@ -118,6 +120,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
   const markersRef = useRef<ISeriesMarkersPluginApi<Time> | null>(null);
   const ghostRef = useRef<ISeriesApi<"Candlestick"> | null>(null);
   const areaRef = useRef<ISeriesApi<"Area"> | null>(null);
+  const futureTimeRef = useRef<ISeriesApi<"Line"> | null>(null);
   const prevCloseLineRef = useRef<IPriceLine | null>(null);
   const ghostMarkersRef = useRef<ISeriesMarkersPluginApi<Time> | null>(null);
   const extraSeriesRef = useRef<ISeriesApi<"Line" | "Histogram">[]>([]);
@@ -234,12 +237,21 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
         borderColor: themeColors.border,
         timeVisible: true,
         secondsVisible: false,
-        rightOffset: 8,
+        rightOffset: 24,
         barSpacing: 6,
         // HH:mm labels need less space than the default eight-character budget.
         // Native ticks keep the vertical grid aligned while zooming/resizing.
         tickMarkMaxCharacterLength: 5,
         uniformDistribution: false,
+        ignoreWhitespaceIndices: false,
+        allowShiftVisibleRangeOnWhitespaceReplacement: false,
+        tickMarkFormatter: (time: Time, type: TickMarkType) => {
+          if (typeof time !== "number" || (type !== TickMarkType.Time && type !== TickMarkType.TimeWithSeconds)) return null;
+          const date = new Date(time * 1000);
+          // Native ticks remain zoom-adaptive; suppress sub-half-hour labels.
+          if (date.getUTCMinutes() % 30 !== 0) return "";
+          return `${String(date.getUTCHours()).padStart(2, "0")}:${String(date.getUTCMinutes()).padStart(2, "0")}`;
+        },
       },
       // Fixed locale: some browsers report tags like "en-US@posix" that make
       // Intl throw and stop the chart from drawing candles.
@@ -285,6 +297,11 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
     });
     ghostRef.current = ghost;
     ghostMarkersRef.current = createSeriesMarkers(ghost, []);
+    futureTimeRef.current = chart.addSeries(LineSeries, {
+      color: "transparent", lineVisible: false, pointMarkersVisible: false,
+      lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false,
+      autoscaleInfoProvider: () => null,
+    });
     areaRef.current = chart.addSeries(AreaSeries, {
       visible: false,
       lineWidth: 2,
@@ -319,6 +336,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
       markersRef.current = null;
       ghostRef.current = null;
       areaRef.current = null;
+      futureTimeRef.current = null;
       prevCloseLineRef.current = null;
       ghostMarkersRef.current = null;
       extraSeriesRef.current = [];
@@ -442,6 +460,16 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
     dirtyRef.current += 1;
   }, [props.bars, insideBarKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Extend the native time grid into empty space, never pass invented OHLC to
+  // candles, indicators or swing analysis. Include history to retain indexes.
+  useEffect(() => {
+    const last = props.bars.at(-1);
+    futureTimeRef.current?.setData(last ? [
+      ...props.bars.map((bar) => ({ time: bar.time as UTCTimestamp })),
+      ...futureChartTimes(last.time, props.stepSeconds).map((time) => ({ time: time as UTCTimestamp })),
+    ] : []);
+  }, [props.bars, props.stepSeconds]);
+
   // ------------------------------------------------------------ area style
   useEffect(() => {
     const area = areaRef.current;
@@ -535,7 +563,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
       const n = propsRef.current.bars.length;
       if (n > 0) {
         try {
-          chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - 160), to: n + 10 });
+          chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - 160), to: n + 24 });
         } catch {
           /* chart hidden or disposed */
         }
@@ -1019,7 +1047,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
       const n = propsRef.current.bars.length;
       if (n === 0) return;
       try {
-        chartRef.current?.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - 160), to: n + 10 });
+        chartRef.current?.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - 160), to: n + 24 });
         chartRef.current?.priceScale("right").applyOptions({ autoScale: true });
       } catch {
         /* chart hidden or disposed (e.g. phone layout with the AI panel open) */

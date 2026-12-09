@@ -81,13 +81,13 @@ export const Route = createFileRoute("/_authenticated/dashboard/terminal")({
 });
 
 const TIMEFRAMES = [
-  { key: "1m", tv: "1", label: "1m" },
-  { key: "3m", tv: "3", label: "3m" },
-  { key: "5m", tv: "5", label: "5m" },
-  { key: "10m", tv: "10", label: "10m" },
-  { key: "15m", tv: "15", label: "15m" },
-  { key: "30m", tv: "30", label: "30m" },
-  { key: "45m", tv: "45", label: "45m" },
+  { key: "1m", tv: "1", label: "1 minute" },
+  { key: "3m", tv: "3", label: "3 minutes" },
+  { key: "5m", tv: "5", label: "5 minutes" },
+  { key: "10m", tv: "10", label: "10 minutes" },
+  { key: "15m", tv: "15", label: "15 minutes" },
+  { key: "30m", tv: "30", label: "30 minutes" },
+  { key: "45m", tv: "45", label: "45 minutes" },
   { key: "1h", tv: "60", label: "1H" },
   { key: "2h", tv: "120", label: "2H" },
   { key: "3h", tv: "180", label: "3H" },

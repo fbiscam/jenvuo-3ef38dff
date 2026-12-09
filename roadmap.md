@@ -1,5 +1,12 @@
 # Roadmap
 
+## Chart and page refinements — Dec 9
+- [ ] Widen/center drawing tools, expand timeframe labels, format OHLC and signed candle changes.
+- [ ] Center Overview API line and remove redundant Usage pill.
+- [ ] Extend native grid/time axis into future whitespace, preserve actual candle data and improve same-provider refresh.
+- [ ] Run regression tests and browser checks.
+- [ ] Millisecond Gold streaming and identical TradingView/OANDA wicks require a suitable live-data entitlement/source; not guaranteed by Twelve Data REST.
+
 ## White sidebar selection — Dec 9
 - [x] Change light dashboard and Terminal selected-page backgrounds to pure white; leave drawing tools and card surfaces unchanged.
 - [x] Temporary-account browser checks pass: selected Home/Terminal backgrounds and Overview canvas are white; drawing highlight unchanged. Latest build OK.

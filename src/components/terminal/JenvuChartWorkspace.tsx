@@ -84,6 +84,7 @@ import { PERIOD_TIMEFRAME, TerminalPeriodReturns, TerminalSymbolHeader, Terminal
 import { DemoTradingPanel, OrderTicket, PaperTradingPanel, QuickTradeButtons, useDemoTrading } from "./DemoTradingPanel";
 import { positionPnl, type DemoSide } from "@/lib/chart/demo-trading";
 import { buildLiveBars, liveStreamMatchesHistory, reconcileLiveBars } from "@/lib/chart/live-candle";
+import { candleChange } from "@/lib/chart/presentation";
 import { stabilizeGoldBars } from "@/lib/chart/stable-gold-bars";
 import { sessionBucketMs } from "@/lib/chart/session-buckets";
 import { useLivePriceStream } from "@/hooks/useLivePriceStream";
@@ -243,7 +244,7 @@ function ToolButton({
           disabled={disabled}
           onClick={onClick}
           className={cn(
-            "terminal-drawing-tool flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40 [&>svg]:h-7 [&>svg]:w-7",
+            "terminal-drawing-tool flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40 [&>svg]:h-7 [&>svg]:w-7",
             active && "bg-accent text-foreground ring-1 ring-border",
           )}
         >
@@ -399,7 +400,13 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
       if (document.visibilityState === "visible" && !goldClosed) void chartQuery.refetch();
     };
     document.addEventListener("visibilitychange", refresh);
-    return () => document.removeEventListener("visibilitychange", refresh);
+    window.addEventListener("online", refresh);
+    window.addEventListener("focus", refresh);
+    return () => {
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("online", refresh);
+      window.removeEventListener("focus", refresh);
+    };
   }, [goldClosed, chartQuery.refetch]);
   const pairLabel = assetInfo(asset).label;
   const showSmcPressure = smcToggles.pressure && PRESSURE_TIMEFRAMES.has(timeframe.key) && (asset === "XAUUSD" || asset === "BTCUSD");
@@ -574,8 +581,9 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   }));
 
   const hovered = hoverIndex != null && hoverIndex >= 0 && hoverIndex < bars.length ? bars[hoverIndex] : bars.at(-1);
-  const prevBar = hovered ? bars[bars.indexOf(hovered) - 1] : undefined;
-  const change = hovered && prevBar ? ((hovered.close - prevBar.close) / prevBar.close) * 100 : null;
+  const change = hovered ? candleChange(hovered.open, hovered.close) : null;
+  const priceDigits = asset === "EURUSD" ? 5 : asset === "XAUUSD" ? 3 : 2;
+  const formatPrice = (value: number) => value.toLocaleString("en-US", { minimumFractionDigits: priceDigits, maximumFractionDigits: priceDigits });
   const hoveredIdx = hovered ? bars.indexOf(hovered) : -1;
 
   const legendIndicators = useMemo(
@@ -730,9 +738,14 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
             <ChevronDown className="h-3 w-3 opacity-70" />
           </button>
         </PopoverTrigger>
-        <PopoverContent side="bottom" align="start" className={cn("w-40 p-1", popClass)}>
-          <p className="px-2 pb-1 pt-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Timeframe</p>
-          {timeframes.map((item) => (
+        <PopoverContent side="bottom" align="start" className={cn("w-44 max-h-[70vh] overflow-y-auto p-1", popClass)}>
+          {timeframes.map((item, index) => (
+            <div key={item.key}>
+            {(index === 0 || item.key.slice(-1) !== timeframes[index - 1]?.key.slice(-1)) && (
+              <p className="px-2 pb-1 pt-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                {item.key.endsWith("m") ? "Minutes" : item.key.endsWith("h") ? "Hours" : "Days"}
+              </p>
+            )}
             <button
               type="button"
               key={item.key}
@@ -745,6 +758,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
             >
               {item.label}
             </button>
+            </div>
           ))}
         </PopoverContent>
       </Popover>
@@ -937,7 +951,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
         <nav
           aria-label="Drawing tools"
           className={cn(
-            "w-11 shrink-0 flex-col items-center gap-0.5 overflow-y-auto border-r border-border py-1.5 md:border-r-4 md:border-terminal-line md:dark:border-border [scrollbar-width:none] md:!flex [&::-webkit-scrollbar]:hidden",
+            "w-[52px] shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-border py-2 [scrollbar-width:none] md:!flex [&::-webkit-scrollbar]:hidden",
             mobileToolsOpen ? "flex" : "hidden",
           )}
         >
@@ -996,21 +1010,20 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
                 {hovered && (
                   <>
                     <span>
-                      O <span className={hovered.close >= hovered.open ? "text-[#089981]" : "text-[#f23645]"}>{hovered.open.toFixed(5)}</span>
+                      O <span className={hovered.close >= hovered.open ? "text-[#089981]" : "text-[#f23645]"}>{formatPrice(hovered.open)}</span>
                     </span>
                     <span>
-                      H <span className={hovered.close >= hovered.open ? "text-[#089981]" : "text-[#f23645]"}>{hovered.high.toFixed(5)}</span>
+                      H <span className={hovered.close >= hovered.open ? "text-[#089981]" : "text-[#f23645]"}>{formatPrice(hovered.high)}</span>
                     </span>
                     <span>
-                      L <span className={hovered.close >= hovered.open ? "text-[#089981]" : "text-[#f23645]"}>{hovered.low.toFixed(5)}</span>
+                      L <span className={hovered.close >= hovered.open ? "text-[#089981]" : "text-[#f23645]"}>{formatPrice(hovered.low)}</span>
                     </span>
                     <span>
-                      C <span className={hovered.close >= hovered.open ? "text-[#089981]" : "text-[#f23645]"}>{hovered.close.toFixed(5)}</span>
+                      C <span className={hovered.close >= hovered.open ? "text-[#089981]" : "text-[#f23645]"}>{formatPrice(hovered.close)}</span>
                     </span>
                     {change != null && (
-                      <span className={change >= 0 ? "text-[#089981]" : "text-[#f23645]"}>
-                        {change >= 0 ? "+" : ""}
-                        {change.toFixed(2)}%
+                      <span className={change.amount >= 0 ? "text-[#089981]" : "text-[#f23645]"}>
+                        {change.amount >= 0 ? "+" : ""}{formatPrice(change.amount)} ({change.percent >= 0 ? "+" : ""}{change.percent.toFixed(2)}%)
                       </span>
                     )}
                   </>

@@ -1782,7 +1782,7 @@ export async function loadTerminalChart(tf: string, asset: TerminalAsset = "EURU
   if (marketKey) {
     const key = `Twelve Data:${tf}`;
     const previous = terminalChartCache.get(key);
-    if (previous && Date.now() - previous.at < 60_000) return { ...previous.data, serverTime: Date.now() };
+    if (previous && Date.now() - previous.at < 15_000) return previous.data;
     try {
       const { fetchTwelveDataGold } = await import("./twelve-data.server");
       const sourceTf = terminalSourceTf(tf);
@@ -1798,7 +1798,7 @@ export async function loadTerminalChart(tf: string, asset: TerminalAsset = "EURU
       terminalChartCache.set(key, { at: Date.now(), data });
       return data;
     } catch {
-      if (previous && Date.now() - previous.at < TERMINAL_STALE_MAX) return { ...previous.data, serverTime: Date.now() };
+      if (previous && Date.now() - previous.at < TERMINAL_STALE_MAX) return previous.data;
       throw new Error("Twelve Data Gold feed unavailable");
     }
   }
