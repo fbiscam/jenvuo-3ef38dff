@@ -43,4 +43,4 @@
 - [x] Remove website rail / left inset; align menu logo over drawing tools and move pairs right.
 - [x] Replace synthetic closed Gold buckets with real refreshed server OHLC, preserving forming extrema and uniform scale stability.
 - [x] 22 candle/swing regressions pass; temporary-account browser confirms no rail, zero inset, logo menu and visibility refresh.
-- [ ] Match the requested TradingView broker feed: OANDA confirmed; awaiting an accessible OANDA historical OHLC source; do not claim proxy wicks are identical.
+- [ ] Match the requested TradingView broker feed: OANDA confirmed; secure connection was declined, so source migration is blocked. Existing Gate proxy remains; do not claim identical wicks.
