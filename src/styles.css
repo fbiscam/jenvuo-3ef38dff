@@ -2617,9 +2617,8 @@ html body :is(.dark, .dash-dark) .vsc-studio .tok-var { color: #a8dcff !importan
 /* Sidebar selection stays white; drawing tools mirror the Ask Jenvu launcher. */
 .dashboard-terminal-sidebar { --terminal-selection-bg: #fff; }
 .terminal-drawing-tool { --terminal-selection-bg: #F4F4F4; }
-body:has(.terminal-dark) :is(.dashboard-terminal-sidebar, .terminal-drawing-tool, .ask-jenvu-launcher) {
-  --terminal-selection-bg: #fff;
-}
+body:has(.terminal-dark) .ask-jenvu-launcher { --terminal-selection-bg: #fff; }
+body:has(.terminal-dark) :is(.dashboard-terminal-sidebar, .terminal-drawing-tool) { --terminal-selection-bg: #262626; }
 .dashboard-terminal-sidebar .dashboard-sidebar-link[aria-current="page"],
 .terminal-drawing-tool[aria-pressed="true"] {
   background-color: var(--terminal-selection-bg) !important;
@@ -2630,8 +2629,17 @@ body:has(.terminal-dark) .dashboard-terminal-sidebar .dashboard-sidebar-link[ari
 body:has(.terminal-dark) .terminal-drawing-tool[aria-pressed="true"],
 body:has(.terminal-dark) .terminal-drawing-tool[aria-pressed="true"] * {
   background-color: var(--terminal-selection-bg) !important;
-  color: #000 !important;
+  color: #fff !important;
 }
+.jenvu-zoom-dashboard.dash-dark .dashboard-sidebar-root .dashboard-sidebar-link[aria-current="page"],
+.jenvu-zoom-dashboard.dash-dark .dashboard-sidebar-root .dashboard-sidebar-link[aria-current="page"] * { background-color: #262626 !important; color: #fff !important; }
+/* Selected pair uses the Ask Jenvu launcher fill; text follows fill (light fill → black text). */
+.ask-jenvu-pair, .ask-jenvu-pair * { background-color: #F4F4F4 !important; color: #000 !important; }
+body:has(.terminal-dark) .ask-jenvu-pair, body:has(.terminal-dark) .ask-jenvu-pair * { background-color: #fff !important; color: #000 !important; }
+.ask-jenvu-pair img, .ask-jenvu-pair svg { background-color: transparent !important; }
+/* Contrast: white-filled buttons get black text, black-filled get white. */
+.jenvu-zoom-dashboard :is(button, a).bg-white, .jenvu-zoom-dashboard :is(button, a).bg-white :is(span, svg) { color: #000 !important; }
+.jenvu-zoom-dashboard :is(button, a):is(.bg-black, .bg-gc-ink), .jenvu-zoom-dashboard :is(button, a):is(.bg-black, .bg-gc-ink) :is(span, svg) { color: #fff !important; }
 
 /* Homepage "For developers" code frame (xAI-style warm grain) */
 .dev-api-frame {

@@ -287,7 +287,7 @@ export default function DashboardTopBar({
             aria-label="Ask Jenvu"
             disabled={!terminalAllowance.allowed}
             title={terminalAllowance.allowed ? "Ask Jenvu" : "Daily Terminal hours unavailable"}
-            className="ask-jenvu-launcher inline-flex h-9 items-center gap-2 rounded-xl px-2.5 text-[13px] font-medium transition-all hover:brightness-95 sm:px-3.5"
+            className="ask-jenvu-launcher inline-flex h-8 items-center gap-1.5 rounded-lg px-2 text-[12px] font-medium transition-all hover:brightness-95 sm:px-3"
           >
             <JenvuMark className="h-3.5 w-3.5 shrink-0" />
             <span className="hidden lg:inline">Ask Jenvu</span>

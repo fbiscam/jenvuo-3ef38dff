@@ -757,7 +757,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
             onClick={() => onAssetChange?.(a)}
             className={cn(
               "inline-flex h-7 items-center gap-1.5 rounded-md px-2 font-mono text-xs font-semibold text-muted-foreground hover:text-foreground",
-              asset === a && "bg-background text-foreground shadow-sm",
+              asset === a && "ask-jenvu-pair text-black",
             )}
           >
             <AssetLogo asset={a} size={16} />
@@ -771,7 +771,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
       <Button variant="ghost" type="button" onClick={() => setIndicatorLibraryOpen(true)} aria-label="Indicators" title="Indicators" className={railBtn}>
         <Activity className="h-4 w-4" />
         <span className="hidden xl:inline">Indicators</span>
-        {indicators.length > 0 && <span className="rounded bg-secondary px-1 font-mono text-[10px]">{indicators.length}</span>}
+        {indicators.length > 0 && <span className="px-0.5 font-mono text-[11px] text-current">{indicators.length}</span>}
       </Button>
       <span className="mx-1 h-5 w-px shrink-0 bg-gc-line" aria-hidden="true" />
       <button type="button" onClick={downloadSnapshot} aria-label="Download chart snapshot" title="Download chart snapshot" className={railBtn}>
@@ -859,8 +859,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
               onClick={() => onAssetChange?.(a)}
               className={cn(
                 "inline-flex h-7 items-center gap-1 rounded-md px-1.5 font-mono text-[11px] font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
-                asset === a && "bg-accent text-foreground",
-                asset === a && theme === "dark" && "bg-[#2a2a2a] text-white hover:bg-[#2a2a2a] hover:text-white",
+                asset === a && "ask-jenvu-pair text-black",
               )}
             >
               <AssetLogo asset={a} size={14} />
