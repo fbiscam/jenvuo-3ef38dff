@@ -3,7 +3,7 @@
 ## Terminal selected controls — Dec 9
 - [x] Hide duplicate desktop top-bar menu and brand, preserving the website rail and phone menu.
 - [x] Match selected Terminal sidebar pages and drawing tools to Ask Jenvu in both themes.
-- [ ] Check desktop/mobile controls and selected colors in the browser; verify latest error check.
+- [x] Temporary-account browser checks pass: desktop duplicate controls hidden, rail retained, selected page/tool colors match Ask Jenvu in light/dark, and phone menu opens/closes; latest build OK.
 
 ## Terminal-first product change — Dec 7
 - [x] Remove JX Bot pages, navigation and visible product references; retain safe handling of existing positions.
