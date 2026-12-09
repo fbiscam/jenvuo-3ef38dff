@@ -336,7 +336,7 @@ function PricingPage() {
             <div className="rounded-[24px] bg-gc-surface p-6 sm:p-8">
               <p className="text-[13px] font-medium uppercase tracking-wide text-gc-ink-muted">Your subscription</p>
               <h2 className="mt-3 text-[25px] font-medium tracking-tight">One plan. Your whole trading toolkit.</h2>
-              <p className="mt-3 max-w-[490px] text-[15px] leading-relaxed text-gc-ink-muted">Charts, technical indicators, SMC analysis, news and chart AI in one monthly subscription. Choose the daily allowance that fits your research.</p>
+              <p className="mt-3 max-w-[490px] text-[15px] leading-relaxed text-gc-ink-muted">Charts, technical indicators, SMC analysis, news and chart AI in one monthly subscription. Choose the allowance that fits your research.</p>
               <div className="mt-6 flex flex-wrap gap-2" aria-label="Included products">
                 {([["Terminal", TerminalLogo], ["News", NewsLogo], ["AI API", PlatformLogo]] as const).map(([label, Logo]) => <span key={label} className="inline-flex items-center gap-2 rounded-full border border-gc-line bg-background px-3 py-2 text-[13px]"><Logo className="h-4 w-4" />{label}</span>)}
               </div>
