@@ -26,6 +26,10 @@ export type FreshFvg = {
   filled: number;
   /** Gap size in local ATR. */
   sizeAtr: number;
+  /** High / Low strategy: time (ms) where the box ends (fixed width). */
+  endT?: number;
+  /** High / Low strategy: the gap's third candle is still forming. */
+  live?: boolean;
 };
 
 export const FVG_MIN_SIZE_ATR = 0.1;
@@ -127,17 +131,42 @@ export function computeFreshFvgs(bars: Candle[], maxTotal = FVG_MAX_TOTAL): Fres
 
 /** High / Low strategy: how many unmitigated swing-leg FVGs may show at once. */
 export const SWING_FVG_MAX = 10;
+/** High / Low strategy: each FVG box is this many candles wide. */
+export const SWING_FVG_WIDTH_BARS = 15;
+
+function barInterval(bars: Candle[]): number {
+  const gaps: number[] = [];
+  for (let i = Math.max(1, bars.length - 30); i < bars.length; i++) {
+    const d = (bars[i]?.t ?? 0) - (bars[i - 1]?.t ?? 0);
+    if (d > 0) gaps.push(d);
+  }
+  gaps.sort((a, b) => a - b);
+  return gaps[Math.floor(gaps.length / 2)] ?? 60_000;
+}
 
 /**
  * High / Low strategy FVGs: every still-alive gap printed across the previous
- * swing legs (no same-side replacement), newest SWING_FVG_MAX kept. A gap is
- * mitigated — and disappears — once a later closed candle closes beyond its
- * far edge or wicks through it completely.
+ * swing legs (from `sinceT`, no same-side replacement), newest `maxTotal` kept.
+ * The forming candle may complete a gap (shown live) and its wicks mitigate
+ * gaps immediately: a close beyond the far edge or a full wick fill removes
+ * it. Each box is SWING_FVG_WIDTH_BARS candles wide, not screen-wide.
  * @param bars closed candles only, oldest first.
  */
-export function computeSwingFvgs(bars: Candle[], maxTotal = SWING_FVG_MAX): FreshFvg[] {
-  return detectLiveFvgs(bars)
+export function computeSwingFvgs(
+  bars: Candle[],
+  opts: { forming?: Candle | null; sinceT?: number | null; maxTotal?: number; widthBars?: number } | number = {},
+): FreshFvg[] {
+  const o = typeof opts === "number" ? { maxTotal: opts } : opts;
+  const maxTotal = o.maxTotal ?? SWING_FVG_MAX;
+  const forming = o.forming && bars.length && o.forming.t > (bars[bars.length - 1]?.t ?? 0) ? o.forming : null;
+  const all = forming ? [...bars, forming] : bars;
+  const step = barInterval(bars);
+  const width = (o.widthBars ?? SWING_FVG_WIDTH_BARS) * step;
+  const sinceT = o.sinceT ?? null;
+  return detectLiveFvgs(all)
+    .filter((f) => sinceT == null || f.t >= sinceT)
     .sort((x, y) => y.t - x.t)
     .slice(0, Math.max(0, maxTotal))
+    .map((f) => ({ ...f, endT: f.t + width, live: forming != null && f.t + step >= forming.t }))
     .sort((x, y) => x.t - y.t);
 }

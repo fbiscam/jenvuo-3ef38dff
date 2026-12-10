@@ -128,4 +128,25 @@ describe("computeSwingFvgs", () => {
     expect(computeSwingFvgs(twoGaps(), 1)).toHaveLength(1);
     expect(computeSwingFvgs(twoGaps(), 1)[0].bottom).toBe(104.5);
   });
+
+  test("only gaps from the previous swing legs (sinceT) show", () => {
+    const fvgs = computeSwingFvgs(twoGaps(), { sinceT: bar(23, 0, 0, 0, 0).t });
+    expect(fvgs).toHaveLength(1);
+    expect(fvgs[0].bottom).toBe(104.5);
+  });
+
+  test("boxes are a fixed number of candles wide", () => {
+    const fvgs = computeSwingFvgs(twoGaps(), { widthBars: 15 });
+    expect(fvgs[0].endT).toBe(fvgs[0].t + 15 * 60_000);
+  });
+
+  test("the forming candle completes a live gap and can mitigate it", () => {
+    const bars = flat(20);
+    bars.push(bar(20, 100, 103, 99.9, 102.9));
+    const live = computeSwingFvgs(bars, { forming: bar(21, 103, 104, 101.5, 103.8) });
+    expect(live).toHaveLength(1);
+    expect(live[0].live).toBe(true);
+    const closed = [...bars, bar(21, 103, 104, 101.5, 103.8)];
+    expect(computeSwingFvgs(closed, { forming: bar(22, 103.8, 104, 100.2, 100.4) })).toHaveLength(0);
+  });
 });

@@ -30,6 +30,9 @@ import {
   isHighProbabilitySweep,
 } from "./high-probability";
 
+/** High / Low strategy: FVGs from this many previous swing legs are shown. */
+const SWING_FVG_LEGS = 3;
+
 /** Zone + FVG strategy: only the single latest zone (with its own displacement FVG and plan) is shown. */
 export const SD_VISIBLE_ZONES = 1;
 
@@ -996,7 +999,13 @@ export function computeSmcOverlay(
   const liquidityMap = computeLiquidityMap(fractalBars, forming ? toCandle(forming) : null, fractal.pivots);
   // Wider pool: the chart keeps the newest 2 that survive overlap removal.
   const freshFvgs = computeFreshFvgs(fractalBars, 8);
-  const swingFvgs = computeSwingFvgs(fractalBars);
+  // Only gaps from the previous SWING_FVG_LEGS swing legs (plus the current
+  // leg); the forming candle can complete or mitigate a gap live.
+  const legPivots = [...pivotsLabelled, ...livePivots].map((p) => p.t).sort((x, y) => x - y);
+  const swingFvgs = computeSwingFvgs(fractalBars, {
+    forming: forming ? toCandle(forming) : null,
+    sinceT: legPivots.length > SWING_FVG_LEGS ? legPivots[legPivots.length - 1 - SWING_FVG_LEGS] ?? null : legPivots[0] ?? null,
+  });
   // Only strong swings (leg >= MIN_SWING_DEPTH_ATR from the previous opposite swing) get Sweep / PA.
   const strongKeys = strongSwingKeys(fractalBars, [...pivotsLabelled, ...livePivots]);
   const priceAction: Record<number, SwingPriceAction> = {};
@@ -1250,19 +1259,23 @@ export function renderSmcOverlay(
     if (x0 > pr.width) return;
     const bullish = f.type === "BULLISH";
     const rgb = bullish ? "34,197,94" : "242,54,69";
+    // Fixed-width box (SWING_FVG_WIDTH_BARS candles), not screen-wide.
+    const x1raw = f.endT != null ? pr.x(f.endT / 1000) : null;
+    const x1 = Math.min(pr.width, x1raw ?? pr.width);
+    if (x1 <= 0) return;
     const x = Math.max(0, x0);
-    const width = Math.max(1, pr.width - x);
+    const width = Math.max(1, x1 - x);
     const y = Math.min(topY, bottomY);
     const height = Math.max(2, Math.abs(bottomY - topY));
     ctx.save();
-    ctx.fillStyle = `rgba(${rgb},${f.fresh ? 0.16 : 0.1})`;
+    ctx.fillStyle = `rgba(${rgb},${f.live ? 0.12 : f.fresh ? 0.16 : 0.1})`;
     ctx.fillRect(x, y, width, height);
-    if (height >= 9) {
+    if (height >= 9 && width >= 30) {
       ctx.font = "500 10px 'JetBrains Mono', ui-monospace, monospace";
       ctx.fillStyle = isDarkCanvas(ctx) ? "rgba(255,255,255,0.75)" : `rgb(${rgb})`;
       ctx.textBaseline = "middle";
       const tw = ctx.measureText("FVG").width;
-      ctx.fillText("FVG", Math.max(x + 4, pr.width - tw - 8), y + height / 2);
+      ctx.fillText("FVG", Math.max(x + 4, x1 - tw - 6), y + height / 2);
       ctx.textBaseline = "alphabetic";
     }
     ctx.restore();
