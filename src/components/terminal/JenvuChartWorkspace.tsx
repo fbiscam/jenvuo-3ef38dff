@@ -999,6 +999,19 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
                 "text-foreground",
               )}
             >
+              <div className="mb-0.5 flex flex-nowrap items-center gap-x-1.5 whitespace-nowrap text-[13px] leading-5">
+                <AssetLogo asset={asset} size={16} className="shrink-0" />
+                <span className="font-medium">{asset === "XAUUSD" ? "Gold Spot / U.S. Dollar" : assetInfo(asset).title}</span>
+                <span className="text-muted-foreground">· {timeframe.label} · Spot</span>
+                <span className="inline-flex items-center gap-1 text-[11px]">
+                  <span className={cn("h-1.5 w-1.5 rounded-full", goldClosed ? "bg-[#f23645]" : "bg-[#089981]")} />
+                  {goldClosed ? "Closed" : "Open"}
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#089981]/10 px-1.5 text-[11px] text-[#089981]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#089981]" />
+                  Real-time data
+                </span>
+              </div>
               <div className="mb-1 flex flex-nowrap items-center gap-x-1 whitespace-nowrap">
                 {hovered && (
                   <>
