@@ -109,6 +109,10 @@ export function buildChartContext(input: {
       )
       .join("; ");
     if (live) lines.push(`Live unconfirmed swing labels (dashed on chart): ${live}.`);
+    const openFvgs = (input.smc.swingFvgs ?? [])
+      .map((f) => `${f.type === "BULLISH" ? "bullish" : "bearish"} ${f.bottom.toFixed(2)}–${f.top.toFixed(2)} @ ${fmt(f.t / 1000)}${f.fresh ? "" : ` (${Math.round(f.filled * 100)}% filled)`}`)
+      .join("; ");
+    lines.push(`Open FVGs drawn by the High / Low strategy (closed candles; removed once mitigated): ${openFvgs || "none"}.`);
   }
   if (input.smc && input.smcToggles.breaks) {
     const recentBreaks = input.smc.breaks
