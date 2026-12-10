@@ -554,38 +554,6 @@ export function computeLivePivots(
       break;
     }
   }
-  if (instant) {
-    // ZigZag leg (user request: HL/LH as fast as TradingView): after the newest swing,
-    // live or confirmed, the opposite extreme printed since then shows at once,
-    // without waiting for the earlier swing to lock.
-    const known = [...out, ...confirmed];
-    const anchor = known.reduce<(typeof known)[number] | undefined>((a, p) => (!a || p.t > a.t ? p : a), undefined);
-    const anchorIdx = anchor ? all.findIndex((c) => c.t === anchor.t) : -1;
-    if (anchor && anchorIdx >= 0 && anchorIdx < all.length - 1) {
-      const kind = anchor.kind === "high" ? "low" : "high";
-      const val = (c: Candle) => (kind === "high" ? c.h : c.l);
-      const beats = (a: number, b: number) => (kind === "high" ? a > b : a < b);
-      let best = -1;
-      for (let i = anchorIdx + 1; i < all.length; i++) {
-        if (best < 0 || !beats(val(all[best]), val(all[i]))) best = i;
-      }
-      if (best >= 0 && !out.some((p) => p.kind === kind && p.t >= all[best].t)) {
-        const v = val(all[best]);
-        const prev = known.filter((p) => p.kind === kind && p.t < anchor.t).reduce<(typeof known)[number] | undefined>((a, p) => (!a || p.t > a.t ? p : a), undefined);
-        const label: LivePivot["label"] = !prev ? (kind === "high" ? "H" : "L") : kind === "high" ? (v > prev.price ? "HH" : "LH") : v < prev.price ? "LL" : "HL";
-        for (let k = out.length - 1; k >= 0; k--) if (out[k].kind === kind && out[k].t > anchor.t) out.splice(k, 1);
-        out.push({
-          t: all[best].t,
-          price: v,
-          kind,
-          label,
-          onFormingCandle: forming != null && best === all.length - 1,
-          barsAfter: all.length - 1 - best,
-          confirmIn: Math.max(0, radius - Math.max(0, closed.length - 1 - best)),
-        });
-      }
-    }
-  }
   // Structural confirmation: once the opposite swing has printed AFTER a live
   // pivot (e.g. high → new low → price moved up), the earlier swing is locked
   // in immediately — no need to wait for the full 10 candles.
@@ -717,11 +685,9 @@ export function computeSmcOverlay(
         .filter((p) => !pivotsLabelled.some((q) => q.kind === p.kind && q.t === p.t))
         // ZigZag: a live swing of the same kind as the last confirmed one is only a
         // continuation; show it only when it extends that swing.
-        .filter((p, _i, live) => {
+        .filter((p) => {
           const lastP = zigzag[zigzag.length - 1];
           if (!lastP || lastP.kind !== p.kind) return true;
-          // A live opposite swing in between makes this a new leg (e.g. live LH then HL).
-          if (live.some((q) => q.kind !== p.kind && q.t > lastP.t && q.t < p.t)) return true;
           return p.kind === "high" ? p.price > lastP.price : p.price < lastP.price;
         })
     : [];
