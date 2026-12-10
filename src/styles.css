@@ -2634,7 +2634,10 @@ body:has(.terminal-dark) .terminal-drawing-tool[aria-pressed="true"] * {
 .jenvu-zoom-dashboard.dash-dark .dashboard-sidebar-root .dashboard-sidebar-link[aria-current="page"],
 .jenvu-zoom-dashboard.dash-dark .dashboard-sidebar-root .dashboard-sidebar-link[aria-current="page"] * { background-color: #262626 !important; color: #fff !important; }
 /* Selected pair uses the Ask Jenvu launcher fill; text follows fill (light fill → black text). */
-.ask-jenvu-pair, .ask-jenvu-pair * { background-color: #F4F4F4 !important; color: #000 !important; }
+/* Pair switch: whole strip uses the Ask Jenvu launcher background; the selected pair is white. */
+.terminal-pair-group { background-color: #F4F4F4 !important; }
+body:has(.terminal-dark) .terminal-pair-group { background-color: #262626 !important; }
+.ask-jenvu-pair, .ask-jenvu-pair * { background-color: #fff !important; color: #000 !important; }
 body:has(.terminal-dark) .ask-jenvu-pair, body:has(.terminal-dark) .ask-jenvu-pair * { background-color: #fff !important; color: #000 !important; }
 .ask-jenvu-pair img, .ask-jenvu-pair svg { background-color: transparent !important; }
 /* Contrast: white-filled buttons get black text, black-filled get white. */

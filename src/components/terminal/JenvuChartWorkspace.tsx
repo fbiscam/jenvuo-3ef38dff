@@ -746,7 +746,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   const rail = (
     <nav aria-label="Chart tools" className="flex min-w-0 flex-1 items-center gap-0.5">
       <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto md:-ml-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      <div role="group" aria-label="Pair" className="mr-1 flex shrink-0 items-center gap-0.5 rounded-lg bg-muted/60 p-0.5">
+      <div role="group" aria-label="Pair" className="terminal-pair-group mr-1 flex shrink-0 items-center gap-0.5 rounded-lg p-0.5">
         {CHART_ASSETS.map(({ symbol: a, label }) => (
           <button
             key={a}
@@ -848,7 +848,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
           <span className="hidden md:inline-flex"><AssetLogo asset={asset} size={22} /></span>
         </div>
 
-        <div role="group" aria-label="Pair" className="mr-1 flex shrink-0 items-center gap-0.5 md:hidden">
+        <div role="group" aria-label="Pair" className="terminal-pair-group mr-1 flex shrink-0 items-center gap-0.5 rounded-lg p-0.5 md:hidden">
           {CHART_ASSETS.map(({ symbol: a, label }) => (
             <button
               key={a}
@@ -858,7 +858,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
               title={label}
               onClick={() => onAssetChange?.(a)}
               className={cn(
-                "inline-flex h-7 items-center gap-1 rounded-md px-1.5 font-mono text-[11px] font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
+                "inline-flex h-7 items-center gap-1 rounded-md px-1.5 font-mono text-[11px] font-semibold text-muted-foreground transition-colors hover:text-foreground",
                 asset === a && "ask-jenvu-pair text-black",
               )}
             >
