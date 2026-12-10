@@ -120,6 +120,23 @@ describe("smc overlay fractal labels", () => {
     expect(computeLivePivots([...base, peak, up], null, confirmed, FRACTAL_RADIUS, true).find((p) => p.kind === "high")?.price).toBe(110);
   });
 
+  it("shows a fresh HL right after a live LH, without waiting for the LH to lock", () => {
+    // Confirmed low at 10 (95), confirmed high at 20 (110); price rallies to a lower
+    // high at 36 (108, still live), then drops for two candles and bottoms at 98.
+    const base = Array.from({ length: 36 }, (_, i) => ({ t: i, o: 100, h: i === 20 ? 110 : 101, l: i === 10 ? 95 : 99, c: 100 }));
+    const confirmed = [
+      { index: 10, confirmedIndex: 17, t: 10, price: 95, kind: "low" as const, label: "L" as const },
+      { index: 20, confirmedIndex: 27, t: 20, price: 110, kind: "high" as const, label: "H" as const },
+    ];
+    const closed = [...base, { t: 36, o: 104, h: 108, l: 103, c: 104 }, { t: 37, o: 104, h: 104.5, l: 98, c: 99 }];
+    const live = computeLivePivots(closed, { t: 38, o: 99, h: 100, l: 98.5, c: 99.5 }, confirmed, FRACTAL_RADIUS, true);
+    expect(live.find((p) => p.kind === "high")?.label).toBe("LH");
+    const hl = live.find((p) => p.kind === "low");
+    expect(hl?.label).toBe("HL");
+    expect(hl?.price).toBe(98);
+    expect(hl?.t).toBe(37);
+  });
+
   it("derives BOS/CHoCH and liquidity only from confirmed seven-bar pivots", () => {
     const bars = Array.from({ length: 80 }, (_, i): OhlcvBar => ({
       time: 1_700_000_000 + i * 1800,
