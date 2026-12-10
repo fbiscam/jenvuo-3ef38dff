@@ -14,6 +14,7 @@ export const SMC_TOOL_GUIDES: ToolGuide[] = [
   { name: "Previous zones & FVG", what: "Faded boxes of the last 10 zones that are no longer live (15M and higher).", how: "Use it to review how past zones played out. They never carry trade levels." },
   { name: "Liquidity sweeps", what: "Equal highs/lows (EQH/EQL) liquidity pools and the NEXT SWEEP target.", how: "A pool is drawn as swept only when the sweep held and scored 80 or more. Untaken pools are where price often runs next." },
   { name: "Liquidity", what: "Nearest buy-side (above highs) and sell-side (below lows) liquidity pools.", how: "Use them as targets or as places to expect a sweep before a reversal." },
+  { name: "High / Low strategy FVGs", what: "Open fair value gaps from the last 3 swing legs and the leg forming now, each drawn as a short box 15 candles wide.", how: "A new gap shows as soon as it forms, even on the live candle. It disappears once price fills it completely or closes beyond its far edge. Display only, no trade levels." },
   { name: "Fresh FVG", what: "The newest unfilled bullish or bearish fair value gap (3-candle imbalance).", how: "Price often returns to fill part of the gap. A close beyond its far edge removes it." },
   { name: "Order blocks", what: "Strict demand/supply blocks: the last opposite candle before a strong move.", how: "Best when they line up with a sweep, an FVG and the higher-timeframe bias." },
 ];
