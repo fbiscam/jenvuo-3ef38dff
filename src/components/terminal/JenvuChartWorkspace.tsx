@@ -86,6 +86,7 @@ import { positionPnl, type DemoSide } from "@/lib/chart/demo-trading";
 import { buildLiveBars, liveStreamMatchesHistory, reconcileLiveBars } from "@/lib/chart/live-candle";
 import { candleChange } from "@/lib/chart/presentation";
 import { stabilizeGoldBars } from "@/lib/chart/stable-gold-bars";
+import { lockClosedBars } from "@/lib/chart/closed-bar-lock";
 import { sessionBucketMs } from "@/lib/chart/session-buckets";
 import { useLivePriceStream } from "@/hooks/useLivePriceStream";
 import { isMarketClosed } from "@/lib/signals/qualification";
@@ -438,9 +439,13 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
     const next = hasWeekendClose(asset) ? fed.filter((b) => !isMarketClosed(new Date(Number(b.time) * 1000))) : fed;
     if (next.length) {
       const previous = lastGoodBarsRef.current?.key === key ? lastGoodBarsRef.current.bars : [];
-      const stable = asset === "XAUUSD" && payload?.provider !== "Twelve Data"
-        ? stabilizeGoldBars(previous, next, payload?.stepSeconds ?? 1800, payload?.serverTime ?? Date.now())
+      const step = payload?.stepSeconds ?? 1800;
+      const now = payload?.serverTime ?? Date.now();
+      const scaled = asset === "XAUUSD" && payload?.provider !== "Twelve Data"
+        ? stabilizeGoldBars(previous, next, step, now)
         : next;
+      // Closed candles keep their colour across refreshes (tiny revisions ignored).
+      const stable = lockClosedBars(previous, scaled, step, now);
       lastGoodBarsRef.current = { key, bars: stable };
       return stable;
     }

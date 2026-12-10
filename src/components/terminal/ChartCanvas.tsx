@@ -233,7 +233,8 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
         horzLines: { visible: true, color: themeColors.grid },
       },
       crosshair: { mode: CrosshairMode.Normal },
-      rightPriceScale: { borderColor: themeColors.border },
+      // Room above and below the candles absorbs ordinary spikes without a rescale.
+      rightPriceScale: { borderColor: themeColors.border, scaleMargins: { top: 0.18, bottom: 0.18 } },
       timeScale: {
         borderColor: themeColors.border,
         timeVisible: true,
@@ -278,11 +279,14 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
         const st = stickyRangeRef.current;
         // A new dataset (pair/timeframe switch) that doesn't overlap the old range starts fresh.
         const disjoint = st && (r.priceRange.minValue > st.max || r.priceRange.maxValue < st.min);
+        // Widen in one step with spare room so a spike stretches the scale
+        // once instead of on every tick (that repeated stretch shook the chart).
+        const pad = (min: number, max: number) => Math.max((max - min) * 0.08, Math.abs(max) * 0.00005);
         if (!st || st.key !== key || disjoint) {
           stickyRangeRef.current = { key, min: r.priceRange.minValue, max: r.priceRange.maxValue };
         } else {
-          st.min = Math.min(st.min, r.priceRange.minValue);
-          st.max = Math.max(st.max, r.priceRange.maxValue);
+          if (r.priceRange.minValue < st.min) st.min = r.priceRange.minValue - pad(r.priceRange.minValue, st.max);
+          if (r.priceRange.maxValue > st.max) st.max = r.priceRange.maxValue + pad(st.min, r.priceRange.maxValue);
         }
         const cur = stickyRangeRef.current!;
         return { ...r, priceRange: { minValue: cur.min, maxValue: cur.max } };
