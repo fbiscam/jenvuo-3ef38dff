@@ -48,3 +48,4 @@
 - Reconcile chart live state with `reconcileLiveBars`: server closed OHLC overrides synthetic ticks; retain pending/current tails so tab returns cannot freeze placeholders.
 
 - Gold Terminal uses the free Gate-first/Binance-backup proxy regardless of the stored market-data key: the owner rejected Twelve Data delays. Retain forming-candle recovery and source-keyed stability; never promise OANDA-identical wicks.
+- High / Low strategy FVGs (`computeSwingFvgs`, tested): with the strategy on, every unmitigated closed-candle FVG across previous swing legs draws (newest 10, no same-side replacement) as a soft box with a small "FVG" tag; a close beyond the far edge or a full wick fill removes it. Display only, never Entry/SL/TP. Why: user wants every open gap visible and mitigated ones to disappear.

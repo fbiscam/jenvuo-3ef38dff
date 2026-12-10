@@ -124,3 +124,20 @@ export function computeFreshFvgs(bars: Candle[], maxTotal = FVG_MAX_TOTAL): Fres
   }
   return kept.sort((x, y) => x.t - y.t);
 }
+
+/** High / Low strategy: how many unmitigated swing-leg FVGs may show at once. */
+export const SWING_FVG_MAX = 10;
+
+/**
+ * High / Low strategy FVGs: every still-alive gap printed across the previous
+ * swing legs (no same-side replacement), newest SWING_FVG_MAX kept. A gap is
+ * mitigated — and disappears — once a later closed candle closes beyond its
+ * far edge or wicks through it completely.
+ * @param bars closed candles only, oldest first.
+ */
+export function computeSwingFvgs(bars: Candle[], maxTotal = SWING_FVG_MAX): FreshFvg[] {
+  return detectLiveFvgs(bars)
+    .sort((x, y) => y.t - x.t)
+    .slice(0, Math.max(0, maxTotal))
+    .sort((x, y) => x.t - y.t);
+}

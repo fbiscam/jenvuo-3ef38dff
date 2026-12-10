@@ -193,7 +193,7 @@ const TOOLS: Array<{ id: DrawingTool; icon: LucideIcon | ((p: { className?: stri
 const SMC_LABELS: Array<{ key: keyof SmcToggles; label: string; hint: string }> = [
   { key: "pressure", label: "Buyer / seller pressure", hint: "Percentages and confirmed levels" },
   { key: "priceAction", label: "Swing price action", hint: "Pattern + buyers / sellers each" },
-  { key: "swingBreak", label: "High / Low strategy", hint: "Wick-linked swings + Entry / SL / TP1 (estimated next swing); 15M entries" },
+  { key: "swingBreak", label: "High / Low strategy", hint: "Wick-linked swings, open FVGs + Entry / SL / TP1 (estimated next swing); 15M entries" },
   { key: "simpleSwings", label: "High / Low (Swings)", hint: "Simple wick-aligned HH / HL / LH / LL labels only; no lines or trade plan" },
   { key: "swingSweep", label: "Fresh sweep (1H–1D)", hint: "Did the fresh high / low sweep \n" },
   { key: "breaks", label: "BOS / CHoCH", hint: "Confirmed close-through breaks" },

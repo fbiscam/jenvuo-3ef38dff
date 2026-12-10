@@ -1,6 +1,6 @@
 import { describe, it as test } from "node:test";
 import { expect } from "./test-expect";
-import { computeFreshFvgs, FVG_MAX_TOTAL } from "./fresh-fvgs";
+import { computeFreshFvgs, computeSwingFvgs, FVG_MAX_TOTAL } from "./fresh-fvgs";
 
 const bar = (i: number, o: number, h: number, l: number, c: number) => ({ t: i * 60_000, o, h, l, c });
 
@@ -94,5 +94,38 @@ describe("resolveZoneOverlaps", () => {
     const r = resolveZoneOverlaps(zones, [own]);
     expect(r.sdZones.map((z) => z.t).join(",")).toBe("10");
     expect(r.sdZones[0].plan?.side).toBe("BUY");
+  });
+});
+
+describe("computeSwingFvgs", () => {
+  const twoGaps = () => {
+    const bars = flat(20);
+    bars.push(bar(20, 100, 103, 99.9, 102.9));
+    bars.push(bar(21, 103, 104, 101.5, 103.8)); // bullish gap 100.5–101.5
+    bars.push(bar(22, 103.8, 104.5, 103.2, 104.2));
+    bars.push(bar(23, 104.2, 107, 104.1, 106.9));
+    bars.push(bar(24, 106.9, 108, 105.5, 107.8)); // bullish gap 104.5–105.5
+    bars.push(bar(25, 107.8, 108.2, 107.2, 108));
+    return bars;
+  };
+
+  test("keeps every unmitigated gap, not only the newest", () => {
+    const fvgs = computeSwingFvgs(twoGaps());
+    expect(fvgs).toHaveLength(2);
+    expect(fvgs[0].bottom).toBe(100.5);
+    expect(fvgs[1].bottom).toBe(104.5);
+  });
+
+  test("a gap disappears once price mitigates it", () => {
+    const bars = twoGaps();
+    bars.push(bar(26, 108, 108, 104, 104.2)); // wicks through the newer gap fully
+    const fvgs = computeSwingFvgs(bars);
+    expect(fvgs).toHaveLength(1);
+    expect(fvgs[0].bottom).toBe(100.5);
+  });
+
+  test("caps the list to the newest gaps", () => {
+    expect(computeSwingFvgs(twoGaps(), 1)).toHaveLength(1);
+    expect(computeSwingFvgs(twoGaps(), 1)[0].bottom).toBe(104.5);
   });
 });

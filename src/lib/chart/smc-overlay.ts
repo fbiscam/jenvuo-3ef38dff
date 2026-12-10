@@ -17,7 +17,7 @@ import {
 import type { OhlcvBar } from "./indicators";
 import { computeFreshZones, type SdZone } from "./fresh-zones";
 import { computeLiquidityMap, type LiquidityMap } from "./liquidity-sweeps";
-import { computeFreshFvgs, FVG_MAX_TOTAL, type FreshFvg } from "./fresh-fvgs";
+import { computeFreshFvgs, computeSwingFvgs, FVG_MAX_TOTAL, type FreshFvg } from "./fresh-fvgs";
 import { classifySwingSweep, type SwingSweep } from "./swing-sweep";
 import { classifySwingPriceAction, type SwingPriceAction } from "./swing-price-action";
 import { strongSwingKeys } from "./swing-strength";
@@ -146,6 +146,8 @@ export type SmcOverlay = {
   liquidityMap?: LiquidityMap;
   /** Fresh bullish / bearish FVGs from closed candles (newest few). */
   freshFvgs?: FreshFvg[];
+  /** High / Low strategy: every unmitigated FVG across previous swing legs (newest 10). */
+  swingFvgs?: FreshFvg[];
   /** Price action verdict at each swing (pattern + who controls), keyed by pivot time. */
   priceAction?: Record<number, SwingPriceAction>;
   /** Fresh-swing liquidity sweep verdict (previous 10 candles), keyed by pivot time. */
@@ -994,6 +996,7 @@ export function computeSmcOverlay(
   const liquidityMap = computeLiquidityMap(fractalBars, forming ? toCandle(forming) : null, fractal.pivots);
   // Wider pool: the chart keeps the newest 2 that survive overlap removal.
   const freshFvgs = computeFreshFvgs(fractalBars, 8);
+  const swingFvgs = computeSwingFvgs(fractalBars);
   // Only strong swings (leg >= MIN_SWING_DEPTH_ATR from the previous opposite swing) get Sweep / PA.
   const strongKeys = strongSwingKeys(fractalBars, [...pivotsLabelled, ...livePivots]);
   const priceAction: Record<number, SwingPriceAction> = {};
@@ -1025,6 +1028,7 @@ export function computeSmcOverlay(
     swingSweeps,
     priceAction,
     freshFvgs,
+    swingFvgs,
     reversal,
     pressure,
     sdZones,
@@ -1237,6 +1241,33 @@ export function renderSmcOverlay(
     ctx.restore();
   };
 
+  // High / Low strategy FVG: translucent box, no edges or label plate.
+  const swingFvg = (f: FreshFvg) => {
+    const x0 = pr.x(f.t / 1000);
+    const topY = pr.y(f.top);
+    const bottomY = pr.y(f.bottom);
+    if (x0 == null || topY == null || bottomY == null) return;
+    if (x0 > pr.width) return;
+    const bullish = f.type === "BULLISH";
+    const rgb = bullish ? "34,197,94" : "242,54,69";
+    const x = Math.max(0, x0);
+    const width = Math.max(1, pr.width - x);
+    const y = Math.min(topY, bottomY);
+    const height = Math.max(2, Math.abs(bottomY - topY));
+    ctx.save();
+    ctx.fillStyle = `rgba(${rgb},${f.fresh ? 0.16 : 0.1})`;
+    ctx.fillRect(x, y, width, height);
+    if (height >= 9) {
+      ctx.font = "500 10px 'JetBrains Mono', ui-monospace, monospace";
+      ctx.fillStyle = isDarkCanvas(ctx) ? "rgba(255,255,255,0.75)" : `rgb(${rgb})`;
+      ctx.textBaseline = "middle";
+      const tw = ctx.measureText("FVG").width;
+      ctx.fillText("FVG", Math.max(x + 4, pr.width - tw - 8), y + height / 2);
+      ctx.textBaseline = "alphabetic";
+    }
+    ctx.restore();
+  };
+
   // Fresh FVG: same look as supply/demand zones (soft fill, solid edges,
   // centred white label). Tested gaps get a lighter fill and dashed edges.
   const freshFvg = (f: FreshFvg) => {
@@ -1405,8 +1436,18 @@ export function renderSmcOverlay(
     void sdPlan;
     for (const z of zones) sdZone(z, false);
   }
+  // High / Low strategy FVGs: every unmitigated gap across the previous swing
+  // legs, soft box to the right edge with a compact "FVG" tag; mitigated gaps
+  // are already gone from the list — user request.
+  const swingFvgKeys = new Set<string>();
+  if (toggles.structure) {
+    for (const f of smc.swingFvgs ?? []) {
+      swingFvgKeys.add(`${f.type}:${f.t}`);
+      swingFvg(f);
+    }
+  }
   if (toggles.freshFvg && !strategy) {
-    for (const f of visible.fvgs) freshFvg(f);
+    for (const f of visible.fvgs) if (!swingFvgKeys.has(`${f.type}:${f.t}`)) freshFvg(f);
   }
   if (toggles.orderBlocks) {
     for (const ob of smc.orderBlocks) orderBlock(ob);
