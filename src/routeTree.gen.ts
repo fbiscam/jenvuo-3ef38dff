@@ -132,7 +132,6 @@ import { Route as ApiPublicHooksPaperTradeResolverRouteImport } from './routes/a
 import { Route as ApiPublicHooksReindexInsightsRouteImport } from './routes/api/public/hooks/reindex-insights'
 import { Route as ApiPublicHooksScanSignalsRouteImport } from './routes/api/public/hooks/scan-signals'
 import { Route as ApiPublicHooksSignalReversalMonitorRouteImport } from './routes/api/public/hooks/signal-reversal-monitor'
-import { Route as ApiPublicHooksStructureAlertsRouteImport } from './routes/api/public/hooks/structure-alerts'
 import { Route as ApiPublicHooksSwingAuditRouteImport } from './routes/api/public/hooks/swing-audit'
 import { Route as ApiPublicInsightImageSplatRouteImport } from './routes/api/public/insight-image.$'
 import { Route as ApiPublicLicensesReportRouteImport } from './routes/api/public/licenses/report'
@@ -810,12 +809,6 @@ const ApiPublicHooksSignalReversalMonitorRoute =
     path: '/api/public/hooks/signal-reversal-monitor',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicHooksStructureAlertsRoute =
-  ApiPublicHooksStructureAlertsRouteImport.update({
-    id: '/api/public/hooks/structure-alerts',
-    path: '/api/public/hooks/structure-alerts',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const ApiPublicHooksSwingAuditRoute =
   ApiPublicHooksSwingAuditRouteImport.update({
     id: '/api/public/hooks/swing-audit',
@@ -990,7 +983,6 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/reindex-insights': typeof ApiPublicHooksReindexInsightsRoute
   '/api/public/hooks/scan-signals': typeof ApiPublicHooksScanSignalsRoute
   '/api/public/hooks/signal-reversal-monitor': typeof ApiPublicHooksSignalReversalMonitorRoute
-  '/api/public/hooks/structure-alerts': typeof ApiPublicHooksStructureAlertsRoute
   '/api/public/hooks/swing-audit': typeof ApiPublicHooksSwingAuditRoute
   '/api/public/insight-image/$': typeof ApiPublicInsightImageSplatRoute
   '/api/public/licenses/report': typeof ApiPublicLicensesReportRoute
@@ -1120,7 +1112,6 @@ export interface FileRoutesByTo {
   '/api/public/hooks/reindex-insights': typeof ApiPublicHooksReindexInsightsRoute
   '/api/public/hooks/scan-signals': typeof ApiPublicHooksScanSignalsRoute
   '/api/public/hooks/signal-reversal-monitor': typeof ApiPublicHooksSignalReversalMonitorRoute
-  '/api/public/hooks/structure-alerts': typeof ApiPublicHooksStructureAlertsRoute
   '/api/public/hooks/swing-audit': typeof ApiPublicHooksSwingAuditRoute
   '/api/public/insight-image/$': typeof ApiPublicInsightImageSplatRoute
   '/api/public/licenses/report': typeof ApiPublicLicensesReportRoute
@@ -1256,7 +1247,6 @@ export interface FileRoutesById {
   '/api/public/hooks/reindex-insights': typeof ApiPublicHooksReindexInsightsRoute
   '/api/public/hooks/scan-signals': typeof ApiPublicHooksScanSignalsRoute
   '/api/public/hooks/signal-reversal-monitor': typeof ApiPublicHooksSignalReversalMonitorRoute
-  '/api/public/hooks/structure-alerts': typeof ApiPublicHooksStructureAlertsRoute
   '/api/public/hooks/swing-audit': typeof ApiPublicHooksSwingAuditRoute
   '/api/public/insight-image/$': typeof ApiPublicInsightImageSplatRoute
   '/api/public/licenses/report': typeof ApiPublicLicensesReportRoute
@@ -1392,7 +1382,6 @@ export interface FileRouteTypes {
     | '/api/public/hooks/reindex-insights'
     | '/api/public/hooks/scan-signals'
     | '/api/public/hooks/signal-reversal-monitor'
-    | '/api/public/hooks/structure-alerts'
     | '/api/public/hooks/swing-audit'
     | '/api/public/insight-image/$'
     | '/api/public/licenses/report'
@@ -1522,7 +1511,6 @@ export interface FileRouteTypes {
     | '/api/public/hooks/reindex-insights'
     | '/api/public/hooks/scan-signals'
     | '/api/public/hooks/signal-reversal-monitor'
-    | '/api/public/hooks/structure-alerts'
     | '/api/public/hooks/swing-audit'
     | '/api/public/insight-image/$'
     | '/api/public/licenses/report'
@@ -1657,7 +1645,6 @@ export interface FileRouteTypes {
     | '/api/public/hooks/reindex-insights'
     | '/api/public/hooks/scan-signals'
     | '/api/public/hooks/signal-reversal-monitor'
-    | '/api/public/hooks/structure-alerts'
     | '/api/public/hooks/swing-audit'
     | '/api/public/insight-image/$'
     | '/api/public/licenses/report'
@@ -1730,7 +1717,6 @@ export interface RootRouteChildren {
   ApiPublicHooksReindexInsightsRoute: typeof ApiPublicHooksReindexInsightsRoute
   ApiPublicHooksScanSignalsRoute: typeof ApiPublicHooksScanSignalsRoute
   ApiPublicHooksSignalReversalMonitorRoute: typeof ApiPublicHooksSignalReversalMonitorRoute
-  ApiPublicHooksStructureAlertsRoute: typeof ApiPublicHooksStructureAlertsRoute
   ApiPublicHooksSwingAuditRoute: typeof ApiPublicHooksSwingAuditRoute
   ApiPublicInsightImageSplatRoute: typeof ApiPublicInsightImageSplatRoute
   ApiPublicLicensesReportRoute: typeof ApiPublicLicensesReportRoute
@@ -2605,13 +2591,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksSignalReversalMonitorRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/hooks/structure-alerts': {
-      id: '/api/public/hooks/structure-alerts'
-      path: '/api/public/hooks/structure-alerts'
-      fullPath: '/api/public/hooks/structure-alerts'
-      preLoaderRoute: typeof ApiPublicHooksStructureAlertsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/public/hooks/swing-audit': {
       id: '/api/public/hooks/swing-audit'
       path: '/api/public/hooks/swing-audit'
@@ -2931,7 +2910,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksScanSignalsRoute: ApiPublicHooksScanSignalsRoute,
   ApiPublicHooksSignalReversalMonitorRoute:
     ApiPublicHooksSignalReversalMonitorRoute,
-  ApiPublicHooksStructureAlertsRoute: ApiPublicHooksStructureAlertsRoute,
   ApiPublicHooksSwingAuditRoute: ApiPublicHooksSwingAuditRoute,
   ApiPublicInsightImageSplatRoute: ApiPublicInsightImageSplatRoute,
   ApiPublicLicensesReportRoute: ApiPublicLicensesReportRoute,

@@ -38,7 +38,6 @@ import { DemoOrderOverlay, type DemoOrderActions } from "./DemoOrderOverlay";
 import { formatVolume } from "@/lib/chart/relative-volume";
 import { buildIndicatorSeries, renderedIndicatorIds, type IndicatorId } from "./indicator-specs";
 import { futureChartTimes } from "@/lib/chart/presentation";
-import { createDayGrid } from "./day-grid";
 
 export type ChartTheme = "light" | "dark";
 
@@ -478,9 +477,8 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
   useEffect(() => {
     const candles = candleRef.current;
     if (!candles) return;
-    const grid = createDayGrid(CHART_THEMES[props.theme ?? "light"].dayGrid, props.sundayGridBreak ?? false);
-    candles.attachPrimitive(grid);
-    return () => { candles.detachPrimitive(grid); };
+    // Uniform TradingView-style square grid: wide day bands are no longer drawn (user request).
+    if (props.sundayGridBreak === undefined && props.theme === undefined) return;
   }, [props.theme, props.sundayGridBreak]);
 
   // ------------------------------------------------------------ area style
