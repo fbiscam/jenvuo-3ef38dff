@@ -24,6 +24,7 @@
 - Gold uses the owner-selected free Gate-first feed, not the saved Twelve Data key; retain provider-keyed history to avoid contamination after source changes.
 
 - Pair switch strip uses the Ask Jenvu launcher background (`.terminal-pair-group`) and the selected pair is white (`.ask-jenvu-pair`).
-- Drawing tools use a centered compact 44px rail and 32px buttons with 22px icons; Terminal headers stay compact. Desktop/phone share the same grouped timeframe menu; labels are display-only and never replace timeframe keys.
+- Drawing tools use a centered 48px rail and 36px buttons with 24px icons; Terminal headers stay compact. Desktop/phone share the same grouped timeframe menu; labels are display-only and never replace timeframe keys.
 
 - Timeframe scroll chrome appears on hover/focus and remains visible on touch; OHLC and indicator legend rows never wrap, and the indicator library permits horizontal scrolling for full names.
+- Terminal allowance uses the last server answer when a refresh fails (`cachedAccessAllowed`, tested): a network blip must not wipe indicators or lock Ask Jenvu mid-trade.

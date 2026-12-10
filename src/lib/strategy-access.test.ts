@@ -1,6 +1,6 @@
 import { describe, it as test } from "node:test";
 import { expect } from "./chart/test-expect";
-import { evaluateStrategyAccess } from "./strategy-access";
+import { cachedAccessAllowed, evaluateStrategyAccess } from "./strategy-access";
 import { FREE_PLAN_API_KEYS, FREE_PLAN_CREDIT_USD, TERMINAL_DAILY_HOURS } from "./free-plan";
 
 const H = 3600;
@@ -48,5 +48,17 @@ describe("Free plan", () => {
   test("$35 API credit and 1 API key", () => {
     expect(FREE_PLAN_CREDIT_USD).toBe(35);
     expect(FREE_PLAN_API_KEYS).toBe(1);
+  });
+});
+
+describe("cachedAccessAllowed", () => {
+  test("a failed refresh keeps a paid account with hours left unlocked", () => {
+    expect(cachedAccessAllowed({ allowed: true })).toBe(true);
+  });
+  test("a used-up allowance stays locked", () => {
+    expect(cachedAccessAllowed({ allowed: false })).toBe(false);
+  });
+  test("no server answer yet stays locked", () => {
+    expect(cachedAccessAllowed(undefined)).toBe(false);
   });
 });

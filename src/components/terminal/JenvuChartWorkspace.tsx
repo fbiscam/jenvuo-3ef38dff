@@ -45,7 +45,7 @@ import { CalendarRange, ChevronDown, Menu, PanelLeftClose, PanelLeftOpen } from 
 const RANGE_BUTTONS = [
   { key: "1d", label: "1D" },
   { key: "5d", label: "5D" },
-  { key: "1m", label: "1 minutes" },
+  { key: "1m", label: "1M" },
   { key: "3m", label: "3M" },
   { key: "6m", label: "6M" },
   { key: "ytd", label: "YTD" },
@@ -244,7 +244,7 @@ function ToolButton({
           disabled={disabled}
           onClick={onClick}
           className={cn(
-            "terminal-drawing-tool flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40 [&>svg]:h-[22px] [&>svg]:w-[22px]",
+            "terminal-drawing-tool flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40 [&>svg]:h-[24px] [&>svg]:w-[24px]",
             active && "bg-accent text-foreground ring-1 ring-border",
           )}
         >
@@ -756,11 +756,11 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
             title={label}
             onClick={() => onAssetChange?.(a)}
             className={cn(
-              "inline-flex h-7 items-center gap-1.5 rounded-md px-2 font-mono text-xs font-semibold text-muted-foreground hover:text-foreground",
+              "inline-flex h-6 items-center gap-1 rounded-md px-1.5 font-mono text-[11px] font-semibold text-muted-foreground hover:text-foreground",
               asset === a && "ask-jenvu-pair text-black",
             )}
           >
-            <AssetLogo asset={a} size={16} />
+            <AssetLogo asset={a} size={14} />
             <span className="hidden lg:inline">{label}</span>
           </button>
         ))}
@@ -939,7 +939,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
         <nav
           aria-label="Drawing tools"
           className={cn(
-            "w-[44px] shrink-0 flex-col items-center gap-0.5 overflow-y-auto border-r border-border py-1 [scrollbar-width:none] md:!flex [&::-webkit-scrollbar]:hidden",
+            "w-[48px] shrink-0 flex-col items-center gap-0.5 overflow-y-auto border-r border-border py-1 [scrollbar-width:none] md:!flex [&::-webkit-scrollbar]:hidden",
             mobileToolsOpen ? "flex" : "hidden",
           )}
         >

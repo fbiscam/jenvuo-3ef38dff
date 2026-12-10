@@ -339,7 +339,7 @@ export default function DashboardTopBar({
               type="button"
               hidden={pinned}
               aria-label="Account menu"
-              className="ml-1 inline-flex h-9 w-9 items-center justify-center overflow-hidden rounded-full ring-1 ring-gc-line hover:ring-2 hover:ring-gc-blue-soft"
+              className="ml-1 inline-flex h-8 w-8 items-center justify-center overflow-hidden rounded-full ring-1 ring-gc-line hover:ring-2 hover:ring-gc-blue-soft"
             >
               <img src={shownAvatar} onError={onAvatarError} alt="" className="h-full w-full object-cover" />
             </button>

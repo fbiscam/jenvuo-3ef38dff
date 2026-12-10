@@ -36,3 +36,8 @@ export function evaluateStrategyAccess(
   if (secondsLeft !== null && secondsLeft <= 0) return { allowed: false, reason: "time_used", tier, secondsLeft: 0 };
   return { allowed: true, reason: base, tier, secondsLeft };
 }
+
+/** A failed refresh keeps the last server answer; with no answer yet, the Terminal stays locked. */
+export function cachedAccessAllowed(last: { allowed: boolean } | null | undefined): boolean {
+  return last?.allowed === true;
+}

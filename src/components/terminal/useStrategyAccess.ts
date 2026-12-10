@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getStrategyAccess, tickStrategyUsage } from "@/lib/strategy-usage.functions";
-import type { StrategyAccessReason } from "@/lib/strategy-access";
+import { cachedAccessAllowed, type StrategyAccessReason } from "@/lib/strategy-access";
 import type { StrategyTier } from "@/lib/free-plan";
 export type StrategyAccessState = { loading: boolean; allowed: boolean; reason: StrategyAccessReason | null; tier: StrategyTier | null; secondsLeft: number | null };
 const KEY = ["terminal-daily-access"];
@@ -24,5 +24,5 @@ export function useStrategyAccess(inUse: boolean, enabled = true): StrategyAcces
     const timer = window.setInterval(send, 15_000);
     return () => { cancelled = true; window.clearInterval(timer); };
   }, [enabled, inUse, limited, tick, client]);
-  return { loading: query.isPending, allowed: !query.isError && !!query.data?.allowed, reason: query.data?.reason ?? null, tier: query.data?.tier ?? null, secondsLeft: query.data?.secondsLeft ?? null };
+  return { loading: query.isPending, allowed: cachedAccessAllowed(query.data), reason: query.data?.reason ?? null, tier: query.data?.tier ?? null, secondsLeft: query.data?.secondsLeft ?? null };
 }
