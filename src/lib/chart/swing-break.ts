@@ -4,6 +4,9 @@
  * swing candle's body top = BUY; after a swing high, a body close below the
  * swing candle's body bottom = SELL. No sweep or price-action filter (user rule).
  * Entry = that close, SL = swing wick ± 0.05 ATR(14), TP2 = 3R.
+ * With `shield` (Terminal 15M): the swing must sweep the prior 10 candles' extreme,
+ * the confirming candle must be bigger than the swing candle with >50% trade-side
+ * pressure, and the plan hides once a fresh swing forms after entry.
  * TP1 starts at 2R, then follows the newest post-entry opposing swing wick,
  * including live, unconfirmed swings on the profitable side of entry.
  * A setup dies if price takes the swing wick before the break, or if no break
@@ -26,6 +29,32 @@ export const SWING_BREAK_SL_ATR = 0.05;
 export const SWING_BREAK_TP1_R = 2;
 export const SWING_BREAK_TP2_R = 3;
 export const MAX_BREAK_BARS = 10;
+/** Fakeout shield: candles before the swing whose extreme the swing wick must sweep. */
+export const SHIELD_SWEEP_LOOKBACK = 10;
+/** Fakeout shield: trade-side pressure on the confirming candle must exceed this share. */
+export const SHIELD_PRESSURE = 0.5;
+
+export type SwingBreakOptions = { shield?: boolean };
+
+/** Buyer share of one candle: where it closed inside its range (0..1). */
+export function candleBuyShare(b: Bar): number {
+  const r = b.h - b.l;
+  return r > 0 ? (b.c - b.l) / r : 0.5;
+}
+
+/** Swing wick took the prior candles' extreme and closed back inside. */
+export function swingSwept(closed: Bar[], index: number, kind: "high" | "low"): boolean {
+  const sw = closed[index];
+  const from = Math.max(0, index - SHIELD_SWEEP_LOOKBACK);
+  if (!sw || index - from < 1) return false;
+  const prior = closed.slice(from, index);
+  if (kind === "high") {
+    const lvl = Math.max(...prior.map((b) => b.h));
+    return sw.h > lvl && sw.c < lvl;
+  }
+  const lvl = Math.min(...prior.map((b) => b.l));
+  return sw.l < lvl && sw.c > lvl;
+}
 
 function atr(bars: Bar[], i: number, period = 14): number {
   let sum = 0;
@@ -40,16 +69,23 @@ function atr(bars: Bar[], i: number, period = 14): number {
 }
 
 /** Trade plan for one swing, or null when no valid break printed. */
-export function swingBreakFor(closed: Bar[], index: number, kind: "high" | "low"): SwingBreakPlan | null {
+export function swingBreakFor(closed: Bar[], index: number, kind: "high" | "low", opts: SwingBreakOptions = {}): SwingBreakPlan | null {
   if (index < 1 || index >= closed.length) return null;
   const sw = closed[index];
   const high = kind === "high";
+  if (opts.shield && !swingSwept(closed, index, kind)) return null;
   for (let k = index + 1; k < closed.length && k <= index + MAX_BREAK_BARS; k++) {
     const b = closed[k];
     // Wick took the swing extreme first: the swing failed.
     if (high ? b.h > sw.h : b.l < sw.l) return null;
     // Break the body, not the distant opposite wick: do not delay the entry.
     if (!(high ? b.c < Math.min(sw.o, sw.c) : b.c > Math.max(sw.o, sw.c))) continue;
+    if (opts.shield) {
+      // Confirming candle must be bigger than the swing candle with trade-side pressure > 50%.
+      if (!(b.h - b.l > sw.h - sw.l)) continue;
+      const buy = candleBuyShare(b);
+      if (!(high ? 1 - buy > SHIELD_PRESSURE : buy > SHIELD_PRESSURE)) continue;
+    }
     const buf = atr(closed, index) * SWING_BREAK_SL_ATR;
     const entry = b.c;
     const sl = high ? sw.h + buf : sw.l - buf;
@@ -76,9 +112,10 @@ export function computeSwingBreakPlan(
     const b = closed[s.index];
     return b ? [{ t: b.t, price: s.kind === "high" ? b.h : b.l, kind: s.kind }] : [];
   }),
+  opts: SwingBreakOptions = {},
 ): SwingBreakPlan | null {
   const plans = swings
-    .map((s) => swingBreakFor(closed, s.index, s.kind))
+    .map((s) => swingBreakFor(closed, s.index, s.kind, opts))
     .filter((p): p is SwingBreakPlan => !!p)
     .sort((a, b) => b.entryT - a.entryT);
   const newest = plans[0];
@@ -97,6 +134,8 @@ export function computeSwingBreakPlan(
     const buy = p.side === "BUY";
     if (buy ? b.l <= p.sl || b.h >= p.tp1 : b.h >= p.sl || b.l <= p.tp1) return null;
   }
+  // Auto-hide: once a fresh swing forms after the entry candle, wait for the next setup.
+  if (opts.shield && swings.some((s) => s.index > start && start >= 0)) return null;
   const target = targets
     .filter((s) => s.t > p.entryT && (p.side === "BUY"
       ? s.kind === "high" && s.price > p.entry

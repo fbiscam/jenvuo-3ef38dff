@@ -757,9 +757,9 @@ function TerminalPage() {
                     }
                     aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
                     title={theme === "dark" ? "Light theme" : "Dark theme"}
-                    className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-medium text-gc-ink-muted transition-colors hover:bg-gc-console-search hover:text-gc-ink dark:text-muted-foreground dark:hover:bg-accent w-8 justify-center px-0"
+                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full px-0 text-[13px] font-medium text-gc-ink-muted transition-colors hover:bg-gc-console-search hover:text-gc-ink dark:text-muted-foreground dark:hover:bg-accent"
                   >
-                    {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                    {theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
                   </button>
                   {!deskOpen && (
                     <button
@@ -768,9 +768,9 @@ function TerminalPage() {
                       aria-pressed={watchlistOpen}
                       title={watchlistOpen ? "Hide Technicals & News" : "Show Technicals & News"}
                       aria-label={watchlistOpen ? "Hide Technicals & News" : "Show Technicals & News"}
-                      className={cn("hidden h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-medium transition-colors lg:inline-flex", watchlistOpen ? "ask-jenvu-launcher" : "text-gc-ink-muted hover:bg-gc-console-search hover:text-gc-ink dark:text-muted-foreground dark:hover:bg-accent")}
+                      className={cn("hidden h-7 shrink-0 items-center gap-1 rounded-full px-2 text-[11px] font-medium transition-colors lg:inline-flex", watchlistOpen ? "ask-jenvu-launcher" : "text-gc-ink-muted hover:bg-gc-console-search hover:text-gc-ink dark:text-muted-foreground dark:hover:bg-accent")}
                     >
-                      <ListChecks className="h-4 w-4" />
+                      <ListChecks className="h-3.5 w-3.5" />
                       <span className="hidden xl:inline">Technicals &amp; News</span>
                     </button>
                   )}

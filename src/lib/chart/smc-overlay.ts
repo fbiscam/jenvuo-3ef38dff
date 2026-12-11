@@ -1028,6 +1028,7 @@ export function computeSmcOverlay(
     fractalBars,
     [...pivotsLabelled, ...livePivots].map((p) => ({ index: closedIdx.get(p.t) ?? -1, kind: p.kind })).filter((p) => p.index >= 0),
     [...pivotsLabelled, ...livePivots],
+    { shield: true },
   );
   const earlyEntry = computeEarlyEntry(fractalBars);
   return {
