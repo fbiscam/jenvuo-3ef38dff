@@ -333,7 +333,7 @@ export const submitFoundingApplication = createServerFn({ method: "POST" })
       auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
     });
 
-    const normalizedReferrer =
+    let normalizedReferrer: string | null =
       data.referrer_email && data.referrer_email.length > 0
         ? data.referrer_email.toLowerCase()
         : null;
@@ -381,12 +381,8 @@ export const submitFoundingApplication = createServerFn({ method: "POST" })
         .eq("referrer_email", normalizedReferrer);
       if (priorRow) refQuery = refQuery.neq("id", priorRow.id);
       const { data: existing } = await refQuery.limit(1).maybeSingle();
-      if (existing) {
-        return {
-          ok: false,
-          error: "This referral email has already been used on another application.",
-        };
-      }
+      // Reused referrer: drop it silently so the reply never reveals other applicants' data.
+      if (existing) normalizedReferrer = null;
     }
 
     // Seats full this month: no new applications until next month.

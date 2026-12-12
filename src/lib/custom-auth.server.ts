@@ -122,6 +122,15 @@ async function verifyCustomOtp(email: string, purpose: OtpPurpose, code: string)
   if (row.attempts >= MAX_ATTEMPTS) return { ok: false as const, error: 'Too many attempts. Tap Resend.' }
 
   const expected = await hmacCode(email, purpose, code)
+  // Any still-valid code may match: a resend by someone else must not cancel the owner's pending code.
+  const { data: open } = await (supabaseAdmin as any)
+    .from('custom_auth_otps')
+    .select('id,email,purpose,code_hash,full_name,expires_at,consumed_at,attempts')
+    .eq('email', email).eq('purpose', purpose).is('consumed_at', null)
+    .gt('expires_at', new Date().toISOString())
+    .order('created_at', { ascending: false }).limit(5)
+  const match = ((open ?? []) as OtpRow[]).find((r) => r.attempts < MAX_ATTEMPTS && safeEqual(expected, r.code_hash))
+  if (match) return { ok: true as const, row: match }
   if (!safeEqual(expected, row.code_hash)) {
     await (supabaseAdmin as any)
       .from('custom_auth_otps')
@@ -254,15 +263,14 @@ export async function createRecoveryOtp(input: { email: string; siteUrl?: string
   const existingUser = await findUserByEmail(email)
   if (!existingUser) return
 
+  const { data: recent } = await (supabaseAdmin as any)
+    .from('custom_auth_otps').select('id')
+    .eq('email', email).eq('purpose', 'recovery')
+    .gte('created_at', new Date(Date.now() - CODE_RESEND_GAP_MS).toISOString()).limit(1)
+  if ((recent ?? []).length) return
+
   const code = generateSixDigitCode()
   const codeHash = await hmacCode(email, 'recovery', code)
-
-  await (supabaseAdmin as any)
-    .from('custom_auth_otps')
-    .update({ consumed_at: new Date().toISOString() })
-    .eq('email', email)
-    .eq('purpose', 'recovery')
-    .is('consumed_at', null)
 
   const { error } = await (supabaseAdmin as any).from('custom_auth_otps').insert({
     email,
@@ -486,12 +494,6 @@ export async function sendPurposeCode(rawEmail: string, purpose: CodePurpose): P
     .gte('created_at', new Date(Date.now() - CODE_RESEND_GAP_MS).toISOString())
     .limit(1)
   if ((recent ?? []).length) return false
-  await admin
-    .from('custom_auth_otps')
-    .update({ consumed_at: new Date().toISOString() })
-    .eq('email', email)
-    .eq('purpose', purpose)
-    .is('consumed_at', null)
   const code = generateSixDigitCode()
   const { error } = await admin.from('custom_auth_otps').insert({
     email,

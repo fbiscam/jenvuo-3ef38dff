@@ -624,6 +624,13 @@
       "when": 1796797618548,
       "tag": "0088_preserve_first_payment_single_period",
       "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1797061622834,
+      "tag": "0089_harden_gift_and_referral_email_checks",
+      "breakpoints": true
     }
   ]
 }

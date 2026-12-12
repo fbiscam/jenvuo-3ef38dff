@@ -10,11 +10,9 @@ export const deleteMyAccount = createServerFn({ method: 'POST' })
     if (!userId) throw new Error('Unauthorized')
 
     // Fetch email so we can also purge email-keyed rows (auth OTPs, alert subs).
-    let email: string | undefined = ctx.claims?.email
-    if (!email) {
-      const { data } = await supabaseAdmin.auth.admin.getUserById(userId)
-      email = data?.user?.email ?? undefined
-    }
+    // Only a confirmed address from the account record, never the session claim.
+    const { data: owner } = await supabaseAdmin.auth.admin.getUserById(userId)
+    const email: string | undefined = owner?.user?.email_confirmed_at ? owner.user.email ?? undefined : undefined
 
     // Delete the auth user first — FKs cascade and wipe:
     //   profiles, saved_signals, alert_preferences, trade_journal,
