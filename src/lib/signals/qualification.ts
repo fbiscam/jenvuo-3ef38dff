@@ -119,11 +119,14 @@ export function isActiveKillzone(label: string | null | undefined): boolean {
   return /(london|new york|ny\b|asia|tokyo|frankfurt|silver bullet|killzone)/i.test(value);
 }
 
-/** Gold trades Sunday 22:00 UTC → Friday 21:00 UTC. */
+/** Gold weekend: Friday 17:00 → Sunday 17:00 New York (DST-aware). */
 export function isMarketClosed(now: Date): boolean {
-  const dow = now.getUTCDay();
-  const h = now.getUTCHours();
-  return dow === 6 || (dow === 5 && h >= 21) || (dow === 0 && h < 22);
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York", weekday: "short", hour: "numeric", hourCycle: "h23",
+  }).formatToParts(now);
+  const day = parts.find((p) => p.type === "weekday")?.value;
+  const hour = Number(parts.find((p) => p.type === "hour")?.value);
+  return day === "Sat" || (day === "Fri" && hour >= 17) || (day === "Sun" && hour < 17);
 }
 
 export type QualifyInput = {

@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { useStrategyAccess } from "@/components/terminal/useStrategyAccess";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -287,7 +288,7 @@ export default function DashboardTopBar({
             aria-label="Ask Jenvu"
             disabled={!terminalAllowance.allowed}
             title={terminalAllowance.allowed ? "Ask Jenvu" : "Daily Terminal hours unavailable"}
-            className="ask-jenvu-launcher inline-flex h-8 items-center gap-1.5 rounded-lg px-2 text-[12px] font-medium transition-all hover:brightness-95 sm:px-3"
+            className="ask-jenvu-launcher inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[11px] font-medium transition-all hover:brightness-95"
           >
             <JenvuMark className="h-3.5 w-3.5 shrink-0" />
             <span className="hidden lg:inline">Ask Jenvu</span>
@@ -302,9 +303,9 @@ export default function DashboardTopBar({
               type="button"
               aria-label="More"
               title="More"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-gc-ink-muted hover:bg-gc-notice"
+              className={cn("inline-flex items-center justify-center rounded-full text-gc-ink-muted hover:bg-gc-notice", onTerminal ? "h-7 w-7" : "h-9 w-9")}
             >
-              <MoreVertical className="h-[19px] w-[19px] shrink-0 text-gc-ink-muted" strokeWidth={1.75} />
+              <MoreVertical className={cn("shrink-0 text-gc-ink-muted", onTerminal ? "h-[15px] w-[15px]" : "h-[19px] w-[19px]")} strokeWidth={1.75} />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-60 rounded-2xl bg-background py-2 pl-0 pr-2">

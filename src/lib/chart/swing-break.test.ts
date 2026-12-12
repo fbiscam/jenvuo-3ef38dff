@@ -82,3 +82,38 @@ describe("swing break", () => {
     ])!.tp1).toBe(p.tp1);
   });
 });
+
+
+describe("Terminal shield lifecycle", () => {
+  test("requires a sweep before a larger reaction", () => {
+    const b = base();
+    b.push(bar(15, 100, 101, 99, 100), bar(16, 100, 104, 99.5, 102));
+    expect(swingBreakFor(b, 15, "low", { shield: true })).toBe(null);
+  });
+  test("waits for a larger closed reaction, not just a body break", () => {
+    const b = base();
+    b.push(bar(15, 100, 101, 97, 100), bar(16, 100, 102, 99, 101.5));
+    expect(swingBreakFor(b, 15, "low", { shield: true })).toBe(null);
+    b.push(bar(17, 101, 104, 98, 102));
+    expect(swingBreakFor(b, 15, "low", { shield: true })!.entryT).toBe(17);
+  });
+  test("pressure below 50 percent cannot block a valid sweep and displacement", () => {
+    const b = base();
+    b.push(bar(15, 100, 101, 97, 100), bar(16, 100, 108, 98, 102));
+    expect(swingBreakFor(b, 15, "low", { shield: true })!.side).toBe("BUY");
+  });
+  test("SELL does not require seller pressure above 50 percent", () => {
+    const b = base();
+    b.push(bar(15, 100, 103, 99, 100), bar(16, 100, 102, 92, 98));
+    expect(swingBreakFor(b, 15, "high", { shield: true })!.side).toBe("SELL");
+  });
+  test("keeps levels until a fresh post-entry swing then hides them", () => {
+    const b = base();
+    b.push(bar(15, 100, 101, 97, 100), bar(16, 100, 104, 98, 102));
+    const swings = [{ index: 15, kind: "low" as const }];
+    expect(computeSwingBreakPlan(b, swings, [], { shield: true })!.entryT).toBe(16);
+    expect(computeSwingBreakPlan(b, swings, [{ t: 17, kind: "high", price: 104 }], { shield: true })).toBe(null);
+    b.push(bar(17, 102, 103, 101, 102));
+    expect(computeSwingBreakPlan(b, [...swings, { index: 17, kind: "high" }], [], { shield: true })).toBe(null);
+  });
+});

@@ -78,3 +78,9 @@
 - [x] Compact centered drawing tools/header, single-line OHLC/indicator names, bold timeframe groups and hover/focus scrolling.
 - [x] Restore free Gate-first Gold feed without deleting the stored private key.
 - [x] Latest build OK; 23 candle/feed/grid tests pass. Temporary-account browser checks cover compact toolbar/header, non-wrapping OHLC/indicator names, hover scroll, actual Gate/Binance chart/quote responses, tab-return refresh and phone menu.
+
+## Terminal pending fixes — Dec 12
+- [x] Merge status/OHLC row, square joined indicative badge, compact Ask Jenvu/More buttons; show actual feed name.
+- [x] Remove pressure entry gate, retain sweep/displacement, hide trade levels on fresh swings; keep 10M excluded.
+- [x] Share DST-aware New York weekend cutoff, preserving winter Friday final hour.
+- [ ] Run regressions, final error check and signed-in Terminal browser check.

@@ -28,3 +28,5 @@
 
 - Timeframe scroll chrome appears on hover/focus and remains visible on touch; OHLC and indicator legend rows never wrap, and the indicator library permits horizontal scrolling for full names.
 - Terminal allowance uses the last server answer when a refresh fails (`cachedAccessAllowed`, tested): a network blip must not wipe indicators or lock Ask Jenvu mid-trade.
+
+- Chart status and OHLC share a non-wrapping row with a joined square indicative badge; label the actual payload provider, never the reference broker. Why: preserve requested layout without falsely claiming OANDA data.

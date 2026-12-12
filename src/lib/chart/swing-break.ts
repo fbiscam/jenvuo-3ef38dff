@@ -5,8 +5,8 @@
  * swing candle's body bottom = SELL. No sweep or price-action filter (user rule).
  * Entry = that close, SL = swing wick ± 0.05 ATR(14), TP2 = 3R.
  * With `shield` (Terminal 15M): the swing must sweep the prior 10 candles' extreme,
- * the confirming candle must be bigger than the swing candle with >50% trade-side
- * pressure, and the plan hides once a fresh swing forms after entry.
+ * the confirming candle must be bigger than the swing candle; pressure is display-only.
+ * The plan hides once a fresh swing forms after entry.
  * TP1 starts at 2R, then follows the newest post-entry opposing swing wick,
  * including live, unconfirmed swings on the profitable side of entry.
  * A setup dies if price takes the swing wick before the break, or if no break
@@ -81,10 +81,8 @@ export function swingBreakFor(closed: Bar[], index: number, kind: "high" | "low"
     // Break the body, not the distant opposite wick: do not delay the entry.
     if (!(high ? b.c < Math.min(sw.o, sw.c) : b.c > Math.max(sw.o, sw.c))) continue;
     if (opts.shield) {
-      // Confirming candle must be bigger than the swing candle with trade-side pressure > 50%.
+      // Larger closed reaction confirms displacement; pressure never gates this strategy.
       if (!(b.h - b.l > sw.h - sw.l)) continue;
-      const buy = candleBuyShare(b);
-      if (!(high ? 1 - buy > SHIELD_PRESSURE : buy > SHIELD_PRESSURE)) continue;
     }
     const buf = atr(closed, index) * SWING_BREAK_SL_ATR;
     const entry = b.c;
@@ -135,7 +133,7 @@ export function computeSwingBreakPlan(
     if (buy ? b.l <= p.sl || b.h >= p.tp1 : b.h >= p.sl || b.l <= p.tp1) return null;
   }
   // Auto-hide: once a fresh swing forms after the entry candle, wait for the next setup.
-  if (opts.shield && swings.some((s) => s.index > start && start >= 0)) return null;
+  if (opts.shield && (swings.some((s) => s.index > start && start >= 0) || targets.some((s) => s.t > p.entryT))) return null;
   const target = targets
     .filter((s) => s.t > p.entryT && (p.side === "BUY"
       ? s.kind === "high" && s.price > p.entry

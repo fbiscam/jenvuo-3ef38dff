@@ -1,5 +1,6 @@
 /** Jenvu EA closed-candle rules. Entry evidence is evaluated when available,
  * never backdated to the pivot or before the reaction closes. Hourly simulation is not an MT5 backtest. */
+import { isMarketClosed } from "../signals/qualification";
 import { computeSmcOverlay, computeLivePivots } from "./smc-overlay";
 import { classifySwingPriceAction } from "./swing-price-action";
 import { classifySwingSweep } from "./swing-sweep";
@@ -61,10 +62,9 @@ export function confirmedEntries(bars: Bar[], symbol: string): Signal[] {
   return out;
 }
 
-/** Gold / FX market closed Fri 21:00 -> Sun 22:00 UTC (the 24/7 feed keeps printing). */
+/** Shared DST-aware Gold / FX weekend; separate early-Friday risk cutoff is unchanged. */
 export function isFxWeekend(t: number) {
-  const d = new Date(t * 1000), day = d.getUTCDay(), h = d.getUTCHours();
-  return (day === 5 && h >= 21) || day === 6 || (day === 0 && h < 22);
+  return isMarketClosed(new Date(t * 1000));
 }
 export function isFridayCutoff(t: number) {
   const d = new Date(t * 1000);
