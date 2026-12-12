@@ -32,3 +32,5 @@
 - Chart status and OHLC share a non-wrapping row with a borderless indicative badge joined to a rounded Real-time pill; label the actual payload provider, never the reference broker. Why: preserve requested layout without falsely claiming OANDA data.
 
 - Expanded Terminal navigation is content-sized and compact, retaining short-screen overflow so every destination stays reachable.
+
+- Terminal Ask Jenvu uses desk-position.ts to clamp drag offsets relative to its reference right/bottom anchor, preserving offsets across reopen; use visible body width for scrollbar-safe bounds. Why: default placement and user moves must remain reachable.

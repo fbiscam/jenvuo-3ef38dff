@@ -23,6 +23,23 @@ const bar = (i: number, mid: number): OhlcvBar => ({
 });
 
 describe("smc overlay fractal labels", () => {
+  it("the full overlay replaces an open LH endpoint and relabels its next higher wick HH", () => {
+    const bars = Array.from({ length: 48 }, (_, i) => bar(i, 100));
+    bars[7] = bar(7, 85);
+    bars[15] = bar(15, 110);
+    bars[28] = bar(28, 90);
+    bars[40] = bar(40, 105);
+    const first = { ...bar(48, 108), high: 109, low: 107 };
+    const before = computeSmcOverlay(bars, first.close, first, { seriesKey: "endpoint-extension-regression" });
+    expect(before.livePivots.find(p => p.kind === "high")?.label).toBe("LH");
+    expect(before.pivots.some(p => p.t === bars[40]!.time * 1000)).toBe(false);
+    const next = { ...bar(49, 111), high: 113, low: 110 };
+    const after = computeSmcOverlay([...bars, first], next.close, next, { seriesKey: "endpoint-extension-regression" });
+    expect(after.livePivots.find(p => p.kind === "high")?.label).toBe("HH");
+    expect(after.livePivots.find(p => p.kind === "high")?.t).toBe(next.time * 1000);
+    expect(after.pivots.some(p => p.t === bars[40]!.time * 1000)).toBe(false);
+    expect(after.pivots.find(p => p.t === bars[28]!.time * 1000)?.price).toBe(89);
+  });
   it("moves a provisional LH to HH on a higher continuing wick without leaving the old endpoint", () => {
     const pivots = [
       { index: 7, confirmedIndex: 14, t: 7, price: 110, kind: "high" as const, label: "H" as const },

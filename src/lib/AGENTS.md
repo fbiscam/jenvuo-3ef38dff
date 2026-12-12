@@ -67,3 +67,5 @@
 - Isolate module-mocking test suites in Bun processes; shared mocks otherwise corrupt framework and SDK imports.
 
 - Fixed plan credits match Cloud plans.wallet_usd; changing allocations never rewrites historical grants or balances. Why: synchronize future purchases and Founding grants without altering paid history.
+
+- API daily usage reads bounded, ordered ledger pages across all keys and refuses failed reads; readExtensionEntitlement is the shared injectable server decision for daily/RPM boundary tests. Why: large daily histories must not silently undercount usage.

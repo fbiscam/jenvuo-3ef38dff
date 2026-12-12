@@ -324,7 +324,7 @@ function TerminalPage() {
       const panel = deskPanelRef.current;
       if (!panel) return;
       setDeskDrag((position) => clampDeskOffset(position,
-        { width: window.innerWidth, height: window.innerHeight },
+        { width: document.body.getBoundingClientRect().right, height: window.innerHeight },
         { width: panel.offsetWidth, height: panel.offsetHeight }));
     };
     clamp();
@@ -835,7 +835,7 @@ function TerminalPage() {
                   if (!pointer || pointer.id !== e.pointerId || !panel) return;
                   setDeskDrag(clampDeskOffset(
                     { x: e.clientX - pointer.x, y: e.clientY - pointer.y },
-                    { width: window.innerWidth, height: window.innerHeight },
+                    { width: document.body.getBoundingClientRect().right, height: window.innerHeight },
                     { width: panel.offsetWidth, height: panel.offsetHeight },
                   ));
                 }}

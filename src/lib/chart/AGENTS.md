@@ -52,3 +52,5 @@
 - Closed candles (`lockClosedBars`, `closed-bar-lock.ts`, tested): once seen closed, revisions under CLOSED_BAR_TOLERANCE of price keep the shown OHLC (placeholders and large corrections still replace); the price scale widens in one padded step with 18% margins. Why: refreshes flipped old candle colours and spikes shook the chart tick by tick.
 
 - Terminal 15M Swing Break shield requires sweep + larger closed reaction, with pressure display-only; any fresh post-entry swing, including live targets, hides levels. 10M remains excluded. Why: owner requested independent pressure and fresh-swing lifecycle.
+
+- Display-only extendLiveZigzag replaces the open endpoint on a newer same-kind extreme, relabels against the previous same-kind swing and leaves confirmed evidence/BOS/CHoCH untouched; instant candidates never lock from another provisional wick. Why: continuing legs must not freeze LH/HL before the opposite swing confirms.

@@ -94,7 +94,7 @@
 - [x] 71 targeted tests pass; latest build OK; temporary-account browser confirms all three policy pages, all plan credit/RPM/token values, loaded Gate chart/borderless badge and desktop/phone drawer with no routine scrolling. Actual paid transfer not performed.
 
 ## Latest Terminal and API refinements — Dec 12
-- [ ] Restore spacious three-plan payment cards and enforce Pro 1M/10 RPM, Elite 2M/15 RPM, Ultra 2M/25 RPM across keys.
-- [ ] Position draggable Terminal Ask Jenvu beside the scale; normal larger asset title, square Indicative and rounded Real-time.
-- [ ] Extend provisional swing extremes without revising confirmed history; keep 10M excluded.
-- [ ] Run quota/swing regressions, browser checks and current error check.
+- [x] Restore spacious three-plan payment cards and enforce Pro 1M/10 RPM, Elite 2M/15 RPM, Ultra 2M/25 RPM across keys.
+- [x] Position draggable Terminal Ask Jenvu beside the scale; normal larger asset title, square Indicative and rounded Real-time.
+- [x] Extend provisional swing extremes without revising earlier confirmed history; keep 10M strategy excluded.
+- [x] 244 regressions pass, latest build OK; temporary-account browser verifies pricing limits, spacious cards, loaded chart title/badges, default panel position, drag/reopen and mobile reachability. Real concurrent API traffic and an open-market swing were not exercised.
