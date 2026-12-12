@@ -3161,5 +3161,7 @@ body:has(.terminal-dark) :is([role="dialog"], [role="alertdialog"]) button { bac
 
 /* In-window chart mode keeps the mounted canvas and the browser chrome. */
 .terminal-zen { position: fixed !important; inset: 0; z-index: 80; width: 100vw; height: 100dvh !important; padding: 0 !important; }
-.terminal-zen-exit { position: absolute; z-index: 10; bottom: 64px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; max-width: calc(100% - 24px); padding: 9px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--muted); color: var(--foreground); font-size: 12px; box-shadow: 0 2px 8px rgb(0 0 0 / 12%); }
+.terminal-zen-exit { position: absolute; z-index: 10; bottom: 64px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; max-width: calc(100% - 24px); padding: 12px; border: 1px solid #e8e8e8; border-radius: 12px; background: #fff; color: #131722; font-size: 13px; line-height: 16px; font-weight: 400; white-space: nowrap; }
+.terminal-zen-info { width: 18px; height: 18px; flex-shrink: 0; fill: #777; color: #fff; }
+.terminal-dark .terminal-zen-exit { background: #262626; color: #fff; border-color: #383838; }
 body:has(.terminal-zen) :is(.dashboard-topbar, .terminal-rail, [aria-label="Terminal Ask Jenvu"]) { visibility: hidden; }

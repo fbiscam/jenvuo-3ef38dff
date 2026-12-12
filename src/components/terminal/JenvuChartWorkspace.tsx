@@ -39,6 +39,7 @@ import {
 import { getTerminalChart } from "@/lib/gold-analysis.functions";
 import { TvArrow, TvCircle, TvCross, TvEye, TvEyeOff, TvFib, TvHLine, TvMagnet, TvRay, TvRect, TvText, TvTrash, TvTrend, TvVLine } from "./tv-tool-icons";
 import { cn } from "@/lib/utils";
+import { FullscreenNotice } from "./FullscreenNotice";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { CalendarRange, ChevronDown, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
@@ -800,9 +801,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   return (
     <div ref={workspaceRef} data-testid="chart-workspace" className={cn("relative flex h-full min-h-0 w-full bg-background", fullscreen ? "terminal-zen" : toolbarHost ? "" : "md:pt-[38px]")}>
       {fullscreen && (
-        <button type="button" aria-label="Exit fullscreen chart" onClick={() => setFullscreen(false)} className="terminal-zen-exit">
-          <Minimize2 className="h-4 w-4 shrink-0" aria-hidden="true" /> Panels hidden. Press ESC to show panels.
-        </button>
+        <FullscreenNotice onExit={() => setFullscreen(false)} />
       )}
       <AlertDialog open={deleteIds !== null} onOpenChange={(open) => { if (!open) setDeleteIds(null); }}>
         <AlertDialogContent overlayClassName="terminal-drawing-backdrop" className={cn("terminal-drawing-dialog", theme === "dark" && "dark terminal-dark")}>
