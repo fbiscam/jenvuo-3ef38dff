@@ -1,5 +1,9 @@
 # Roadmap
 
+## Dark menu contrast — Dec 12
+- [x] Pure white More/account menu text and icons; black timeframe popup without grey row boxes.
+- [x] Running Terminal checks pass: white More/account text and icons, black timeframe popup and transparent inactive rows; light menu unchanged. Latest build OK.
+
 ## Terminal in-window chart mode — current
 - [x] Nudge pair strip left and drawing icons upward while retaining divider gaps and the unchanged website sidebar.
 - [x] Replace browser fullscreen with chart-only in-window mode; retain status/OHLC, time/ranges and Escape/click exit.

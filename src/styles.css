@@ -3153,6 +3153,35 @@ body:has(.terminal-dark) .terminal-market-closed { background: #2a2e39; color: #
 body:has(.terminal-dark) .terminal-market-open { background: #12392e; color: #83d6b2; }
 body:has(.terminal-dark) .terminal-indicative { background: #361424; color: #f7528d; }
 body:has(.terminal-dark) :is([role="dialog"], [role="alertdialog"], [data-slot="popover-content"], [role="menu"]) { background-color: #262626 !important; color: #fff !important; border-color: #454545; }
+/* Portaled top-bar menus cannot inherit the dashboard's local dark tokens. */
+body:has(:is(.terminal-dark, .dash-dark)) .dashboard-topbar-menu,
+body:has(:is(.terminal-dark, .dash-dark)) .dashboard-topbar-menu :is(a, button, div, span, svg) {
+  color: #ffffff !important;
+}
+body:has(:is(.terminal-dark, .dash-dark)) .dashboard-topbar-menu {
+  --gc-notice: #171717;
+  --accent: #171717;
+  --accent-foreground: #ffffff;
+  background-color: #262626 !important;
+}
+body:has(.terminal-dark) .terminal-timeframe-menu {
+  --background: #000000;
+  --foreground: #ffffff;
+  --muted-foreground: #ffffff;
+  --accent: #101010;
+  --accent-foreground: #ffffff;
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+body:has(.terminal-dark) .terminal-timeframe-menu :is(p, button, svg) {
+  color: #ffffff !important;
+}
+body:has(.terminal-dark) [role="dialog"].terminal-timeframe-menu button {
+  background-color: transparent;
+}
+body:has(.terminal-dark) [role="dialog"].terminal-timeframe-menu button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  background-color: #101010;
+}
 body:has(.terminal-dark) :is([role="dialog"], [role="alertdialog"]) :is(p, h2, input) { color: #fff !important; }
 body:has(.terminal-dark) :is([role="dialog"], [role="alertdialog"]) button { background-color: #383838; color: #fff; }
 .terminal-delete-action, body:has(.terminal-dark) [role="alertdialog"] .terminal-delete-action { background: #f23645 !important; color: #fff !important; }
