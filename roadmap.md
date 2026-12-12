@@ -1,5 +1,9 @@
 # Roadmap
 
+## Compact Terminal header — Dec 12
+- [x] Reduce Terminal header/standalone toolbar to 38px and lift drawing tools without changing the website sidebar.
+- [x] Temporary-account browser verifies 38px header, raised drawing tools, unchanged sidebar/logo geometry, desktop timeframe/More and phone navigation; latest build OK.
+
 ## Legal pages and site audit — Dec 9
 - [x] Make Privacy and Terms text-focused without decorative imagery and correct billing description.
 - [x] Atomic payment approval/rejection, conditional hash reservation, Fund-only credit, retry-safe funding, no automatic account wipe on approval, server-function CSRF protection.

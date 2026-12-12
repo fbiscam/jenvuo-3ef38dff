@@ -712,7 +712,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
 
   const popClass = cn("font-sans subpixel-antialiased", theme === "dark" && "dark terminal-dark border-border bg-popover text-popover-foreground");
   // Google-style pill buttons; the toolbar sits in the dashboard top bar where the price strip was.
-  const railBtn = "relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-medium text-gc-ink-muted transition-colors hover:bg-gc-console-search hover:text-gc-ink data-[state=open]:bg-gc-blue-soft data-[state=open]:text-gc-blue dark:text-muted-foreground dark:hover:bg-accent dark:data-[state=open]:bg-accent dark:data-[state=open]:text-foreground";
+  const railBtn = "relative inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-medium text-gc-ink-muted transition-colors hover:bg-gc-console-search hover:text-gc-ink data-[state=open]:bg-gc-blue-soft data-[state=open]:text-gc-blue dark:text-muted-foreground dark:hover:bg-accent dark:data-[state=open]:bg-accent dark:data-[state=open]:text-foreground";
 
 
   const renderTimeframeMenu = (mobile = false) => (
@@ -795,7 +795,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   );
 
   return (
-    <div ref={workspaceRef} className={cn("relative flex h-full min-h-0 w-full bg-background", toolbarHost && !fullscreen ? "" : "md:pt-10")}>
+    <div ref={workspaceRef} className={cn("relative flex h-full min-h-0 w-full bg-background", toolbarHost && !fullscreen ? "" : "md:pt-[38px]")}>
       <AlertDialog open={deleteIds !== null} onOpenChange={(open) => { if (!open) setDeleteIds(null); }}>
         <AlertDialogContent className={cn("terminal-drawing-dialog max-w-sm", theme === "dark" && "dark terminal-dark")}>
           <AlertDialogHeader>
@@ -832,7 +832,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
       {toolbarHost && !fullscreen ? (
         createPortal(rail, toolbarHost)
       ) : (
-        <div className="terminal-toolbar absolute inset-x-0 top-0 z-[5] hidden h-10 items-center border-b border-terminal-line dark:border-border bg-background px-2 md:flex">{rail}</div>
+        <div className="terminal-toolbar absolute inset-x-0 top-0 z-[5] hidden h-[38px] items-center border-b border-terminal-line dark:border-border bg-background px-2 md:flex">{rail}</div>
       )}
       <div className={cn("flex min-h-0 min-w-0 flex-1 flex-col", sidePanelOpen && "terminal-page-scroll lg:gap-3 lg:overflow-y-auto lg:p-3")}>
       {sidePanelOpen && (
@@ -964,7 +964,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
         <nav
           aria-label="Drawing tools"
           className={cn(
-            "w-[48px] shrink-0 flex-col items-center gap-0.5 overflow-y-auto border-r border-border py-1 [scrollbar-width:none] md:!flex [&::-webkit-scrollbar]:hidden",
+            "w-[48px] shrink-0 flex-col items-center gap-0.5 overflow-y-auto border-r border-border py-0.5 [scrollbar-width:none] md:!flex [&::-webkit-scrollbar]:hidden",
             mobileToolsOpen ? "flex" : "hidden",
           )}
         >

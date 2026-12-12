@@ -37,3 +37,4 @@
 
 - Drawings share selectedIds across rendering, recoloring and keyboard controls; copy anchors through drawing-shortcuts.ts, paste fresh IDs with a visible offset, and skip shortcuts in text fields/dialogs. Why: batch actions must agree without hijacking editing.
 - Drawing delete and text input use themed in-app dialogs, never native browser prompts; Terminal portaled popups follow the active look. Why: browser dialogs cannot match the chart theme.
+- Keep the Terminal header and standalone chart toolbar at 38px with 28px toolbar controls; move drawing tools with the chart, not the website rail. Why: compact chart chrome must not change the owner's sidebar.
