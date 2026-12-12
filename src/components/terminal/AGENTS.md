@@ -41,3 +41,4 @@
 
 - Keep browser connectivity in TerminalOfflineNotice, separate from market/feed status; subscribe after hydration and clean up events. Why: closed markets must not trigger offline warnings.
 - Terminal delete/text dialogs opt into a scoped soft-blur overlay and top-right cancel control; other dialogs retain their overlay. Why: match the chart reference without restyling unrelated screens.
+- Fullscreen is an in-window fixed workspace, never the browser Fullscreen API; keep the canvas mounted, hide panels and restore on Escape or the exit notice. Why: preserve chart state and browser chrome.

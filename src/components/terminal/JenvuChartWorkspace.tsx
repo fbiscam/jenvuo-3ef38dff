@@ -311,19 +311,21 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   const chartQuickButtons = false as boolean;
 
   useEffect(() => {
-    const syncFullscreen = () => setFullscreen(document.fullscreenElement === workspaceRef.current);
-    document.addEventListener("fullscreenchange", syncFullscreen);
-    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
-  }, []);
+    if (!fullscreen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const exitOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !document.querySelector('[role="alertdialog"], [role="dialog"]')) setFullscreen(false);
+    };
+    window.addEventListener("keydown", exitOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", exitOnEscape);
+    };
+  }, [fullscreen]);
 
-  async function toggleFullscreen() {
-    const workspace = workspaceRef.current;
-    if (!workspace) return;
-    if (document.fullscreenElement === workspace) {
-      await document.exitFullscreen();
-      return;
-    }
-    await workspace.requestFullscreen();
+  function toggleFullscreen() {
+    setFullscreen((current) => !current);
   }
 
   // Load saved chart state once. `ready` is React state (not a ref) so the
@@ -752,7 +754,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
 
   const rail = (
     <nav aria-label="Chart tools" className="flex min-w-0 flex-1 items-center gap-0.5">
-      <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto md:ml-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto md:ml-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <div role="group" aria-label="Pair" className="terminal-pair-group mr-1 flex shrink-0 items-center gap-0.5 rounded-lg p-0.5">
         {CHART_ASSETS.map(({ symbol: a, label }) => (
           <button
@@ -796,7 +798,12 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   );
 
   return (
-    <div ref={workspaceRef} className={cn("relative flex h-full min-h-0 w-full bg-background", toolbarHost && !fullscreen ? "" : "md:pt-[38px]")}>
+    <div ref={workspaceRef} data-testid="chart-workspace" className={cn("relative flex h-full min-h-0 w-full bg-background", fullscreen ? "terminal-zen" : toolbarHost ? "" : "md:pt-[38px]")}>
+      {fullscreen && (
+        <button type="button" aria-label="Exit fullscreen chart" onClick={() => setFullscreen(false)} className="terminal-zen-exit">
+          <Minimize2 className="h-4 w-4 shrink-0" aria-hidden="true" /> Panels hidden. Press ESC to show panels.
+        </button>
+      )}
       <AlertDialog open={deleteIds !== null} onOpenChange={(open) => { if (!open) setDeleteIds(null); }}>
         <AlertDialogContent overlayClassName="terminal-drawing-backdrop" className={cn("terminal-drawing-dialog", theme === "dark" && "dark terminal-dark")}>
           <button type="button" aria-label="Close delete dialog" className="terminal-dialog-close" onClick={() => setDeleteIds(null)}><X aria-hidden="true" /></button>
@@ -832,11 +839,11 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
         onOverlayToggle={(key) => setSmcToggles((cur) => ({ ...cur, [key]: !(cur[key] ?? DEFAULT_SMC[key]), ...(key === "swingBreak" ? { structure: !(cur[key] ?? DEFAULT_SMC[key]) } : {}) }))}
         onDefaults={() => { setIndicators(["volume", "rvol", "ema20", "ema50"]); setSmcToggles({ ...DEFAULT_SMC }); }}
       />
-      {toolbarHost && !fullscreen ? (
+      {!fullscreen && (toolbarHost ? (
         createPortal(rail, toolbarHost)
       ) : (
         <div className="terminal-toolbar absolute inset-x-0 top-0 z-[5] hidden h-[38px] items-center border-b border-terminal-line dark:border-border bg-background px-2 md:flex">{rail}</div>
-      )}
+      ))}
       <div className={cn("flex min-h-0 min-w-0 flex-1 flex-col", sidePanelOpen && "terminal-page-scroll lg:gap-3 lg:overflow-y-auto lg:p-3")}>
       {sidePanelOpen && (
         <div className="hidden lg:block">
@@ -853,7 +860,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
         )}
       >
       {/* Top bar — phones only: on laptops and tablets every control lives in the side bar. */}
-      <div className="flex h-11 shrink-0 items-center gap-1 overflow-x-auto border-b border-border pl-0 pr-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden">
+      <div className={cn("flex h-11 shrink-0 items-center gap-1 overflow-x-auto border-b border-border pl-0 pr-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden", fullscreen && "!hidden")}>
 
         <div className="sticky left-0 z-10 mr-1 flex h-full shrink-0 items-center gap-0.5 border-r border-border bg-background pl-0.5 pr-1">
           <button
@@ -967,8 +974,9 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
         <nav
           aria-label="Drawing tools"
           className={cn(
-            "w-[48px] shrink-0 flex-col items-center gap-0.5 overflow-y-auto border-r border-border pb-1 pt-2.5 [scrollbar-width:none] md:!flex [&::-webkit-scrollbar]:hidden",
+            "w-[48px] shrink-0 flex-col items-center gap-0.5 overflow-y-auto border-r border-border pb-1 pt-1 [scrollbar-width:none] md:!flex [&::-webkit-scrollbar]:hidden",
             mobileToolsOpen ? "flex" : "hidden",
+            fullscreen && "!hidden md:!hidden",
           )}
         >
           <button
@@ -1159,7 +1167,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
           </div>
 
           {/* TradingView-style bottom bar: quick ranges + live clock (desktop). */}
-          <div className="hidden h-8 shrink-0 items-center gap-0.5 border-t-4 border-terminal-line dark:border-border bg-background px-2 font-sans md:flex">
+          <div className={cn("hidden h-8 shrink-0 items-center gap-0.5 border-t-4 border-terminal-line dark:border-border bg-background px-2 font-sans md:flex", fullscreen && "flex overflow-x-auto")}>
             {RANGE_BUTTONS.map((r) => (
               <button
                 key={r.key}
@@ -1182,9 +1190,9 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
             <UtcClock />
           </div>
 
-          {demoTradingEnabled && paperOpen && <PaperTradingPanel trading={demo} price={currentPrice} onClose={() => setPaperOpen(false)} />}
+          {!fullscreen && demoTradingEnabled && paperOpen && <PaperTradingPanel trading={demo} price={currentPrice} onClose={() => setPaperOpen(false)} />}
 
-          {scriptPanelOpen && (
+          {!fullscreen && scriptPanelOpen && (
             <ScriptPanel
               scripts={scripts}
               runs={scriptRuns.map((r) => ({ id: r.script.id, result: r.result, error: r.error }))}

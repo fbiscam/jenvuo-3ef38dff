@@ -1,5 +1,10 @@
 # Roadmap
 
+## Terminal in-window chart mode — current
+- [x] Nudge pair strip left and drawing icons upward while retaining divider gaps and the unchanged website sidebar.
+- [x] Replace browser fullscreen with chart-only in-window mode; retain status/OHLC, time/ranges and Escape/click exit.
+- [ ] Verify desktop/phone entry, exit, chart preservation, themes and latest error check.
+
 ## Terminal header and drawing dialogs — current
 - [x] Smaller centered header controls, pair divider clearance and drawing top spacing; preserve website sidebar.
 - [x] Top offline/reconnect notice and matching softly blurred delete/text dialogs.
