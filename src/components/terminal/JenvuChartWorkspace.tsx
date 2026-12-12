@@ -33,6 +33,7 @@ import {
   Trash2,
   TrendingUp,
   Type,
+  X,
   type LucideIcon,
 } from "lucide-react";
 import { getTerminalChart } from "@/lib/gold-analysis.functions";
@@ -712,7 +713,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
 
   const popClass = cn("font-sans subpixel-antialiased", theme === "dark" && "dark terminal-dark border-border bg-popover text-popover-foreground");
   // Google-style pill buttons; the toolbar sits in the dashboard top bar where the price strip was.
-  const railBtn = "relative inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-medium text-gc-ink-muted transition-colors hover:bg-gc-console-search hover:text-gc-ink data-[state=open]:bg-gc-blue-soft data-[state=open]:text-gc-blue dark:text-muted-foreground dark:hover:bg-accent dark:data-[state=open]:bg-accent dark:data-[state=open]:text-foreground";
+  const railBtn = "relative inline-flex h-[26px] shrink-0 items-center gap-1 rounded-full px-2 text-[11px] font-medium text-gc-ink-muted transition-colors hover:bg-gc-console-search hover:text-gc-ink data-[state=open]:bg-gc-blue-soft data-[state=open]:text-gc-blue dark:text-muted-foreground dark:hover:bg-accent dark:data-[state=open]:bg-accent dark:data-[state=open]:text-foreground";
 
 
   const renderTimeframeMenu = (mobile = false) => (
@@ -751,7 +752,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
 
   const rail = (
     <nav aria-label="Chart tools" className="flex min-w-0 flex-1 items-center gap-0.5">
-      <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto md:-ml-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto md:ml-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <div role="group" aria-label="Pair" className="terminal-pair-group mr-1 flex shrink-0 items-center gap-0.5 rounded-lg p-0.5">
         {CHART_ASSETS.map(({ symbol: a, label }) => (
           <button
@@ -762,7 +763,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
             title={label}
             onClick={() => onAssetChange?.(a)}
             className={cn(
-              "inline-flex h-6 items-center gap-1 rounded-md px-1.5 font-mono text-[11px] font-semibold text-muted-foreground hover:text-foreground",
+              "inline-flex h-[22px] items-center gap-1 rounded-md px-1.5 font-mono text-[10px] font-semibold text-muted-foreground hover:text-foreground",
               asset === a && "ask-jenvu-pair text-black",
             )}
           >
@@ -797,10 +798,11 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   return (
     <div ref={workspaceRef} className={cn("relative flex h-full min-h-0 w-full bg-background", toolbarHost && !fullscreen ? "" : "md:pt-[38px]")}>
       <AlertDialog open={deleteIds !== null} onOpenChange={(open) => { if (!open) setDeleteIds(null); }}>
-        <AlertDialogContent className={cn("terminal-drawing-dialog max-w-sm", theme === "dark" && "dark terminal-dark")}>
+        <AlertDialogContent overlayClassName="terminal-drawing-backdrop" className={cn("terminal-drawing-dialog", theme === "dark" && "dark terminal-dark")}>
+          <button type="button" aria-label="Close delete dialog" className="terminal-dialog-close" onClick={() => setDeleteIds(null)}><X aria-hidden="true" /></button>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete drawings?</AlertDialogTitle>
-            <AlertDialogDescription>Remove {deleteIds?.length ?? 0} selected drawing(s) from this chart? Candles and indicators will stay.</AlertDialogDescription>
+            <AlertDialogTitle>{deleteIds?.length === 1 ? "Delete drawing?" : "Delete drawings?"}</AlertDialogTitle>
+            <AlertDialogDescription>Doing this will permanently delete {deleteIds?.length === 1 ? "your selected drawing" : "your selected drawings"}. Candles and indicators will stay.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
@@ -809,7 +811,8 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
         </AlertDialogContent>
       </AlertDialog>
       <AlertDialog open={noteRequest !== null} onOpenChange={(open) => { if (!open) { noteRequest?.complete(""); setNoteRequest(null); } }}>
-        <AlertDialogContent className={cn("terminal-drawing-dialog max-w-sm", theme === "dark" && "dark terminal-dark")}>
+        <AlertDialogContent overlayClassName="terminal-drawing-backdrop" className={cn("terminal-drawing-dialog", theme === "dark" && "dark terminal-dark")}>
+          <button type="button" aria-label="Close text dialog" className="terminal-dialog-close" onClick={() => { noteRequest?.complete(""); setNoteRequest(null); }}><X aria-hidden="true" /></button>
           <AlertDialogHeader><AlertDialogTitle>Drawing note</AlertDialogTitle><AlertDialogDescription>Enter the text to place on your chart.</AlertDialogDescription></AlertDialogHeader>
           <input aria-label="Drawing note text" maxLength={80} value={noteText} onChange={(e) => setNoteText(e.target.value)} className="rounded border border-border bg-transparent p-2" />
           <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => { noteRequest?.complete(noteText); setNoteRequest(null); }}>Add note</AlertDialogAction></AlertDialogFooter>
@@ -964,7 +967,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
         <nav
           aria-label="Drawing tools"
           className={cn(
-            "w-[48px] shrink-0 flex-col items-center gap-0.5 overflow-y-auto border-r border-border py-0.5 [scrollbar-width:none] md:!flex [&::-webkit-scrollbar]:hidden",
+            "w-[48px] shrink-0 flex-col items-center gap-0.5 overflow-y-auto border-r border-border pb-1 pt-2.5 [scrollbar-width:none] md:!flex [&::-webkit-scrollbar]:hidden",
             mobileToolsOpen ? "flex" : "hidden",
           )}
         >

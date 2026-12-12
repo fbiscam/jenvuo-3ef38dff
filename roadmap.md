@@ -1,5 +1,10 @@
 # Roadmap
 
+## Terminal header and drawing dialogs — current
+- [ ] Smaller centered header controls, pair divider clearance and drawing top spacing; preserve website sidebar.
+- [ ] Top offline/reconnect notice and matching softly blurred delete/text dialogs.
+- [ ] Check desktop/phone, both themes, drawing actions, offline recovery and current errors.
+
 ## Compact Terminal header — Dec 12
 - [x] Reduce Terminal header/standalone toolbar to 38px and lift drawing tools without changing the website sidebar.
 - [x] Temporary-account browser verifies 38px header, raised drawing tools, unchanged sidebar/logo geometry, desktop timeframe/More and phone navigation; latest build OK.

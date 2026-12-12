@@ -2608,10 +2608,10 @@ html body :is(.dark, .dash-dark) .vsc-studio .tok-var { color: #a8dcff !importan
 .terminal-rail .dashboard-sidebar-link { padding: 8px !important; border-radius: 10px !important; }
 .terminal-rail .dashboard-sidebar-icon { width: 21px !important; height: 21px !important; }
 /* Terminal top bar: compact header and options so the toolbar fits one line. */
-.terminal-topbar button, .terminal-topbar #terminal-toolbar-slot nav > div > div:not([role]) { height: 28px !important; font-size: 12px !important; }
-.terminal-topbar [role="group"] button { height: 24px !important; font-size: 11px !important; padding-left: 6px !important; padding-right: 6px !important; }
-.terminal-topbar button.w-8, .terminal-topbar button.w-9, .terminal-topbar button.w-10 { width: 28px !important; }
-.terminal-topbar svg.lucide { width: 15px !important; height: 15px !important; }
+.terminal-topbar button, .terminal-topbar #terminal-toolbar-slot nav > div > div:not([role]) { height: 26px !important; font-size: 11px !important; }
+.terminal-topbar [role="group"] button { height: 22px !important; font-size: 10px !important; padding-left: 6px !important; padding-right: 6px !important; }
+.terminal-topbar button:is(.w-7, .w-8, .w-9, .w-10) { width: 26px !important; }
+.terminal-topbar svg.lucide { width: 14px !important; height: 14px !important; }
 .terminal-rail .sidebar-quick-btn { width: 30px; height: 30px; }
 
 /* Sidebar selection stays white; drawing tools mirror the Ask Jenvu launcher. */
@@ -3144,3 +3144,17 @@ body:has(.terminal-dark) :is([role="dialog"], [role="alertdialog"], [data-slot="
 body:has(.terminal-dark) :is([role="dialog"], [role="alertdialog"]) :is(p, h2, input) { color: #fff !important; }
 body:has(.terminal-dark) :is([role="dialog"], [role="alertdialog"]) button { background-color: #383838; color: #fff; }
 .terminal-delete-action, body:has(.terminal-dark) [role="alertdialog"] .terminal-delete-action { background: #f23645 !important; color: #fff !important; }
+.terminal-drawing-backdrop { background: rgb(0 0 0 / 12%); backdrop-filter: blur(3px); }
+.terminal-drawing-dialog { width: calc(100% - 32px); max-width: 480px; border-radius: 20px; padding: 36px 40px; gap: 24px; border: 1px solid var(--border); background: var(--background); color: var(--foreground); }
+.terminal-drawing-dialog > div:first-of-type { text-align: left; padding-right: 12px; }
+.terminal-drawing-dialog h2 { font-size: 20px; }
+.terminal-drawing-dialog p { font-size: 14px; line-height: 1.7; color: var(--foreground); }
+.terminal-drawing-dialog > div:last-of-type { flex-direction: row; justify-content: flex-end; gap: 12px; }
+.terminal-drawing-dialog > div:last-of-type button { margin: 0; height: 34px; border-radius: 9px; }
+.terminal-dialog-close, body:has(.terminal-dark) [role="alertdialog"] .terminal-dialog-close { position: absolute; right: 14px; top: 14px; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; background: transparent; color: inherit; }
+.terminal-dialog-close svg { width: 20px; height: 20px; }
+.terminal-dialog-close:hover { background: var(--muted); }
+.terminal-delete-action:hover, body:has(.terminal-dark) [role="alertdialog"] .terminal-delete-action:hover { background: #d82a38 !important; }
+.terminal-offline-notice { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 5px 12px; flex-shrink: 0; min-height: 30px; background: var(--background); color: var(--foreground); font-size: 12px; text-align: center; border-bottom: 1px solid var(--border); }
+.terminal-offline-notice svg { width: 18px; height: 18px; flex-shrink: 0; fill: #fb8c00; color: white; }
+@media (max-width: 480px) { .terminal-drawing-dialog { padding: 32px 24px 24px; } }
