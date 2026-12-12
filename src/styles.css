@@ -1354,7 +1354,7 @@ body:has(.terminal-dark) .jenvu-terminal-shell :is(header, .terminal-toolbar) sv
 }
 body:has(.terminal-dark) .jenvu-terminal-shell header .ask-jenvu-launcher,
 body:has(.terminal-dark) .jenvu-terminal-shell header .ask-jenvu-launcher :is(span, svg) {
-  --terminal-launcher-ink: #000000;
+  --terminal-launcher-ink: #ffffff;
   color: var(--terminal-launcher-ink) !important;
 }
 
@@ -2617,7 +2617,7 @@ html body :is(.dark, .dash-dark) .vsc-studio .tok-var { color: #a8dcff !importan
 /* Sidebar selection stays white; drawing tools mirror the Ask Jenvu launcher. */
 .dashboard-terminal-sidebar { --terminal-selection-bg: #fff; }
 .terminal-drawing-tool { --terminal-selection-bg: #F4F4F4; }
-body:has(.terminal-dark) .ask-jenvu-launcher { --terminal-selection-bg: #fff; }
+body:has(.terminal-dark) .ask-jenvu-launcher { --terminal-selection-bg: #2a2e39; color: #fff !important; }
 body:has(.terminal-dark) :is(.dashboard-terminal-sidebar, .terminal-drawing-tool) { --terminal-selection-bg: #262626; }
 .dashboard-terminal-sidebar .dashboard-sidebar-link[aria-current="page"],
 .terminal-drawing-tool[aria-pressed="true"] {
@@ -2638,7 +2638,7 @@ body:has(.terminal-dark) .terminal-drawing-tool[aria-pressed="true"] * {
 .terminal-pair-group { background-color: #F4F4F4 !important; }
 body:has(.terminal-dark) .terminal-pair-group { background-color: #262626 !important; }
 .ask-jenvu-pair, .ask-jenvu-pair * { background-color: #fff !important; color: #000 !important; }
-body:has(.terminal-dark) .ask-jenvu-pair, body:has(.terminal-dark) .ask-jenvu-pair * { background-color: #fff !important; color: #000 !important; }
+body:has(.terminal-dark) .ask-jenvu-pair, body:has(.terminal-dark) .ask-jenvu-pair * { background-color: #383838 !important; color: #fff !important; }
 .ask-jenvu-pair img, .ask-jenvu-pair svg { background-color: transparent !important; }
 /* Contrast: white-filled buttons get black text, black-filled get white. */
 .jenvu-zoom-dashboard :is(button, a).bg-white, .jenvu-zoom-dashboard :is(button, a).bg-white :is(span, svg) { color: #000 !important; }
@@ -3129,3 +3129,18 @@ html body .jenvu-zoom-dashboard main .console-card.overview-seasonals button[ari
   .terminal-timeframe-menu { scrollbar-color: transparent transparent; }
   .terminal-timeframe-menu:hover, .terminal-timeframe-menu:has(button:focus-visible) { scrollbar-color: var(--muted-foreground) transparent; }
 }
+
+/* Terminal controls and portaled popups retain contrast in the selected look. */
+body:has(.terminal-dark) .terminal-technicals-button { background: #2a2e39 !important; color: #fff !important; }
+.terminal-market-closed { background: #e8e8e8; color: #656565; }
+.terminal-market-open { background: #e6f4ea; color: #137333; }
+.terminal-data-badges { background: transparent !important; gap: 0; }
+.terminal-indicative { background: #fde8e8; color: #c2185b; border-radius: 0; }
+.terminal-realtime { background: #d60063 !important; color: #fff !important; }
+body:has(.terminal-dark) .terminal-market-closed { background: #2a2e39; color: #b2b5be; }
+body:has(.terminal-dark) .terminal-market-open { background: #12392e; color: #83d6b2; }
+body:has(.terminal-dark) .terminal-indicative { background: #361424; color: #f7528d; }
+body:has(.terminal-dark) :is([role="dialog"], [role="alertdialog"], [data-slot="popover-content"], [role="menu"]) { background-color: #262626 !important; color: #fff !important; border-color: #454545; }
+body:has(.terminal-dark) :is([role="dialog"], [role="alertdialog"]) :is(p, h2, input) { color: #fff !important; }
+body:has(.terminal-dark) :is([role="dialog"], [role="alertdialog"]) button { background-color: #383838; color: #fff; }
+.terminal-delete-action, body:has(.terminal-dark) [role="alertdialog"] .terminal-delete-action { background: #f23645 !important; color: #fff !important; }

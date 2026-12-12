@@ -38,6 +38,7 @@ import { DemoOrderOverlay, type DemoOrderActions } from "./DemoOrderOverlay";
 import { formatVolume } from "@/lib/chart/relative-volume";
 import { buildIndicatorSeries, renderedIndicatorIds, type IndicatorId } from "./indicator-specs";
 import { futureChartTimes } from "@/lib/chart/presentation";
+import { copyDrawings, pasteDrawings } from "@/lib/chart/drawing-shortcuts";
 
 export type ChartTheme = "light" | "dark";
 
@@ -98,6 +99,10 @@ type Props = {
   color: string;
   magnet: boolean;
   selectedId: string | null;
+  selectedIds: string[];
+  onSelectMany: (ids: string[]) => void;
+  onDeleteRequest: (ids: string[]) => void;
+  onTextRequest: (complete: (text: string) => void) => void;
   onSelect: (id: string | null) => void;
   onDrawingsChange: (next: Drawing[]) => void;
   onToolDone: () => void;
@@ -129,6 +134,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
   const propsRef = useRef(props);
   propsRef.current = props;
   const pendingRef = useRef<Drawing | null>(null);
+  const clipboardRef = useRef<Drawing[]>([]);
   const dragRef = useRef<{ id: string; handle: number | null; start: Anchor; original: Anchor[]; moved: boolean } | null>(null);
   const hoverRef = useRef<string | null>(null);
   const draftRef = useRef<Drawing[] | null>(null);
@@ -835,7 +841,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
       ctx.restore();
       const list = visibleDrawings();
       for (const d of list)
-        renderDrawing(ctx, d, pr, { selected: d.id === p.selectedId, hovered: d.id === hoverRef.current });
+        renderDrawing(ctx, d, pr, { selected: p.selectedIds.includes(d.id), hovered: d.id === hoverRef.current });
       if (pendingRef.current) renderDrawing(ctx, pendingRef.current, pr, { selected: true });
       ctx.restore();
     };
@@ -846,7 +852,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
 
   useEffect(() => {
     dirtyRef.current += 1;
-  }, [props.drawings, props.selectedId, props.smc, props.smcToggles, props.drawingsVisible]);
+  }, [props.drawings, props.selectedIds, props.smc, props.smcToggles, props.drawingsVisible]);
 
   useEffect(() => {
     pendingRef.current = null;
@@ -941,12 +947,14 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
         const tool = p.tool as Drawing["tool"];
         const d: Drawing = { id: uid(), tool, points: [a], color: p.color, createdAt: Date.now() };
         if (tool === "text") {
-          const text = window.prompt("Text for this note", "");
-          if (!text) {
+          p.onTextRequest((text) => {
+            if (text.trim()) {
+              p.onDrawingsChange([...propsRef.current.drawings, { ...d, text: text.slice(0, 80) }]);
+              p.onSelect(d.id);
+            }
             p.onToolDone();
-            return;
-          }
-          d.text = text.slice(0, 80);
+          });
+          return;
         }
         pendingRef.current = d;
         if (SINGLE_POINT_TOOLS.has(tool)) finishPending();
@@ -966,6 +974,10 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
     const a = anchorAt(x, y);
     const d = p.drawings.find((item) => item.id === hit.id);
     if (!a || !d) return;
+    if (e.shiftKey || e.ctrlKey || e.metaKey) {
+      p.onSelectMany(p.selectedIds.includes(hit.id) ? p.selectedIds.filter((id) => id !== hit.id) : [...p.selectedIds, hit.id]);
+      return;
+    }
     p.onSelect(hit.id);
     dragRef.current = { id: hit.id, handle: hit.handle, start: a, original: d.points, moved: false };
     (e.target as HTMLCanvasElement).setPointerCapture(e.pointerId);
@@ -995,17 +1007,36 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+      if (document.querySelector('[role="alertdialog"], [role="dialog"]')) return;
       const p = propsRef.current;
+      if (e.ctrlKey || e.metaKey) {
+        const key = e.key.toLowerCase();
+        if (key === "a") {
+          e.preventDefault();
+          p.onSelectMany(p.drawings.map((d) => d.id));
+        } else if (key === "c" && p.selectedIds.length) {
+          e.preventDefault();
+          clipboardRef.current = copyDrawings(p.drawings, p.selectedIds);
+        } else if ((key === "v" || key === "p") && clipboardRef.current.length) {
+          e.preventDefault();
+          const range = chartRef.current?.priceScale("right").getVisibleRange();
+          const offset = range ? (range.to - range.from) * 0.02 : Math.abs(p.bars.at(-1)?.close ?? 1) * 0.001;
+          const pasted = pasteDrawings(clipboardRef.current, p.stepSeconds, offset, uid);
+          p.onDrawingsChange([...p.drawings, ...pasted]);
+          p.onSelectMany(pasted.map((d) => d.id));
+          clipboardRef.current = copyDrawings(pasted, pasted.map((d) => d.id));
+        }
+        return;
+      }
       if (e.key === "Escape") {
         pendingRef.current = null;
         p.onSelect(null);
         if (p.tool !== "cursor") p.onToolDone();
         dirtyRef.current += 1;
       }
-      if ((e.key === "Delete" || e.key === "Backspace") && p.selectedId) {
+      if ((e.key === "Delete" || e.key === "Backspace") && p.selectedIds.length) {
         e.preventDefault();
-        p.onDrawingsChange(p.drawings.filter((d) => d.id !== p.selectedId));
-        p.onSelect(null);
+        p.onDeleteRequest(p.selectedIds);
       }
     };
     window.addEventListener("keydown", onKey);

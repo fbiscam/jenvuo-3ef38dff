@@ -68,6 +68,7 @@ import { useStrategyAccess } from "./useStrategyAccess";
 
 import { LOCKED_STRATEGY_KEYS } from "@/lib/strategy-access";
 import { Button } from "@/components/ui/button";
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
 import { IndicatorLibrary } from "./IndicatorLibrary";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { DRAWING_COLORS, TOOL_LABELS, type Drawing, type DrawingTool } from "@/lib/chart/drawings";
@@ -283,7 +284,12 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   const [tool, setTool] = useState<DrawingTool>("cursor");
   const [color, setColor] = useState(DRAWING_COLORS[0]);
   const [magnet, setMagnet] = useState(false);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const selectedId = selectedIds[0] ?? null;
+  const setSelectedId = (id: string | null) => setSelectedIds(id ? [id] : []);
+  const [deleteIds, setDeleteIds] = useState<string[] | null>(null);
+  const [noteRequest, setNoteRequest] = useState<{ complete: (text: string) => void } | null>(null);
+  const [noteText, setNoteText] = useState("");
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
   const [ticketSide, setTicketSide] = useState<DemoSide | null>(null);
@@ -669,8 +675,8 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
                   aria-label={`Use color ${c}`}
                   onClick={() => {
                     setColor(c);
-                    if (selectedId)
-                      setDrawings((cur) => cur.map((d) => (d.id === selectedId ? { ...d, color: c } : d)));
+                    if (selectedIds.length)
+                      setDrawings((cur) => cur.map((d) => (selectedIds.includes(d.id) ? { ...d, color: c } : d)));
                   }}
                   className={cn(
                     "h-6 w-6 rounded-full ring-offset-2 ring-offset-background",
@@ -692,15 +698,10 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
             {drawingsVisible ? <TvEye className="h-[22px] w-[22px]" /> : <TvEyeOff className="h-[22px] w-[22px]" />}
           </ToolButton>
           <ToolButton
-            label={selected ? "Delete selected drawing (Del)" : "Remove all drawings"}
+            label={selectedIds.length ? "Delete selected drawings (Del)" : "Remove all drawings"}
             disabled={!drawings.length}
             onClick={() => {
-              if (selected) {
-                setDrawings((cur) => cur.filter((d) => d.id !== selected.id));
-                setSelectedId(null);
-              } else if (window.confirm("Remove all drawings from the chart?")) {
-                setDrawings([]);
-              }
+              setDeleteIds(selectedIds.length ? selectedIds : drawings.map((d) => d.id));
             }}
           >
             <TvTrash className="h-[22px] w-[22px]" />
@@ -795,6 +796,25 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
 
   return (
     <div ref={workspaceRef} className={cn("relative flex h-full min-h-0 w-full bg-background", toolbarHost && !fullscreen ? "" : "md:pt-10")}>
+      <AlertDialog open={deleteIds !== null} onOpenChange={(open) => { if (!open) setDeleteIds(null); }}>
+        <AlertDialogContent className={cn("terminal-drawing-dialog max-w-sm", theme === "dark" && "dark terminal-dark")}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete drawings?</AlertDialogTitle>
+            <AlertDialogDescription>Remove {deleteIds?.length ?? 0} selected drawing(s) from this chart? Candles and indicators will stay.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction className="terminal-delete-action" onClick={() => { setDrawings((cur) => cur.filter((d) => !deleteIds?.includes(d.id))); setSelectedIds([]); setDeleteIds(null); }}>Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      <AlertDialog open={noteRequest !== null} onOpenChange={(open) => { if (!open) { noteRequest?.complete(""); setNoteRequest(null); } }}>
+        <AlertDialogContent className={cn("terminal-drawing-dialog max-w-sm", theme === "dark" && "dark terminal-dark")}>
+          <AlertDialogHeader><AlertDialogTitle>Drawing note</AlertDialogTitle><AlertDialogDescription>Enter the text to place on your chart.</AlertDialogDescription></AlertDialogHeader>
+          <input aria-label="Drawing note text" maxLength={80} value={noteText} onChange={(e) => setNoteText(e.target.value)} className="rounded border border-border bg-transparent p-2" />
+          <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => { noteRequest?.complete(noteText); setNoteRequest(null); }}>Add note</AlertDialogAction></AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <IndicatorLibrary
         open={indicatorLibraryOpen} onOpenChange={setIndicatorLibraryOpen} theme={theme}
         indicators={indicators}
@@ -983,6 +1003,10 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
               color={color}
               magnet={magnet}
               selectedId={selectedId}
+              selectedIds={selectedIds}
+              onSelectMany={setSelectedIds}
+              onDeleteRequest={setDeleteIds}
+              onTextRequest={(complete) => { setNoteText(""); setNoteRequest({ complete }); }}
               onSelect={setSelectedId}
               onDrawingsChange={setDrawings}
               onToolDone={onToolDone}
@@ -1003,13 +1027,13 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
                 <AssetLogo asset={asset} size={16} className="shrink-0" />
                 <span className="font-normal">{asset === "XAUUSD" ? "Gold Spot / U.S. Dollar" : assetInfo(asset).title}</span>
                 <span className="text-muted-foreground">· {timeframe.label} · {payload?.provider ?? "Loading feed"}</span>
-                <span className={cn("inline-flex items-center gap-1 rounded-full px-1.5 text-[11px]", goldClosed ? "bg-[#fce7ec] text-[#c2185b]" : "bg-[#e6f4ea] text-[#137333]")}>
-                  <span className={cn("h-1.5 w-1.5 rounded-full", goldClosed ? "bg-[#f23645]" : "bg-[#089981]")} />
+                <span className={cn("inline-flex items-center gap-1 rounded-full px-1.5 text-[11px]", goldClosed ? "terminal-market-closed" : "terminal-market-open")}>
+                  <span className={cn("h-1.5 w-1.5 rounded-full", goldClosed ? "bg-current" : "bg-[#089981]")} />
                   {goldClosed ? "Closed" : "Open"}
                 </span>
-                <span className="inline-flex shrink-0 items-center border-0 bg-[#fde8e8] text-[11px] text-[#c2185b]" title="Indicative proxy feed; not OANDA market data">
-                  <span className="inline-flex items-center gap-1 px-1.5"><span aria-hidden>≈</span>Indicative data</span>
-                  <span className="rounded-full bg-[#b8004f] px-1.5 text-white">Real-time</span>
+                <span className="terminal-data-badges inline-flex shrink-0 items-center border-0 text-[11px]" title="Indicative proxy feed; not OANDA market data">
+                  <span className="terminal-indicative inline-flex items-center gap-1 px-1.5"><span aria-hidden>≈</span>Indicative data</span>
+                  <span className="terminal-realtime rounded-full px-1.5">Real-time</span>
                 </span>
                 {hovered && (
                   <>

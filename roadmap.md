@@ -98,3 +98,8 @@
 - [x] Position draggable Terminal Ask Jenvu beside the scale; normal larger asset title, square Indicative and rounded Real-time.
 - [x] Extend provisional swing extremes without revising earlier confirmed history; keep 10M strategy excluded.
 - [x] 244 regressions pass, latest build OK; temporary-account browser verifies pricing limits, spacious cards, loaded chart title/badges, default panel position, drag/reopen and mobile reachability. Real concurrent API traffic and an open-market swing were not exercised.
+
+## Dark Terminal and drawing controls
+- [ ] Grey header/pair controls and reference-matched status badges without background bleed.
+- [ ] On-screen drawing confirmation and selection/copy/paste keyboard shortcuts.
+- [ ] Regression tests, signed-in browser check and latest error check.

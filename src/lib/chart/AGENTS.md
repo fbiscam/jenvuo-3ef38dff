@@ -54,3 +54,5 @@
 - Terminal 15M Swing Break is a retest strategy (`swingRetestFor`, tested), XAU/USD and EUR/USD only: candle 2 must be bigger than the swing candle and its far wick is the line; no entry on candle 2; after a body close beyond the line, the first candle (any colour) whose wick touches the line and body closes back on the trade side enters; SL behind the most extreme wick after the swing candle; no retest candle limit, swing-extreme wick cancels; a fresh post-entry swing hides levels. Why: owner's breakout entries were fakeouts.
 
 - Display-only extendLiveZigzag replaces the open endpoint on a newer same-kind extreme, relabels against the previous same-kind swing and leaves confirmed evidence/BOS/CHoCH untouched; instant candidates never lock from another provisional wick. Why: continuing legs must not freeze LH/HL before the opposite swing confirms.
+
+- Drawing clipboard helpers clone anchors and create fresh offset IDs on paste; they never mutate originals. Why: copied drawings stay independent of later edits.

@@ -23,7 +23,7 @@
 
 - Gold uses the owner-selected free Gate-first feed, not the saved Twelve Data key; retain provider-keyed history to avoid contamination after source changes.
 
-- Pair switch strip uses the Ask Jenvu launcher background (`.terminal-pair-group`) and the selected pair is white (`.ask-jenvu-pair`).
+- Pair switch strip uses the Ask Jenvu launcher background (`.terminal-pair-group`) and the selected pair is white in light and grey/white-text in dark (`.ask-jenvu-pair`).
 - Drawing tools use a centered 48px rail and 36px buttons with 24px icons; Terminal headers stay compact. Desktop/phone share the same grouped timeframe menu; labels are display-only and never replace timeframe keys.
 
 - Timeframe scroll chrome appears on hover/focus and remains visible on touch; OHLC and indicator legend rows never wrap, and the indicator library permits horizontal scrolling for full names.
@@ -34,3 +34,6 @@
 - Expanded Terminal navigation is content-sized and compact, retaining short-screen overflow so every destination stays reachable.
 
 - Terminal Ask Jenvu uses desk-position.ts to clamp drag offsets relative to its reference right/bottom anchor, preserving offsets across reopen; use visible body width for scrollbar-safe bounds. Why: default placement and user moves must remain reachable.
+
+- Drawings share selectedIds across rendering, recoloring and keyboard controls; copy anchors through drawing-shortcuts.ts, paste fresh IDs with a visible offset, and skip shortcuts in text fields/dialogs. Why: batch actions must agree without hijacking editing.
+- Drawing delete and text input use themed in-app dialogs, never native browser prompts; Terminal portaled popups follow the active look. Why: browser dialogs cannot match the chart theme.

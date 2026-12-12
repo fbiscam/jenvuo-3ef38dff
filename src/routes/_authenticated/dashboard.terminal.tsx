@@ -768,7 +768,7 @@ function TerminalPage() {
                       aria-pressed={watchlistOpen}
                       title={watchlistOpen ? "Hide Technicals & News" : "Show Technicals & News"}
                       aria-label={watchlistOpen ? "Hide Technicals & News" : "Show Technicals & News"}
-                      className={cn("hidden h-7 shrink-0 items-center gap-1 rounded-full px-2 text-[11px] font-medium transition-colors lg:inline-flex", watchlistOpen ? "ask-jenvu-launcher" : "text-gc-ink-muted hover:bg-gc-console-search hover:text-gc-ink dark:text-muted-foreground dark:hover:bg-accent")}
+                      className={cn("terminal-technicals-button hidden h-7 shrink-0 items-center gap-1 rounded-full px-2 text-[11px] font-medium transition-colors lg:inline-flex", watchlistOpen ? "ask-jenvu-launcher" : "text-gc-ink-muted hover:bg-gc-console-search hover:text-gc-ink dark:text-muted-foreground dark:hover:bg-accent")}
                     >
                       <ListChecks className="h-3.5 w-3.5" />
                       <span className="hidden xl:inline">Technicals &amp; News</span>
