@@ -2630,7 +2630,9 @@ html body :is(.dark, .dash-dark) .vsc-studio .tok-var { color: #a8dcff !importan
 .dashboard-terminal-sidebar { --terminal-selection-bg: #fff; }
 .terminal-drawing-tool { --terminal-selection-bg: #F4F4F4; }
 body:has(.terminal-dark) .ask-jenvu-launcher { --terminal-selection-bg: #2a2e39; color: #fff !important; }
-body:has(.terminal-dark) :is(.dashboard-terminal-sidebar, .terminal-drawing-tool) { --terminal-selection-bg: #262626; }
+/* Dark Terminal: the app rail's selected items stay pure black (no grey box); drawing tools keep their chip. */
+body:has(.terminal-dark) .dashboard-terminal-sidebar { --terminal-selection-bg: #000000; }
+body:has(.terminal-dark) .terminal-drawing-tool { --terminal-selection-bg: #262626; }
 .dashboard-terminal-sidebar .dashboard-sidebar-link[aria-current="page"],
 .terminal-drawing-tool[aria-pressed="true"] {
   background-color: var(--terminal-selection-bg) !important;
@@ -2644,7 +2646,7 @@ body:has(.terminal-dark) .terminal-drawing-tool[aria-pressed="true"] * {
   color: #fff !important;
 }
 .jenvu-zoom-dashboard.dash-dark .dashboard-sidebar-root .dashboard-sidebar-link[aria-current="page"],
-.jenvu-zoom-dashboard.dash-dark .dashboard-sidebar-root .dashboard-sidebar-link[aria-current="page"] * { background-color: #262626 !important; color: #fff !important; }
+.jenvu-zoom-dashboard.dash-dark .dashboard-sidebar-root .dashboard-sidebar-link[aria-current="page"] * { background-color: #000000 !important; color: #fff !important; }
 /* Selected pair uses the Ask Jenvu launcher fill; text follows fill (light fill → black text). */
 /* Pair switch: whole strip uses the Ask Jenvu launcher background; the selected pair is white. */
 .terminal-pair-group { background-color: #F4F4F4 !important; }
