@@ -754,7 +754,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
 
   const rail = (
     <nav aria-label="Chart tools" className="flex min-w-0 flex-1 items-center gap-0.5">
-      <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto md:ml-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto md:ml-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <div role="group" aria-label="Pair" className="terminal-pair-group mr-1 flex shrink-0 items-center gap-0.5 rounded-lg p-0.5">
         {CHART_ASSETS.map(({ symbol: a, label }) => (
           <button
