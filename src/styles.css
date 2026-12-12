@@ -3181,8 +3181,13 @@ body:has(.terminal-dark) .terminal-timeframe-menu :is(p, button, svg) {
 body:has(.terminal-dark) [role="dialog"].terminal-timeframe-menu button {
   background-color: transparent;
 }
-body:has(.terminal-dark) [role="dialog"].terminal-timeframe-menu button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+body:has(.terminal-dark) [role="dialog"].terminal-timeframe-menu button:is(:hover, :focus-visible):not([aria-pressed="true"]) {
   background-color: #101010;
+}
+/* The charted timeframe reads as a white row with black text. */
+body:has(.terminal-dark) [role="dialog"].terminal-timeframe-menu button[aria-pressed="true"] {
+  background-color: #ffffff !important;
+  color: #000000 !important;
 }
 body:has(.terminal-dark) :is([role="dialog"], [role="alertdialog"]) :is(p, h2, input) { color: #fff !important; }
 body:has(.terminal-dark) :is([role="dialog"], [role="alertdialog"]) button { background-color: #383838; color: #fff; }
