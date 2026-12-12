@@ -40,7 +40,7 @@ describe("site theme", () => {
     const result = runBoot("/dashboard/terminal", "light", "dark");
     expect(result.bootStyle).toContain("background:#000000!important");
     expect(result.documentElement.style.colorScheme).toBe("dark");
-    expect(result.classes).not.toContain("dark");
+    expect(result.classes.includes("dark")).toBe(false);
   });
   it("keeps a light Terminal white even when the dashboard is dark", () => {
     const result = runBoot("/dashboard/terminal", "dark", "light");
@@ -50,7 +50,7 @@ describe("site theme", () => {
   it("uses the dashboard theme on other dashboard pages", () => {
     const result = runBoot("/dashboard/usage", "dark");
     expect(result.bootStyle).toContain("background:#000000!important");
-    expect(result.classes).not.toContain("dark");
+    expect(result.classes.includes("dark")).toBe(false);
   });
   it("retains the public dark class and black first paint", () => {
     const result = runBoot("/pricing", "dark");
