@@ -3,7 +3,7 @@
 ## Terminal in-window chart mode — current
 - [x] Nudge pair strip left and drawing icons upward while retaining divider gaps and the unchanged website sidebar.
 - [x] Replace browser fullscreen with chart-only in-window mode; retain status/OHLC, time/ranges and Escape/click exit.
-- [ ] Verify desktop/phone entry, exit, chart preservation, themes and latest error check.
+- [x] Temporary-account desktop/phone checks pass: in-window sizing, light/dark looks, hidden panels, retained status/ranges/canvas, Escape/click exit and unchanged sidebar; 6 regressions pass and latest build OK.
 
 ## Terminal header and drawing dialogs — current
 - [x] Smaller centered header controls, pair divider clearance and drawing top spacing; preserve website sidebar.
