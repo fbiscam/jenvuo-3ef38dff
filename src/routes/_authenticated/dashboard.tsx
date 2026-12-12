@@ -1,7 +1,6 @@
 import { getAlertCutoff } from "@/lib/alert-cutoff";
-import { SidebarMoreMenu } from "@/components/dashboard/SidebarMoreMenu";
 import { SettingsSidebarNav, isSettingsPath } from "@/components/settings/SettingsNav";
-import { readSiteTheme, saveSiteTheme, SITE_THEME_EVENT } from "@/lib/site-theme";
+import { readSiteTheme, SITE_THEME_EVENT } from "@/lib/site-theme";
 import { getIpGeo } from "@/lib/ip-geo";
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useVerification } from "@/hooks/useVerification";
@@ -59,8 +58,6 @@ import {
   User,
   LogOut,
   Power,
-  Sun,
-  Moon,
   Mic,
   Plus,
   Wallet,
@@ -77,8 +74,6 @@ import {
   RefreshCw,
   Gift,
   PieChart,
-  ChevronsLeft,
-  ChevronsRight,
   Menu,
   X,
   Sparkles,
@@ -721,11 +716,6 @@ function DashboardLayout() {
     window.addEventListener(SITE_THEME_EVENT, onTheme);
     return () => window.removeEventListener(SITE_THEME_EVENT, onTheme);
   }, []);
-  const toggleDashTheme = () => {
-    const next = dashTheme === "dark" ? "light" : "dark";
-    saveSiteTheme(next);
-    setDashTheme(next);
-  };
   useEffect(() => {
     const open = () => setMobileNavOpen(true);
     window.addEventListener("jenvu:open-mobile-nav", open);
@@ -1369,60 +1359,6 @@ function DashboardLayout() {
             ))}
           </nav>
 
-
-          {/* Quick actions: Help + Settings (left) + Theme + Collapse (right) */}
-          <div
-            className={`shrink-0 flex items-center border-0 pb-2 pt-0.5 ${navCollapsed ? "justify-center px-2" : "justify-between pl-[17px] pr-4"}`}
-          >
-            {!navCollapsed && (
-              <div className="flex items-center gap-1">
-                <SidebarMoreMenu onSignOut={() => void signOut()} />
-              </div>
-            )}
-            <div className={`flex items-center gap-1 ${navCollapsed ? "flex-col" : ""}`}>
-              {themeApplies && (
-                <button
-                  type="button"
-                  onClick={toggleDashTheme}
-                  title={dashTheme === "dark" ? "White theme" : "Black theme"}
-                  aria-label={dashTheme === "dark" ? "Switch to white theme" : "Switch to black theme"}
-                  className="sidebar-quick-btn inline-flex h-8 w-8 items-center justify-center rounded-md text-gc-ink"
-                >
-                  {dashTheme === "dark" ? (
-                    <Sun className="h-4 w-4" strokeWidth={2} />
-                  ) : (
-                    <Moon className="h-4 w-4" strokeWidth={2} />
-                  )}
-                </button>
-              )}
-              {terminalRail && (
-                <button
-                  type="button"
-                  onClick={() => setMobileNavOpen(true)}
-                  title="Open menu"
-                  aria-label="Open menu"
-                  className="sidebar-quick-btn inline-flex h-8 w-8 items-center justify-center rounded-md text-zinc-600"
-                >
-                  <ChevronsRight className="h-4 w-4" />
-                </button>
-              )}
-              {!drawerMode && (
-              <button
-                type="button"
-                onClick={() => setSidebarCollapsed((v) => !v)}
-                title={navCollapsed ? "Expand" : "Collapse"}
-                aria-label={navCollapsed ? "Expand" : "Collapse"}
-                className="sidebar-quick-btn inline-flex h-7 w-7 items-center justify-center rounded-md text-zinc-600"
-              >
-                {navCollapsed ? (
-                  <ChevronsRight className="h-3.5 w-3.5" />
-                ) : (
-                  <ChevronsLeft className="h-3.5 w-3.5" />
-                )}
-              </button>
-              )}
-            </div>
-          </div>
         </aside>
       )}
 
