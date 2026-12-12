@@ -1639,6 +1639,18 @@ input[type="password"]::-ms-clear {
 /* Popups must never make the page behind jump: keep the scrollbar space and
    cancel the extra margin the dialog scroll-lock adds. */
 html { scrollbar-gutter: stable; }
+/* The reserved scrollbar gutter belongs to the document, outside the dark
+   dashboard wrapper. Paint it too without changing layout or scroll locking. */
+html:has(.jenvu-zoom-dashboard.dash-dark),
+html:has(.jenvu-terminal-shell .terminal-dark) {
+  background-color: #000000;
+  color-scheme: dark !important;
+  scrollbar-color: #454545 #000000;
+}
+html:has(.jenvu-zoom-dashboard.dash-dark) body,
+html:has(.jenvu-terminal-shell .terminal-dark) body {
+  background-color: #000000;
+}
 body[data-scroll-locked] { margin-right: 0 !important; padding-right: 0 !important; }
 
 /* API platform page (OpenAI-style) art tokens */
