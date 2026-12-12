@@ -419,7 +419,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   const wantsZones = (smcToggles.sdStrategy ?? true) && SD_ZONE_TIMEFRAMES.has(timeframe.key);
   const wantsSwingSweep = (smcToggles.swingSweep ?? true) && SWING_SWEEP_TIMEFRAMES.has(timeframe.key);
   const wantsPriceAction = (smcToggles.priceAction ?? true) && SWING_SWEEP_TIMEFRAMES.has(timeframe.key);
-  const wantsSwingBreak = (smcToggles.swingBreak ?? true) && SWING_BREAK_TIMEFRAMES.has(timeframe.key);
+  const wantsSwingBreak = (smcToggles.swingBreak ?? true) && SWING_BREAK_TIMEFRAMES.has(timeframe.key) && (asset === "XAUUSD" || asset === "EURUSD");
   const strategyAccess = useStrategyAccess(true);
   const strategiesUnlocked = strategyAccess.allowed;
   const chartSmcToggles = useMemo<SmcToggles>(() => {

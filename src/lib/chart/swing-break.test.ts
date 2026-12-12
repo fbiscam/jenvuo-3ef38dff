@@ -84,36 +84,37 @@ describe("swing break", () => {
 });
 
 
-describe("Terminal shield lifecycle", () => {
-  test("requires a sweep before a larger reaction", () => {
+describe("Terminal retest strategy", () => {
+  test("SELL: no entry on candle 2, enters on retest rejection below its low", () => {
     const b = base();
-    b.push(bar(15, 100, 101, 99, 100), bar(16, 100, 104, 99.5, 102));
-    expect(swingBreakFor(b, 15, "low", { shield: true })).toBe(null);
+    b.push(bar(15, 100, 103, 99, 100), bar(16, 100, 102, 95, 96));
+    expect(swingBreakFor(b, 15, "high", { shield: true })).toBe(null);
+    b.push(bar(17, 96, 96.5, 93, 94));
+    expect(swingBreakFor(b, 15, "high", { shield: true })).toBe(null);
+    b.push(bar(18, 94, 96, 93.5, 95.5)); // touches, closes above line: no rejection
+    expect(swingBreakFor(b, 15, "high", { shield: true })).toBe(null);
+    b.push(bar(19, 95.5, 97, 94, 94.5)); // green or red irrelevant, wick above, body below
+    const p = swingBreakFor(b, 15, "high", { shield: true })!;
+    expect(p.side).toBe("SELL");
+    expect(p.entryT).toBe(19);
+    expect(p.sl > 102).toBe(true);
+    expect(p.sl < 103).toBe(true);
   });
-  test("waits for a larger closed reaction, not just a body break", () => {
+  test("BUY mirrors with candle 2 high as the line", () => {
     const b = base();
-    b.push(bar(15, 100, 101, 97, 100), bar(16, 100, 102, 99, 101.5));
-    expect(swingBreakFor(b, 15, "low", { shield: true })).toBe(null);
-    b.push(bar(17, 101, 104, 98, 102));
-    expect(swingBreakFor(b, 15, "low", { shield: true })!.entryT).toBe(17);
+    b.push(bar(15, 100, 101, 97, 100), bar(16, 100, 105, 98, 104), bar(17, 104, 107, 104, 106), bar(18, 106, 106, 104.5, 105.5));
+    const p = swingBreakFor(b, 15, "low", { shield: true })!;
+    expect(p.side).toBe("BUY");
+    expect(p.entryT).toBe(18);
   });
-  test("pressure below 50 percent cannot block a valid sweep and displacement", () => {
+  test("candle 2 not bigger than swing candle: no setup", () => {
     const b = base();
-    b.push(bar(15, 100, 101, 97, 100), bar(16, 100, 108, 98, 102));
-    expect(swingBreakFor(b, 15, "low", { shield: true })!.side).toBe("BUY");
+    b.push(bar(15, 100, 103, 99, 100), bar(16, 100, 101, 98, 99), bar(17, 99, 99, 96, 97), bar(18, 97, 98.5, 96, 97.5));
+    expect(swingBreakFor(b, 15, "high", { shield: true })).toBe(null);
   });
-  test("SELL does not require seller pressure above 50 percent", () => {
+  test("wick through the swing high before retest cancels", () => {
     const b = base();
-    b.push(bar(15, 100, 103, 99, 100), bar(16, 100, 102, 92, 98));
-    expect(swingBreakFor(b, 15, "high", { shield: true })!.side).toBe("SELL");
-  });
-  test("keeps levels until a fresh post-entry swing then hides them", () => {
-    const b = base();
-    b.push(bar(15, 100, 101, 97, 100), bar(16, 100, 104, 98, 102));
-    const swings = [{ index: 15, kind: "low" as const }];
-    expect(computeSwingBreakPlan(b, swings, [], { shield: true })!.entryT).toBe(16);
-    expect(computeSwingBreakPlan(b, swings, [{ t: 17, kind: "high", price: 104 }], { shield: true })).toBe(null);
-    b.push(bar(17, 102, 103, 101, 102));
-    expect(computeSwingBreakPlan(b, [...swings, { index: 17, kind: "high" }], [], { shield: true })).toBe(null);
+    b.push(bar(15, 100, 103, 99, 100), bar(16, 100, 102, 95, 96), bar(17, 96, 96.5, 93, 94), bar(18, 94, 104, 93.5, 94.5));
+    expect(swingBreakFor(b, 15, "high", { shield: true })).toBe(null);
   });
 });

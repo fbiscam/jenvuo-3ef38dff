@@ -68,12 +68,57 @@ function atr(bars: Bar[], i: number, period = 14): number {
   return n ? sum / n : 0;
 }
 
+/**
+ * Terminal 15M retest strategy (XAU/USD, EUR/USD). Candle 2 (right after the
+ * swing candle) must be bigger than the swing candle; its far wick (low for
+ * SELL, high for BUY) is the reference line. No entry on that breakout candle.
+ * Price must first close a body beyond the line, then a later candle of any
+ * colour touches or crosses the line with its wick and closes back on the
+ * trade side: entry at that close. SL = most extreme wick of candles after the
+ * swing candle up to the retest ± 0.05 ATR. No candle limit; a wick through the
+ * swing extreme before entry cancels the setup.
+ */
+export function swingRetestFor(closed: Bar[], index: number, kind: "high" | "low"): SwingBreakPlan | null {
+  const sw = closed[index];
+  const c2 = closed[index + 1];
+  if (!sw || !c2 || index < 1) return null;
+  const high = kind === "high";
+  if (high ? c2.h > sw.h : c2.l < sw.l) return null;
+  if (!(c2.h - c2.l > sw.h - sw.l)) return null;
+  const ref = high ? c2.l : c2.h;
+  let broke = false;
+  let ext = high ? c2.h : c2.l;
+  for (let k = index + 2; k < closed.length; k++) {
+    const b = closed[k];
+    if (high ? b.h > sw.h : b.l < sw.l) return null;
+    ext = high ? Math.max(ext, b.h) : Math.min(ext, b.l);
+    if (!broke) {
+      if (high ? b.c < ref : b.c > ref) broke = true;
+      continue;
+    }
+    const touched = high ? b.h >= ref : b.l <= ref;
+    const rejected = high ? b.c < ref : b.c > ref;
+    if (!touched || !rejected) continue;
+    const buf = atr(closed, index) * SWING_BREAK_SL_ATR;
+    const entry = b.c;
+    const sl = high ? ext + buf : ext - buf;
+    const risk = high ? sl - entry : entry - sl;
+    if (!(risk > 0)) return null;
+    return {
+      t: sw.t, entryT: b.t, side: high ? "SELL" : "BUY", entry, sl,
+      tp1: high ? entry - risk * SWING_BREAK_TP1_R : entry + risk * SWING_BREAK_TP1_R,
+      tp2: high ? entry - risk * SWING_BREAK_TP2_R : entry + risk * SWING_BREAK_TP2_R,
+    };
+  }
+  return null;
+}
+
 /** Trade plan for one swing, or null when no valid break printed. */
 export function swingBreakFor(closed: Bar[], index: number, kind: "high" | "low", opts: SwingBreakOptions = {}): SwingBreakPlan | null {
   if (index < 1 || index >= closed.length) return null;
   const sw = closed[index];
   const high = kind === "high";
-  if (opts.shield && !swingSwept(closed, index, kind)) return null;
+  if (opts.shield) return swingRetestFor(closed, index, kind);
   for (let k = index + 1; k < closed.length && k <= index + MAX_BREAK_BARS; k++) {
     const b = closed[k];
     // Wick took the swing extreme first: the swing failed.
