@@ -10,7 +10,7 @@ import { idActionsLocked, idViewOnly } from "@/lib/id-gate";
 import { useTerminalAccess, IdVerificationDeadlineNotice, showsIdDeadline } from "@/components/TerminalLockGate";
 import { Lock as TerminalLockIcon } from "lucide-react";
 import xaiLogo from "@/assets/xai-logo.png";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { readSessionUser } from "@/lib/session-user";
@@ -704,8 +704,9 @@ function DashboardLayout() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   // Dashboard page theme (white by default, same choice as the public site). Terminal keeps its own look.
   const [dashTheme, setDashTheme] = useState<"light" | "dark">("light");
-  useEffect(() => {
-    // Same choice as the public site's Sun/Moon switch.
+  useLayoutEffect(() => {
+    // Same choice as the public site's Sun/Moon switch. Apply it before paint
+    // so a refresh never shows the default white dashboard first.
     const stored = readSiteTheme() ?? window.localStorage.getItem("jenvu:dash:theme");
     if (stored === "light" || stored === "dark") setDashTheme(stored);
     // Other switches (e.g. the Personal page theme cards) save the same choice.

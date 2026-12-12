@@ -5,7 +5,7 @@ import { clampDeskOffset } from "@/components/terminal/desk-position";
 import { parseChartCommands } from "@/lib/chart/chart-commands";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCredits } from "@/hooks/useCredits";
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import type * as React from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -524,7 +524,7 @@ function TerminalPage() {
       setVoiceError(error instanceof Error ? error.message : "Voice transcription failed."),
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     try {
       const storedThreads = JSON.parse(window.localStorage.getItem(THREADS_KEY) || "null") as {
         threads?: ChatThread[];

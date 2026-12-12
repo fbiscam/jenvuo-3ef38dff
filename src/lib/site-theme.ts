@@ -32,6 +32,9 @@ export function applyHtmlTheme(pathname: string) {
   const dark = readSiteTheme() === "dark" && !themeSkipsHtml(pathname);
   document.documentElement.classList.toggle("dark", dark);
   document.documentElement.style.colorScheme = dark ? "dark" : "light";
+  // The boot paint is only a bridge. Once React has applied the real page
+  // theme, remove it so later theme switches are controlled by the page CSS.
+  document.getElementById("jenvu-theme-boot")?.remove();
 }
 
 export function saveSiteTheme(theme: SiteTheme) {
@@ -49,4 +52,4 @@ export function saveSiteTheme(theme: SiteTheme) {
 }
 
 /** Runs before React paints so a black-theme visitor never sees a white flash. */
-export const SITE_THEME_BOOT_SCRIPT = `(function(){try{var m=document.cookie.match(/(?:^|;\\s*)jenvu_theme=(light|dark)/);var t=m?m[1]:localStorage.getItem("${SITE_THEME_KEY}");var h=location.hostname;var p=location.pathname;var dash=h.indexOf("dash.")===0||p.indexOf("/dashboard")===0;if(t==="dark"&&!dash){document.documentElement.classList.add("dark");document.documentElement.style.colorScheme="dark";}}catch(e){}})();`;
+export const SITE_THEME_BOOT_SCRIPT = `(function(){try{var m=document.cookie.match(/(?:^|;\\s*)jenvu_theme=(light|dark)/);var t=m?m[1]:(localStorage.getItem("${SITE_THEME_KEY}")||localStorage.getItem("${DASH_KEY}"));var h=location.hostname;var p=location.pathname;var dash=h.indexOf("dash.")===0||p.indexOf("/dashboard")===0;var terminal=p.indexOf("/dashboard/terminal")===0||(h.indexOf("dash.")===0&&p.indexOf("/terminal")===0);if(terminal){try{var s=JSON.parse(localStorage.getItem("jenvu:terminal:settings:v1")||"null");if(s&&(s.pickedLook==="dark"||s.pickedLook==="light"))t=s.pickedLook;}catch(e){}}var dark=t==="dark";if(dark&&!dash)document.documentElement.classList.add("dark");document.documentElement.style.colorScheme=dark?"dark":"light";var style=document.createElement("style");style.id="jenvu-theme-boot";style.textContent="html,body{background:"+(dark?"#000000":"#ffffff")+"!important;color-scheme:"+(dark?"dark":"light")+";}";(document.head||document.documentElement).appendChild(style);}catch(e){}})();`;
