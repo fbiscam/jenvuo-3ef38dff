@@ -100,6 +100,6 @@
 - [x] 244 regressions pass, latest build OK; temporary-account browser verifies pricing limits, spacious cards, loaded chart title/badges, default panel position, drag/reopen and mobile reachability. Real concurrent API traffic and an open-market swing were not exercised.
 
 ## Dark Terminal and drawing controls
-- [ ] Grey header/pair controls and reference-matched status badges without background bleed.
-- [ ] On-screen drawing confirmation and selection/copy/paste keyboard shortcuts.
-- [ ] Regression tests, signed-in browser check and latest error check.
+- [x] Grey header/pair controls and reference-matched status badges without background bleed.
+- [x] On-screen drawing confirmation and selection/copy/paste keyboard shortcuts.
+- [x] 22 targeted regressions pass; latest build OK; temporary-account browser verifies grey controls, status badges, Ctrl A/C/V/P, batch delete/cancel, remove-all, note input isolation and phone popup reachability with no native dialogs/page errors.
