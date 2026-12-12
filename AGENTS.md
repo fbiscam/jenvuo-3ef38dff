@@ -43,4 +43,4 @@
 - Wrap reused route boundaries in inline route-option functions so code splitting defines their exports instead of dropping shared bindings.
 
 
-- Server-function CSRF middleware preserves public webhook access; plain legal pages omit promotion.
+- Server-function CSRF middleware preserves public webhook access; all policy pages use PageShell plain mode to omit promotion and decorative imagery.

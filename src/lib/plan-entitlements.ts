@@ -33,9 +33,9 @@ export function getPlanCapabilities(planId: string): PlanCapabilities {
 /** Daily token allowance per plan (prompt + completion tokens combined). */
 export const PLAN_DAILY_TOKEN_LIMITS: Record<string, number> = {
   free: 1_000_000,
-  pro: 5_000_000,
-  elite: 12_000_000,
-  ultra: 24_000_000,
+  pro: 2_500_000,
+  elite: 6_000_000,
+  ultra: 12_000_000,
   premium: 25_000_000,
   vip: 30_000_000,
 }
@@ -43,9 +43,9 @@ export const PLAN_DAILY_TOKEN_LIMITS: Record<string, number> = {
 /** API requests per minute per plan (owner-selected throughput for each tier). */
 export const PLAN_API_RPM: Record<string, number> = {
   free: 10,
-  pro: 25,
-  elite: 50,
-  ultra: 100,
+  pro: 15,
+  elite: 30,
+  ultra: 60,
   premium: 120,
   vip: 150,
 }

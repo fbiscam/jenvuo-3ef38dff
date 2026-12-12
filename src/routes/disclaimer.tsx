@@ -7,6 +7,9 @@ export const Route = createFileRoute("/disclaimer")({
       { title: "Risk Disclaimer — Jenvu" },
       { name: "description", content: "Important risk disclosure for users of Jenvu AI chart analysis, and extension signals. Read before trading." },
       { property: "og:title", content: "Risk Disclaimer — Jenvu" },
+      { property: "og:description", content: "Important risk disclosure for users of Jenvu AI chart analysis and extension signals. Read before trading." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { property: "og:url", content: "https://jenvu.com/disclaimer" },
     ],
     links: [{ rel: "canonical", href: "https://jenvu.com/disclaimer" }],
@@ -17,6 +20,7 @@ export const Route = createFileRoute("/disclaimer")({
 function DisclaimerPage() {
   return (
     <PageShell
+      plain
       eyebrow="\n"
       highlight={{ title: 'Trading involves real risk', text: 'Jenvu analysis and signals are educational and not financial advice. Past results never guarantee future results, and you can lose all the money you allocate to trading.' }}
       title="Risk Disclaimer"

@@ -1007,9 +1007,9 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
                   <span className={cn("h-1.5 w-1.5 rounded-full", goldClosed ? "bg-[#f23645]" : "bg-[#089981]")} />
                   {goldClosed ? "Closed" : "Open"}
                 </span>
-                <span className="inline-flex shrink-0 items-center overflow-hidden border border-[#b8004f] bg-[#fde8e8] text-[11px] text-[#c2185b]" title="Indicative proxy feed; not OANDA market data">
+                <span className="inline-flex shrink-0 items-center overflow-hidden border-0 bg-[#fde8e8] text-[11px] text-[#c2185b]" title="Indicative proxy feed; not OANDA market data">
                   <span className="inline-flex items-center gap-1 px-1.5"><span aria-hidden>≈</span>Indicative data</span>
-                  <span className="bg-[#b8004f] px-1.5 text-white">Real-time</span>
+                  <span className="rounded-full bg-[#b8004f] px-1.5 text-white">Real-time</span>
                 </span>
                 {hovered && (
                   <>

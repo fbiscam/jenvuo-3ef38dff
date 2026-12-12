@@ -1197,6 +1197,7 @@ function DashboardLayout() {
   const onTerminal = pathname === "/dashboard/terminal";
   // Terminal retains its original compact desktop website rail.
   const terminalRail = drawerMode && onTerminal && !mobileNavOpen;
+  const compactTerminalMenu = onTerminal && mobileNavOpen;
   const navCollapsed = drawerMode ? terminalRail : sidebarCollapsed && !mobileNavOpen;
   // White/black switch covers every dashboard page; the Terminal keeps its own switch.
   const themeApplies = pathname !== "/dashboard/terminal";
@@ -1227,7 +1228,7 @@ function DashboardLayout() {
           className={`dashboard-sidebar-root ${pinned ? "console-sidebar" : ""} ${onTerminal && !terminalRail ? "jenvu-zoom-chrome" : ""} ${
             drawerMode && onTerminal
               ? mobileNavOpen
-                ? "dashboard-terminal-sidebar fixed inset-y-0 left-0 z-50 w-[260px] translate-x-0 rounded-r-2xl shadow-2xl"
+                ? "dashboard-terminal-sidebar fixed left-0 top-2 z-50 max-h-[calc(100dvh-16px)] w-[210px] translate-x-0 rounded-r-2xl shadow-2xl"
                 : "dashboard-terminal-sidebar terminal-rail fixed inset-y-0 left-0 z-20 w-[52px] -translate-x-full border-r border-zinc-200 max-lg:invisible lg:translate-x-0"
               : pinned
               ? `fixed inset-y-0 left-0 z-50 w-[260px] border-0 lg:z-20 lg:translate-x-0 lg:shadow-none ${mobileNavOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full max-lg:invisible"}`
@@ -1243,7 +1244,7 @@ function DashboardLayout() {
         >
           <style>{`.dashboard-sidebar-root, .dashboard-sidebar-root *:not(img):not(svg):not(.material-symbols-rounded) { font-family: "Google Sans Flex", "Google Sans", "Product Sans", "Roboto", system-ui, sans-serif !important; text-transform: none !important; letter-spacing: normal !important; } .dashboard-sidebar-root .material-symbols-rounded { font-family: "Material Symbols Rounded" !important; font-weight: normal !important; font-style: normal !important; text-transform: none !important; letter-spacing: normal !important; white-space: nowrap; word-wrap: normal; direction: ltr; -webkit-font-feature-settings: "liga"; -webkit-font-smoothing: antialiased; }`}</style>
           {/* Brand */}
-          <div className={`flex shrink-0 items-center ${terminalRail ? "h-14 justify-center" : "h-14 gap-2 pl-[21px] pr-2"}`}>
+          <div className={`flex shrink-0 items-center ${terminalRail ? "h-14 justify-center" : compactTerminalMenu ? "h-11 gap-2 pl-4 pr-2" : "h-14 gap-2 pl-[21px] pr-2"}`}>
             <a href="https://jenvu.com" title={terminalRail ? "Jenvu" : undefined} className="flex min-w-0 items-center gap-[9px]">
               <JenvuMark className={`dashboard-sidebar-logo shrink-0 text-gc-ink ${terminalRail ? "h-5 w-5" : "h-6 w-6"}`} />
               {!terminalRail && <span className="dashboard-sidebar-brand truncate text-[20px] font-medium leading-none tracking-tight text-gc-ink">Jenvu</span>}
@@ -1265,7 +1266,7 @@ function DashboardLayout() {
             {isSettingsPath(pathname) ? (
               <SettingsSidebarNav pathname={pathname} collapsed={navCollapsed} onNavigate={() => setMobileNavOpen(false)} />
             ) : [...NAV_GROUPS].map((group, gi) => (
-              <div key={group.label || `nav-group-${gi}`} className={gi > 0 ? (group.label ? "mt-5" : "mt-1") : ""}>
+              <div key={group.label || `nav-group-${gi}`} className={gi > 0 ? (group.label ? (compactTerminalMenu ? "mt-2.5" : "mt-5") : "mt-1") : ""}>
                 {!navCollapsed && group.label && (
                   <div className="sidebar-group-label mb-1.5 px-3 text-[11px] font-normal text-gc-ink-muted">
                     {group.label}
@@ -1274,7 +1275,7 @@ function DashboardLayout() {
                 {navCollapsed && gi > 0 && group.label && (
                   <div className="mx-3 mb-1 h-px bg-zinc-100" />
                 )}
-                <div className="flex flex-col gap-1">
+                <div className={`flex flex-col ${compactTerminalMenu ? "gap-0.5" : "gap-1"}`}>
                   {group.items.map((t) => {
                     const active = t.exact ? pathname === t.to : pathname.startsWith(t.to);
                     const Icon = t.icon;
@@ -1289,7 +1290,7 @@ function DashboardLayout() {
                           role="link"
                           aria-disabled="true"
                           title="JX Bot is loading your plan."
-                          className={`dashboard-sidebar-link relative flex cursor-not-allowed select-none items-center text-[14px] font-normal text-gc-ink opacity-50 ${navCollapsed ? "justify-center rounded-full px-2 py-2" : "gap-3 rounded-lg px-3 py-2"}`}
+                          className={`dashboard-sidebar-link relative flex cursor-not-allowed select-none items-center text-[14px] font-normal text-gc-ink opacity-50 ${navCollapsed ? "justify-center rounded-full px-2 py-2" : compactTerminalMenu ? "gap-3 rounded-lg px-3 py-1.5" : "gap-3 rounded-lg px-3 py-2"}`}
                         >
                           <Icon
                             className="dashboard-sidebar-icon h-[19px] w-[19px] shrink-0 text-current"
@@ -1317,7 +1318,7 @@ function DashboardLayout() {
                         }}
                         title={navCollapsed ? t.label : undefined}
                         aria-current={active ? "page" : undefined}
-                        className={`dashboard-sidebar-link group relative flex items-center text-[14px] font-normal text-gc-ink transition ${navCollapsed ? "justify-center rounded-full px-2 py-2" : "gap-3 rounded-lg px-3 py-2"} ${active ? "bg-gc-nav-active font-medium" : "hover:bg-gc-notice"}`}
+                        className={`dashboard-sidebar-link group relative flex items-center text-[14px] font-normal text-gc-ink transition ${navCollapsed ? "justify-center rounded-full px-2 py-2" : compactTerminalMenu ? "gap-3 rounded-lg px-3 py-1.5" : "gap-3 rounded-lg px-3 py-2"} ${active ? "bg-gc-nav-active font-medium" : "hover:bg-gc-notice"}`}
                       >
                         <Icon
                           className="dashboard-sidebar-icon h-[18px] w-[18px] shrink-0 text-gc-ink"

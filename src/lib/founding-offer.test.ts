@@ -22,9 +22,9 @@ describe("Founding offer", () => {
   it("plan lasts 30 days", () => {
     expect(foundingTrialEnd(new Date(approved)).toISOString()).toBe("2026-10-31T00:00:00.000Z");
   });
-  it("Founding credit is 20% of current plan price: Pro $5.80, Elite $9.80", () => {
-    expect(foundingCreditFor("pro")).toBe(5.8);
-    expect(foundingCreditFor("elite")).toBe(9.8);
+  it("Founding uses the fixed plan credit: Pro $10, Elite $20", () => {
+    expect(foundingCreditFor("pro")).toBe(10);
+    expect(foundingCreditFor("elite")).toBe(20);
   });
   it("Founding credit ends with the plan after 30 days", () => {
     expect(foundingCreditEnd(new Date(approved)).toISOString()).toBe("2026-10-31T00:00:00.000Z");

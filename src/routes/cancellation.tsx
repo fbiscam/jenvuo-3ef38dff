@@ -8,6 +8,8 @@ export const Route = createFileRoute("/cancellation")({
       { name: "description", content: "How to cancel your Jenvu subscription, when it takes effect and how it affects billing and credits." },
       { property: "og:title", content: "Cancellation Policy — Jenvu" },
       { property: "og:description", content: "How to cancel your Jenvu subscription, when it takes effect and how it affects billing and credits." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { property: "og:url", content: "https://jenvu.com/cancellation" },
     ],
     links: [{ rel: "canonical", href: "https://jenvu.com/cancellation" }],
@@ -18,6 +20,7 @@ export const Route = createFileRoute("/cancellation")({
 function CancellationPage() {
   return (
     <PageShell
+      plain
       eyebrow="Legal"
       highlight={{ title: 'Cancel any time', text: 'You can stop your subscription whenever you like. Access continues until the end of the paid period, and no further charges are made after cancelling.' }}
       title="Cancellation Policy"

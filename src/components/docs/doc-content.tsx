@@ -62,8 +62,8 @@ export const DOC_GROUPS: DocGroup[] = [
         keywords: "founding program apply id verification trial credit pro elite 30 days api credit seats",
         body: (
           <>
-            <p>The Free plan gives every account $35 API credit every month, 1 API key and 2 hours a day of the Terminal's paid indicators. API keys can send up to 10 requests per minute on Free, 25 on Pro, 50 on Elite, 100 on Ultra. Daily token limits are Free 1M, Pro 5M, Elite 12M, Ultra 24M. Paid News covers Gold on Pro, Gold + Bitcoin on Elite, and Gold + Bitcoin + EUR/USD on Ultra. Scam Protection is no longer offered.</p>
-            <p>Approved Founding Program members get Pro or Elite for 30 days, counted from the day their ID is verified, with the plan's API credit ($5.80 Pro, $9.80 Elite). Every plan is open to everyone: pick, upgrade or renew it anytime from Payments in your dashboard.</p>
+            <p>The Free plan gives every account $35 API credit every month, 1 API key and 2 hours a day of the Terminal's paid indicators. API keys can send up to 10 requests per minute on Free, 15 on Pro, 30 on Elite, 60 on Ultra. Daily token limits are Free 1M, Pro 2.5M, Elite 6M, Ultra 12M. Paid News covers Gold on Pro, Gold + Bitcoin on Elite, and Gold + Bitcoin + EUR/USD on Ultra. Scam Protection is no longer offered.</p>
+            <p>Approved Founding Program members get Pro or Elite for 30 days, counted from the day their ID is verified, with the plan's API credit ($10.00 Pro, $20.00 Elite). Every plan is open to everyone: pick, upgrade or renew it anytime from Payments in your dashboard.</p>
           </>
         ),
       },
@@ -163,7 +163,7 @@ export const DOC_GROUPS: DocGroup[] = [
             <p>The Terminal is open to <strong>every signed-in account</strong>, Free included.</p>
             <ul>
               <li>The paid indicators (Fresh sweep, price action, Zone + FVG) run a set time each UTC day: Free 2 hours, Pro 10, Elite 18, Ultra 24 hours. When the time is used up they lock until 00:00 UTC.</li>
-              <li>Founding members get 1 month of Pro or Elite, and have <strong>2 days</strong> to upload an identity document. Their Founding plan (its Terminal hours) starts once the ID is verified, and the plan's API credit is added ($5.80 Pro, $9.80 Elite). After 30 days the plan and its credit end; continue on Free or buy a plan.</li>
+              <li>Founding members get 1 month of Pro or Elite, and have <strong>2 days</strong> to upload an identity document. Their Founding plan (its Terminal hours) starts once the ID is verified, and the plan's API credit is added ($10.00 Pro, $20.00 Elite). After 30 days the plan and its credit end; continue on Free or buy a plan.</li>
             </ul>
             <p>Apply at <a href="https://jenvu.com/founding">jenvu.com/founding</a>.</p>
           </>
@@ -341,7 +341,7 @@ export const DOC_GROUPS: DocGroup[] = [
               <li><strong>Ultra</strong> — $79 per month.</li>
             </ul>
             <p>
-              Each paid plan includes a monthly AI wallet equal to 20% of its price ($5.80/$9.80/$15.80). News covers Gold on Pro, Gold + Bitcoin on Elite, all three pairs on Ultra. AI use is charged by actual tokens at $9.57 per million. See{" "}
+              Each paid plan includes a monthly AI wallet ($10.00/$20.00/$35.00). News covers Gold on Pro, Gold + Bitcoin on Elite, all three pairs on Ultra. AI use is charged by actual tokens at $9.57 per million. See{" "}
               <a href="https://jenvu.com/pricing">Pricing</a> for the full comparison and monthly prices.
             </p>
           </>

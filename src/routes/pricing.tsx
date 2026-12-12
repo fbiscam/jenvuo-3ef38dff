@@ -30,7 +30,7 @@ const SANS = "font-['Google_Sans_Flex','Google_Sans','Product_Sans','Poppins',sy
 export const FAQ = [
   ["Is this financial advice?", "No. Jenvu is an educational analysis workspace. You choose your own trades; neither AI nor chart signals guarantee accuracy or profit."],
   ["How do I get access?", "Apply through the invite-only Founding Program. Approved members sign in; one person may hold one account."],
-  ["What do the plans include?", "Pro is $29, Elite $49 and Ultra $79 monthly. Each includes Terminal indicators, the chart AI desk, paid news and API credit equal to 20% of its price: $5.80, $9.80 and $15.80 respectively."],
+  ["What do the plans include?", "Pro is $29, Elite $49 and Ultra $79 monthly. Each includes Terminal indicators, the chart AI desk, paid news and API credit: $10.00, $20.00 and $35.00 respectively."],
   ["How many Terminal hours?", "Pro includes 10 hours, Elite 18 hours and Ultra 24 hours each UTC day. Time counts while the visible Terminal is open. At exhaustion indicators and the Terminal AI desk become unclickable until 00:00 UTC."],
   ["What can I analyse?", "Explore candlesticks, technical indicators, swings, BOS/CHoCH, liquidity sweeps, supply/demand and fair value gaps. Ask the AI desk about your chart; live swing labels can move while forming."],
   ["Which news pairs are included?", "Pro includes Gold news, Elite Gold and Bitcoin news, Ultra Gold, Bitcoin and EUR/USD news. Calendar events and historical reactions provide context, not guaranteed predictions."],
@@ -46,9 +46,9 @@ export const Route = createFileRoute("/pricing")({
   head: () => ({
     meta: [
       { title: "Jenvu Pricing — Pro, Elite and Ultra Terminal Plans" },
-      { name: "description", content: "Compare Pro $29, Elite $49 and Ultra $79 monthly: 10, 18 and 24 daily Terminal hours, paid news and 20% API credit." },
+      { name: "description", content: "Compare Pro $29, Elite $49 and Ultra $79 monthly: 10, 18 and 24 daily Terminal hours, paid news and included API credit." },
       { property: "og:title", content: "Jenvu pricing" },
-      { property: "og:description", content: "Three monthly plans for Terminal indicators, chart AI, paid news and 20% API credit." },
+      { property: "og:description", content: "Three monthly plans for Terminal indicators, chart AI, paid news and included API credit." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { property: "og:url", content: "https://jenvu.com/pricing" },
@@ -374,7 +374,7 @@ function PricingPage() {
                   ["Supply / demand", "Zones + FVG"],
                   ["AI desk", "Chart-aware questions"],
                   ["News pairs", selected.id === "pro" ? "Gold" : selected.id === "elite" ? "Gold + BTC" : "Gold + BTC + EUR/USD"],
-                  ["API credit · 20%", `$${selected.credit.toFixed(2)}`],
+                  ["API credit", `$${selected.credit.toFixed(2)}`],
                   ["API keys", `${PLAN_API_KEYS[selected.id]}`],
                   ["Requests / minute", `${PLAN_API_RPM[selected.id]} RPM`],
                   ["Daily tokens", `${TOKENS(selected.id)}`],

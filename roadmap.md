@@ -84,3 +84,9 @@
 - [x] Remove pressure entry gate, retain sweep/displacement, hide trade levels on fresh swings; keep 10M excluded.
 - [x] Share DST-aware New York weekend cutoff, preserving winter Friday final hour.
 - [x] 185 chart regressions pass; build OK; temporary signed-in account verifies loaded chart, joined OHLC, 28px Ask/More and working More menu. Exact OANDA candles are not verified or promised.
+
+## Policy, Terminal menu and API allocations — Dec 12
+- [ ] Plain Refund, Risk and Cancellation pages; borderless joined indicative badge.
+- [ ] Compact Terminal drawer with accessible overflow on short screens.
+- [ ] Pro/Elite/Ultra API credits $10/$20/$35; daily tokens 2.5M/6M/12M; RPM 15/30/60. Match payment data, support and tests; preserve historical balances and legacy tiers.
+- [ ] Verify policy pages, pricing, Terminal menu/badge, tests and current error check.

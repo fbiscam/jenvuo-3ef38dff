@@ -8,6 +8,8 @@ export const Route = createFileRoute("/refund")({
       { name: "description", content: "Jenvu refund rules for plan upgrades and credit top-ups. Once credits are used, that payment is non-refundable." },
       { property: "og:title", content: "Refund Policy — Jenvu" },
       { property: "og:description", content: "Jenvu refund rules for plan upgrades and credit top-ups. Once credits are used, that payment is non-refundable." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { property: "og:url", content: "https://jenvu.com/refund" },
     ],
     links: [{ rel: "canonical", href: "https://jenvu.com/refund" }],
@@ -18,6 +20,7 @@ export const Route = createFileRoute("/refund")({
 function RefundPage() {
   return (
     <PageShell
+      plain
       eyebrow="\n"
       highlight={{ title: 'How refunds work', text: 'Credits and AI compute are delivered instantly. Once credits are used, that payment is non-refundable. The sections below explain when a refund is available.' }}
       title="Refund Policy"

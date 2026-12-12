@@ -397,7 +397,7 @@ export const collections: Collection[] = [
           { type: "h2", content: "Pro — $29 / month" },
           { type: "ul", items: [
             "5,000,000 tokens per day.",
-            "$5.80 API credit per month.",
+            "$10.00 API credit per month.",
             "AI terminal chat billed from the included wallet.",
             "Personal API keys for the Jenvu API endpoint.",
             "10 hours of Terminal indicators and AI per UTC day.",
@@ -408,7 +408,7 @@ export const collections: Collection[] = [
           { type: "h2", content: "Elite — $49 / month" },
           { type: "ul", items: [
             "12,000,000 tokens per day.",
-            "$9.80 API credit per month.",
+            "$20.00 API credit per month.",
             "Everything in Pro, with 18 Terminal hours and two news pairs.",
             "Gold and Bitcoin news included.",
             "18 daily Terminal hours.",
@@ -418,7 +418,7 @@ export const collections: Collection[] = [
           { type: "h2", content: "Ultra — $79 / month" },
           { type: "ul", items: [
             "25,000,000 tokens per day.",
-            "$15.80 API credit per month.",
+            "$35.00 API credit per month.",
             "24 hours of Terminal indicators and AI per UTC day.",
             "Gold, Bitcoin and EUR/USD news included.",
           ]},
@@ -446,14 +446,14 @@ export const collections: Collection[] = [
           { type: "h2", content: "How wallets refresh" },
           { type: "ul", items: [
             "Free: $35 API credit each month.",
-            "Pro: $5.80 API credit added on each billing date.",
-            "Elite: $9.80 API credit added on each billing date.",
-            "Ultra: $15.80 credit added on each monthly billing date.",
+            "Pro: $10.00 API credit added on each billing date.",
+            "Elite: $20.00 API credit added on each billing date.",
+            "Ultra: $35.00 credit added on each monthly billing date.",
             "Plan credit expires 30 days after it is added (Founding credit too). The oldest credit is spent first.",
           ]},
           { type: "h2", content: "Daily token usage" },
           { type: "ul", items: [
-            "Every request consumes tokens from a shared daily allowance capped by your plan (Free 1M, Pro 5M, Elite 12M, Ultra 24M).",
+            "Every request consumes tokens from a shared daily allowance capped by your plan (Free 1M, Pro 2.5M, Elite 6M, Ultra 12M).",
             "Your current wallet balance sets the available amount at $9.57 per 1,000,000 tokens, up to the plan ceiling.",
             "For example, a $9.57 balance provides one complete 1M-token block; below $9.57, the allowance scales down proportionally, so $1 provides about 104K tokens.",
             "New plan credit updates the available limit automatically, while spending that reduces your balance can also reduce it.",
@@ -471,7 +471,7 @@ export const collections: Collection[] = [
         summary: "Charts and tools are included with Terminal access; only AI replies use credits.",
         updatedAt: "2026-10-21",
         body: [
-          { type: "p", content: "The Terminal is open to every signed-in account. Its paid indicators run for a set time each UTC day by plan (Free 2 hours, Pro 10, Elite 18, Ultra 24 hours) and lock until 00:00 UTC once the time is used; approved Founding Program members (50 seats a month) get their plan's hours. Founding members have 2 days after approval to upload their ID; their Founding plan starts once it is verified, and the Jenvu team then adds the plan's API credit ($5.80 Pro, $9.80 Elite). The Founding month lasts 30 days from the day the ID is verified: after that the account returns to Free (the Terminal stays open with Free hours) until you buy a plan and your payment is approved. Plans are open to everyone and can be picked or upgraded anytime from Payments (credit top-ups are no longer sold). Until then you can open every dashboard page, but actions like API keys and Chat stay locked. Apply at jenvu.com/founding." },
+          { type: "p", content: "The Terminal is open to every signed-in account. Its paid indicators run for a set time each UTC day by plan (Free 2 hours, Pro 10, Elite 18, Ultra 24 hours) and lock until 00:00 UTC once the time is used; approved Founding Program members (50 seats a month) get their plan's hours. Founding members have 2 days after approval to upload their ID; their Founding plan starts once it is verified, and the Jenvu team then adds the plan's API credit ($10.00 Pro, $20.00 Elite). The Founding month lasts 30 days from the day the ID is verified: after that the account returns to Free (the Terminal stays open with Free hours) until you buy a plan and your payment is approved. Plans are open to everyone and can be picked or upgraded anytime from Payments (credit top-ups are no longer sold). Until then you can open every dashboard page, but actions like API keys and Chat stay locked. Apply at jenvu.com/founding." },
           { type: "p", content: "With Terminal access you can use the chart as much as you like. Only AI features use credits, because each AI reply has a real processing cost. Every charge is checked and deducted on Jenvu's servers before an answer is returned, so it cannot be skipped from the browser." },
           { type: "h2", content: "Included with Terminal access (no credits)" },
           { type: "ul", items: [
@@ -491,7 +491,7 @@ export const collections: Collection[] = [
           { type: "ul", items: [
             "AI replies are charged only for the tokens actually used: $9.57 per 1,000,000 tokens. There is no fixed fee per question, and failed requests are free.",
             "Your balance and the rate are shown under the Terminal chat box.",
-            "Daily AI allowance by plan: Free 1M, Pro 5M, Elite 12M, Ultra 24M tokens. It resets at 00:00 UTC and is also limited by your balance ($9.57 = 1M tokens).",
+            "Daily AI allowance by plan: Free 1M, Pro 2.5M, Elite 6M, Ultra 12M tokens. It resets at 00:00 UTC and is also limited by your balance ($9.57 = 1M tokens).",
             "AI chat is included with Pro, Elite and Ultra, including verified Founding members.",
           ]},
           { type: "h2", content: "When credits run out" },
@@ -522,14 +522,14 @@ export const collections: Collection[] = [
           { type: "h2", content: "How many keys you get" },
           { type: "ul", items: [
             "Free — 1 API key, 10 requests a minute.",
-            "Pro — 5 API keys, 25 requests a minute.",
-            "Elite — 7 API keys, 50 requests a minute.",
-            "Ultra — 9 API keys, 100 requests a minute.",
+            "Pro — 5 API keys, 15 requests a minute.",
+            "Elite — 7 API keys, 30 requests a minute.",
+            "Ultra — 9 API keys, 60 requests a minute.",
           ]},
 
           { type: "h2", content: "Quota and limits" },
           { type: "ul", items: [
-            "All keys on your account share one daily token allowance capped by the plan (Free 1M, Pro 5M, Elite 12M, Ultra 24M).",
+            "All keys on your account share one daily token allowance capped by the plan (Free 1M, Pro 2.5M, Elite 6M, Ultra 12M).",
             "The available limit is calculated from the current wallet at $9.57 per 1,000,000 tokens, without exceeding the plan ceiling.",
             "A $9.57 balance provides one complete 1M-token block. If the balance falls below $9.57, the quota scales proportionally; $1 provides about 104K tokens.",
             "Plan credit, promo-code credit and usage automatically update this number across the dashboard and Usage page.",
