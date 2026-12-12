@@ -2629,7 +2629,7 @@ html body :is(.dark, .dash-dark) .vsc-studio .tok-var { color: #a8dcff !importan
 /* Sidebar selection stays white; drawing tools mirror the Ask Jenvu launcher. */
 .dashboard-terminal-sidebar { --terminal-selection-bg: #fff; }
 .terminal-drawing-tool { --terminal-selection-bg: #F4F4F4; }
-body:has(.terminal-dark) .ask-jenvu-launcher { --terminal-selection-bg: #2a2e39; color: #fff !important; }
+body:has(.terminal-dark) .ask-jenvu-launcher { --terminal-selection-bg: #000000; color: #fff !important; }
 /* Dark Terminal: the app rail's selected items stay pure black (no grey box); drawing tools keep their chip. */
 body:has(.terminal-dark) .dashboard-terminal-sidebar { --terminal-selection-bg: #000000; }
 body:has(.terminal-dark) .terminal-drawing-tool { --terminal-selection-bg: #262626; }
@@ -3145,7 +3145,7 @@ html body .jenvu-zoom-dashboard main .console-card.overview-seasonals button[ari
 }
 
 /* Terminal controls and portaled popups retain contrast in the selected look. */
-body:has(.terminal-dark) .terminal-technicals-button { background: #2a2e39 !important; color: #fff !important; }
+body:has(.terminal-dark) .terminal-technicals-button { background: #000000 !important; color: #fff !important; }
 .terminal-market-closed { background: #e8e8e8; color: #656565; }
 .terminal-market-open { background: #e6f4ea; color: #137333; }
 .terminal-data-badges { background: transparent !important; gap: 0; }
@@ -3237,3 +3237,10 @@ body:has(.terminal-dark) [role="dialog"].terminal-indicator-library button[aria-
 .terminal-zen-info { width: 18px; height: 18px; flex-shrink: 0; fill: #777; color: #fff; }
 .terminal-dark .terminal-zen-exit { background: #262626; color: #fff; border-color: #383838; }
 body:has(.terminal-zen) :is(.dashboard-topbar, .terminal-rail, [aria-label="Terminal Ask Jenvu"]) { visibility: hidden; }
+
+/* Dark Terminal: Ask Jenvu and Technicals buttons are pure black, no grey. */
+body:has(.terminal-dark) header .ask-jenvu-launcher { background: #000000 !important; }
+/* Selected timeframe: white pill with black text. */
+body:has(.terminal-dark) [role="dialog"].terminal-timeframe-menu button[aria-pressed="true"] { background-color: #ffffff !important; color: #000000 !important; }
+/* Refresh: dark-theme dashboard pages start black before the app paints. */
+html.boot-dark, html.boot-dark body, html.boot-dark :is(.jenvu-zoom-dashboard, .jenvu-terminal-shell) { background-color: #000000 !important; color-scheme: dark; }
