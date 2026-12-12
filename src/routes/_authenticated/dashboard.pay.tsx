@@ -287,7 +287,7 @@ function PayPage() {
 
 
             {mode === "upgrade" ? (
-              <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              <div data-testid="payment-plan-grid" className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:gap-6">
                 {PLANS.map((p) => {
                   // Renewing: the current plan stays selectable so it can be paid again.
                   const trialLocked = isTrialPlanLocked(p.id, trialPlan);

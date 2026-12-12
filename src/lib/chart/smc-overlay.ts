@@ -580,7 +580,8 @@ export function computeLivePivots(
     if (p.onFormingCandle) chance = Math.min(chance, 40);
     p.confirmChance = Math.round(Math.max(5, Math.min(97, chance)));
   }
-  if (hi && lo && hi.t !== lo.t) {
+  // A provisional opposite wick is not a confirmed reversal of the live leg.
+  if (!instant && hi && lo && hi.t !== lo.t) {
     const [earlier, later] = hi.t < lo.t ? [hi, lo] : [lo, hi];
     if (later.barsAfter >= 1) {
       earlier.confirmIn = 0;
@@ -589,6 +590,22 @@ export function computeLivePivots(
     }
   }
   return out;
+}
+
+/** Replace only the open ZigZag endpoint; keep the underlying confirmed evidence intact. */
+export function extendLiveZigzag(confirmed: StructurePivot[], live: LivePivot[]) {
+  const last = confirmed.at(-1);
+  const extension = last && live.find((p) => p.kind === last.kind && p.t > last.t &&
+    (p.kind === "high" ? p.price > last.price : p.price < last.price));
+  if (!last || !extension) return { confirmed, live };
+  const history = confirmed.slice(0, -1);
+  const previous = [...history].reverse().find((p) => p.kind === extension.kind);
+  const label: LivePivot["label"] = previous
+    ? extension.kind === "high"
+      ? extension.price > previous.price ? "HH" : "LH"
+      : extension.price < previous.price ? "LL" : "HL"
+    : extension.kind === "high" ? "H" : "L";
+  return { confirmed: history, live: live.map((p) => p === extension ? { ...p, label } : p) };
 }
 
 /**
@@ -676,13 +693,9 @@ export function computeSmcOverlay(
       }
     }
   }
-  const pivotsLabelled = zigzag.filter((p) => p.label.length === 2).map(lockLabel);
-  // Fixed highs/lows only: unconfirmed (live, forming) swings are never drawn or
-  // used, so a high/low that appears on the chart never shifts to a later candle.
-  const livePivots: LivePivot[] = SHOW_LIVE_SWINGS
-    ? computeLivePivots(fractalBars, forming ? toCandle(forming) : null, fractal.pivots, FRACTAL_RADIUS, true)
-        .map((p) => (p.confirmedByOpposite && p.label.length === 2 ? lockLabel(p) : p))
-        .filter((p) => !pivotsLabelled.some((q) => q.kind === p.kind && q.t === p.t))
+  const provisional: LivePivot[] = SHOW_LIVE_SWINGS
+    ? computeLivePivots(fractalBars, forming ? toCandle(forming) : null, zigzag, FRACTAL_RADIUS, true)
+        .filter((p) => !zigzag.some((q) => q.kind === p.kind && q.t === p.t))
         // ZigZag: a live swing of the same kind as the last confirmed one is only a
         // continuation; show it only when it extends that swing.
         .filter((p) => {
@@ -691,6 +704,9 @@ export function computeSmcOverlay(
           return p.kind === "high" ? p.price > lastP.price : p.price < lastP.price;
         })
     : [];
+  const displayed = extendLiveZigzag(zigzag, provisional);
+  const pivotsLabelled = displayed.confirmed.filter((p) => p.label.length === 2).map(lockLabel);
+  const livePivots = displayed.live;
   const selectedPois = selectHighConfidencePois(poi, price);
 
   // Structure labels, breaks, trend and liquidity must all come from this same

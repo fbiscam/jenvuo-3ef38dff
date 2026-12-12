@@ -999,15 +999,15 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
                 "text-foreground",
               )}
             >
-              <div data-testid="chart-status-line" style={{ scrollbarWidth: "none" }} className="pointer-events-auto mb-1 flex max-w-full flex-nowrap overflow-x-auto items-center gap-x-1.5 whitespace-nowrap text-[12px] leading-5">
+              <div data-testid="chart-status-line" style={{ scrollbarWidth: "none" }} className="pointer-events-auto mb-1 flex max-w-full flex-nowrap overflow-x-auto items-center gap-x-1.5 whitespace-nowrap text-[13px] leading-5">
                 <AssetLogo asset={asset} size={16} className="shrink-0" />
-                <span className="font-medium">{asset === "XAUUSD" ? "Gold Spot / U.S. Dollar" : assetInfo(asset).title}</span>
+                <span className="font-normal">{asset === "XAUUSD" ? "Gold Spot / U.S. Dollar" : assetInfo(asset).title}</span>
                 <span className="text-muted-foreground">· {timeframe.label} · {payload?.provider ?? "Loading feed"}</span>
                 <span className={cn("inline-flex items-center gap-1 rounded-full px-1.5 text-[11px]", goldClosed ? "bg-[#fce7ec] text-[#c2185b]" : "bg-[#e6f4ea] text-[#137333]")}>
                   <span className={cn("h-1.5 w-1.5 rounded-full", goldClosed ? "bg-[#f23645]" : "bg-[#089981]")} />
                   {goldClosed ? "Closed" : "Open"}
                 </span>
-                <span className="inline-flex shrink-0 items-center overflow-hidden border-0 bg-[#fde8e8] text-[11px] text-[#c2185b]" title="Indicative proxy feed; not OANDA market data">
+                <span className="inline-flex shrink-0 items-center border-0 bg-[#fde8e8] text-[11px] text-[#c2185b]" title="Indicative proxy feed; not OANDA market data">
                   <span className="inline-flex items-center gap-1 px-1.5"><span aria-hidden>≈</span>Indicative data</span>
                   <span className="rounded-full bg-[#b8004f] px-1.5 text-white">Real-time</span>
                 </span>

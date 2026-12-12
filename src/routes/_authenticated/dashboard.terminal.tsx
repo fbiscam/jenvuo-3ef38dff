@@ -1,6 +1,7 @@
 import { useStrategyAccess } from "@/components/terminal/useStrategyAccess";
 import JenvuMark from "@/components/JenvuMark";
 import { AskJenvuComposer } from "@/components/AskJenvuComposer";
+import { clampDeskOffset } from "@/components/terminal/desk-position";
 import { parseChartCommands } from "@/lib/chart/chart-commands";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCredits } from "@/hooks/useCredits";
@@ -322,10 +323,9 @@ function TerminalPage() {
     const clamp = () => {
       const panel = deskPanelRef.current;
       if (!panel) return;
-      setDeskDrag((position) => ({
-        x: Math.min(8, Math.max(-Math.max(0, window.innerWidth - panel.offsetWidth - 16), position.x)),
-        y: Math.min(8, Math.max(-Math.max(0, window.innerHeight - panel.offsetHeight - 16), position.y)),
-      }));
+      setDeskDrag((position) => clampDeskOffset(position,
+        { width: window.innerWidth, height: window.innerHeight },
+        { width: panel.offsetWidth, height: panel.offsetHeight }));
     };
     clamp();
     window.addEventListener("resize", clamp);
@@ -819,7 +819,7 @@ function TerminalPage() {
               style={deskDrag.x || deskDrag.y ? ({ "--dx": `${deskDrag.x}px`, "--dy": `${deskDrag.y}px` } as React.CSSProperties) : undefined}
               className={cn(
                 "sm:[transform:translate(var(--dx,0px),var(--dy,0px))]",
-                "ask-jenvu-root fixed inset-x-2 bottom-2 z-40 flex h-[min(480px,calc(100dvh-5rem))] min-h-0 flex-col overflow-hidden rounded-2xl bg-[var(--ask-bg)] text-gc-ink shadow-xl ring-1 ring-gc-line sm:inset-x-auto sm:bottom-4 sm:right-4 sm:h-[min(560px,calc(100dvh-6rem))] sm:w-[min(460px,calc(100vw-2rem))]",
+                "ask-jenvu-root fixed inset-x-2 bottom-2 z-40 flex h-[min(480px,calc(100dvh-5rem))] min-h-0 flex-col overflow-hidden rounded-2xl bg-[var(--ask-bg)] text-gc-ink shadow-xl ring-1 ring-gc-line sm:inset-x-auto sm:bottom-20 sm:right-[clamp(16px,calc(100vw-476px),150px)] sm:h-[min(560px,calc(100dvh-179px))] sm:w-[min(460px,calc(100vw-2rem))]",
               )}
             >
               <div
@@ -833,10 +833,11 @@ function TerminalPage() {
                   const pointer = deskPointerRef.current;
                   const panel = deskPanelRef.current;
                   if (!pointer || pointer.id !== e.pointerId || !panel) return;
-                  setDeskDrag({
-                    x: Math.min(8, Math.max(-Math.max(0, window.innerWidth - panel.offsetWidth - 16), e.clientX - pointer.x)),
-                    y: Math.min(8, Math.max(-Math.max(0, window.innerHeight - panel.offsetHeight - 16), e.clientY - pointer.y)),
-                  });
+                  setDeskDrag(clampDeskOffset(
+                    { x: e.clientX - pointer.x, y: e.clientY - pointer.y },
+                    { width: window.innerWidth, height: window.innerHeight },
+                    { width: panel.offsetWidth, height: panel.offsetHeight },
+                  ));
                 }}
                 onPointerUp={() => { deskPointerRef.current = null; }}
                 onPointerCancel={() => { deskPointerRef.current = null; }}

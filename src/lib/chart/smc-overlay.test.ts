@@ -3,6 +3,7 @@ import {
   breakLabelBaseline,
   computeReversalSignal,
   computeLivePivots,
+  extendLiveZigzag,
   computeSmcOverlay,
   FRACTAL_RADIUS,
   reversalPressureStrength,
@@ -22,6 +23,41 @@ const bar = (i: number, mid: number): OhlcvBar => ({
 });
 
 describe("smc overlay fractal labels", () => {
+  it("moves a provisional LH to HH on a higher continuing wick without leaving the old endpoint", () => {
+    const pivots = [
+      { index: 7, confirmedIndex: 14, t: 7, price: 110, kind: "high" as const, label: "H" as const },
+      { index: 18, confirmedIndex: 25, t: 18, price: 90, kind: "low" as const, label: "L" as const },
+      { index: 29, confirmedIndex: 36, t: 29, price: 105, kind: "high" as const, label: "LH" as const },
+    ];
+    const tail = { t: 40, price: 108, kind: "high" as const, label: "HH" as const, onFormingCandle: true, barsAfter: 0, confirmIn: 7 };
+    const before = extendLiveZigzag(pivots, [tail]);
+    expect(before.live[0]?.label).toBe("LH");
+    const after = extendLiveZigzag(pivots, [{ ...tail, t: 41, price: 112 }]);
+    expect(after.live[0]?.label).toBe("HH");
+    expect(after.live[0]?.t).toBe(41);
+    expect(after.confirmed.some(p => p.t === 29)).toBe(false);
+    expect(pivots[2]?.price).toBe(105);
+    expect(after.confirmed[0]?.price).toBe(110);
+  });
+  it("moves HL to LL on a lower continuing wick, but does not replace history after an opposite confirmed swing", () => {
+    const pivots = [
+      { index: 7, confirmedIndex: 14, t: 7, price: 90, kind: "low" as const, label: "L" as const },
+      { index: 18, confirmedIndex: 25, t: 18, price: 110, kind: "high" as const, label: "H" as const },
+      { index: 29, confirmedIndex: 36, t: 29, price: 95, kind: "low" as const, label: "HL" as const },
+    ];
+    const tail = { t: 40, price: 88, kind: "low" as const, label: "LL" as const, onFormingCandle: true, barsAfter: 0, confirmIn: 7 };
+    expect(extendLiveZigzag(pivots, [tail]).live[0]?.label).toBe("LL");
+    const confirmed = [...pivots, { ...pivots[1]!, index: 38, confirmedIndex: 45, t: 38 }];
+    expect(extendLiveZigzag(confirmed, [tail]).confirmed).toHaveLength(4);
+  });
+  it("does not lock a live high merely because a provisional opposite wick printed", () => {
+    const candles = Array.from({ length: 40 }, (_, t) => ({ t, o: 100, h: 101, l: 99, c: 100 }));
+    candles[35] = { t: 35, o: 105, h: 110, l: 104, c: 108 };
+    candles[37] = { t: 37, o: 100, h: 101, l: 95, c: 96 };
+    const high = computeLivePivots(candles, null, [], FRACTAL_RADIUS, true).find(p => p.kind === "high");
+    expect(high?.confirmedByOpposite === true).toBe(false);
+    expect((high?.confirmIn ?? 0) > 0).toBe(true);
+  });
   it("hides Swing Break levels when a fresh forming swing appears", () => {
     const bars = Array.from({ length: 48 }, (_, i) => ({ ...bar(i, 100), time: 1_700_000_000 + i * 900 }));
     bars[15] = { ...bars[15]!, open: 105, high: 111, low: 104, close: 106 };

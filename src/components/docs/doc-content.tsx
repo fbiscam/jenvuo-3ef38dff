@@ -62,7 +62,7 @@ export const DOC_GROUPS: DocGroup[] = [
         keywords: "founding program apply id verification trial credit pro elite 30 days api credit seats",
         body: (
           <>
-            <p>The Free plan gives every account $35 API credit every month, 1 API key and 2 hours a day of the Terminal's paid indicators. API keys can send up to 10 requests per minute on Free, 15 on Pro, 30 on Elite, 60 on Ultra. Daily token limits are Free 1M, Pro 2.5M, Elite 6M, Ultra 12M. Paid News covers Gold on Pro, Gold + Bitcoin on Elite, and Gold + Bitcoin + EUR/USD on Ultra. Scam Protection is no longer offered.</p>
+            <p>The Free plan gives every account $35 API credit every month, 1 API key and 2 hours a day of the Terminal's paid indicators. API keys can send up to 10 requests per minute on Free, 10 on Pro, 15 on Elite, 25 on Ultra. Daily token limits are Free 1M, Pro 1M, Elite 2M, Ultra 2M. Paid News covers Gold on Pro, Gold + Bitcoin on Elite, and Gold + Bitcoin + EUR/USD on Ultra. Scam Protection is no longer offered.</p>
             <p>Approved Founding Program members get Pro or Elite for 30 days, counted from the day their ID is verified, with the plan's API credit ($10.00 Pro, $20.00 Elite). Every plan is open to everyone: pick, upgrade or renew it anytime from Payments in your dashboard.</p>
           </>
         ),

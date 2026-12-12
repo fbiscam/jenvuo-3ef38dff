@@ -453,7 +453,7 @@ export const collections: Collection[] = [
           ]},
           { type: "h2", content: "Daily token usage" },
           { type: "ul", items: [
-            "Every request consumes tokens from a shared daily allowance capped by your plan (Free 1M, Pro 2.5M, Elite 6M, Ultra 12M).",
+            "Every request consumes tokens from a shared daily allowance capped by your plan (Free 1M, Pro 1M, Elite 2M, Ultra 2M).",
             "Your current wallet balance sets the available amount at $9.57 per 1,000,000 tokens, up to the plan ceiling.",
             "For example, a $9.57 balance provides one complete 1M-token block; below $9.57, the allowance scales down proportionally, so $1 provides about 104K tokens.",
             "New plan credit updates the available limit automatically, while spending that reduces your balance can also reduce it.",
@@ -491,7 +491,7 @@ export const collections: Collection[] = [
           { type: "ul", items: [
             "AI replies are charged only for the tokens actually used: $9.57 per 1,000,000 tokens. There is no fixed fee per question, and failed requests are free.",
             "Your balance and the rate are shown under the Terminal chat box.",
-            "Daily AI allowance by plan: Free 1M, Pro 2.5M, Elite 6M, Ultra 12M tokens. It resets at 00:00 UTC and is also limited by your balance ($9.57 = 1M tokens).",
+            "Daily AI allowance by plan: Free 1M, Pro 1M, Elite 2M, Ultra 2M tokens. It resets at 00:00 UTC and is also limited by your balance ($9.57 = 1M tokens).",
             "AI chat is included with Pro, Elite and Ultra, including verified Founding members.",
           ]},
           { type: "h2", content: "When credits run out" },
@@ -529,7 +529,7 @@ export const collections: Collection[] = [
 
           { type: "h2", content: "Quota and limits" },
           { type: "ul", items: [
-            "All keys on your account share one daily token allowance capped by the plan (Free 1M, Pro 2.5M, Elite 6M, Ultra 12M).",
+            "All keys on your account share one daily token allowance capped by the plan (Free 1M, Pro 1M, Elite 2M, Ultra 2M).",
             "The available limit is calculated from the current wallet at $9.57 per 1,000,000 tokens, without exceeding the plan ceiling.",
             "A $9.57 balance provides one complete 1M-token block. If the balance falls below $9.57, the quota scales proportionally; $1 provides about 104K tokens.",
             "Plan credit, promo-code credit and usage automatically update this number across the dashboard and Usage page.",

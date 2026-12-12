@@ -18,30 +18,43 @@ export function startOfUtcDay(now = new Date()): string {
 
 /** Tokens (prompt + completion) charged to this user since 00:00 UTC today. */
 export async function readDailyTokenUsage(client: any, userId: string) {
-  const { data } = await client
-    .from('credit_ledger')
-    .select('prompt_tokens, completion_tokens, metadata, created_at')
-    .eq('user_id', userId)
-    .eq('reason', 'extension_api')
-    .gte('created_at', startOfUtcDay())
-    .limit(2000)
   const byKey = new Map<string, { tokens: number; requests: number }>()
   let total = 0
-  for (const row of (data ?? []) as any[]) {
-    const tokens = Number(row.prompt_tokens ?? 0) + Number(row.completion_tokens ?? 0)
-    total += tokens
-    const keyId = String(row.metadata?.api_key_id ?? 'unknown')
-    const entry = byKey.get(keyId) ?? { tokens: 0, requests: 0 }
-    entry.tokens += tokens
-    entry.requests += 1
-    byKey.set(keyId, entry)
+  // Aggregate bounded pages: a busy day must not silently stop at 2,000 rows.
+  const day = startOfUtcDay()
+  const pageSize = 500
+  for (let offset = 0; offset < 250_000; offset += pageSize) {
+    const { data, error } = await client
+      .from('credit_ledger')
+      .select('prompt_tokens, completion_tokens, metadata, created_at')
+      .eq('user_id', userId)
+      .eq('reason', 'extension_api')
+      .gte('created_at', day)
+      .order('created_at', { ascending: true })
+      .order('id', { ascending: true })
+      .range(offset, offset + pageSize - 1)
+    if (error || !data) throw new Error('API usage could not be checked. Please try again.')
+    for (const row of data as any[]) {
+      const tokens = Number(row.prompt_tokens ?? 0) + Number(row.completion_tokens ?? 0)
+      total += tokens
+      const keyId = String(row.metadata?.api_key_id ?? 'unknown')
+      const entry = byKey.get(keyId) ?? { tokens: 0, requests: 0 }
+      entry.tokens += tokens
+      entry.requests += 1
+      byKey.set(keyId, entry)
+    }
+    if (data.length < pageSize) return { total, byKey }
   }
-  return { total, byKey }
+  throw new Error('API usage could not be checked. Please try again.')
 }
 
 export async function getExtensionEntitlement(userId: string) {
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
-  const admin = supabaseAdmin as any
+  return readExtensionEntitlement(supabaseAdmin, userId)
+}
+
+/** Shared server decision, injectable for quota regression tests. */
+export async function readExtensionEntitlement(admin: any, userId: string) {
   const [{ data: sub }, { data: bal }] = await Promise.all([
     admin.from('user_subscriptions').select('plan_id,status,is_trial,trial_ends_at,current_period_end').eq('user_id', userId).maybeSingle(),
     admin.from('credit_balances').select('balance').eq('user_id', userId).maybeSingle(),
@@ -59,15 +72,16 @@ export async function getExtensionEntitlement(userId: string) {
   const tokensRemainingToday = Math.max(0, dailyTokenLimit - tokensUsedToday)
   const overDailyTokens = dailyTokenLimit > 0 && tokensUsedToday >= dailyTokenLimit
   const planOk = capabilities.extensionAi && keyLimit > 0
-  // Every plan has a per-minute request cap (PLAN_API_RPM: Free 10, Pro 20, Elite 40, Ultra 80).
+  // Every API key on the account shares the plan per-minute cap.
   let rateBlock: string | null = null
   if (planOk) {
-    const { count } = await admin
+    const { count, error } = await admin
       .from('credit_ledger')
       .select('id', { count: 'exact', head: true })
       .eq('user_id', userId)
       .eq('reason', 'extension_api')
       .gte('created_at', new Date(Date.now() - 60_000).toISOString())
+    if (error || count == null) throw new Error('API usage could not be checked. Please try again.')
     rateBlock = planRateBlock({ planId, requestsLastMinute: Number(count ?? 0) })
   }
   const result = {

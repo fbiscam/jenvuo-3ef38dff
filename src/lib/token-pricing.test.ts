@@ -14,7 +14,7 @@ describe("fixed customer token pricing", () => {
   test("wallet quota uses $9.57 per million while preserving plan ceilings", () => {
     assert.equal(getEffectiveDailyTokenLimit("ultra", 9.57), 1_000_000);
     assert.equal(getEffectiveDailyTokenLimit("ultra", 1), 104_493);
-    assert.equal(getEffectiveDailyTokenLimit("pro", 99.90), 2_500_000);
+    assert.equal(getEffectiveDailyTokenLimit("pro", 99.90), 1_000_000);
     assert.equal(getEffectiveDailyTokenLimit("ultra", 0), 0);
   });
 });
