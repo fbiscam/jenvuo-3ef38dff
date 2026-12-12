@@ -83,4 +83,4 @@
 - [x] Merge status/OHLC row, square joined indicative badge, compact Ask Jenvu/More buttons; show actual feed name.
 - [x] Remove pressure entry gate, retain sweep/displacement, hide trade levels on fresh swings; keep 10M excluded.
 - [x] Share DST-aware New York weekend cutoff, preserving winter Friday final hour.
-- [ ] Run regressions, final error check and signed-in Terminal browser check.
+- [x] 185 chart regressions pass; build OK; temporary signed-in account verifies loaded chart, joined OHLC, 28px Ask/More and working More menu. Exact OANDA candles are not verified or promised.

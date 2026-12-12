@@ -999,7 +999,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
                 "text-foreground",
               )}
             >
-              <div data-testid="chart-status-line" className="mb-1 flex flex-nowrap items-center gap-x-1.5 whitespace-nowrap text-[12px] leading-5">
+              <div data-testid="chart-status-line" style={{ scrollbarWidth: "none" }} className="pointer-events-auto mb-1 flex max-w-full flex-nowrap overflow-x-auto items-center gap-x-1.5 whitespace-nowrap text-[12px] leading-5">
                 <AssetLogo asset={asset} size={16} className="shrink-0" />
                 <span className="font-medium">{asset === "XAUUSD" ? "Gold Spot / U.S. Dollar" : assetInfo(asset).title}</span>
                 <span className="text-muted-foreground">· {timeframe.label} · {payload?.provider ?? "Loading feed"}</span>
