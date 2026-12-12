@@ -3166,6 +3166,35 @@ body:has(.terminal-dark) :is([role="dialog"], [role="alertdialog"]) button { bac
 .terminal-dialog-close, body:has(.terminal-dark) [role="alertdialog"] .terminal-dialog-close { position: absolute; right: 14px; top: 14px; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; background: transparent; color: inherit; }
 .terminal-dialog-close svg { width: 20px; height: 20px; }
 .terminal-dialog-close:hover { background: var(--muted); }
+.terminal-indicator-backdrop { background: rgb(0 0 0 / 45%); backdrop-filter: none; }
+body:has(.terminal-dark) [role="dialog"].terminal-indicator-library {
+  --background: #000000;
+  --foreground: #ffffff;
+  --accent: #101010;
+  --accent-foreground: #ffffff;
+  --muted-foreground: #ffffff;
+  --border: #292929;
+  --input: #292929;
+  background-color: rgb(0 0 0 / 96%) !important;
+  color: #ffffff !important;
+  border-color: var(--border);
+}
+body:has(.terminal-dark) [role="dialog"].terminal-indicator-library button {
+  background-color: transparent;
+  color: #ffffff;
+}
+body:has(.terminal-dark) [role="dialog"].terminal-indicator-library button:hover,
+body:has(.terminal-dark) [role="dialog"].terminal-indicator-library nav button[aria-pressed="true"] {
+  background-color: var(--accent);
+}
+body:has(.terminal-dark) [role="dialog"].terminal-indicator-library :is(h2, span, input, svg) {
+  color: #ffffff !important;
+}
+body:has(.terminal-dark) [role="dialog"].terminal-indicator-library input { background: transparent; }
+body:has(.terminal-dark) [role="dialog"].terminal-indicator-library button[aria-label^="Favorite"],
+body:has(.terminal-dark) [role="dialog"].terminal-indicator-library button[aria-label^="Unfavorite"] {
+  background: transparent;
+}
 .terminal-delete-action:hover, body:has(.terminal-dark) [role="alertdialog"] .terminal-delete-action:hover { background: #d82a38 !important; }
 .terminal-offline-notice { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 5px 12px; flex-shrink: 0; min-height: 30px; background: var(--background); color: var(--foreground); font-size: 12px; text-align: center; border-bottom: 1px solid var(--border); }
 .terminal-offline-notice svg { width: 18px; height: 18px; flex-shrink: 0; fill: #fb8c00; color: white; }

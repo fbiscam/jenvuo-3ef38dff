@@ -43,3 +43,4 @@
 - Terminal delete/text dialogs opt into a scoped soft-blur overlay and top-right cancel control; other dialogs retain their overlay. Why: match the chart reference without restyling unrelated screens.
 - Fullscreen is an in-window fixed workspace, never the browser Fullscreen API; keep the canvas mounted, hide panels and restore on Escape or the exit notice. Why: preserve chart state and browser chrome.
 - FullscreenNotice hides five seconds after each entry, not the chart; Escape remains active to restore panels. Why: keep the chart clear.
+- Scope indicator-library dark colors separately from generic popup rules: black translucent surface, white text/stars and transparent rows with a dimmed unblurred chart backdrop. Why: generic grey dialog buttons must not reintroduce boxed indicator rows.

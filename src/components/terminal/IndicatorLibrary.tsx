@@ -46,7 +46,7 @@ export function IndicatorLibrary({ open, onOpenChange, theme, indicators, onTogg
   const visible = rows.filter((r) => query ? `${r.name} ${r.hint} ${r.category}`.toLowerCase().includes(query) : category === "Favorites" ? favorites.includes(r.id) : category === "SMC Concepts" ? r.category !== "Technicals" && r.category !== "Anti-fakeout" : r.category === category);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent overlayClassName="bg-transparent backdrop-filter-none" aria-describedby="indicator-library-description" className={cn("flex h-[min(540px,calc(100dvh-2rem))] w-[calc(100vw-1rem)] max-w-[900px] flex-col gap-0 overflow-hidden rounded-lg border-border bg-background p-0 text-foreground font-sans", theme === "dark" && "dark terminal-dark")}>
+      <DialogContent overlayClassName="terminal-indicator-backdrop" aria-describedby="indicator-library-description" className={cn("terminal-indicator-library flex h-[min(540px,calc(100dvh-2rem))] w-[calc(100vw-1rem)] max-w-[900px] flex-col gap-0 overflow-hidden rounded-lg border-border bg-background p-0 text-foreground font-sans", theme === "dark" && "dark terminal-dark")}>
         <div className="px-5 pb-3 pt-5">
           <DialogTitle className="whitespace-nowrap pr-7 text-base font-normal leading-6 tracking-normal sm:text-lg">Indicators, metrics, and strategies</DialogTitle>
           <DialogDescription id="indicator-library-description" className="sr-only">Jenvu chart indicators and smart-money overlays</DialogDescription>
