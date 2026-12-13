@@ -2,7 +2,7 @@
 
 ## Qualifying candle SL — Dec 13
 - [x] Move BUY SL to qualifying entry candle low and SELL SL to its high; keep entry and pending invalidation rules unchanged.
-- [ ] Verify regression tests, Terminal BUY/SELL display and latest code check.
+- [x] 210 chart tests pass; temporary-account controlled-candle Terminal verifies SELL upper wick SL 119 and BUY lower wick SL 85, retained levels and replacement, no EXIT or page errors. Latest build OK. Original screenshot candles were not replayed.
 
 ## Larger retest entry candle — Dec 13
 - [x] Require retest candle high-low range strictly larger than Candle 1 and Candle 2, with no later-candle number limit.
