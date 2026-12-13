@@ -64,3 +64,4 @@
 - Gold weekend history requests end at the last open New York hour for both Gate and Binance; short timeframes otherwise return only filtered weekend minutes and appear blank.
 
 - Terminal retest entry requires full high-low range strictly greater than both the swing candle and Candle 2; smaller/equal crosses keep waiting without a candle-count expiry. Why: the owner requires a larger qualifying reaction, not an immediate Candle-2 or small-candle entry.
+- Terminal replay freezes BUY SL at the qualifying entry candle's low and SELL SL at its high, never the original pivot wick; pending setup invalidation still uses the pivot extreme. Why: the owner anchors risk to the larger reaction candle without changing entry timing.

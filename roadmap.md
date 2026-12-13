@@ -1,5 +1,9 @@
 # Roadmap
 
+## Qualifying candle SL — Dec 13
+- [x] Move BUY SL to qualifying entry candle low and SELL SL to its high; keep entry and pending invalidation rules unchanged.
+- [ ] Verify regression tests, Terminal BUY/SELL display and latest code check.
+
 ## Larger retest entry candle — Dec 13
 - [x] Require retest candle high-low range strictly larger than Candle 1 and Candle 2, with no later-candle number limit.
 - [x] 208 chart tests pass, including BUY/SELL strict ranges and Candle 3–7/20 entries. Temporary-account Terminal with controlled candles verifies small/equal SELL rejection, larger SELL entry, retained previous levels through a small BUY and larger BUY replacement; no EXIT or page errors. Latest build OK.

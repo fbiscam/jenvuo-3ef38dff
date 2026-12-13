@@ -52,7 +52,9 @@ export function replaySwingEntries(bars: SwingHistoryBar[], radius = SWING_LEFT_
       if (active) {
         active.exitT = b.t; active.exit = b.c; active.exitReason = "Opposite entry";
       }
-      active = { t: pivot.t, entryT: b.t, side: setup.side, entry: b.c, sl: setup.extreme };
+      // Freeze risk at the qualifying reaction candle's outer wick, not C1.
+      active = { t: pivot.t, entryT: b.t, side: setup.side, entry: b.c,
+        sl: setup.side === "BUY" ? b.l : b.h };
       trades.push(active);
       // The opposite setup must belong to the next leg, never a stale pivot
       // preceding the swing that just entered.
