@@ -12,12 +12,12 @@ describe("causal Candle-2 wick entry and opposite-entry exit", () => {
     assert.equal(replaySwingEntries(bodyOnly, 1).length, 0);
   });
   it("keeps trade through a fresh swing; exits only at opposite wick entry", () => {
-    const bars = [...buy(), b(4, 105, 110, 104, 108), b(5, 108, 109, 103, 104), b(6, 104, 109, 100, 102)];
+    const bars = [...buy(), b(4, 105, 120, 104, 108), b(5, 108, 119, 103, 104), b(6, 104, 119, 99, 102)];
     assert.equal(replaySwingEntries(bars.slice(0, 6), 1)[0]?.exitT, undefined);
     const trades = replaySwingEntries(bars, 1);
     assert.equal(trades[0]?.exitT, 6); assert.equal(trades[0]?.exit, 102);
     assert.equal(trades[0]?.exitReason, "Opposite entry");
-    assert.equal(trades[1]?.entryT, 6); assert.equal(trades[1]?.side, "SELL"); assert.equal(trades[1]?.sl, 110);
+    assert.equal(trades[1]?.entryT, 6); assert.equal(trades[1]?.side, "SELL"); assert.equal(trades[1]?.sl, 120);
   });
   it("SL wins on a stop-and-opposite-entry candle, gaps exit at open", () => {
     const bars = [...buy(), b(4, 105, 110, 104, 108), b(5, 108, 109, 103, 104), b(6, 85, 105, 80, 102)];
@@ -97,7 +97,7 @@ describe("causal Candle-2 wick entry and opposite-entry exit", () => {
     assert.equal(trade?.entryT, 5); assert.equal(trade?.sl, 120); assert.equal(trade?.side, "SELL");
   });
   it("future candles never change entries already emitted", () => {
-    const bars = [...buy(), b(4, 105, 110, 104, 108), b(5, 108, 109, 103, 104), b(6, 104, 109, 100, 102)];
+    const bars = [...buy(), b(4, 105, 120, 104, 108), b(5, 108, 119, 103, 104), b(6, 104, 119, 99, 102)];
     for (let n = 4; n <= bars.length; n++) {
       const partial = replaySwingEntries(bars.slice(0, n), 1).map(({ t, entryT, side, entry, sl }) => ({ t, entryT, side, entry, sl }));
       const full = replaySwingEntries(bars, 1).filter(t => t.entryT < n).map(({ t, entryT, side, entry, sl }) => ({ t, entryT, side, entry, sl }));

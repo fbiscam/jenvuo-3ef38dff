@@ -2,7 +2,7 @@
 
 ## Larger retest entry candle — Dec 13
 - [x] Require retest candle high-low range strictly larger than Candle 1 and Candle 2, with no later-candle number limit.
-- [ ] Verify BUY/SELL, equal/smaller ranges, late entries and unchanged latest Entry/SL in tests and the running Terminal; check latest code errors.
+- [x] 208 chart tests pass, including BUY/SELL strict ranges and Candle 3–7/20 entries. Temporary-account Terminal with controlled candles verifies small/equal SELL rejection, larger SELL entry, retained previous levels through a small BUY and larger BUY replacement; no EXIT or page errors. Latest build OK.
 
 ## Dark menu contrast — Dec 12
 - [x] Pure white More/account menu text and icons; black timeframe popup without grey row boxes.

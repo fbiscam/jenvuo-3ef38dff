@@ -102,13 +102,14 @@ describe("smc overlay fractal labels", () => {
   });
   it("retains the active entry through a fresh forming swing without a closed opposite entry", () => {
     const bars = Array.from({ length: 48 }, (_, i) => ({ ...bar(i, 100), time: 1_700_000_000 + i * 900 }));
-    bars[15] = { ...bars[15]!, open: 105, high: 111, low: 104, close: 106 };
+    bars[15] = { ...bars[15]!, open: 105, high: 107, low: 104, close: 106 };
     bars[28] = { ...bars[28]!, open: 94, high: 96, low: 89, close: 95 };
     bars[40] = { ...bars[40]!, open: 104, high: 108, low: 102, close: 105 };
     for (let i = 41; i < 48; i++) {
       const step = (i - 41) * 0.5;
       bars[i] = { ...bars[i]!, open: 104 - step, high: 104.5 - step, low: 102.5 - step, close: 103 - step };
     }
+    bars[44] = { ...bars[44]!, open: 102.5, high: 107, low: 100, close: 101.5 }; // range 7 > C1 6 and C2 2
     const forming = { ...bar(48, 98), time: 1_700_000_000 + 48 * 900, open: 99, high: 99.5, low: 97 };
     const smc = computeSmcOverlay(bars, 98, forming);
     const low = smc.livePivots?.find((p) => p.kind === "low" && p.onFormingCandle);
