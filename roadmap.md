@@ -134,6 +134,6 @@
 - [x] Owner confirmed existing Candle-2 wick retest timing; do not add seven-right-bar entry delay.
 
 ## Clean Terminal wick-retest strategy — Dec 13
-- [ ] Remove backtest indicator, summary and hold reminder; retain normal High/Low labels and live Entry/SL.
-- [ ] Preserve Candle 2 as reference only, later wick touch plus beyond-wick close; prevent weaker extremes replacing pending swing references.
-- [ ] Verify rule regressions, signed-in desktop/phone chart and latest error check.
+- [x] Remove backtest indicator, summary and hold reminder; retain normal High/Low labels and live Entry/SL.
+- [x] Preserve Candle 2 as reference only, later wick touch plus beyond-wick close; prevent weaker extremes replacing pending swing references.
+- [x] 202 chart regressions pass; temporary-account desktop/phone verifies no backtest option, summary, reminder or EXIT. Controlled chart candles verify SELL 104 / SL 120, not premature SELL 108. Latest build OK.
