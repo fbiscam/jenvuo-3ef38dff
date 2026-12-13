@@ -14,10 +14,11 @@ export function replaySwingEntries(bars: SwingHistoryBar[], radius = SWING_LEFT_
   const trades: SwingEntryTrade[] = [];
   let buy: Setup | null = null;
   let sell: Setup | null = null;
-  let active: SwingEntryTrade | null = null;
   for (let k = radius; k < bars.length; k++) {
     const b = bars[k];
     if (!b) continue;
+    const lastTrade = trades.at(-1);
+    let active: SwingEntryTrade | null = lastTrade && lastTrade.exitT === undefined ? lastTrade : null;
     // Stops have priority over a close-price flip: OHLC cannot prove tick order.
     if (active && (active.side === "BUY" ? b.l <= active.sl : b.h >= active.sl)) {
       active.exitT = b.t;
@@ -27,7 +28,8 @@ export function replaySwingEntries(bars: SwingHistoryBar[], radius = SWING_LEFT_
     }
     if (buy && b.l < buy.extreme) buy = null;
     if (sell && b.h > sell.extreme) sell = null;
-    for (const setup of [buy, sell]) {
+    const setups: Array<Setup | null> = [buy, sell];
+    for (const setup of setups) {
       if (!setup) continue;
       if (k === setup.index + 1) {
         setup.ref = setup.side === "BUY" ? b.h : b.l;

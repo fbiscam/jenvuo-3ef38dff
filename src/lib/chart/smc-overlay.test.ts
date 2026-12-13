@@ -75,7 +75,7 @@ describe("smc overlay fractal labels", () => {
     expect(high?.confirmedByOpposite === true).toBe(false);
     expect((high?.confirmIn ?? 0) > 0).toBe(true);
   });
-  it("hides Swing Break levels when a fresh forming swing appears", () => {
+  it("retains the active entry through a fresh forming swing without a closed opposite entry", () => {
     const bars = Array.from({ length: 48 }, (_, i) => ({ ...bar(i, 100), time: 1_700_000_000 + i * 900 }));
     bars[15] = { ...bars[15]!, open: 105, high: 111, low: 104, close: 106 };
     bars[28] = { ...bars[28]!, open: 94, high: 96, low: 89, close: 95 };
@@ -88,10 +88,11 @@ describe("smc overlay fractal labels", () => {
     const smc = computeSmcOverlay(bars, 98, forming);
     const low = smc.livePivots?.find((p) => p.kind === "low" && p.onFormingCandle);
     expect(low?.price).toBe(97);
-    expect(smc.swingBreak).toBe(null);
+    expect(smc.swingBreak?.entry).toBe(101.5);
+    expect(smc.swingBreak?.exitT).toBe(undefined);
     const moved = computeSmcOverlay(bars, 97, { ...forming, low: 96, close: 97 });
     expect(moved.livePivots?.find((p) => p.kind === "low" && p.onFormingCandle)?.price).toBe(96);
-    expect(moved.swingBreak).toBe(null);
+    expect(moved.swingBreak).toEqual(smc.swingBreak);
   });
   it("confirms a fixed swing after seven closed candles, not six", () => {
     expect(FRACTAL_RADIUS).toBe(7);

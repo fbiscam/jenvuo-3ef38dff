@@ -22,7 +22,7 @@ import { classifySwingSweep, type SwingSweep } from "./swing-sweep";
 import { classifySwingPriceAction, type SwingPriceAction } from "./swing-price-action";
 import { strongSwingKeys } from "./swing-strength";
 import { computeSwingTradePlan, type SwingTradePlan } from "./swing-trade-plan";
-import { computeSwingBreakPlan, type SwingBreakPlan } from "./swing-break";
+import { replaySwingEntries, lastThirtyDayTrades, type SwingEntryTrade } from "./swing-entry-history";
 import { computeEarlyEntry, type EarlyEntry } from "./early-entry";
 import {
   isHighProbabilityLiquiditySweep,
@@ -157,7 +157,8 @@ export type SmcOverlay = {
   swingSweeps?: Record<number, SwingSweep>;
   /** 1H fresh-swing Entry/SL/TP (price action and/or sweep). */
   swingPlan?: SwingTradePlan | null;
-  swingBreak?: SwingBreakPlan | null;
+  swingBreak?: SwingEntryTrade | null;
+  swingEntryHistory?: SwingEntryTrade[];
   /** Candle 1 early entry trigger (Entry/SL/TP) at the newest fresh extreme. */
   earlyEntry?: EarlyEntry | null;
 };
@@ -300,6 +301,7 @@ export type SmcToggles = {
   swingPlan?: boolean;
   /** 15M Swing Break: body-break entry, TP1 follows fresh opposing swings. */
   swingBreak?: boolean;
+  swingEntryHistory?: boolean;
   /** Candle 1 early entry lines (1H and higher). */
   earlyEntry?: boolean;
 };
@@ -321,6 +323,7 @@ export const DEFAULT_SMC: SmcToggles = {
   priceAction: true,
   swingSweep: true,
   swingBreak: true,
+  swingEntryHistory: false,
 };
 
 type Candle = { t: number; o: number; h: number; l: number; c: number; v?: number };
@@ -1040,17 +1043,16 @@ export function computeSmcOverlay(
       sweepOk: isHighProbabilitySweep(swingSweeps[p.t]),
     })).filter((p) => p.index >= 0),
   );
-  const swingBreak = computeSwingBreakPlan(
-    fractalBars,
-    [...pivotsLabelled, ...livePivots].map((p) => ({ index: closedIdx.get(p.t) ?? -1, kind: p.kind })).filter((p) => p.index >= 0),
-    [...pivotsLabelled, ...livePivots],
-    { shield: true },
-  );
+  // Full available history, not the 400-bar structure window; closed bars only.
+  const replay = replaySwingEntries(bars.map(toCandle), R);
+  const swingEntryHistory = lastThirtyDayTrades(replay, bars.at(-1) ? toCandle(bars.at(-1)!).t : 0);
+  const swingBreak = replay.at(-1)?.exitT === undefined ? replay.at(-1) ?? null : null;
   const earlyEntry = computeEarlyEntry(fractalBars);
   return {
     earlyEntry,
     swingPlan,
     swingBreak,
+    swingEntryHistory,
     swingSweeps,
     priceAction,
     freshFvgs,
@@ -1731,10 +1733,42 @@ export function renderSmcOverlay(
     const p = smc.swingPlan;
     sdPlan({ t: p.t, plan: { side: `${p.side} ${p.grade}`, entry: p.entry, sl: p.sl, tp1: p.tp1, tp2: p.tp2 } } as unknown as SdZone);
   }
-  // 15M Swing Break: lines start on the break candle — user request.
-  if (toggles.swingBreak && smc.swingBreak) {
-    const b = smc.swingBreak;
-    sdPlan({ t: b.entryT, plan: { side: b.side, entry: b.entry, sl: b.sl, tp1: b.tp1, tp2: b.tp2 } } as unknown as SdZone, true);
+  // Separate historical layer: each line ends at the observed exit, never a projected TP.
+  const drawSwingTrade = (b: SwingEntryTrade, historical: boolean, exitOnly = false) => {
+    const x0 = pr.x(b.entryT / 1000);
+    const x1 = b.exitT === undefined ? pr.width : pr.x(b.exitT / 1000);
+    if (x0 == null || x1 == null || x0 > pr.width || x1 < 0) return;
+    ctx.save();
+    ctx.font = "11px 'JetBrains Mono', ui-monospace, monospace";
+    ctx.lineWidth = historical ? 1 : 1.25;
+    const rows: Array<[string, number, string]> = [
+      ...(!exitOnly ? [[`${b.side} ENTRY`, b.entry, "#FD5510"], ["SL", b.sl, "rgb(239,68,68)"]] as Array<[string, number, string]> : []),
+      ...(b.exit !== undefined ? [[`EXIT (${b.exitReason})`, b.exit, "rgb(16,185,129)"] as [string, number, string]] : []),
+    ];
+    for (const [name, price, color] of rows) {
+      const y = pr.y(price);
+      if (y == null) continue;
+      const start = Math.max(0, x0), end = Math.min(pr.width, x1);
+      ctx.strokeStyle = color; ctx.fillStyle = color;
+      ctx.setLineDash(historical || name === "SL" ? [4, 3] : []);
+      ctx.beginPath(); ctx.moveTo(start, y); ctx.lineTo(end, y); ctx.stroke();
+      const text = `${name} ${price.toFixed(price < 10 ? 5 : 2)}`;
+      const labelX = Math.max(4, Math.min(end - ctx.measureText(text).width - 4, pr.width - ctx.measureText(text).width - 4));
+      ctx.fillText(text, labelX, y - 5);
+      if (name.startsWith("EXIT")) {
+        ctx.setLineDash([]); ctx.beginPath(); ctx.arc(end, y, 3, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.restore();
+  };
+  if (toggles.swingEntryHistory) {
+    for (const b of smc.swingEntryHistory ?? []) if (b.exitT !== undefined) drawSwingTrade(b, true);
+  }
+  if (toggles.swingBreak && smc.swingBreak) drawSwingTrade(smc.swingBreak, false);
+  // Latest actual exit remains visible even with the history layer off.
+  if (toggles.swingBreak && !toggles.swingEntryHistory) {
+    const completed = (smc.swingEntryHistory ?? []).filter(b => b.exitT !== undefined).at(-1);
+    if (completed) drawSwingTrade(completed, true, true);
   }
   // Candle 1 early entry: lines start on the trigger candle — user request.
   if (toggles.earlyEntry && smc.earlyEntry) {

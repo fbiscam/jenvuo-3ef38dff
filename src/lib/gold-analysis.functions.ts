@@ -649,7 +649,7 @@ const TERMINAL_SOURCE_TF: Record<string, string> = {
   "3m": "1m", "10m": "5m", "45m": "15m", "2h": "1h", "3h": "1h", "4h": "1h", "6h": "1h", "12h": "1h", "1d": "1h",
 };
 const TERMINAL_SOURCE_LIMIT: Record<string, number> = {
-  "3m": 3000, "10m": 2000, "45m": 3000, "2h": 2000, "3h": 3000, "4h": 4000, "6h": 4000, "12h": 4000, "1d": 4000,
+  "15m": 3200, "3m": 3000, "10m": 2000, "45m": 3000, "2h": 2000, "3h": 3000, "4h": 4000, "6h": 4000, "12h": 4000, "1d": 4000,
 };
 function terminalSourceTf(tf: string): string { return TERMINAL_SOURCE_TF[tf] ?? tf; }
 function terminalSourceLimit(tf: string): number { return TERMINAL_SOURCE_LIMIT[tf] ?? 1000; }

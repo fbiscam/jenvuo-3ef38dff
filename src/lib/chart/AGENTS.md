@@ -56,3 +56,5 @@
 - Display-only extendLiveZigzag replaces the open endpoint on a newer same-kind extreme, relabels against the previous same-kind swing and leaves confirmed evidence/BOS/CHoCH untouched; instant candidates never lock from another provisional wick. Why: continuing legs must not freeze LH/HL before the opposite swing confirms.
 
 - Drawing clipboard helpers clone anchors and create fresh offset IDs on paste; they never mutate originals. Why: copied drawings stay independent of later edits.
+
+- Terminal swing-entry replay lives in swing-entry-history.ts; process closed candles chronologically and share its output between active levels and history so future pivots cannot backdate entries. The legacy swing-break module is not the Terminal engine.

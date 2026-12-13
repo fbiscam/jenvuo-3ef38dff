@@ -123,6 +123,6 @@
 - [x] 22 targeted regressions pass; latest build OK; temporary-account browser verifies grey controls, status badges, Ctrl A/C/V/P, batch delete/cancel, remove-all, note input isolation and phone popup reachability with no native dialogs/page errors.
 
 ## Terminal entry-to-entry — Dec 13
-- [ ] Causal Candle-2 wick retest, natural SL and opposite-entry exit; regression tests.
-- [ ] Separate 30-day history layer and green five-minute hold reminder with pause control.
-- [ ] Check chart in browser, latest typecheck and commit.
+- [x] Causal Candle-2 wick retest, natural SL and opposite-entry exit; regression tests.
+- [x] Separate 30-day history layer and green five-minute hold reminder with pause control.
+- [x] Temporary-account desktop/phone history checks pass with real Gate candles; synthetic active-trade five-minute green reminder and pause pass. Latest build OK; save changes.

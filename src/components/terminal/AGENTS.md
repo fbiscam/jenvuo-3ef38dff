@@ -45,3 +45,5 @@
 - FullscreenNotice hides five seconds after each entry, not the chart; Escape remains active to restore panels. Why: keep the chart clear.
 - Scope indicator-library dark colors separately from generic popup rules: black translucent surface, white text/stars and transparent rows with a dimmed unblurred chart backdrop. Why: generic grey dialog buttons must not reintroduce boxed indicator rows.
 - Portaled top-bar menus explicitly scope white text/icons to the active dark dashboard/Terminal; the shared timeframe popup uses black with transparent rows. Why: portals cannot inherit local theme tokens and generic grey popup rules must not box each timeframe.
+
+- SwingHoldNotice owns the active-trade five-minute reminder, skips hidden tabs and supports pause/reduced motion; keep it in-chart rather than resurrecting global or email alerts. Why: reminders must stay controllable and clear of the scale.
