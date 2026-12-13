@@ -130,5 +130,5 @@
 ## Terminal entry display correction — Dec 13
 - [x] Remove all swing EXIT labels, including standalone history-off exits; keep internal risk handling.
 - [x] Include confirmed High/Low labels over available 30-day history.
-- [ ] Verify chart rendering, regression tests and current error check.
+- [x] Temporary-account real 15M chart verifies Entry/SL and High/Low labels, no EXIT with history on/off; 199 chart regressions pass and latest build OK.
 - [x] Owner confirmed existing Candle-2 wick retest timing; do not add seven-right-bar entry delay.

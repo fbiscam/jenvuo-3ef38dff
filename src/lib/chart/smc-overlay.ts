@@ -1049,7 +1049,17 @@ export function computeSmcOverlay(
   const replay = replaySwingEntries(bars.map(toCandle), R);
   const swingEntryHistory = lastThirtyDayTrades(replay, bars.at(-1) ? toCandle(bars.at(-1)!).t : 0);
   const historyEnd = bars.at(-1) ? toCandle(bars.at(-1)!).t : 0;
+  let previousHistoryHigh: number | null = null;
+  let previousHistoryLow: number | null = null;
   const swingHistoryPivots = alternateSwings(detectMarketStructureEvidence(bars.map(toCandle), R).pivots)
+    .map(p => {
+      const label: StructurePivot["label"] = p.kind === "high"
+        ? previousHistoryHigh === null ? "H" : p.price > previousHistoryHigh ? "HH" : "LH"
+        : previousHistoryLow === null ? "L" : p.price < previousHistoryLow ? "LL" : "HL";
+      if (p.kind === "high") previousHistoryHigh = p.price;
+      else previousHistoryLow = p.price;
+      return { ...p, label };
+    })
     .filter(p => p.t >= historyEnd - 30 * 86_400_000);
   const swingBreak = replay.at(-1)?.exitT === undefined ? replay.at(-1) ?? null : null;
   const earlyEntry = computeEarlyEntry(fractalBars);

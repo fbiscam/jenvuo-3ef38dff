@@ -455,3 +455,26 @@ describe("smc overlay fractal labels", () => {
     expect(signal?.entry).toBe(null);
   });
 });
+
+describe("30-day swing label coverage", () => {
+  it("keeps old confirmed High/Low labels outside the live 400-bar window", () => {
+    const bars = Array.from({ length: 800 }, (_, i) => ({ ...bar(i, 100), time: 1_700_000_000 + i * 900 }));
+    bars[20] = { ...bars[20]!, high: 120 };
+    bars[40] = { ...bars[40]!, low: 80 };
+    const smc = computeSmcOverlay(bars, 100);
+    expect(smc.swingHistoryPivots?.some(p => p.t === bars[20]!.time * 1000)).toBe(true);
+    expect(smc.swingHistoryPivots?.some(p => p.t === bars[40]!.time * 1000)).toBe(true);
+    expect(smc.pivots.some(p => p.t === bars[20]!.time * 1000)).toBe(false);
+  });
+  it("excludes labels older than thirty days and does not confirm a forming extreme", () => {
+    const bars = Array.from({ length: 3200 }, (_, i) => ({ ...bar(i, 100), time: 1_700_000_000 + i * 900 }));
+    bars[20] = { ...bars[20]!, high: 120 };
+    bars[200] = { ...bars[200]!, low: 80 };
+    bars[400] = { ...bars[400]!, high: 115 };
+    const forming = { ...bars.at(-1)!, time: bars.at(-1)!.time + 900, high: 130 };
+    const smc = computeSmcOverlay(bars, 100, forming);
+    expect(smc.swingHistoryPivots?.some(p => p.t === bars[20]!.time * 1000)).toBe(false);
+    expect(smc.swingHistoryPivots?.some(p => p.t === bars[400]!.time * 1000)).toBe(true);
+    expect(smc.swingHistoryPivots?.some(p => p.t === forming.time * 1000)).toBe(false);
+  });
+});
