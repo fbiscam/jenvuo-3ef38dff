@@ -59,4 +59,4 @@
 
 - Terminal swing-entry replay lives in swing-entry-history.ts; process closed candles chronologically and share its output between active levels and history so future pivots cannot backdate entries. The legacy swing-break module is not the Terminal engine.
 
-- Swing history renders only Entry/SL and a separate full-history confirmed pivot set; internal stop/flip records never render EXIT labels. Why: avoid stale standalone exits and preserve 30-day labels without changing live evidence or entry timing.
+- Terminal renders only active swing Entry/SL, not replay history or EXIT labels; Candle 2 sets the wick reference and later closed candles confirm by touch plus beyond-wick close. Pending references change only on a more extreme same-side wick. Why: preserve actual swing anchors rather than replace them with weaker rolling extrema.

@@ -3243,8 +3243,3 @@ body:has(.terminal-dark) [role="dialog"].terminal-indicator-library button[aria-
 .terminal-dark .terminal-zen-exit { background: #262626; color: #fff; border-color: #383838; }
 body:has(.terminal-zen) :is(.dashboard-topbar, .terminal-rail, [aria-label="Terminal Ask Jenvu"]) { visibility: hidden; }
 
-/* Strategy-only in-chart reminders: never cover the price scale. */
-.terminal-swing-reminder { position: absolute; z-index: 12; bottom: 90px; left: 64px; max-width: calc(100% - 160px); display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
-.terminal-swing-toast { display: flex; align-items: center; gap: 8px; border-radius: 6px; padding: 9px 12px; background: #16803c; color: #fff; font-size: 12px; box-shadow: 0 3px 14px #0002; }
-.terminal-swing-toast small { display: block; font-size: 10px; opacity: .85; }
-.terminal-swing-reminder-control { font-size: 10px; background: var(--background); color: var(--foreground); border: 1px solid var(--border); border-radius: 4px; padding: 3px 6px; }

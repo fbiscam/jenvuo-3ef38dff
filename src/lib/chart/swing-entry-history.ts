@@ -49,6 +49,10 @@ export function replaySwingEntries(bars: SwingHistoryBar[], radius = SWING_LEFT_
       if (!pivot) continue;
       active = { t: pivot.t, entryT: b.t, side: setup.side, entry: b.c, sl: setup.extreme };
       trades.push(active);
+      // The opposite setup must belong to the next leg, never a stale pivot
+      // preceding the swing that just entered.
+      if (buy && buy.index <= setup.index) buy = null;
+      if (sell && sell.index <= setup.index) sell = null;
       // Both directions cannot close beyond opposite reference lines on one bar.
       break;
     }
@@ -56,8 +60,11 @@ export function replaySwingEntries(bars: SwingHistoryBar[], radius = SWING_LEFT_
     const freshLow = left.every(p => b.l < p.l);
     const freshHigh = left.every(p => b.h > p.h);
     // Outside bars are ambiguous: wait for an unambiguous extreme.
-    if (freshLow && !freshHigh) buy = { index: k, side: "BUY", extreme: b.l };
-    if (freshHigh && !freshLow) sell = { index: k, side: "SELL", extreme: b.h };
+    // A rolling seven-bar extreme is not necessarily a new swing extreme.
+    // Keep Candle 1 and Candle 2 fixed through weaker pullbacks; only a new
+    // outer wick replaces the provisional pivot and starts its own Candle 2.
+    if (freshLow && !freshHigh && (!buy || b.l < buy.extreme)) buy = { index: k, side: "BUY", extreme: b.l };
+    if (freshHigh && !freshLow && (!sell || b.h > sell.extreme)) sell = { index: k, side: "SELL", extreme: b.h };
   }
   return trades;
 }

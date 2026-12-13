@@ -40,7 +40,6 @@ import { getTerminalChart } from "@/lib/gold-analysis.functions";
 import { TvArrow, TvCircle, TvCross, TvEye, TvEyeOff, TvFib, TvHLine, TvMagnet, TvRay, TvRect, TvText, TvTrash, TvTrend, TvVLine } from "./tv-tool-icons";
 import { cn } from "@/lib/utils";
 import { FullscreenNotice } from "./FullscreenNotice";
-import { SwingHoldNotice } from "./SwingHoldNotice";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { CalendarRange, ChevronDown, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
@@ -199,7 +198,6 @@ const SMC_LABELS: Array<{ key: keyof SmcToggles; label: string; hint: string }> 
   { key: "pressure", label: "Buyer / seller pressure", hint: "Percentages and confirmed levels" },
   { key: "priceAction", label: "Swing price action", hint: "Pattern + buyers / sellers each" },
   { key: "swingBreak", label: "High / Low strategy", hint: "Candle-2 wick retest, natural SL; exit at opposite entry (15M only)" },
-  { key: "swingEntryHistory", label: "Swing entries — 30 days", hint: "Historical Entry / SL and High / Low labels from available closed candles; 15M only" },
   { key: "simpleSwings", label: "High / Low (Swings)", hint: "Simple wick-aligned HH / HL / LH / LL labels only; no lines or trade plan" },
   { key: "swingSweep", label: "Fresh sweep (1H–1D)", hint: "Did the fresh high / low sweep \n" },
   { key: "breaks", label: "BOS / CHoCH", hint: "Confirmed close-through breaks" },
@@ -438,7 +436,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
     if (!strategiesUnlocked) return Object.fromEntries(Object.keys(smcToggles).map(key => [key, false])) as SmcToggles;
     const zonesOn = wantsZones && strategiesUnlocked;
     const historyOn = (smcToggles.sdHistory ?? false) && SD_HISTORY_TIMEFRAMES.has(timeframe.key) && strategiesUnlocked;
-    return { ...smcToggles, structure: (smcToggles.swingBreak ?? true) && strategiesUnlocked, sdZones: zonesOn, sdStrategy: zonesOn, sdHistory: historyOn, sdPlan: true, swingSweep: wantsSwingSweep && strategiesUnlocked, sweeps: (smcToggles.sweeps ?? true) && SWING_SWEEP_TIMEFRAMES.has(timeframe.key), priceAction: wantsPriceAction && strategiesUnlocked, swingPlan: false, swingBreak: wantsSwingBreak && strategiesUnlocked, swingEntryHistory: Boolean(smcToggles.swingEntryHistory) && SWING_BREAK_TIMEFRAMES.has(timeframe.key) && (asset === "XAUUSD" || asset === "EURUSD") && strategiesUnlocked, earlyEntry: false };
+    return { ...smcToggles, structure: (smcToggles.swingBreak ?? true) && strategiesUnlocked, sdZones: zonesOn, sdStrategy: zonesOn, sdHistory: historyOn, sdPlan: true, swingSweep: wantsSwingSweep && strategiesUnlocked, sweeps: (smcToggles.sweeps ?? true) && SWING_SWEEP_TIMEFRAMES.has(timeframe.key), priceAction: wantsPriceAction && strategiesUnlocked, swingPlan: false, swingBreak: wantsSwingBreak && strategiesUnlocked, earlyEntry: false };
   }, [smcToggles, timeframe.key, wantsZones, wantsSwingSweep, wantsPriceAction, wantsSwingBreak, strategiesUnlocked]);
   // Keep the last non-empty history for this pair/timeframe so a failed or
   // empty poll never blanks the chart.
@@ -802,7 +800,6 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
 
   return (
     <div ref={workspaceRef} data-testid="chart-workspace" className={cn("relative flex h-full min-h-0 w-full bg-background", fullscreen ? "terminal-zen" : toolbarHost ? "" : "md:pt-[38px]")}>
-      {chartSmcToggles.swingBreak && smc?.swingBreak && <SwingHoldNotice key={`${asset}:${timeframe.key}:${smc.swingBreak.entryT}`} trade={smc.swingBreak} />}
       {fullscreen && (
         <FullscreenNotice onExit={() => setFullscreen(false)} />
       )}
@@ -834,7 +831,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
         onToggle={(id) => setIndicators((cur) => cur.includes(id) ? cur.filter((v) => v !== id) : [...cur, id])}
         overlays={SMC_LABELS.map((item) => ({
           ...item,
-          available: ((item.key !== "swingBreak" && item.key !== "swingEntryHistory") || (SWING_BREAK_TIMEFRAMES.has(timeframe.key) && (asset === "XAUUSD" || asset === "EURUSD"))) && (item.key !== "sdStrategy" || SD_ZONE_TIMEFRAMES.has(timeframe.key)) && (item.key !== "sdHistory" || SD_HISTORY_TIMEFRAMES.has(timeframe.key)) && ((item.key !== "swingSweep" && item.key !== "sweeps" && item.key !== "priceAction") || SWING_SWEEP_TIMEFRAMES.has(timeframe.key)),
+          available: (item.key !== "swingBreak" || (SWING_BREAK_TIMEFRAMES.has(timeframe.key) && (asset === "XAUUSD" || asset === "EURUSD"))) && (item.key !== "sdStrategy" || SD_ZONE_TIMEFRAMES.has(timeframe.key)) && (item.key !== "sdHistory" || SD_HISTORY_TIMEFRAMES.has(timeframe.key)) && ((item.key !== "swingSweep" && item.key !== "sweeps" && item.key !== "priceAction") || SWING_SWEEP_TIMEFRAMES.has(timeframe.key)),
           locked: !strategiesUnlocked,
           active: Boolean(chartSmcToggles[item.key]),
         }))}
@@ -1036,9 +1033,6 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
                 "text-foreground",
               )}
             >
-              {chartSmcToggles.swingEntryHistory && rawBars.length > 0 && <div data-testid="swing-history-summary" className="max-w-full overflow-x-auto whitespace-nowrap text-[11px] text-muted-foreground">
-                Swing entries — 30 days · {smc?.swingEntryHistory?.length ?? 0} signals · Available from {new Date(Math.max((rawBars[0]!.time + 7 * stepSeconds) * 1000, (serverTime ?? Date.now()) - 30 * 86_400_000)).toISOString().slice(0, 10)} · Simulated, not broker fills
-              </div>}
               <div data-testid="chart-status-line" style={{ scrollbarWidth: "none" }} className="pointer-events-auto mb-1 flex max-w-full flex-nowrap overflow-x-auto items-center gap-x-1.5 whitespace-nowrap text-[13px] leading-5">
                 <AssetLogo asset={asset} size={16} className="shrink-0" />
                 <span className="font-normal">{asset === "XAUUSD" ? "Gold Spot / U.S. Dollar" : assetInfo(asset).title}</span>

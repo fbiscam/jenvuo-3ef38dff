@@ -132,3 +132,8 @@
 - [x] Include confirmed High/Low labels over available 30-day history.
 - [x] Temporary-account real 15M chart verifies Entry/SL and High/Low labels, no EXIT with history on/off; 199 chart regressions pass and latest build OK.
 - [x] Owner confirmed existing Candle-2 wick retest timing; do not add seven-right-bar entry delay.
+
+## Clean Terminal wick-retest strategy — Dec 13
+- [ ] Remove backtest indicator, summary and hold reminder; retain normal High/Low labels and live Entry/SL.
+- [ ] Preserve Candle 2 as reference only, later wick touch plus beyond-wick close; prevent weaker extremes replacing pending swing references.
+- [ ] Verify rule regressions, signed-in desktop/phone chart and latest error check.
