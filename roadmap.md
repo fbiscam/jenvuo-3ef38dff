@@ -161,3 +161,9 @@
 - [x] General Settings persistent OFF-default email switch and combined message pipeline; temporary-account ON/OFF reload and mobile checks pass, unauthenticated processor requests rejected.
 - [x] Owner confirmed entry-to-entry, no fixed TP; combined email reports previous signal exit in price points, not invented dollar profit. All 219 strategy/email regressions pass; latest build OK.
 - [ ] Activate scheduled email sending and verify inbox delivery after notify.jenvu.com is configured; no schedule enabled while sender setup is absent.
+
+## Login presentation — Dec 13
+- [ ] Split login, Jenvu branding and shared white/black theme; preserve sign-in flow.
+- [ ] Correct white-action contrast and pure-white Overview descriptions in dark mode.
+- [ ] Owner chose 4-second 720p astronaut video; generation started.
+- [ ] Check desktop/mobile themes, email steps and dashboard contrast.

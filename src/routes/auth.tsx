@@ -1,11 +1,13 @@
 import JenvuMark from "@/components/JenvuMark";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { AuthScene } from "@/components/auth/AuthScene";
 import * as React from "react";
 import { clearStoredAuthSessions, endAuthSession, goAfterSignIn as goAfterSignInRaw, restoreSharedSession } from "@/lib/cross-domain-session";
 import { createFileRoute, useNavigate, Link, redirect } from "@tanstack/react-router";
 import { authDestination } from "@/lib/oauth-return-path";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Mail, Loader2, Eye, EyeOff, ChevronDown } from "lucide-react";
+import { Mail, Loader2, Eye, EyeOff, X } from "lucide-react";
 import { lovable } from "@/integrations/lovable/index";
 import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { isSocialLogin, SOCIAL_EMAIL_MISMATCH } from "@/lib/social-login";
@@ -1193,7 +1195,7 @@ function AuthPage() {
       ? forgotStep === "code" ? "Check your email" : forgotStep === "reset" ? "Set a new password" : "Reset your password"
       : mode === "signup"
         ? otpStep ? "Verify your email" : signupStep === "details" ? "Complete your sign up" : signupStep === "form" ? "Sign up with your email" : "Create your API account"
-        : signinStep === "choose" ? "Build with Jenvu API" : signinStep === "code" ? "Check your email" : "Log in with your email";
+        : signinStep === "choose" ? "Log in" : signinStep === "code" ? "Check your email" : "Log in with your email";
 
   if (completing && !mfaChallenge && !errorMsg) {
     return (
@@ -1208,23 +1210,23 @@ function AuthPage() {
   }
 
   return (
-    <div className={`min-h-dvh w-full bg-background text-foreground ${SANS} antialiased selection:bg-foreground selection:text-background`}>
-      <header className="flex items-center justify-between px-5 py-4 sm:px-6">
-        <Link to="/" aria-label="Jenvu home" className="text-foreground">
-          <JenvuMark className="h-7 w-7" />
+    <div className={`auth-split min-h-dvh w-full bg-background text-foreground ${SANS} antialiased selection:bg-foreground selection:text-background`}>
+      <AuthScene />
+      <div className="auth-right">
+      <header className="auth-header">
+        <Link to="/" aria-label="Jenvu home" className="auth-wordmark text-foreground">
+          <JenvuMark className="h-8 w-8" /><span>Jenvu</span>
         </Link>
-        <div className="flex items-center gap-2 text-[14px] text-muted-foreground">
-          <span className="hidden sm:inline">You are signing into</span>
-          <span className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1.5 text-foreground">
-            Jenvu <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
-          </span>
+        <div className="auth-header-actions">
+          <ThemeToggle />
+          <Link to="/" aria-label="Close login" className="inline-flex h-8 w-8 items-center justify-center rounded-full hover:bg-muted"><X className="h-5 w-5" aria-hidden="true" /></Link>
         </div>
       </header>
 
-      <main className="flex w-full justify-center px-6 pb-16 pt-10 sm:pt-[72px] lg:pt-6">
-        <div className="auth-zoom-desktop w-full max-w-[386px]">
+      <main className="auth-main">
+        <div className="w-full max-w-[386px]">
           <h1 className="text-center text-[28px] font-normal tracking-[-0.02em] text-foreground sm:text-[30px]">{title}</h1>
-          {!mfaChallenge && ((mode === "signin" && signinStep === "choose") || (mode === "signup" && !otpStep && signupStep === "choose")) && (
+          {!mfaChallenge && mode === "signup" && !otpStep && signupStep === "choose" && (
             <p className="mt-3 text-center text-[15px] leading-relaxed text-muted-foreground">
               {mode === "signup"
                 ? "Get started with the API and developer tools."
@@ -1535,6 +1537,7 @@ function AuthPage() {
           <a href="https://status.jenvu.com" className="hover:text-foreground">Status</a>
         </nav>
       </footer>
+      </div>
     </div>
   );
 }
