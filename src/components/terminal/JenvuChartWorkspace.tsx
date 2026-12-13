@@ -199,7 +199,7 @@ const SMC_LABELS: Array<{ key: keyof SmcToggles; label: string; hint: string }> 
   { key: "pressure", label: "Buyer / seller pressure", hint: "Percentages and confirmed levels" },
   { key: "priceAction", label: "Swing price action", hint: "Pattern + buyers / sellers each" },
   { key: "swingBreak", label: "High / Low strategy", hint: "Candle-2 wick retest, natural SL; exit at opposite entry (15M only)" },
-  { key: "swingEntryHistory", label: "Swing entries — 30 days", hint: "Historical Entry / SL / actual Exit from available closed candles; 15M only" },
+  { key: "swingEntryHistory", label: "Swing entries — 30 days", hint: "Historical Entry / SL and High / Low labels from available closed candles; 15M only" },
   { key: "simpleSwings", label: "High / Low (Swings)", hint: "Simple wick-aligned HH / HL / LH / LL labels only; no lines or trade plan" },
   { key: "swingSweep", label: "Fresh sweep (1H–1D)", hint: "Did the fresh high / low sweep \n" },
   { key: "breaks", label: "BOS / CHoCH", hint: "Confirmed close-through breaks" },

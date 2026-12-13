@@ -126,3 +126,9 @@
 - [x] Causal Candle-2 wick retest, natural SL and opposite-entry exit; regression tests.
 - [x] Separate 30-day history layer and green five-minute hold reminder with pause control.
 - [x] Temporary-account desktop/phone history checks pass with real Gate candles; synthetic active-trade five-minute green reminder and pause pass. Latest build OK; save changes.
+
+## Terminal entry display correction — Dec 13
+- [x] Remove all swing EXIT labels, including standalone history-off exits; keep internal risk handling.
+- [x] Include confirmed High/Low labels over available 30-day history.
+- [ ] Verify chart rendering, regression tests and current error check.
+- [x] Owner confirmed existing Candle-2 wick retest timing; do not add seven-right-bar entry delay.

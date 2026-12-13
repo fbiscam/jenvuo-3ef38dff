@@ -58,3 +58,5 @@
 - Drawing clipboard helpers clone anchors and create fresh offset IDs on paste; they never mutate originals. Why: copied drawings stay independent of later edits.
 
 - Terminal swing-entry replay lives in swing-entry-history.ts; process closed candles chronologically and share its output between active levels and history so future pivots cannot backdate entries. The legacy swing-break module is not the Terminal engine.
+
+- Swing history renders only Entry/SL and a separate full-history confirmed pivot set; internal stop/flip records never render EXIT labels. Why: avoid stale standalone exits and preserve 30-day labels without changing live evidence or entry timing.
