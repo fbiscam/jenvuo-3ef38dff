@@ -631,6 +631,13 @@
       "when": 1797061622834,
       "tag": "0089_harden_gift_and_referral_email_checks",
       "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "7",
+      "when": 1797145331593,
+      "tag": "0090_terminal_entry_email_preferences",
+      "breakpoints": true
     }
   ]
 }

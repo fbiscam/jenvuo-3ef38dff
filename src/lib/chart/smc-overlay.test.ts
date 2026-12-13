@@ -30,6 +30,7 @@ describe("smc overlay fractal labels", () => {
     };
     add(110, 120, 100, 115); // Candle 1 high
     add(110, 115, 105, 112); // Candle 2 lower wick
+    add(112, 119.5, 106, 116); // smaller pullback, highest post-pivot wick
     add(107, 119, 98, 104); // larger-range SELL confirmation
     const first = computeSmcOverlay(rows, 104).swingBreak;
     expect(first?.side).toBe("SELL");
@@ -37,16 +38,17 @@ describe("smc overlay fractal labels", () => {
     add(119, 122, 101, 121); // internal stop, not a new entry
     const stopped = computeSmcOverlay(rows, 121).swingBreak;
     expect(stopped?.entry).toBe(104);
-    expect(stopped?.sl).toBe(119);
+    expect(stopped?.sl).toBe(119.5);
     expect(stopped?.exitReason).toBe("SL");
     add(100, 103, 80, 90); // next low
     add(90, 100, 85, 95); // reference only
+    add(95, 100, 82, 90); // intervening pullback wick, still no entry
     expect(computeSmcOverlay(rows, 95).swingBreak?.entry).toBe(104);
     add(99, 110, 85, 103); // larger-range later wick retest, BUY confirms
     const next = computeSmcOverlay(rows, 103).swingBreak;
     expect(next?.side).toBe("BUY");
     expect(next?.entry).toBe(103);
-    expect(next?.sl).toBe(85);
+    expect(next?.sl).toBe(82);
   });
   it("the full overlay replaces an open LH endpoint and relabels its next higher wick HH", () => {
     const bars = Array.from({ length: 48 }, (_, i) => bar(i, 100));

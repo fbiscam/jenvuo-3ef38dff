@@ -6,7 +6,7 @@ export type SwingEntryTrade = {
   t: number; entryT: number; side: "BUY" | "SELL"; entry: number; sl: number;
   exitT?: number; exit?: number; exitReason?: "SL" | "Opposite entry";
 };
-type Setup = { index: number; side: "BUY" | "SELL"; extreme: number; ref?: number; refRange?: number };
+type Setup = { index: number; side: "BUY" | "SELL"; extreme: number; pullbackWick?: number; ref?: number; refRange?: number };
 export const SWING_HISTORY_DAYS = 30;
 export const SWING_LEFT_BARS = 7;
 
@@ -31,6 +31,13 @@ export function replaySwingEntries(bars: SwingHistoryBar[], radius = SWING_LEFT_
     const setups: Array<Setup | null> = [buy, sell];
     for (const setup of setups) {
       if (!setup) continue;
+      // Candle 1 is excluded. Track every closed pullback wick through entry,
+      // including smaller crossings that leave the setup waiting.
+      if (k > setup.index) {
+        const wick = setup.side === "BUY" ? b.l : b.h;
+        setup.pullbackWick = setup.pullbackWick === undefined ? wick
+          : setup.side === "BUY" ? Math.min(setup.pullbackWick, wick) : Math.max(setup.pullbackWick, wick);
+      }
       if (k === setup.index + 1) {
         setup.ref = setup.side === "BUY" ? b.h : b.l;
         setup.refRange = b.h - b.l;
@@ -52,9 +59,9 @@ export function replaySwingEntries(bars: SwingHistoryBar[], radius = SWING_LEFT_
       if (active) {
         active.exitT = b.t; active.exit = b.c; active.exitReason = "Opposite entry";
       }
-      // Freeze risk at the qualifying reaction candle's outer wick, not C1.
+      // Freeze the full post-pivot pullback wick at confirmation, never C1.
       active = { t: pivot.t, entryT: b.t, side: setup.side, entry: b.c,
-        sl: setup.side === "BUY" ? b.l : b.h };
+        sl: setup.pullbackWick ?? (setup.side === "BUY" ? b.l : b.h) };
       trades.push(active);
       // The opposite setup must belong to the next leg, never a stale pivot
       // preceding the swing that just entered.

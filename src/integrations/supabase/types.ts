@@ -3823,6 +3823,69 @@ export type Database = {
         }
         Relationships: []
       }
+      terminal_entry_email_deliveries: {
+        Row: {
+          entry_at: string
+          lease_until: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          entry_at: string
+          lease_until?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          entry_at?: string
+          lease_until?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "terminal_entry_email_deliveries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      terminal_entry_email_preferences: {
+        Row: {
+          enabled: boolean
+          enabled_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          enabled?: boolean
+          enabled_at?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          enabled?: boolean
+          enabled_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "terminal_entry_email_preferences_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       terminal_strategy_usage: {
         Row: {
           day: string
@@ -4533,6 +4596,10 @@ export type Database = {
       }
       claim_free_trial: { Args: Record<PropertyKey, never>; Returns: Json }
       claim_purchase_promo: { Args: { _order_id: string }; Returns: undefined }
+      claim_terminal_entry_email: {
+        Args: { _entry_at: string; _user_id: string }
+        Returns: boolean
+      }
       close_chat_session: { Args: { _session_id: string }; Returns: undefined }
       community_bump_counter: {
         Args: { _col: string; _delta: number; _post_id: string }

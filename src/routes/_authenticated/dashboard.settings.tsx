@@ -5,6 +5,7 @@ import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { SettingsCard, SettingsFlat, SettingsRow } from "@/components/settings/SettingsCard";
 import { PreferencesSettings } from "@/components/settings/PreferencesSettings";
+import { TerminalEntryEmailSettings } from "@/components/settings/TerminalEntryEmailSettings";
 import { DangerZoneSettings } from "@/components/settings/SecuritySettings";
 import { SETTINGS_PAGES } from "@/components/settings/SettingsNav";
 
@@ -101,6 +102,8 @@ function GeneralSettings() {
           </SettingsCard>
 
           <PreferencesSettings />
+
+          <TerminalEntryEmailSettings />
 
           <DangerZoneSettings />
         </div>

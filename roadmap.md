@@ -155,3 +155,8 @@
 - [x] Keep latest confirmed Entry/SL to chart edge until a new confirmed entry replaces it; preserve internal stop handling.
 - [x] Request Gold weekend history through the last open trading hour from Gate/Binance.
 - [x] 205 chart regressions pass; temporary-account browser verifies real Friday 1-minute Gate candles, stopped Entry/SL retained, new confirmed BUY replacing SELL and phone display; latest build OK.
+
+## Pullback SL and optional entry email — Dec 13
+- [ ] Fix SL to Candle 2–entry lowest BUY / highest SELL wick, with regressions and Terminal check.
+- [ ] General Settings persistent OFF-default email switch and combined message pipeline.
+- [ ] Email sending activation waits on notify.jenvu.com setup; fixed TP wick waits on owner answer.

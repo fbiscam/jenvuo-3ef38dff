@@ -133,6 +133,7 @@ import { Route as ApiPublicHooksReindexInsightsRouteImport } from './routes/api/
 import { Route as ApiPublicHooksScanSignalsRouteImport } from './routes/api/public/hooks/scan-signals'
 import { Route as ApiPublicHooksSignalReversalMonitorRouteImport } from './routes/api/public/hooks/signal-reversal-monitor'
 import { Route as ApiPublicHooksSwingAuditRouteImport } from './routes/api/public/hooks/swing-audit'
+import { Route as ApiPublicHooksTerminalEntryEmailsRouteImport } from './routes/api/public/hooks/terminal-entry-emails'
 import { Route as ApiPublicInsightImageSplatRouteImport } from './routes/api/public/insight-image.$'
 import { Route as ApiPublicLicensesReportRouteImport } from './routes/api/public/licenses/report'
 import { Route as ApiPublicLicensesValidateRouteImport } from './routes/api/public/licenses/validate'
@@ -815,6 +816,12 @@ const ApiPublicHooksSwingAuditRoute =
     path: '/api/public/hooks/swing-audit',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksTerminalEntryEmailsRoute =
+  ApiPublicHooksTerminalEntryEmailsRouteImport.update({
+    id: '/api/public/hooks/terminal-entry-emails',
+    path: '/api/public/hooks/terminal-entry-emails',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicInsightImageSplatRoute =
   ApiPublicInsightImageSplatRouteImport.update({
     id: '/api/public/insight-image/$',
@@ -984,6 +991,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/scan-signals': typeof ApiPublicHooksScanSignalsRoute
   '/api/public/hooks/signal-reversal-monitor': typeof ApiPublicHooksSignalReversalMonitorRoute
   '/api/public/hooks/swing-audit': typeof ApiPublicHooksSwingAuditRoute
+  '/api/public/hooks/terminal-entry-emails': typeof ApiPublicHooksTerminalEntryEmailsRoute
   '/api/public/insight-image/$': typeof ApiPublicInsightImageSplatRoute
   '/api/public/licenses/report': typeof ApiPublicLicensesReportRoute
   '/api/public/licenses/validate': typeof ApiPublicLicensesValidateRoute
@@ -1113,6 +1121,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/scan-signals': typeof ApiPublicHooksScanSignalsRoute
   '/api/public/hooks/signal-reversal-monitor': typeof ApiPublicHooksSignalReversalMonitorRoute
   '/api/public/hooks/swing-audit': typeof ApiPublicHooksSwingAuditRoute
+  '/api/public/hooks/terminal-entry-emails': typeof ApiPublicHooksTerminalEntryEmailsRoute
   '/api/public/insight-image/$': typeof ApiPublicInsightImageSplatRoute
   '/api/public/licenses/report': typeof ApiPublicLicensesReportRoute
   '/api/public/licenses/validate': typeof ApiPublicLicensesValidateRoute
@@ -1248,6 +1257,7 @@ export interface FileRoutesById {
   '/api/public/hooks/scan-signals': typeof ApiPublicHooksScanSignalsRoute
   '/api/public/hooks/signal-reversal-monitor': typeof ApiPublicHooksSignalReversalMonitorRoute
   '/api/public/hooks/swing-audit': typeof ApiPublicHooksSwingAuditRoute
+  '/api/public/hooks/terminal-entry-emails': typeof ApiPublicHooksTerminalEntryEmailsRoute
   '/api/public/insight-image/$': typeof ApiPublicInsightImageSplatRoute
   '/api/public/licenses/report': typeof ApiPublicLicensesReportRoute
   '/api/public/licenses/validate': typeof ApiPublicLicensesValidateRoute
@@ -1383,6 +1393,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/scan-signals'
     | '/api/public/hooks/signal-reversal-monitor'
     | '/api/public/hooks/swing-audit'
+    | '/api/public/hooks/terminal-entry-emails'
     | '/api/public/insight-image/$'
     | '/api/public/licenses/report'
     | '/api/public/licenses/validate'
@@ -1512,6 +1523,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/scan-signals'
     | '/api/public/hooks/signal-reversal-monitor'
     | '/api/public/hooks/swing-audit'
+    | '/api/public/hooks/terminal-entry-emails'
     | '/api/public/insight-image/$'
     | '/api/public/licenses/report'
     | '/api/public/licenses/validate'
@@ -1646,6 +1658,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/scan-signals'
     | '/api/public/hooks/signal-reversal-monitor'
     | '/api/public/hooks/swing-audit'
+    | '/api/public/hooks/terminal-entry-emails'
     | '/api/public/insight-image/$'
     | '/api/public/licenses/report'
     | '/api/public/licenses/validate'
@@ -1718,6 +1731,7 @@ export interface RootRouteChildren {
   ApiPublicHooksScanSignalsRoute: typeof ApiPublicHooksScanSignalsRoute
   ApiPublicHooksSignalReversalMonitorRoute: typeof ApiPublicHooksSignalReversalMonitorRoute
   ApiPublicHooksSwingAuditRoute: typeof ApiPublicHooksSwingAuditRoute
+  ApiPublicHooksTerminalEntryEmailsRoute: typeof ApiPublicHooksTerminalEntryEmailsRoute
   ApiPublicInsightImageSplatRoute: typeof ApiPublicInsightImageSplatRoute
   ApiPublicLicensesReportRoute: typeof ApiPublicLicensesReportRoute
   ApiPublicLicensesValidateRoute: typeof ApiPublicLicensesValidateRoute
@@ -2598,6 +2612,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksSwingAuditRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/terminal-entry-emails': {
+      id: '/api/public/hooks/terminal-entry-emails'
+      path: '/api/public/hooks/terminal-entry-emails'
+      fullPath: '/api/public/hooks/terminal-entry-emails'
+      preLoaderRoute: typeof ApiPublicHooksTerminalEntryEmailsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/insight-image/$': {
       id: '/api/public/insight-image/$'
       path: '/api/public/insight-image/$'
@@ -2911,6 +2932,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksSignalReversalMonitorRoute:
     ApiPublicHooksSignalReversalMonitorRoute,
   ApiPublicHooksSwingAuditRoute: ApiPublicHooksSwingAuditRoute,
+  ApiPublicHooksTerminalEntryEmailsRoute:
+    ApiPublicHooksTerminalEntryEmailsRoute,
   ApiPublicInsightImageSplatRoute: ApiPublicInsightImageSplatRoute,
   ApiPublicLicensesReportRoute: ApiPublicLicensesReportRoute,
   ApiPublicLicensesValidateRoute: ApiPublicLicensesValidateRoute,

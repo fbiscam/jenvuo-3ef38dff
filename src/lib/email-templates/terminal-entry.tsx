@@ -1,0 +1,28 @@
+import { Body, Container, Heading, Html, Link, Preview, Section, Text } from "@react-email/components";
+import type { TemplateEntry } from "./registry";
+import { EmailFooter, EmailHead, EmailNotice, LogoHeader, shellStyles as s } from "./_shared";
+import type { combinedEntryEmail } from "../terminal-entry-email";
+
+type Props = ReturnType<typeof combinedEntryEmail>;
+function TerminalEntryEmail({ side, entry, sl, tp, confirmedAt, previous }: Props) {
+  return <Html lang="en"><EmailHead /><Preview>{`XAU/USD 15M ${side} entry ${entry} · SL ${sl}`}</Preview>
+    <Body style={s.main}><Container style={s.container}><LogoHeader /><Section style={s.card}>
+      <Heading as="h1" style={s.h1}>New {side} entry · XAU/USD 15M</Heading>
+      <Text>Confirmed: {confirmedAt}</Text>
+      <Text>Entry: {entry}<br />SL: {sl}<br />TP: {tp}</Text>
+      <Heading as="h2">Previous signal trade</Heading>
+      {previous ? <Text>{previous.side} · Entry {previous.entry}<br />Exit {previous.exit} ({previous.reason})<br />Exit time: {previous.time}<br />Result: {previous.points} price points, before costs</Text>
+        : <Text>No previous completed signal trade is available.</Text>}
+      <Link href="https://dash.jenvu.com/terminal" style={s.button}>Open Terminal</Link>
+      <Text><Link href="https://dash.jenvu.com/settings">Turn entry emails off in General Settings</Link></Text>
+      <EmailNotice tone="warning">Indicative chart analysis, not a broker fill or financial advice. Your actual execution, spread and fees may differ. No automatic trade is placed.</EmailNotice>
+      <EmailFooter />
+    </Section></Container></Body></Html>;
+}
+
+export const template = {
+  component: TerminalEntryEmail,
+  subject: (data: Record<string, any>) => `XAU/USD 15M · ${data["side"]} entry ${data["entry"]} · previous exit`,
+  displayName: "Terminal combined entry and exit",
+  previewData: { side: "BUY", entry: "3725.50", sl: "3695.20", tp: "Fixed TP awaiting confirmation", confirmedAt: "2026-12-11T16:00:00Z", previous: { side: "SELL", entry: "3740.00", exit: "3725.50", reason: "Opposite entry", time: "2026-12-11T16:00:00Z", points: "14.50" } },
+} satisfies TemplateEntry;
