@@ -140,4 +140,5 @@
 
 ## Terminal mobile navigation — Dec 13
 - [x] Restore full-height phone drawer, remove duplicate header menu, move appearance switch to header, hide phone status/OHLC.
-- [ ] Check desktop/phone controls and all three markets across fourteen timeframes; verify latest errors.
+- [x] Phone and tablet checks pass: full-height 260px drawer, one header theme switch saved across reloads, phone status hidden and tablet navigation retained. 211 chart/theme/market-selection tests pass; latest build OK.
+- [x] Combined browser check passes all 42 real chart payloads (XAU/USD, BTC/USD, EUR/USD × fourteen timeframes), desktop/phone/tablet controls and no page errors.
