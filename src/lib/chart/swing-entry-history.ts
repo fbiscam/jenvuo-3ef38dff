@@ -6,7 +6,7 @@ export type SwingEntryTrade = {
   t: number; entryT: number; side: "BUY" | "SELL"; entry: number; sl: number;
   exitT?: number; exit?: number; exitReason?: "SL" | "Opposite entry";
 };
-type Setup = { index: number; side: "BUY" | "SELL"; extreme: number; ref?: number };
+type Setup = { index: number; side: "BUY" | "SELL"; extreme: number; ref?: number; refRange?: number };
 export const SWING_HISTORY_DAYS = 30;
 export const SWING_LEFT_BARS = 7;
 
@@ -33,9 +33,16 @@ export function replaySwingEntries(bars: SwingHistoryBar[], radius = SWING_LEFT_
       if (!setup) continue;
       if (k === setup.index + 1) {
         setup.ref = setup.side === "BUY" ? b.h : b.l;
+        setup.refRange = b.h - b.l;
         continue;
       }
-      if (k <= setup.index + 1 || setup.ref === undefined) continue;
+      if (k <= setup.index + 1 || setup.ref === undefined || setup.refRange === undefined) continue;
+      const pivot = bars[setup.index];
+      if (!pivot) continue;
+      // Full wick-to-wick range, strictly larger than BOTH reference candles.
+      // Smaller/equal crossings leave the setup waiting, with no expiry count.
+      const range = b.h - b.l;
+      if (range <= pivot.h - pivot.l || range <= setup.refRange) continue;
       const enters = setup.side === "BUY"
         ? b.l <= setup.ref && b.c > setup.ref
         : b.h >= setup.ref && b.c < setup.ref;
@@ -45,8 +52,6 @@ export function replaySwingEntries(bars: SwingHistoryBar[], radius = SWING_LEFT_
       if (active) {
         active.exitT = b.t; active.exit = b.c; active.exitReason = "Opposite entry";
       }
-      const pivot = bars[setup.index];
-      if (!pivot) continue;
       active = { t: pivot.t, entryT: b.t, side: setup.side, entry: b.c, sl: setup.extreme };
       trades.push(active);
       // The opposite setup must belong to the next leg, never a stale pivot

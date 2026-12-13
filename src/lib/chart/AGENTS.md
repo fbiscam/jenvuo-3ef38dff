@@ -62,3 +62,5 @@
 - Terminal renders the latest confirmed swing Entry/SL to the chart edge until a new confirmed entry replaces it, including after an internal SL; never replay history or EXIT labels; Candle 2 sets the wick reference and later closed candles confirm by touch plus beyond-wick close. Pending references change only on a more extreme same-side wick. Why: preserve actual swing anchors rather than replace them with weaker rolling extrema.
 
 - Gold weekend history requests end at the last open New York hour for both Gate and Binance; short timeframes otherwise return only filtered weekend minutes and appear blank.
+
+- Terminal retest entry requires full high-low range strictly greater than both the swing candle and Candle 2; smaller/equal crosses keep waiting without a candle-count expiry. Why: the owner requires a larger qualifying reaction, not an immediate Candle-2 or small-candle entry.

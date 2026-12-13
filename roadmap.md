@@ -1,5 +1,9 @@
 # Roadmap
 
+## Larger retest entry candle — Dec 13
+- [x] Require retest candle high-low range strictly larger than Candle 1 and Candle 2, with no later-candle number limit.
+- [ ] Verify BUY/SELL, equal/smaller ranges, late entries and unchanged latest Entry/SL in tests and the running Terminal; check latest code errors.
+
 ## Dark menu contrast — Dec 12
 - [x] Pure white More/account menu text and icons; black timeframe popup without grey row boxes.
 - [x] Running Terminal checks pass: white More/account text and icons, black timeframe popup and transparent inactive rows; light menu unchanged. Latest build OK.

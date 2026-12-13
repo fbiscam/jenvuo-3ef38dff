@@ -30,7 +30,7 @@ describe("smc overlay fractal labels", () => {
     };
     add(110, 120, 100, 115); // Candle 1 high
     add(110, 115, 105, 112); // Candle 2 lower wick
-    add(107, 110, 102, 104); // SELL confirmation
+    add(107, 119, 98, 104); // larger-range SELL confirmation
     const first = computeSmcOverlay(rows, 104).swingBreak;
     expect(first?.side).toBe("SELL");
     expect(first?.entry).toBe(104);
@@ -42,7 +42,7 @@ describe("smc overlay fractal labels", () => {
     add(100, 103, 80, 90); // next low
     add(90, 100, 85, 95); // reference only
     expect(computeSmcOverlay(rows, 95).swingBreak?.entry).toBe(104);
-    add(99, 105, 99, 103); // later wick retest, BUY confirms
+    add(99, 110, 85, 103); // larger-range later wick retest, BUY confirms
     const next = computeSmcOverlay(rows, 103).swingBreak;
     expect(next?.side).toBe("BUY");
     expect(next?.entry).toBe(103);
