@@ -2,6 +2,9 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { combinedEntryEmail, entryEmailEligible, ENTRY_STEP_MS } from "./terminal-entry-email";
 import type { SwingEntryTrade } from "./chart/swing-entry-history";
+import { createElement } from "react";
+import { render } from "@react-email/render";
+import { template } from "./email-templates/terminal-entry";
 
 const at = Date.parse("2026-12-11T12:00:00Z");
 const trade: SwingEntryTrade = { t: at - 3 * ENTRY_STEP_MS, entryT: at, side: "BUY", entry: 105, sl: 92 };
@@ -37,6 +40,17 @@ describe("optional combined Terminal entry emails", () => {
   it("first entry has no invented previous exit or fixed TP", () => {
     const message = combinedEntryEmail(trade);
     assert.equal(message.previous, null);
-    assert.match(message.tp, /awaiting confirmation/);
+    assert.match(message.tp, /Entry-to-entry/);
+    assert.match(message.tp, /No fixed TP price/);
+  });
+  it("renders one combined message with new levels and the previous exit", async () => {
+    const old: SwingEntryTrade = { ...trade, side: "SELL", entry: 120, exitT: at, exit: 105, exitReason: "Opposite entry" };
+    const html = (await render(createElement(template.component, combinedEntryEmail(trade, old)))).replace(/<!--.*?-->/gs, "");
+    assert.match(html, /New BUY entry/);
+    assert.match(html, /SL:.*92\.00/);
+    assert.match(html, /Previous signal trade/);
+    assert.match(html, /15\.00.*price points/);
+    assert.match(html, /No fixed TP price/);
+    assert.match(html, /Turn entry emails off in General Settings/);
   });
 });

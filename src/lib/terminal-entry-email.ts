@@ -20,7 +20,7 @@ export function combinedEntryEmail(trade: SwingEntryTrade, previous?: SwingEntry
   return {
     side: trade.side, entry: fmt(trade.entry), sl: fmt(trade.sl),
     confirmedAt: new Date(trade.entryT + ENTRY_STEP_MS).toISOString(),
-    tp: "Fixed TP awaiting confirmation — exit at the next opposite confirmed entry or SL.",
+    tp: "Entry-to-entry: exit at the next opposite confirmed entry, unless SL is hit first. No fixed TP price.",
     previous: previousExit,
   };
 }

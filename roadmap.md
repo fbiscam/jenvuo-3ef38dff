@@ -157,6 +157,7 @@
 - [x] 205 chart regressions pass; temporary-account browser verifies real Friday 1-minute Gate candles, stopped Entry/SL retained, new confirmed BUY replacing SELL and phone display; latest build OK.
 
 ## Pullback SL and optional entry email — Dec 13
-- [ ] Fix SL to Candle 2–entry lowest BUY / highest SELL wick, with regressions and Terminal check.
-- [ ] General Settings persistent OFF-default email switch and combined message pipeline.
-- [ ] Email sending activation waits on notify.jenvu.com setup; fixed TP wick waits on owner answer.
+- [x] Fix SL to Candle 2–entry lowest BUY / highest SELL wick; controlled Terminal checks verify intervening wicks, retained levels and replacement.
+- [x] General Settings persistent OFF-default email switch and combined message pipeline; temporary-account ON/OFF reload and mobile checks pass, unauthenticated processor requests rejected.
+- [x] Owner confirmed entry-to-entry, no fixed TP; combined email reports previous signal exit in price points, not invented dollar profit. All 219 strategy/email regressions pass; latest build OK.
+- [ ] Activate scheduled email sending and verify inbox delivery after notify.jenvu.com is configured; no schedule enabled while sender setup is absent.

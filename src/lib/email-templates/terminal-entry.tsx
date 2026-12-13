@@ -14,7 +14,7 @@ function TerminalEntryEmail({ side, entry, sl, tp, confirmedAt, previous }: Prop
       {previous ? <Text>{previous.side} · Entry {previous.entry}<br />Exit {previous.exit} ({previous.reason})<br />Exit time: {previous.time}<br />Result: {previous.points} price points, before costs</Text>
         : <Text>No previous completed signal trade is available.</Text>}
       <Link href="https://dash.jenvu.com/terminal" style={s.button}>Open Terminal</Link>
-      <Text><Link href="https://dash.jenvu.com/settings">Turn entry emails off in General Settings</Link></Text>
+      <Text><Link href="https://dash.jenvu.com/settings" style={{ color: "#202124" }}>Turn entry emails off in General Settings</Link></Text>
       <EmailNotice tone="warning">Indicative chart analysis, not a broker fill or financial advice. Your actual execution, spread and fees may differ. No automatic trade is placed.</EmailNotice>
       <EmailFooter />
     </Section></Container></Body></Html>;
@@ -24,5 +24,5 @@ export const template = {
   component: TerminalEntryEmail,
   subject: (data: Record<string, any>) => `XAU/USD 15M · ${data["side"]} entry ${data["entry"]} · previous exit`,
   displayName: "Terminal combined entry and exit",
-  previewData: { side: "BUY", entry: "3725.50", sl: "3695.20", tp: "Fixed TP awaiting confirmation", confirmedAt: "2026-12-11T16:00:00Z", previous: { side: "SELL", entry: "3740.00", exit: "3725.50", reason: "Opposite entry", time: "2026-12-11T16:00:00Z", points: "14.50" } },
+  previewData: { side: "BUY", entry: "3725.50", sl: "3695.20", tp: "Entry-to-entry: exit at the next opposite confirmed entry, unless SL is hit first. No fixed TP price.", confirmedAt: "2026-12-11T16:00:00Z", previous: { side: "SELL", entry: "3740.00", exit: "3725.50", reason: "Opposite entry", time: "2026-12-11T16:00:00Z", points: "14.50" } },
 } satisfies TemplateEntry;
