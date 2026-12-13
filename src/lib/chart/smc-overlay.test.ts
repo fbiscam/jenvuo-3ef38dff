@@ -23,6 +23,31 @@ const bar = (i: number, mid: number): OhlcvBar => ({
 });
 
 describe("smc overlay fractal labels", () => {
+  it("keeps stopped Entry/SL until the next confirmed entry replaces the reference", () => {
+    const rows = Array.from({ length: 20 }, (_, i) => ({ ...bar(i, 100), time: 1_700_000_000 + i * 900 }));
+    const add = (open: number, high: number, low: number, close: number) => {
+      rows.push({ ...bar(rows.length, close), time: 1_700_000_000 + rows.length * 900, open, high, low, close });
+    };
+    add(110, 120, 100, 115); // Candle 1 high
+    add(110, 115, 105, 112); // Candle 2 lower wick
+    add(107, 110, 102, 104); // SELL confirmation
+    const first = computeSmcOverlay(rows, 104).swingBreak;
+    expect(first?.side).toBe("SELL");
+    expect(first?.entry).toBe(104);
+    add(119, 122, 101, 121); // internal stop, not a new entry
+    const stopped = computeSmcOverlay(rows, 121).swingBreak;
+    expect(stopped?.entry).toBe(104);
+    expect(stopped?.sl).toBe(120);
+    expect(stopped?.exitReason).toBe("SL");
+    add(100, 103, 80, 90); // next low
+    add(90, 100, 85, 95); // reference only
+    expect(computeSmcOverlay(rows, 95).swingBreak?.entry).toBe(104);
+    add(99, 105, 99, 103); // later wick retest, BUY confirms
+    const next = computeSmcOverlay(rows, 103).swingBreak;
+    expect(next?.side).toBe("BUY");
+    expect(next?.entry).toBe(103);
+    expect(next?.sl).toBe(80);
+  });
   it("the full overlay replaces an open LH endpoint and relabels its next higher wick HH", () => {
     const bars = Array.from({ length: 48 }, (_, i) => bar(i, 100));
     bars[7] = bar(7, 85);

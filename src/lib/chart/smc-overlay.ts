@@ -1042,7 +1042,9 @@ export function computeSmcOverlay(
   );
   // Full available history, not the 400-bar structure window; closed bars only.
   const replay = replaySwingEntries(bars.map(toCandle), R);
-  const swingBreak = replay.at(-1)?.exitT === undefined ? replay.at(-1) ?? null : null;
+  // Display the latest confirmed reference even after its internal stop. Only
+  // a later confirmed entry replaces these levels; stops are not new entries.
+  const swingBreak = replay.at(-1) ?? null;
   const earlyEntry = computeEarlyEntry(fractalBars);
   return {
     earlyEntry,
@@ -1728,10 +1730,10 @@ export function renderSmcOverlay(
     const p = smc.swingPlan;
     sdPlan({ t: p.t, plan: { side: `${p.side} ${p.grade}`, entry: p.entry, sl: p.sl, tp1: p.tp1, tp2: p.tp2 } } as unknown as SdZone);
   }
-  // Entry/SL only: internal stop/flip times bound history but never draw an EXIT.
+  // Latest Entry/SL extends to the edge until a confirmed entry replaces it.
   const drawSwingTrade = (b: SwingEntryTrade) => {
     const x0 = pr.x(b.entryT / 1000);
-    const x1 = b.exitT === undefined ? pr.width : pr.x(b.exitT / 1000);
+    const x1 = pr.width;
     if (x0 == null || x1 == null || x0 > pr.width || x1 < 0) return;
     ctx.save();
     ctx.font = "11px 'JetBrains Mono', ui-monospace, monospace";

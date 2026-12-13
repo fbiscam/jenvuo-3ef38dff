@@ -142,3 +142,8 @@
 - [x] Restore full-height phone drawer, remove duplicate header menu, move appearance switch to header, hide phone status/OHLC.
 - [x] Phone and tablet checks pass: full-height 260px drawer, one header theme switch saved across reloads, phone status hidden and tablet navigation retained. 211 chart/theme/market-selection tests pass; latest build OK.
 - [x] Combined browser check passes all 42 real chart payloads (XAU/USD, BTC/USD, EUR/USD × fourteen timeframes), desktop/phone/tablet controls and no page errors.
+
+## Terminal current reference and 1-minute Gold — Dec 13
+- [x] Keep latest confirmed Entry/SL to chart edge until a new confirmed entry replaces it; preserve internal stop handling.
+- [x] Request Gold weekend history through the last open trading hour from Gate/Binance.
+- [x] 205 chart regressions pass; temporary-account browser verifies real Friday 1-minute Gate candles, stopped Entry/SL retained, new confirmed BUY replacing SELL and phone display; latest build OK.

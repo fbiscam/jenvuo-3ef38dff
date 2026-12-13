@@ -59,4 +59,6 @@
 
 - Terminal swing-entry replay lives in swing-entry-history.ts; process closed candles chronologically and share its output between active levels and history so future pivots cannot backdate entries. The legacy swing-break module is not the Terminal engine.
 
-- Terminal renders only active swing Entry/SL, not replay history or EXIT labels; Candle 2 sets the wick reference and later closed candles confirm by touch plus beyond-wick close. Pending references change only on a more extreme same-side wick. Why: preserve actual swing anchors rather than replace them with weaker rolling extrema.
+- Terminal renders the latest confirmed swing Entry/SL to the chart edge until a new confirmed entry replaces it, including after an internal SL; never replay history or EXIT labels; Candle 2 sets the wick reference and later closed candles confirm by touch plus beyond-wick close. Pending references change only on a more extreme same-side wick. Why: preserve actual swing anchors rather than replace them with weaker rolling extrema.
+
+- Gold weekend history requests end at the last open New York hour for both Gate and Binance; short timeframes otherwise return only filtered weekend minutes and appear blank.

@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { sessionBucketMs } from "@/lib/chart/session-buckets";
-import { isTerminalGoldProvider } from "@/lib/chart/gold-feed-policy";
+import { goldHistoryEndMs, isTerminalGoldProvider } from "@/lib/chart/gold-feed-policy";
 import { FRACTAL_RADIUS, FRACTAL_WINDOW } from "@/lib/chart/smc-overlay";
 import {
   analyzeTF,
@@ -1220,10 +1220,10 @@ function finiteCandles(rows: Candle[], label: string): Candle[] {
   return out;
 }
 
-async function fetchBinanceHostDeep(host: string, symbol: string, tf: string, limit: number) {
+async function fetchBinanceHostDeep(host: string, symbol: string, tf: string, limit: number, historyEnd?: number) {
   const url = (n: number, endTime?: number) =>
     `https://${host}/api/v3/klines?symbol=${symbol}&interval=${tf}&limit=${n}${endTime ? `&endTime=${endTime}` : ""}`;
-  let rows: any[] = await fetchProxyJson(url(Math.min(limit, 1000)), `Binance(${host})`);
+  let rows: any[] = await fetchProxyJson(url(Math.min(limit, 1000), historyEnd), `Binance(${host})`);
   // Aggregated timeframes (45m from 15m, 2H from 1H) need more than one page
   // of source candles for a full history; page backwards with endTime.
   while (limit > 1000 && rows.length > 0 && rows.length < limit) {
@@ -1285,7 +1285,7 @@ async function fetchKrakenDeep(tf: string, limit: number): Promise<Candle[]> {
   ).slice(-limit);
 }
 
-async function fetchGateDeep(tf: string, limit: number): Promise<Candle[]> {
+async function fetchGateDeep(tf: string, limit: number, historyEnd?: number): Promise<Candle[]> {
   const interval: Record<string, string> = {
     "1m": "1m", "5m": "5m", "15m": "15m", "30m": "30m", "1h": "1h", "4h": "4h", "1d": "1d",
   };
@@ -1293,7 +1293,8 @@ async function fetchGateDeep(tf: string, limit: number): Promise<Candle[]> {
   // Gate's XAU_USDT gold contract tracks spot gold like TradingView. The PAXG
   // token was so thin that 5m/15m candles often had the opposite colour.
   const base = `https://api.gateio.ws/api/v4/futures/usdt/candlesticks?contract=XAU_USDT&interval=${iv}`;
-  const rows: any[] = await fetchProxyJson(`${base}&limit=${Math.min(limit, 1000)}`, "Gate");
+  const end = historyEnd === undefined ? "" : `&to=${Math.floor(historyEnd / 1000)}`;
+  const rows: any[] = await fetchProxyJson(`${base}&limit=${Math.min(limit, 1000)}${end}`, "Gate");
   // Gate caps one page at 1000 candles. 45m / 2H need deeper history, so page
   // backwards with from/to until the requested depth is reached.
   const stepSec = (TF_MS[tf] ?? TF_MS["30m"]) / 1000;
@@ -1407,6 +1408,7 @@ async function fetchGoldProxyDeepWithProvider(
   terminalOnly = false,
 ): Promise<{ provider: GoldProxyProvider; candles: Candle[]; thin?: boolean }> {
   const errors: string[] = [];
+  const historyEnd = terminalOnly ? goldHistoryEndMs(Date.now()) : undefined;
   let best: { provider: GoldProxyProvider; candles: Candle[]; q: number } | null = null;
   const consider = (provider: GoldProxyProvider, candles: Candle[], min = GOLD_FEED_MIN_QUALITY) => {
     const q = goldFeedQuality(candles);
@@ -1418,7 +1420,7 @@ async function fetchGoldProxyDeepWithProvider(
   // preview drew Binance candles while the live site drew Gate candles — two
   // different exchanges, different wicks, different swings and zones.
   try {
-    const candles = await fetchGateDeep(tf, limit);
+    const candles = await fetchGateDeep(tf, limit, historyEnd);
     if (consider("Gate", candles, GATE_MIN_QUALITY)) return { provider: "Gate", candles };
     errors.push("Gate thin feed");
   } catch (e) {
@@ -1429,8 +1431,8 @@ async function fetchGoldProxyDeepWithProvider(
       "Binance",
       () =>
         Promise.any([
-          fetchBinanceHostDeep("data-api.binance.vision", "PAXGUSDT", tf, limit),
-          fetchBinanceHostDeep("api.binance.com", "PAXGUSDT", tf, limit),
+          fetchBinanceHostDeep("data-api.binance.vision", "PAXGUSDT", tf, limit, historyEnd),
+          fetchBinanceHostDeep("api.binance.com", "PAXGUSDT", tf, limit, historyEnd),
         ]),
     ],
     ["KuCoin", () => fetchKucoinDeep(tf, limit)],
