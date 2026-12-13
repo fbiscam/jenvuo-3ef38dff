@@ -167,8 +167,3 @@
 - [x] Correct white-action contrast and pure-white Overview descriptions in dark mode.
 - [x] Generated and added owner-selected 4-second 720p astronaut video with pause/play and reduced-motion support.
 - [x] Browser passes desktop/mobile themes, real video playback/pause/reduced motion, email navigation and temporary-account dashboard contrast; latest build OK. Actual Google/email authentication was not exercised.
-
-## Golden login video — Dec 13
-- [x] Replace icy video with a four-second 720p golden/amber astronaut loop; reviewed frames and suit crop show no visible country flags.
-- [x] Set explicit muted autoplay/loop with reduced-motion support and regular-weight right-side Jenvu wordmark.
-- [x] Running browser verifies real muted playback and end-of-clip wrap, pause/play, reduced motion, regular logo, white/black themes, saved theme, email navigation and phone layout without page errors. Sixteen sign-in/theme regressions pass; latest build OK. Actual authentication was not submitted.
