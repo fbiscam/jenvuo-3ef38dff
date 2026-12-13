@@ -2014,7 +2014,7 @@ h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.025em; }
 
 /* Black theme: all text pure white (public pages + dashboard). Terminal keeps its own theme. */
 .dark:not(.terminal-dark) { --foreground: #ffffff; --muted-foreground: #ffffff; --card-foreground: #ffffff; --popover-foreground: #ffffff; }
-html.dark body :is(h1,h2,h3,h4,h5,h6,p,span,li,a,label,small,dt,dd,td,th,figcaption,blockquote):not(.terminal-dark *):not([class*="bg-white"] *):not([class*="bg-zinc-900"] *):not(.bg-primary *):not(.bg-foreground *):not(.bg-foreground):not(.bg-primary):not([class*="bg-white"]):not(.bg-gc-ink):not(.console-pill-solid):not(.console-pill-white):not(.ask-jenvu-launcher):not(.ask-jenvu-launcher *):not(.dev-code-card *):not(.code-box *):not(.docs-code *):not(.pl-up):not(.pl-down):not(.pl-up *):not(.pl-down *),
+html.dark body :is(h1,h2,h3,h4,h5,h6,p,span,li,a,label,small,dt,dd,td,th,figcaption,blockquote):not(.terminal-dark *):not(.auth-scene *):not([class*="bg-white"] *):not([class*="bg-zinc-900"] *):not(.bg-primary *):not(.bg-foreground *):not(.bg-foreground):not(.bg-primary):not([class*="bg-white"]):not(.bg-gc-ink):not(.console-pill-solid):not(.console-pill-white):not(.ask-jenvu-launcher):not(.ask-jenvu-launcher *):not(.dev-code-card *):not(.code-box *):not(.docs-code *):not(.pl-up):not(.pl-down):not(.pl-up *):not(.pl-down *),
 .dash-dark :is(h1,h2,h3,h4,h5,h6,p,span,li,a,label,small,dt,dd,td,th,figcaption,blockquote):not(.bg-gc-blue-deep):not(.bg-gc-blue-deep *):not(.bg-gc-navy):not(.bg-gc-navy *):not(.bg-zinc-900 *):not(.bg-primary *):not(.bg-foreground *):not(.bg-white *):not(.bg-foreground):not(.bg-primary):not([class*="bg-white"]):not(.bg-gc-ink):not(.console-pill-solid):not(.console-pill-white):not(.ask-jenvu-launcher):not(.ask-jenvu-launcher *):not(.code-box *):not(.docs-code *):not(.jx-ide *):not(.dev-code-card *):not(.pl-up):not(.pl-down):not(.pl-up *):not(.pl-down *) {
   color: #ffffff !important;
 }
@@ -2189,16 +2189,14 @@ html.dark body .auth-split .auth-right button.auth-google-button { background-co
 html.dark body .auth-split .auth-header button { color: #ffffff !important; }
 html.dark body .auth-split .auth-header button svg { color: inherit !important; }
 .auth-split:not(.dark *) { --background: #fff; --foreground: #000; }
-.auth-scene { position: sticky; top: 12px; height: calc(100dvh - 24px); min-height: 600px; border-radius: 24px; overflow: hidden; isolation: isolate; background: #16313a; color: #fff; }
+.auth-scene { position: sticky; top: 12px; height: calc(100dvh - 24px); min-height: 600px; border-radius: 24px; overflow: hidden; isolation: isolate; background: #f4f8fa; color: #000; }
 .auth-scene-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.auth-scene-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / .22), transparent 55%, rgb(0 0 0 / .12)); }
-.auth-scene-tagline { position: relative; text-align: center; padding: 64px 24px; font-size: clamp(30px, 3.5vw, 56px); font-weight: 650; line-height: 1.15; letter-spacing: -.035em; }
-.auth-scene-brand { position: absolute; bottom: 32px; left: 32px; display: flex; align-items: center; gap: 6px; color: #fff; font-size: 25px; font-weight: 650; }
-.auth-scene-control { position: absolute; bottom: 28px; right: 28px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: rgb(0 0 0 / .3); color: #fff; }
-.auth-scene-control:hover { background: rgb(0 0 0 / .5); }
+.auth-scene-tagline { position: relative; text-align: center; padding: 64px 24px; color: #000 !important; font-size: clamp(30px, 3.5vw, 56px); font-weight: 650; line-height: 1.15; letter-spacing: -.035em; }
+.auth-scene-brand { position: absolute; bottom: 32px; left: 32px; display: flex; align-items: center; gap: 6px; color: #000; font-size: 25px; font-weight: 650; }
+html.dark body .auth-split .auth-scene :is(p, span, svg) { color: #000 !important; }
 .auth-right { min-width: 0; display: flex; flex-direction: column; min-height: calc(100dvh - 24px); }
 .auth-header { position: relative; display: flex; align-items: center; justify-content: center; min-height: 88px; padding: 16px 88px; }
-.auth-wordmark { display: inline-flex; align-items: center; gap: 7px; font-size: 28px; font-weight: 650; letter-spacing: -.04em; }
+.auth-wordmark { display: inline-flex; align-items: center; gap: 7px; font-size: 28px; font-weight: 400; letter-spacing: -.04em; }
 .auth-header-actions { position: absolute; right: 12px; top: 26px; display: flex; gap: 8px; }
 .auth-main { display: flex; flex: 1; justify-content: center; align-items: center; padding: 48px 32px 64px; }
 .auth-right footer { padding-bottom: 28px; }

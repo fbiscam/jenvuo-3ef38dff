@@ -167,3 +167,8 @@
 - [x] Correct white-action contrast and pure-white Overview descriptions in dark mode.
 - [x] Generated and added owner-selected 4-second 720p astronaut video with pause/play and reduced-motion support.
 - [x] Browser passes desktop/mobile themes, real video playback/pause/reduced motion, email navigation and temporary-account dashboard contrast; latest build OK. Actual Google/email authentication was not exercised.
+
+## Rocket-image login — Dec 13
+- [x] Replace video and controls with uploaded rocket image and black “Don't Look / Just trade” headline.
+- [x] Remove Google/Lovable buttons and open email login directly, preserving existing security checks.
+- [x] Desktop/phone checks pass: loaded rocket, black headline, no video/social buttons, both themes, direct email/password and recovery navigation; 16 authentication/theme tests pass and latest build OK. Actual sign-in submission was not performed.

@@ -8,8 +8,6 @@ import { authDestination } from "@/lib/oauth-return-path";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Mail, Loader2, Eye, EyeOff, X } from "lucide-react";
-import { lovable } from "@/integrations/lovable/index";
-import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { isSocialLogin, SOCIAL_EMAIL_MISMATCH } from "@/lib/social-login";
 import { readTokenClaims, sessionMethods } from "@/lib/two-factor";
 import { z } from "zod";
@@ -129,7 +127,6 @@ export const Route = createFileRoute("/auth")({
 
 const MONO = "font-sans";
 
-type SocialProvider = "google" | "lovable";
 
 const SANS = "font-['Google_Sans_Flex','Google_Sans','Product_Sans','Poppins',system-ui,sans-serif]";
 
@@ -165,9 +162,8 @@ function AuthPage() {
   );
   // Both sign-in and sign-up default to Overview.
   const signedUpRef = React.useRef(false);
-  const [signinStep, setSigninStep] = React.useState<"choose" | "email" | "password" | "code">("choose");
+  const [signinStep, setSigninStep] = React.useState<"email" | "password" | "code">("email");
   const [signupStep, setSignupStep] = React.useState<"choose" | "form" | "details">("choose");
-  const [socialBusy, setSocialBusy] = React.useState<SocialProvider | null>(null);
   // "Completing sign-in / sign-up" screen while the session is checked and the next page opens.
   const [completing, setCompleting] = React.useState<null | "in" | "up">(null);
   const goAfterSignIn = (dest: string, fallback: () => void) => {
@@ -319,9 +315,8 @@ function AuthPage() {
       if (!res.ok) {
         socialCheckedRef.current = null;
         await endAuthSession();
-        setSocialBusy(null);
         setCompleting(null);
-        setSigninStep("choose");
+        setSigninStep("email");
         setErrorMsg(res.error || SOCIAL_EMAIL_MISMATCH);
         return false;
       }
@@ -346,29 +341,11 @@ function AuthPage() {
     } catch {
       socialCheckedRef.current = null;
       await endAuthSession();
-      setSocialBusy(null);
       setCompleting(null);
       setErrorMsg("Could not finish signing in. Please try again.");
       return false;
     }
   }, [finishSocial]);
-
-  const socialSignIn = async (provider: SocialProvider) => {
-    if (socialBusy) return;
-    setErrorMsg(null);
-    socialCheckedRef.current = null;
-    setSocialBusy(provider);
-    const result = await lovable.auth.signInWithOAuth(provider, {
-      redirect_uri: `${window.location.origin}${window.location.pathname}`,
-    });
-    if (result.error) {
-      setSocialBusy(null);
-      setErrorMsg(result.error.message || "Could not sign in. Please try again.");
-      return;
-    }
-    // Redirected: the browser leaves for the provider. Otherwise the session is
-    // set and the SIGNED_IN listener below continues.
-  };
 
   // Shared: open the TOTP challenge for a user who's already signed in
   // but stuck at AAL1 (needs to complete MFA). Also handles trusted-device
@@ -1067,7 +1044,7 @@ function AuthPage() {
 
 
 
-  const goSignin = () => { setMode("signin"); setSigninStep("choose"); setErrorMsg(null); };
+  const goSignin = () => { setMode("signin"); setSigninStep("email"); setErrorMsg(null); };
 
   const pill = "inline-flex h-[42px] w-full items-center justify-center gap-2.5 rounded-full text-[15px] font-medium transition disabled:cursor-not-allowed disabled:opacity-60";
   const pillDark = `${pill} bg-foreground text-background hover:bg-foreground/90`;
@@ -1090,24 +1067,6 @@ function AuthPage() {
       <Link to="/privacy" className="underline underline-offset-2 hover:text-foreground">Privacy Policy</Link>.
     </p>
   );
-
-  const socialButton = (provider: SocialProvider) => {
-    const busy = socialBusy === provider;
-    const name = provider === "google" ? "Google" : "Lovable";
-    const cls = `${pill} shadow-none ${provider === "google" ? "auth-google-button" : pillLight}`;
-    return (
-      <Button variant="outline" type="button" onClick={() => void socialSignIn(provider)} disabled={!!socialBusy || loading} className={cls}>
-        {busy ? (
-          <Loader2 className="h-[18px] w-[18px] animate-spin" aria-hidden="true" />
-        ) : provider === "google" ? (
-          <GoogleLogo />
-        ) : (
-          <LovableMark className="h-[18px] w-[18px] shrink-0" />
-        )}
-        <span>Continue with {name}</span>
-      </Button>
-    );
-  };
 
   const otpBoxes = (ref: React.RefObject<HTMLInputElement | null>, errId: string) => (
     <div className="flex flex-col items-center">
@@ -1195,7 +1154,7 @@ function AuthPage() {
       ? forgotStep === "code" ? "Check your email" : forgotStep === "reset" ? "Set a new password" : "Reset your password"
       : mode === "signup"
         ? otpStep ? "Verify your email" : signupStep === "details" ? "Complete your sign up" : signupStep === "form" ? "Sign up with your email" : "Create your API account"
-        : signinStep === "choose" ? "Log in" : signinStep === "code" ? "Check your email" : "Log in with your email";
+        : signinStep === "code" ? "Check your email" : "Log in with your email";
 
   if (completing && !mfaChallenge && !errorMsg) {
     return (
@@ -1360,10 +1319,7 @@ function AuthPage() {
               <div className="mt-7 space-y-7">
                 {terms}
                 <div className="space-y-3">
-                  {socialButton("google")}
-                  {socialButton("lovable")}
-                  <div className="mx-auto h-px w-[76%] bg-border" />
-                  <button type="button" onClick={() => { setSignupStep("form"); setErrorMsg(null); }} disabled={!!socialBusy} className={pillLight}>
+                  <button type="button" onClick={() => { setSignupStep("form"); setErrorMsg(null); }} className={pillLight}>
                     <Mail className="h-[18px] w-[18px]" aria-hidden="true" />
                     <span>Sign up with email</span>
                   </button>
@@ -1421,16 +1377,6 @@ function AuthPage() {
                 </button>
               </form>
             )
-          ) : signinStep === "choose" ? (
-            <div className="mt-8 space-y-3">
-              {socialButton("google")}
-              {socialButton("lovable")}
-              <button type="button" onClick={() => { setSigninStep("email"); setErrorMsg(null); }} disabled={!!socialBusy} className={pillLight}>
-                <Mail className="h-[18px] w-[18px]" aria-hidden="true" />
-                <span>Login with email</span>
-              </button>
-              {errorBox && <div className="pt-2">{errorBox}</div>}
-            </div>
           ) : signinStep === "email" ? (
             <form
               onSubmit={(e) => {
@@ -1450,7 +1396,6 @@ function AuthPage() {
               {errorBox}
               <div className="space-y-3 pt-1">
                 <button type="submit" className={pillDark}>Next</button>
-                <button type="button" onClick={() => { setSigninStep("choose"); setErrorMsg(null); }} className={pillLight}>Go back</button>
               </div>
             </form>
           ) : signinStep === "code" ? (
@@ -1526,7 +1471,7 @@ function AuthPage() {
               <button type="button" onClick={goSignin} className="font-medium text-foreground hover:underline">Sign in</button>
             </p>
           )}
-          {!mfaChallenge && mode === "signin" && signinStep === "choose" && <div className="mt-8">{terms}</div>}
+          {!mfaChallenge && mode === "signin" && signinStep === "email" && <div className="mt-8">{terms}</div>}
         </div>
       </main>
       <footer className="flex flex-col items-center gap-4 px-6 pb-10 text-[13px] text-muted-foreground">
@@ -1539,17 +1484,6 @@ function AuthPage() {
       </footer>
       </div>
     </div>
-  );
-}
-
-function GoogleLogo() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" className="shrink-0">
-      <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
-      <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z" />
-      <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z" />
-      <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z" />
-    </svg>
   );
 }
 
