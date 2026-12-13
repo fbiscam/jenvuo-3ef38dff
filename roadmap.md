@@ -139,5 +139,5 @@
 - [x] 202 chart regressions pass; temporary-account desktop/phone verifies no backtest option, summary, reminder or EXIT. Controlled chart candles verify SELL 104 / SL 120, not premature SELL 108. Latest build OK.
 
 ## Terminal mobile navigation — Dec 13
-- [ ] Restore full-height phone drawer, remove duplicate header menu, move appearance switch to header, hide phone status/OHLC.
+- [x] Restore full-height phone drawer, remove duplicate header menu, move appearance switch to header, hide phone status/OHLC.
 - [ ] Check desktop/phone controls and all three markets across fourteen timeframes; verify latest errors.
