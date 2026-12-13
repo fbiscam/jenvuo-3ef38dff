@@ -163,7 +163,7 @@
 - [ ] Activate scheduled email sending and verify inbox delivery after notify.jenvu.com is configured; no schedule enabled while sender setup is absent.
 
 ## Login presentation — Dec 13
-- [ ] Split login, Jenvu branding and shared white/black theme; preserve sign-in flow.
-- [ ] Correct white-action contrast and pure-white Overview descriptions in dark mode.
-- [ ] Owner chose 4-second 720p astronaut video; generation started.
-- [ ] Check desktop/mobile themes, email steps and dashboard contrast.
+- [x] Split login, Jenvu branding and shared white/black theme; existing sign-in flow preserved.
+- [x] Correct white-action contrast and pure-white Overview descriptions in dark mode.
+- [x] Generated and added owner-selected 4-second 720p astronaut video with pause/play and reduced-motion support.
+- [x] Browser passes desktop/mobile themes, real video playback/pause/reduced motion, email navigation and temporary-account dashboard contrast; latest build OK. Actual Google/email authentication was not exercised.
