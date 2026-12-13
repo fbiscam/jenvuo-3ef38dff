@@ -755,6 +755,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
 
   const rail = (
     <nav aria-label="Chart tools" className="flex min-w-0 flex-1 items-center gap-0.5">
+      <button type="button" aria-label="Open menu" onClick={() => window.dispatchEvent(new Event("jenvu:open-mobile-nav"))} className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-md text-foreground hover:bg-muted md:inline-flex lg:hidden"><Menu className="h-4 w-4" /></button>
       <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto md:-ml-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <div role="group" aria-label="Pair" className="terminal-pair-group mr-1 flex shrink-0 items-center gap-0.5 rounded-lg p-0.5">
         {CHART_ASSETS.map(({ symbol: a, label }) => (
@@ -1033,7 +1034,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
                 "text-foreground",
               )}
             >
-              <div data-testid="chart-status-line" style={{ scrollbarWidth: "none" }} className="pointer-events-auto mb-1 flex max-w-full flex-nowrap overflow-x-auto items-center gap-x-1.5 whitespace-nowrap text-[13px] leading-5">
+              <div data-testid="chart-status-line" style={{ scrollbarWidth: "none" }} className="pointer-events-auto mb-1 hidden max-w-full flex-nowrap overflow-x-auto items-center gap-x-1.5 whitespace-nowrap text-[13px] leading-5 md:flex">
                 <AssetLogo asset={asset} size={16} className="shrink-0" />
                 <span className="font-normal">{asset === "XAUUSD" ? "Gold Spot / U.S. Dollar" : assetInfo(asset).title}</span>
                 <span className="text-muted-foreground">· {timeframe.label} · {payload?.provider ?? "Loading feed"}</span>

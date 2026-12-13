@@ -1219,7 +1219,7 @@ function DashboardLayout() {
           className={`dashboard-sidebar-root ${pinned ? "console-sidebar" : ""} ${onTerminal && !terminalRail ? "jenvu-zoom-chrome" : ""} ${
             drawerMode && onTerminal
               ? mobileNavOpen
-                ? "dashboard-terminal-sidebar fixed left-0 top-2 z-50 max-h-[calc(100dvh-16px)] w-[210px] translate-x-0 rounded-r-2xl shadow-2xl"
+                ? "dashboard-terminal-sidebar fixed inset-y-0 left-0 z-50 w-[260px] translate-x-0 shadow-2xl lg:inset-y-auto lg:top-2 lg:max-h-[calc(100dvh-16px)] lg:w-[210px] lg:rounded-r-2xl"
                 : "dashboard-terminal-sidebar terminal-rail fixed inset-y-0 left-0 z-20 w-[52px] -translate-x-full border-r border-zinc-200 max-lg:invisible lg:translate-x-0"
               : pinned
               ? `fixed inset-y-0 left-0 z-50 w-[260px] border-0 lg:z-20 lg:translate-x-0 lg:shadow-none ${mobileNavOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full max-lg:invisible"}`

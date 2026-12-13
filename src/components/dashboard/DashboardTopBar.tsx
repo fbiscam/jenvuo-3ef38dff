@@ -153,14 +153,14 @@ export default function DashboardTopBar({
     <>
     {onTerminal && <TerminalOfflineNotice />}
     <header className={`dashboard-topbar sticky top-0 z-30 ${pinned && !onTerminal ? "flex lg:hidden" : "flex"} ${onTerminal ? "terminal-topbar h-[38px] gap-1 px-2 sm:gap-2" : white ? "h-11 gap-2 px-2 sm:gap-3 sm:px-3" : "h-14 gap-2 px-2 sm:gap-3 sm:px-3"} shrink-0 items-center ${white ? "bg-background" : "console-topbar bg-background"}`}>
-      <button
+      {!onTerminal && <button
         type="button"
         onClick={onMenu}
         aria-label="Open menu"
         className={`${pinned || onTerminal ? "inline-flex lg:hidden" : "inline-flex"} ${onTerminal ? "h-8 w-8" : "h-10 w-10"} shrink-0 items-center justify-center rounded-full text-gc-ink-muted hover:bg-gc-notice`}
       >
         <Menu className="h-5 w-5" />
-      </button>
+      </button>}
       <Link to="/dashboard" className={`${pinned || onTerminal ? "flex lg:hidden" : "flex"} shrink-0 items-center gap-2 pr-2`}>
         <JenvuMark className="h-5 w-5 text-foreground" />
         <span className="text-[20px] font-medium tracking-tight text-foreground">Jenvu</span>
@@ -284,6 +284,7 @@ export default function DashboardTopBar({
       )}
 
       <div className="ml-auto flex shrink-0 items-center gap-1 sm:ml-0">
+        <div id="terminal-theme-slot" className={onTerminal ? "flex items-center" : "hidden"} />
         {onTerminal && (
           <button
             type="button"

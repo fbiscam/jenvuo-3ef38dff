@@ -6,6 +6,7 @@ import { parseChartCommands } from "@/lib/chart/chart-commands";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCredits } from "@/hooks/useCredits";
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type * as React from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -337,6 +338,8 @@ function TerminalPage() {
     return () => window.removeEventListener("jenvu:terminal-ask-ai", open);
   }, [terminalAllowance.allowed]);
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [themeHost, setThemeHost] = useState<HTMLElement | null>(null);
+  useEffect(() => { setThemeHost(document.getElementById("terminal-theme-slot")); }, []);
   // Only an explicit pick (side-rail switch or Settings) turns the Terminal dark.
   const pickedLookRef = useRef<"light" | "dark" | null>(null);
   const [watchlistOpen, setWatchlistOpen] = useState(true);
@@ -746,7 +749,7 @@ function TerminalPage() {
               }}
               railSlot={
                 <>
-                  <button
+                  {themeHost && createPortal(<button
                     type="button"
                     onClick={() =>
                       setTheme((t) => {
@@ -760,7 +763,7 @@ function TerminalPage() {
                     className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full px-0 text-[13px] font-medium text-gc-ink-muted transition-colors hover:bg-gc-console-search hover:text-gc-ink dark:text-muted-foreground dark:hover:bg-accent"
                   >
                     {theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-                  </button>
+                  </button>, themeHost)}
                   {!deskOpen && (
                     <button
                       type="button"

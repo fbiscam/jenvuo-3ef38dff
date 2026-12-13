@@ -137,3 +137,7 @@
 - [x] Remove backtest indicator, summary and hold reminder; retain normal High/Low labels and live Entry/SL.
 - [x] Preserve Candle 2 as reference only, later wick touch plus beyond-wick close; prevent weaker extremes replacing pending swing references.
 - [x] 202 chart regressions pass; temporary-account desktop/phone verifies no backtest option, summary, reminder or EXIT. Controlled chart candles verify SELL 104 / SL 120, not premature SELL 108. Latest build OK.
+
+## Terminal mobile navigation — Dec 13
+- [ ] Restore full-height phone drawer, remove duplicate header menu, move appearance switch to header, hide phone status/OHLC.
+- [ ] Check desktop/phone controls and all three markets across fourteen timeframes; verify latest errors.
