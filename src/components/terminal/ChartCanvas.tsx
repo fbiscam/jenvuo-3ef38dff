@@ -46,10 +46,10 @@ export const CHART_THEMES: Record<ChartTheme, { bg: string; text: string; grid: 
   light: {
     bg: "#ffffff",
     text: "#000000",
-    grid: "#c2c9d6",
+    grid: "#c9c9c9",
     // Darker grid and day blocks so the background blocks stand out (user request).
-    dayGrid: "#a8b2c4",
-    border: "#d6dae3",
+    dayGrid: "#b0b0b0",
+    border: "#dbdbdb",
     up: "#089981",
     down: "#f23645",
     insideBar: "#38bdf8",

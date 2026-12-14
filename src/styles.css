@@ -3185,7 +3185,7 @@ body:has(.terminal-dark) .terminal-technicals-button { background: #000000 !impo
 .terminal-data-badges { background: transparent !important; gap: 0; }
 .terminal-indicative { background: #fde8e8; color: #c2185b; border-radius: 0; }
 .terminal-realtime { background: #d60063 !important; color: #fff !important; }
-body:has(.terminal-dark) .terminal-market-closed { background: #2a2e39; color: #b2b5be; }
+body:has(.terminal-dark) .terminal-market-closed { background: #2a2a2a; color: #b5b5b5; }
 body:has(.terminal-dark) .terminal-market-open { background: #12392e; color: #83d6b2; }
 body:has(.terminal-dark) .terminal-indicative { background: #361424; color: #f7528d; }
 body:has(.terminal-dark) :is([role="dialog"], [role="alertdialog"], [data-slot="popover-content"], [role="menu"]) { background-color: #262626 !important; color: #fff !important; border-color: #454545; }
@@ -3277,3 +3277,33 @@ body:has(.terminal-dark) [role="dialog"].terminal-indicator-library button[aria-
 .terminal-dark .terminal-zen-exit { background: #262626; color: #fff; border-color: #383838; }
 body:has(.terminal-zen) :is(.dashboard-topbar, .terminal-rail, [aria-label="Terminal Ask Jenvu"]) { visibility: hidden; }
 
+
+/* Terminal surfaces are neutral grey in both looks: no blue cast on hovers, lines or panels. */
+.jenvu-terminal-shell, .terminal-indicator-library {
+  --muted: #f4f4f4;
+  --accent: #f0f0f0;
+  --border: #e0e0e0;
+  --input: #e0e0e0;
+  --ring: #8a8a8a;
+  --gc-console-search: #ebebeb;
+  --gc-console-rail-active: #e4e4e4;
+  --gc-notice: #f0f0f0;
+  --gc-line: #dedede;
+}
+.terminal-indicator-library { --muted-foreground: #6b6b6b; }
+.dark.terminal-dark,
+body:has(.terminal-dark) .jenvu-terminal-shell {
+  --popover: #1c1c1c;
+  --secondary: #262626;
+  --muted: #222222;
+  --accent: #262626;
+  --border: #333333;
+  --input: #2e2e2e;
+  --gc-console-search: #222222;
+  --gc-console-rail-active: #333333;
+  --gc-notice: #222222;
+  --gc-nav-active: #333333;
+  --gc-sky: #333333;
+  --gc-blue-soft: #333333;
+  --gc-line: #333333;
+}

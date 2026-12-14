@@ -47,3 +47,5 @@
 - Portaled top-bar menus explicitly scope white text/icons to the active dark dashboard/Terminal; the shared timeframe popup uses black with transparent rows. Why: portals cannot inherit local theme tokens and generic grey popup rules must not box each timeframe.
 
 - Do not expose swing replay/backtest indicators, summary or timed hold reminders; keep normal High/Low and active Entry/SL. Why: owner wants a clean live Terminal, not the historical review layer.
+
+- Terminal surfaces use neutral greys in both looks (scoped token block at the end of `src/styles.css`, grid colours in `CHART_THEMES`); the indicator library groups real categories under section headings in a Name/About table and never lists invented scripts, authors or popularity counts. Desktop shows the theme switch left of Technicals & News in the chart toolbar; phones keep it in the header slot. Why: owner wants no blue tint and a TradingView-like library without fake entries.

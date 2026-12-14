@@ -1542,7 +1542,7 @@ export function renderSmcOverlay(
     const by = up ? yy - bh - 4 : yy + 20 + 4;
     ctx.save();
     ctx.fillStyle = plate(ctx, 0.96);
-    ctx.strokeStyle = isDarkCanvas(ctx) ? "#3a3a3a" : "#d6dae3";
+    ctx.strokeStyle = isDarkCanvas(ctx) ? "#3a3a3a" : "#dbdbdb";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.roundRect?.(bx, by, bw, bh, 5);

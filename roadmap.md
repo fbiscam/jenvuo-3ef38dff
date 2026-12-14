@@ -181,3 +181,8 @@
 - [x] Restore managed Google button and lower the rocket headline.
 - [x] Remove Cloudflare from password/code login only; preserve signup, MFA and eligibility protection.
 - [x] Desktop/phone and both-theme checks pass: Google button, lower black headline, email/password navigation, no Cloudflare requests or page errors. 25 authentication/theme tests pass; latest build OK. Actual Google/email sign-in not submitted.
+
+## Terminal library and neutral look — Dec 14
+- [x] Indicators box regrouped under Personal / Built-in / Smart money headings with a Name/About table; only real indicators listed.
+- [x] Blue tint removed from Terminal grid, lines, hovers and panels in both looks.
+- [x] Theme icon moved left of Technicals & News on desktop; phones keep it in the header. Signed-in browser check passes in both looks and on phone.

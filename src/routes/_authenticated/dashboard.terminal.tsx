@@ -715,6 +715,24 @@ function TerminalPage() {
     }
   }
 
+  const themeButton = (
+    <button
+                    type="button"
+                    onClick={() =>
+                      setTheme((t) => {
+                        const next = t === "dark" ? "light" : "dark";
+                        pickedLookRef.current = next;
+                        return next;
+                      })
+                    }
+                    aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+                    title={theme === "dark" ? "Light theme" : "Dark theme"}
+                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full px-0 text-[13px] font-medium text-gc-ink-muted transition-colors hover:bg-gc-console-search hover:text-gc-ink dark:text-muted-foreground dark:hover:bg-accent"
+                  >
+                    {theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+                  </button>
+  );
+
   return (
     <TooltipProvider>
       <div
@@ -749,21 +767,9 @@ function TerminalPage() {
               }}
               railSlot={
                 <>
-                  {themeHost && createPortal(<button
-                    type="button"
-                    onClick={() =>
-                      setTheme((t) => {
-                        const next = t === "dark" ? "light" : "dark";
-                        pickedLookRef.current = next;
-                        return next;
-                      })
-                    }
-                    aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-                    title={theme === "dark" ? "Light theme" : "Dark theme"}
-                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full px-0 text-[13px] font-medium text-gc-ink-muted transition-colors hover:bg-gc-console-search hover:text-gc-ink dark:text-muted-foreground dark:hover:bg-accent"
-                  >
-                    {theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-                  </button>, themeHost)}
+                  {/* Desktop: theme switch sits left of Technicals & News; phones keep it in the header. */}
+                  {themeHost && createPortal(<span className="md:hidden">{themeButton}</span>, themeHost)}
+                  <span className="hidden md:inline-flex">{themeButton}</span>
                   {!deskOpen && (
                     <button
                       type="button"
