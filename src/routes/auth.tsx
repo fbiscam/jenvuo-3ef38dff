@@ -589,7 +589,7 @@ function AuthPage() {
       if (/invalid.*(login|credential)/i.test(msg)) {
         // One answer for wrong password and unknown email, so the page can't be used
         // to find out which emails have accounts.
-        setErrorMsg("Email or password is incorrect. Try again, reset it with \"Forgot password\", or sign up.");
+        setErrorMsg("Email or password is incorrect. Try again or reset it");
         return;
       }
       setErrorMsg(msg);
