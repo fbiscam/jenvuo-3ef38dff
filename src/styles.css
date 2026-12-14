@@ -2191,7 +2191,7 @@ html.dark body .auth-split .auth-header button svg { color: inherit !important; 
 .auth-split:not(.dark *) { --background: #fff; --foreground: #000; }
 .auth-scene { position: sticky; top: 12px; height: calc(100dvh - 24px); min-height: 600px; border-radius: 24px; overflow: hidden; isolation: isolate; background: #f4f8fa; color: #000; }
 .auth-scene-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.auth-scene-tagline { position: relative; text-align: center; padding: 64px 24px; color: #000 !important; font-size: clamp(30px, 3.5vw, 56px); font-weight: 650; line-height: 1.15; letter-spacing: -.035em; }
+.auth-scene-tagline { position: relative; text-align: center; padding: 104px 24px 64px; color: #000 !important; font-size: clamp(30px, 3.5vw, 56px); font-weight: 650; line-height: 1.15; letter-spacing: -.035em; }
 .auth-scene-brand { position: absolute; bottom: 32px; left: 32px; display: flex; align-items: center; gap: 6px; color: #000; font-size: 25px; font-weight: 650; }
 html.dark body .auth-split .auth-scene :is(p, span, svg) { color: #000 !important; }
 .auth-right { min-width: 0; display: flex; flex-direction: column; min-height: calc(100dvh - 24px); }

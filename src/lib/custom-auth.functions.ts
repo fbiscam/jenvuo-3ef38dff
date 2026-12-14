@@ -1,5 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
+import { requiresAuthChallenge, type AuthChallengeAction } from './auth-challenge'
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware'
 
 import {
@@ -25,7 +26,8 @@ async function onPreviewHost() {
   try { return isPreviewHost(new URL(getRequest().url).hostname) } catch { return false }
 }
 
-async function passTurnstile(token: string | null | undefined) {
+async function passTurnstile(token: string | null | undefined, action: AuthChallengeAction = 'signup') {
+  if (!requiresAuthChallenge(action)) return { ok: true as const }
   if (await onPreviewHost()) return { ok: true as const }
   const { checkTurnstile } = await import('./turnstile')
   const { readClientIp } = await import('./request-meta.server')
@@ -39,7 +41,7 @@ export const getTurnstileSiteKey = createServerFn({ method: 'GET' }).handler(asy
   return { siteKey: key && process.env.TURNSTILE_SECRET_KEY?.trim() ? key : null }
 })
 
-/** Email + password sign-in, only after the Cloudflare check passes. */
+/** Legacy RPC name retained; login uses password/MFA checks without a Cloudflare challenge. */
 export const signInWithTurnstile = createServerFn({ method: 'POST' })
   .inputValidator((data) =>
     z
@@ -51,7 +53,7 @@ export const signInWithTurnstile = createServerFn({ method: 'POST' })
       .parse(data),
   )
   .handler(async ({ data }) => {
-    const check = await passTurnstile(data.turnstileToken)
+    const check = await passTurnstile(data.turnstileToken, 'password-login')
     if (!check.ok) return { ok: false as const, error: check.error, captcha: true }
     const { passwordSignInWithSecondStep } = await import('./custom-auth.server')
     const res = await passwordSignInWithSecondStep(data.email, data.password)
@@ -89,7 +91,7 @@ export const requestLoginCode = createServerFn({ method: 'POST' })
       .parse(data),
   )
   .handler(async ({ data }) => {
-    const check = await passTurnstile(data.turnstileToken)
+    const check = await passTurnstile(data.turnstileToken, 'code-login')
     if (!check.ok) return { ok: false as const, error: check.error }
     try {
       const { findUserByEmail, sendPurposeCode } = await import('./custom-auth.server')

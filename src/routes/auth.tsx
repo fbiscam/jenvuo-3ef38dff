@@ -8,6 +8,7 @@ import { authDestination } from "@/lib/oauth-return-path";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Mail, Loader2, Eye, EyeOff, X } from "lucide-react";
+import { lovable } from "@/integrations/lovable/index";
 import { isSocialLogin, SOCIAL_EMAIL_MISMATCH } from "@/lib/social-login";
 import { readTokenClaims, sessionMethods } from "@/lib/two-factor";
 import { z } from "zod";
@@ -147,11 +148,6 @@ function AuthPage() {
   const [turnstileSiteKey, setTurnstileSiteKey] = React.useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = React.useState<string | null>(null);
   const [turnstileReset, setTurnstileReset] = React.useState(0);
-  React.useEffect(() => {
-    loadSiteKey()
-      .then((r) => setTurnstileSiteKey(r.siteKey))
-      .catch(() => setTurnstileSiteKey(null));
-  }, [loadSiteKey]);
   const needsTurnstile = !!turnstileSiteKey && !turnstileToken;
   const freshTurnstile = () => setTurnstileReset((n) => n + 1);
   const search = Route.useSearch();
@@ -160,8 +156,15 @@ function AuthPage() {
   const [mode, setMode] = React.useState<"signin" | "signup" | "forgot">(
     "signin", // Public sign-up is closed (invite-only): the page always opens on sign-in.
   );
+  React.useEffect(() => {
+    if (mode !== "signup") { setTurnstileSiteKey(null); setTurnstileToken(null); return; }
+    loadSiteKey()
+      .then((r) => setTurnstileSiteKey(r.siteKey))
+      .catch(() => setTurnstileSiteKey(null));
+  }, [loadSiteKey, mode]);
   // Both sign-in and sign-up default to Overview.
   const signedUpRef = React.useRef(false);
+  const [googleBusy, setGoogleBusy] = React.useState(false);
   const [signinStep, setSigninStep] = React.useState<"email" | "password" | "code">("email");
   const [signupStep, setSignupStep] = React.useState<"choose" | "form" | "details">("choose");
   // "Completing sign-in / sign-up" screen while the session is checked and the next page opens.
@@ -346,6 +349,23 @@ function AuthPage() {
       return false;
     }
   }, [finishSocial]);
+
+  const googleSignIn = async () => {
+    if (googleBusy) return;
+    setGoogleBusy(true);
+    setErrorMsg(null);
+    socialCheckedRef.current = null;
+    try {
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: `${window.location.origin}${window.location.pathname}`,
+      });
+      if (result.error) setErrorMsg(result.error.message || "Could not sign in. Please try again.");
+    } catch {
+      setErrorMsg("Could not sign in. Please try again.");
+    } finally {
+      setGoogleBusy(false);
+    }
+  };
 
   // Shared: open the TOTP challenge for a user who's already signed in
   // but stuck at AAL1 (needs to complete MFA). Also handles trusted-device
@@ -533,10 +553,6 @@ function AuthPage() {
       setErrorMsg(parsed.error.issues[0]?.message ?? "Invalid input");
       return;
     }
-    if (needsTurnstile) {
-      setErrorMsg("Please complete the security check.");
-      return;
-    }
     setLoading(true);
     let error: { message: string } | null = null;
     // Always signed in on the server: it runs the security check and, when the
@@ -598,7 +614,6 @@ function AuthPage() {
     setErrorMsg(null);
     const ok = z.string().trim().email().max(255).safeParse(email);
     if (!ok.success) { setErrorMsg("Enter a valid email"); return; }
-    if (needsTurnstile) { setErrorMsg("Please complete the security check."); return; }
     setLoading(true);
     const res = await sendLoginCodeFn({ data: { email: ok.data, turnstileToken } })
       .catch(() => ({ ok: false as const, error: "Could not send the code. Try again." }));
@@ -1388,6 +1403,11 @@ function AuthPage() {
               }}
               className="mt-6 space-y-4"
             >
+              <Button variant="outline" type="button" onClick={() => void googleSignIn()} disabled={googleBusy || loading} className={`${pill} auth-google-button shadow-none`}>
+                {googleBusy ? <Loader2 className="h-[18px] w-[18px] animate-spin" aria-hidden="true" /> : <GoogleLogo />}
+                <span>Continue with Google</span>
+              </Button>
+              <div className="flex items-center gap-3 text-[13px] text-muted-foreground"><div className="h-px flex-1 bg-border" /><span>or</span><div className="h-px flex-1 bg-border" /></div>
               <div>
                 <label htmlFor="signin-email" className={label}>Email</label>
                 <input type="email" id="signin-email" required autoFocus autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
@@ -1406,7 +1426,6 @@ function AuthPage() {
                   : <>Your account asks for email code. We've sent a 6-digit security code to <span className="text-foreground">{email}</span>. Enter it below:</>}
               </p>
               {otpBoxes(otpInputRef, "signin-code-error")}
-              {turnstileSiteKey && <TurnstileWidget siteKey={turnstileSiteKey} onToken={setTurnstileToken} resetKey={turnstileReset} appearance="interaction-only" />}
               {resendLine(() => void resendSigninCode())}
               {errorBox}
               <div className="space-y-3">
@@ -1442,7 +1461,6 @@ function AuthPage() {
                 <input type="checkbox" checked={rememberLogin} onChange={(event) => setRememberLogin(event.target.checked)} className="h-4 w-4 rounded border-border accent-foreground" />
                 <span>Save email on this device</span>
               </label>
-              {turnstileSiteKey && <TurnstileWidget siteKey={turnstileSiteKey} onToken={setTurnstileToken} resetKey={turnstileReset} />}
               {errorBox}
               <div className="space-y-3 pt-1">
                 <button type="submit" disabled={loading} className={pillDark}>
@@ -1484,6 +1502,17 @@ function AuthPage() {
       </footer>
       </div>
     </div>
+  );
+}
+
+function GoogleLogo() {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" className="shrink-0">
+      <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
+      <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z" />
+      <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z" />
+      <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z" />
+    </svg>
   );
 }
 

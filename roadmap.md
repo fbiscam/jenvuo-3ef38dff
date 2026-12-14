@@ -172,3 +172,8 @@
 - [x] Replace video and controls with uploaded rocket image and black “Don't Look / Just trade” headline.
 - [x] Remove Google/Lovable buttons and open email login directly, preserving existing security checks.
 - [x] Desktop/phone checks pass: loaded rocket, black headline, no video/social buttons, both themes, direct email/password and recovery navigation; 16 authentication/theme tests pass and latest build OK. Actual sign-in submission was not performed.
+
+## Login finishing — Dec 14
+- [x] Restore managed Google button and lower the rocket headline.
+- [x] Remove Cloudflare from password/code login only; preserve signup, MFA and eligibility protection.
+- [x] Desktop/phone and both-theme checks pass: Google button, lower black headline, email/password navigation, no Cloudflare requests or page errors. 25 authentication/theme tests pass; latest build OK. Actual Google/email sign-in not submitted.
