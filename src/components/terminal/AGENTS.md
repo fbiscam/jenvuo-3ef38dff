@@ -26,7 +26,7 @@
 - Pair switch strip uses the Ask Jenvu launcher background (`.terminal-pair-group`) and the selected pair is white in light and grey/white-text in dark (`.ask-jenvu-pair`).
 - Drawing tools use a centered 48px rail and 36px buttons with 24px icons; Terminal headers stay compact. Desktop/phone share the same grouped timeframe menu; labels are display-only and never replace timeframe keys.
 
-- Timeframe scroll chrome appears on hover/focus and remains visible on touch; OHLC and indicator legend rows never wrap, and the indicator library permits horizontal scrolling for full names.
+- Timeframe scroll chrome appears on hover/focus and remains visible on touch; OHLC and indicator legend rows never wrap. Indicator library uses shrinkable columns with full-name tooltips and height-aware pages, never horizontal or vertical scrolling; phone categories wrap. Why: keep the library reachable without scrolling the Terminal.
 - Terminal allowance uses the last server answer when a refresh fails (`cachedAccessAllowed`, tested): a network blip must not wipe indicators or lock Ask Jenvu mid-trade.
 
 - Chart status and OHLC share a non-wrapping row, hidden below md, with a borderless indicative badge joined to a rounded Real-time pill; label the actual payload provider, never the reference broker. Why: keep phone candles clear without falsely claiming OANDA data.

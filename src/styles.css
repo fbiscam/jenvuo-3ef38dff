@@ -3261,6 +3261,12 @@ body:has(.terminal-dark) [role="dialog"].terminal-indicator-library :is(h2, span
   color: #ffffff !important;
 }
 body:has(.terminal-dark) [role="dialog"].terminal-indicator-library input { background: transparent; }
+body:has(.terminal-dark) [role="dialog"].terminal-indicator-library [aria-label="Indicator types"] button {
+  background-color: #171717;
+}
+body:has(.terminal-dark) [role="dialog"].terminal-indicator-library [aria-label="Indicator types"] button[aria-pressed="true"] {
+  background-color: #404040;
+}
 body:has(.terminal-dark) [role="dialog"].terminal-indicator-library button[aria-label^="Favorite"],
 body:has(.terminal-dark) [role="dialog"].terminal-indicator-library button[aria-label^="Unfavorite"] {
   background: transparent;
