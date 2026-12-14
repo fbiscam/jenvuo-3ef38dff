@@ -86,7 +86,7 @@ export const Route = createFileRoute("/insights/")({
 
 const SANS = "font-['Google_Sans_Flex','Google_Sans','Product_Sans','Poppins',system-ui,sans-serif]";
 
-const LIST_STEP = 20;
+const LIST_STEP = 10;
 
 function InsightsPage() {
   const { data: insights } = useSuspenseQuery(insightsQueryOptions);
@@ -114,7 +114,7 @@ function InsightsPage() {
                   {top.title}
                 </h2>
                 {top.excerpt && (
-                  <p className="mt-5 line-clamp-3 text-[17px] leading-[1.6] text-gc-ink">{top.excerpt}</p>
+                  <p className="mt-5 line-clamp-2 text-[17px] leading-[1.6] text-gc-ink">{top.excerpt}</p>
                 )}
                 <Link
                   to="/insights/$slug"
@@ -141,9 +141,9 @@ function InsightsPage() {
                     <span className="text-gc-ink-muted">·</span>
                     <span>{fmtDate(item.published_at)}</span>
                   </div>
-                  <h3 className="mt-2 text-[16px] leading-[1.35] text-gc-ink">
-                    <span className="group-hover:underline group-hover:underline-offset-4">{item.title}</span>
-                    <ChevronRight className="ml-1 inline h-3.5 w-3.5 text-gc-ink-muted" />
+                  <h3 className="mt-2 flex min-w-0 items-center gap-1 text-[16px] leading-[1.35] text-gc-ink" title={item.title}>
+                    <span className="min-w-0 truncate group-hover:underline group-hover:underline-offset-4">{item.title}</span>
+                    <ChevronRight className="h-3.5 w-3.5 shrink-0 text-gc-ink-muted" />
                   </h3>
                 </Link>
               ))}
@@ -160,15 +160,15 @@ function InsightsPage() {
                     <Link
                       to="/insights/$slug"
                       params={{ slug: item.slug }}
-                      className="group flex flex-col gap-1.5 py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-10"
+                      className="group flex flex-col gap-2 py-6 sm:flex-row sm:items-center sm:justify-between sm:gap-10"
                     >
                       <div className="min-w-0">
-                        <div className="text-[16px] font-medium text-gc-ink group-hover:underline group-hover:underline-offset-4">{item.title}</div>
+                        <div className="text-[18px] font-medium text-gc-ink group-hover:underline group-hover:underline-offset-4">{item.title}</div>
                         {item.excerpt && (
-                          <p className="mt-1 line-clamp-2 text-[14px] leading-[1.55] text-gc-ink-muted sm:line-clamp-1">{item.excerpt}</p>
+                          <p className="mt-1.5 line-clamp-2 text-[15px] leading-[1.55] text-gc-ink-muted sm:line-clamp-1">{item.excerpt}</p>
                         )}
                       </div>
-                      <div className="shrink-0 text-[13px] text-gc-ink-muted">{fmtDate(item.published_at)}</div>
+                      <div className="shrink-0 text-[14px] text-gc-ink-muted">{fmtDate(item.published_at)}</div>
                     </Link>
                   </li>
                 ))}

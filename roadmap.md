@@ -1,5 +1,9 @@
 # Roadmap
 
+## Insights readability — Dec 14
+- [x] Limit top description to two lines, featured titles to one line and enlarge All posts rows; show ten list posts initially.
+- [x] Desktop/phone checks pass: two-line top excerpt, four single-line featured titles, larger rows, ten initial list posts and twenty after Show more; no page errors or phone overflow. Latest build OK.
+
 ## Qualifying candle SL — Dec 13
 - [x] Move BUY SL to qualifying entry candle low and SELL SL to its high; keep entry and pending invalidation rules unchanged.
 - [x] 210 chart tests pass; temporary-account controlled-candle Terminal verifies SELL upper wick SL 119 and BUY lower wick SL 85, retained levels and replacement, no EXIT or page errors. Latest build OK. Original screenshot candles were not replayed.
