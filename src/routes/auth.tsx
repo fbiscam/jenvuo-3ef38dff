@@ -1347,8 +1347,7 @@ function AuthPage() {
               <form onSubmit={sendResetLink} className="mt-6 space-y-4">
                 <p className="text-center text-[15px] text-muted-foreground">We'll email you a 6-digit reset code.</p>
                 <div>
-                  <label htmlFor="forgot-email" className={label}>Email</label>
-                  <input type="email" id="forgot-email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
+                  <input type="email" id="forgot-email" aria-label="Email" placeholder="Email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
                   {flashInline("email")}
                 </div>
                 {errorBox}
