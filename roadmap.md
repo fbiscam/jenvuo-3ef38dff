@@ -1,9 +1,5 @@
 # Roadmap
 
-## Scroll-free indicator library — current
-- [x] Match reference type pills and compact columns, wrap phone categories and paginate results to available height without scrolling.
-- [x] Signed-in checks pass at desktop, reference-size, phone and short-phone sizes: no scroll containers, all rows fit, next/previous and search work. Light/dark screenshots checked; latest build OK.
-
 ## Insights readability — Dec 14
 - [x] Limit top description to two lines, featured titles to one line and enlarge All posts rows; show ten list posts initially.
 - [x] Desktop/phone checks pass: two-line top excerpt, four single-line featured titles, larger rows, ten initial list posts and twenty after Show more; no page errors or phone overflow. Latest build OK.
