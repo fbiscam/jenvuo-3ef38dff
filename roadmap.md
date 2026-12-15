@@ -204,3 +204,7 @@
 - [ ] Exit/entry email delivery waits on the owner connecting email.
 - [x] Synchronize first displayed opposite High/Low label and exit, including forming candles; Entry/SL unchanged. 230 chart/email regressions pass; prepared email processor uses the same forming-label detector, sending remains disabled pending sender setup.
 - [x] Restore original compact two-line Indicators list; temporary-account desktop/phone checks pass in both themes. Controlled EUR/USD 15M forming low shows SELL exit notice at 99, retains Entry 101.5 / SL 107, creates three sound oscillators and no repeat after dismiss/refresh.
+
+## News pair logos — Dec 15
+- [x] Replace Calendar pair filter and event-badge names with shared market logos, retaining accessible names and title hints.
+- [x] Temporary-account controlled-data desktop/phone checks pass: images loaded, no text pair badges, filters work, no overflow or page errors; latest build OK. Live paid-account news data was not exercised.
