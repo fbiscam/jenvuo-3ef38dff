@@ -1,5 +1,9 @@
 # Roadmap
 
+## White Indicators backdrop — Dec 15
+- [x] Leave the light chart clear when Indicators opens; pure-white dialog, neutral categories and soft shadow. Dark theme and other dialogs unchanged.
+- [x] Temporary-account desktop/phone browser checks pass for transparent backdrop, white dialog, neutral selection, search, close and unchanged dark look; no page errors. Latest build OK; reported utils error is not present in current code.
+
 ## Insights readability — Dec 14
 - [x] Limit top description to two lines, featured titles to one line and enlarge All posts rows; show ten list posts initially.
 - [x] Desktop/phone checks pass: two-line top excerpt, four single-line featured titles, larger rows, ten initial list posts and twenty after Show more; no page errors or phone overflow. Latest build OK.
