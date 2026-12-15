@@ -120,7 +120,7 @@ function OutlookCard({ title, outlook, big }: { title: string; outlook: Outlook;
       className="min-w-0 border border-border p-5"
       style={color ? { borderColor: tint(color, 40), background: tint(color, 7) } : undefined}
     >
-      <div className="text-[14px] text-muted-foreground">{title}</div>
+      <div className="text-[16px] text-muted-foreground">{title}</div>
       <div className={`mt-3 flex items-center gap-3 ${toneOf(dir)}`}>
         <span
           className={`inline-flex shrink-0 items-center justify-center rounded-full ${big ? "h-16 w-16" : "h-14 w-14"}`}
@@ -129,11 +129,11 @@ function OutlookCard({ title, outlook, big }: { title: string; outlook: Outlook;
           <Icon className={big ? "h-9 w-9" : "h-8 w-8"} strokeWidth={2.5} />
         </span>
         <div>
-          <div className={`font-semibold leading-none tracking-tight ${big ? "text-[40px]" : "text-[34px]"}`}>{word}</div>
-          {dir !== "none" && <div className="mt-1.5 text-[15px] font-medium tabular-nums">{confidence}% confidence</div>}
+          <div className={`font-semibold leading-none tracking-tight ${big ? "text-[42px]" : "text-[36px]"}`}>{word}</div>
+          {dir !== "none" && <div className="mt-1.5 text-[17px] font-medium tabular-nums">{confidence}% confidence</div>}
         </div>
       </div>
-      <div className="mt-4 text-[14px] text-muted-foreground tabular-nums">
+      <div className="mt-4 text-[16px] text-muted-foreground tabular-nums">
         {dir === "none"
           ? `Only ${n} past result${n === 1 ? "" : "s"} like this, not enough to read.`
           : `Avg Gold move ${usd(avgMove)} in 15 min · ${n} past releases`}
@@ -143,10 +143,10 @@ function OutlookCard({ title, outlook, big }: { title: string; outlook: Outlook;
 }
 
 function Hero({ next, releases, now, loading }: { next: UpcomingRelease | null; releases: UpcomingRelease[]; now: number; loading: boolean }) {
-  if (loading) return <section className="console-card mt-6 min-h-[260px] p-5 text-[14px] text-muted-foreground">Loading the next release…</section>;
+  if (loading) return <section className="console-card mt-6 min-h-[260px] p-5 text-[16px] text-muted-foreground">Loading the next release…</section>;
   if (!next) {
     return (
-      <section className="console-card mt-6 flex items-center gap-3 p-5 text-[14px] text-muted-foreground">
+      <section className="console-card mt-6 flex items-center gap-3 p-5 text-[16px] text-muted-foreground">
         <CalendarClock className="h-5 w-5" /> No tracked US high-impact release in the next 8 days.
       </section>
     );
@@ -165,7 +165,7 @@ function Hero({ next, releases, now, loading }: { next: UpcomingRelease | null; 
     <section className="console-card mt-6 p-5 sm:p-6">
       {preWindow && (
         <div
-          className="pl-down mb-5 flex items-center gap-2 border border-border px-4 py-3 text-[14px] font-medium"
+          className="pl-down mb-5 flex items-center gap-2 border border-border px-4 py-3 text-[16px] font-medium"
           style={{ borderColor: tint(DOWN, 40), background: tint(DOWN, 7) }}
           role="status"
         >
@@ -174,16 +174,16 @@ function Hero({ next, releases, now, loading }: { next: UpcomingRelease | null; 
       )}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-[13px] uppercase tracking-wider text-muted-foreground"><Newspaper className="h-4 w-4" /> Next high-impact USD news</div>
-          <div className="mt-2 text-[24px] font-medium sm:text-[28px]">{def.label}</div>
-          <div className="mt-1 text-[14px] text-muted-foreground">{fmtTime(next.released_at)}</div>
+          <div className="flex items-center gap-2 text-[15px] uppercase tracking-wider text-muted-foreground"><Newspaper className="h-4 w-4" /> Next high-impact USD news</div>
+          <div className="mt-2 text-[26px] font-medium sm:text-[30px]">{def.label}</div>
+          <div className="mt-1 text-[16px] text-muted-foreground">{fmtTime(next.released_at)}</div>
         </div>
         <div className="text-right">
-          <div className="text-[13px] text-muted-foreground">Starts in</div>
-          <div className="mt-1 font-mono text-[28px] tabular-nums sm:text-[34px]">{countdown(t - now)}</div>
+          <div className="text-[15px] text-muted-foreground">Starts in</div>
+          <div className="mt-1 font-mono text-[30px] tabular-nums sm:text-[36px]">{countdown(t - now)}</div>
         </div>
       </div>
-      <div className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-[14px] tabular-nums">
+      <div className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-[16px] tabular-nums">
         <span><span className="text-muted-foreground">Forecast </span><b className="font-medium">{fmtVal(next.forecast, next.unit, next.scale)}</b></span>
         <span><span className="text-muted-foreground">Previous </span><b className="font-medium">{fmtVal(next.previous, next.unit, next.scale)}</b></span>
         <span><span className="text-muted-foreground">Typical Gold move in 15 min </span><b className="font-medium">±${allStats.avgAbsT15.toFixed(2)}</b></span>
@@ -194,7 +194,7 @@ function Hero({ next, releases, now, loading }: { next: UpcomingRelease | null; 
         <OutlookCard title="If the number misses forecast (USD weaker)" outlook={miss} />
       </div>
 
-      <div className="mt-4 text-[14px] leading-relaxed">
+      <div className="mt-4 text-[16px] leading-relaxed">
         <div>
           Beat → Gold <b className={toneOf(beat.dir)}>{sideWord(beat)}</b>{beat.dir === "up" || beat.dir === "down" ? ` (${beat.confidence}%, avg ${usd(beat.avgMove)})` : ""} · Miss → Gold{" "}
           <b className={toneOf(miss.dir)}>{sideWord(miss)}</b>{miss.dir === "up" || miss.dir === "down" ? ` (${miss.confidence}%, avg ${usd(miss.avgMove)})` : ""}.
