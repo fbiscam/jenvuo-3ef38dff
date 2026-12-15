@@ -191,7 +191,7 @@ export function extendLiveZigzag(confirmed: StructurePivot[], live: LivePivot[])
   const ordered = [...history, ...live].sort((a, b) => a.t - b.t);
   return {
     confirmed: history,
-    live: live.map((p) => ({
+    live: [...live].sort((a, b) => a.t - b.t).map((p) => ({
       ...p,
       label: swingLabel(p.kind, p.price, [...ordered].reverse().find((q) => q !== p && q.kind === p.kind && q.t < p.t)),
     })),
@@ -221,8 +221,13 @@ function recoverIntermediateSwing(closed: Candle[], forming: Candle | null, conf
     const prefix = computeLivePivots(onForming ? closed : closed.slice(0, firstIndex + 1), onForming ? forming : null, confirmed, radius, true);
     const intermediate = prefix.find((p) => p.kind === next.kind && p.t > last.t && p.t < first.t);
     if (intermediate) {
+      const index = all.findIndex((c) => c.t === intermediate.t);
+      const recovered = { ...intermediate,
+        barsAfter: all.length - 1 - index,
+        confirmIn: Math.max(0, radius - Math.max(0, closed.length - 1 - index)),
+      };
       const insertAt = candidates.indexOf(first);
-      return [...candidates.slice(0, insertAt), intermediate, ...candidates.slice(insertAt)];
+      return [...candidates.slice(0, insertAt), recovered, ...candidates.slice(insertAt)];
     }
   }
   return candidates;

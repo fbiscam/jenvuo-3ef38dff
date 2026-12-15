@@ -226,5 +226,5 @@
 - [x] 234 chart/email/sound tests pass; temporary-account controlled Terminal verifies active SELL levels, forming low exit and hidden levels, three oscillators with no repeat, then new BUY Entry 105 / SL 99. Desktop/phone dark Indicators checks pass; latest build OK and reported utils error absent. Natural market exit and original screenshot candles were not replayed; prepared email delivery remains untested.
 
 ## Preserve intermediate High / Low swings — Dec 15
-- [ ] Reproduce the screenshot's LH → HL → new High sequence and stop a later extreme erasing the separated LH.
-- [ ] Preserve an unconfirmed intermediate High/Low and label the next extreme against the visible sequence; verify chart/exit regressions and controlled Terminal rendering.
+- [x] Reproduce missing confirmed and provisional intermediate swings in both directions; preserve separated LH/HL and compare new labels against the visible sequence. Entry/SL calculations unchanged.
+- [x] 238 chart/email/sound tests pass; temporary-account Terminal canvas retains LH → HL → HH after reload. Controlled exit hides Entry/SL, sounds once, and new qualifying entry restores new levels; latest build OK. Original screenshot OHLC and naturally occurring market exit were not replayed; email delivery remains untested.
