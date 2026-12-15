@@ -208,3 +208,8 @@
 ## News pair logos — Dec 15
 - [x] Replace Calendar pair filter and event-badge names with shared market logos, retaining accessible names and title hints.
 - [x] Temporary-account controlled-data desktop/phone checks pass: images loaded, no text pair badges, filters work, no overflow or page errors; latest build OK. Live paid-account news data was not exercised.
+
+## Killzones and scam investigation — Dec 15
+- [x] Upgrade Killzones presentation with six logo-led markets, clocks and clear activity windows; official Nasdaq/NSE logos identify indices.
+- [x] Shared modern Scam Check/Scam Tool desk; opt-in public company/domain research, evidence cards and existing OmniRoute-first AI interpretation. Live company check produced seven public sources and a cited AI report; a subsequent AI outage preserved sources and showed incomplete review.
+- [x] 16 session/evidence regressions pass; desktop/phone all market and tool selections, loaded logos, consent and reload checks pass. Latest build OK; reported utils.ts error is not present in current code. Live company AI success and provider-unavailable fallback exercised; no payment, private-wallet blacklist or legal-licence verification claimed.

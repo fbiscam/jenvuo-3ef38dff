@@ -3,3 +3,5 @@
 - JX Bot, Why Jenvu and Support render FAQs through PublicFaqs so dimensions, single-line labels and disclosure styling remain consistent; Support retains its expand-all control.
 
 - Privacy and Terms use PageShell plain mode, preserving policy navigation/footer while omitting promotional controls and decorative imagery.
+- Killzones uses the display-only catalog in lib/killzones.ts and a URL market selector, leaving Terminal session rules unchanged; index hours use venue clocks while existing FX/Gold windows stay UTC.
+- Scam Check and Scam Tool share ScamInvestigation so consent, reports and evidence presentation cannot diverge.

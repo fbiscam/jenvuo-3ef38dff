@@ -1,0 +1,9 @@
+import { ExternalLink, Globe2 } from "lucide-react";
+import { sourcePreview, type WebEvidence } from "@/lib/scam-check/evidence";
+export function ScamEvidence({ evidence }: { evidence?: WebEvidence }) {
+  if (!evidence) return null;
+  return <section aria-label="Public evidence" className="mt-6 border-t border-gc-line pt-5"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="flex items-center gap-2 text-base font-medium"><Globe2 size={17} /> Public evidence</h3><span className="text-xs text-gc-ink-muted">{evidence.sources.length} sources · {evidence.status === "found" ? "Live web research" : "Limited verification"}</span></div>
+    {evidence.note && <p className="mt-3 rounded-lg bg-gc-surface p-3 text-sm text-gc-ink-muted">{evidence.note}</p>}
+    {evidence.status === "not-requested" && <p className="mt-3 text-sm text-gc-ink-muted">Public web search was not requested. This report is not an online background check.</p>}
+    <div className="mt-3 grid gap-3 sm:grid-cols-2">{evidence.sources.map(s => <a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer" className="min-w-0 rounded-xl border border-gc-line bg-background p-4 transition hover:bg-gc-surface"><p className="flex justify-between gap-2 text-xs text-gc-ink-muted"><span>[{s.id}] {s.category}</span><ExternalLink size={13} /></p><p className="mt-2 text-sm font-medium">{s.title}</p><p className="mt-2 line-clamp-3 text-xs leading-relaxed text-gc-ink-muted">{sourcePreview(s.excerpt)}</p><p className="mt-3 truncate text-xs text-gc-ink-muted">{new URL(s.url).hostname}</p></a>)}</div><p className="mt-4 text-xs leading-relaxed text-gc-ink-muted">Search results and reviews may be incomplete, outdated or refer to another entity. A source link is not proof of licensing. Independently verify the exact legal entity before paying.</p></section>;
+}
