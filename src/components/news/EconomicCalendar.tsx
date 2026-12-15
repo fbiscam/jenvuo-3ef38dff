@@ -6,14 +6,15 @@ import { getPairNewsWeek, getNewsAccess } from "@/lib/news.functions";
 import { NEWS_PAIRS, type NewsPair } from "@/lib/pair-news";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { AssetLogo } from "@/components/terminal/terminal-assets";
 import { NewsSection } from "./NewsSection";
 import { isUpcomingHighImpact } from "./upcoming-news";
 
 const PAIR_LABEL: Record<NewsPair, string> = { XAUUSD: "XAU/USD", EURUSD: "EUR/USD", BTCUSD: "BTC/USD" };
 
-function Chip({ on, onClick, children, disabled = false }: { on: boolean; onClick: () => void; children: React.ReactNode; disabled?: boolean }) {
+function Chip({ on, onClick, children, disabled = false, label }: { on: boolean; onClick: () => void; children: React.ReactNode; disabled?: boolean; label?: string }) {
   return (
-    <Button type="button" variant="ghost" size="sm" aria-pressed={on} disabled={disabled} onClick={onClick} className={cn("console-pill h-8 shrink-0 rounded-full border border-border px-3 text-xs", on ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}>
+    <Button type="button" variant="ghost" size="sm" aria-label={label} title={label} aria-pressed={on} disabled={disabled} onClick={onClick} className={cn("console-pill h-8 shrink-0 rounded-full border border-border px-3 text-xs", on ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}>
       {children}
     </Button>
   );
@@ -37,7 +38,7 @@ export function EconomicCalendar({ now }: { now: number }) {
       {!access.isPending && !access.data?.length && <p role="status" className="px-5 py-3 text-sm text-muted-foreground">News requires an active Pro, Elite or Ultra plan.</p>}
       <div className="flex gap-2 overflow-x-auto border-b border-border px-5 py-3 [scrollbar-width:none]">
         <Chip on={pair === "All"} onClick={() => setPair("All")}>All pairs</Chip>
-        {NEWS_PAIRS.map((p) => <Chip key={p} disabled={!access.data?.includes(p)} on={pair === p} onClick={() => setPair(p)}>{PAIR_LABEL[p]}</Chip>)}
+        {NEWS_PAIRS.map((p) => <Chip key={p} label={PAIR_LABEL[p]} disabled={!access.data?.includes(p)} on={pair === p} onClick={() => setPair(p)}><AssetLogo asset={p} size={22} /></Chip>)}
       </div>
       {q.isPending ? (
         <p className="flex min-h-[180px] items-center justify-center gap-2 p-5 text-[14px] text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Loading calendar…</p>
@@ -61,8 +62,8 @@ export function EconomicCalendar({ now }: { now: number }) {
                         {e.impact} impact{e.forecast ? ` · Forecast ${e.forecast}` : ""}{e.previous ? ` · Previous ${e.previous}` : ""}
                       </span>
                     </span>
-                    <span className="hidden shrink-0 gap-1 sm:flex">
-                      {e.pairs.map((p) => <span key={p} className="rounded border border-border px-1.5 py-0.5 text-[10px] text-muted-foreground">{PAIR_LABEL[p]}</span>)}
+                    <span className="flex shrink-0 flex-wrap justify-end gap-1 max-sm:max-w-[52px]">
+                      {e.pairs.map((p) => <span key={p} title={PAIR_LABEL[p]} className="inline-flex items-center justify-center"><AssetLogo asset={p} size={22} /></span>)}
                     </span>
                   </li>
                 );
