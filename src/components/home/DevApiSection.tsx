@@ -148,8 +148,8 @@ export function DevApiSection() {
           <dl className="mt-10 grid grid-cols-[1fr_1fr_auto] gap-2 sm:flex sm:flex-wrap sm:gap-x-10 sm:gap-y-4">
             {METRICS.map(([v, l]) => (
               <div key={l}>
-                <dt className="text-[18px] font-medium text-foreground">{v}</dt>
-                <dd className="mt-0.5 whitespace-nowrap text-[14px] text-muted-foreground max-[360px]:text-[12px]">{l}</dd>
+                <dt className="text-[16px] font-medium text-foreground">{v}</dt>
+                <dd className="mt-0.5 whitespace-nowrap text-[13px] text-muted-foreground max-[360px]:text-[12px]">{l}</dd>
               </div>
             ))}
           </dl>
