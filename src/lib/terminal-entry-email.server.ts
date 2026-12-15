@@ -1,5 +1,5 @@
 import { replaySwingEntries } from "./chart/swing-entry-history";
-import { combinedEntryEmail, entryEmailEligible } from "./terminal-entry-email";
+import { combinedEntryEmail, entryEmailEligible, exitClaimAt, exitEmail, exitEmailEligible } from "./terminal-entry-email";
 
 /** Scheduled server work only; no browser sends and no historic alert revival. */
 export async function processTerminalEntryEmails() {
@@ -26,34 +26,43 @@ export async function processTerminalEntryEmails() {
     if (page.error) throw new Error("Entry email preferences lookup failed");
     const prefs = page.data ?? [];
     for (const pref of prefs) {
-      const eligible = trades.filter(t => entryEmailEligible(t, pref.enabled, pref.enabled_at, now));
-      if (!eligible.length) continue;
+      const jobs = [
+        ...trades.filter(t => entryEmailEligible(t, pref.enabled, pref.enabled_at, now)).map(trade => ({
+          claimAt: new Date(trade.entryT).toISOString(), template: "terminal-entry",
+          data: () => combinedEntryEmail(trade, trades[trades.indexOf(trade) - 1]) as Record<string, unknown>,
+          key: `terminal-xau-15m-${pref.user_id}-${trade.entryT}`,
+          still: (enabled: boolean, enabledAt: string | null) => entryEmailEligible(trade, enabled, enabledAt, now),
+        })),
+        // Fresh-swing exits: same opt-in, own template and claim time.
+        ...trades.filter(t => exitEmailEligible(t, pref.enabled, pref.enabled_at, now)).map(trade => ({
+          claimAt: exitClaimAt(trade), template: "terminal-exit",
+          data: () => exitEmail(trade) as Record<string, unknown>,
+          key: `terminal-xau-15m-exit-${pref.user_id}-${trade.exitT}`,
+          still: (enabled: boolean, enabledAt: string | null) => exitEmailEligible(trade, enabled, enabledAt, now),
+        })),
+      ];
+      if (!jobs.length) continue;
       const user = await db.auth.admin.getUserById(pref.user_id);
       const email = user.data.user?.email;
       if (user.error || !email || !user.data.user?.email_confirmed_at) continue;
-      for (const trade of eligible) {
-        const entryAt = new Date(trade.entryT).toISOString();
-        const claim = await db.rpc("claim_terminal_entry_email", { _user_id: pref.user_id, _entry_at: entryAt });
+      for (const job of jobs) {
+        const claim = await db.rpc("claim_terminal_entry_email", { _user_id: pref.user_id, _entry_at: job.claimAt });
         if (claim.error) throw new Error("Entry email claim failed");
         if (!claim.data) continue;
         // Recheck opt-in immediately before send: an OFF choice cancels pending sends.
         const current = await db.from("terminal_entry_email_preferences").select("enabled,enabled_at").eq("user_id", pref.user_id).single();
         if (current.error) throw new Error("Entry email preference recheck failed");
-        if (!entryEmailEligible(trade, current.data.enabled, current.data.enabled_at, now)) continue;
+        if (!job.still(current.data.enabled, current.data.enabled_at)) continue;
         let status: "sent" | "suppressed" | "failed" = "failed";
         try {
-          const previous = trades[trades.indexOf(trade) - 1];
-          const result = await sendTemplateEmail("terminal-entry", email, {
-            templateData: combinedEntryEmail(trade, previous),
-            idempotencyKey: `terminal-xau-15m-${pref.user_id}-${trade.entryT}`,
-          });
+          const result = await sendTemplateEmail(job.template, email, { templateData: job.data(), idempotencyKey: job.key });
           status = result.sent ? "sent" : result.reason === "recipient_suppressed" ? "suppressed" : "failed";
           if (result.sent) sent++;
         } catch {
           console.error("Terminal entry email delivery failed");
         }
         const saved = await db.from("terminal_entry_email_deliveries").update({ status, updated_at: new Date().toISOString() })
-          .eq("user_id", pref.user_id).eq("entry_at", entryAt);
+          .eq("user_id", pref.user_id).eq("entry_at", job.claimAt);
         if (saved.error) throw new Error("Entry email delivery recording failed");
       }
     }

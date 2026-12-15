@@ -9,6 +9,7 @@ import { template as planGiftTemplate } from './plan-gift'
 import { template as promoActivatedTemplate } from './promo-activated'
 import { template as structureAlertTemplate } from './structure-alert'
 import { template as terminalEntryTemplate } from './terminal-entry'
+import { template as terminalExitTemplate } from './terminal-exit'
 
 export interface TemplateEntry {
   component: ComponentType<any>
@@ -33,4 +34,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'promo-activated': promoActivatedTemplate,
   'structure-alert': structureAlertTemplate,
   'terminal-entry': terminalEntryTemplate,
+  'terminal-exit': terminalExitTemplate,
 }

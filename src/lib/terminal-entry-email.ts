@@ -9,6 +9,30 @@ export function entryEmailEligible(trade: SwingEntryTrade, enabled: boolean, ena
   return enabled && Number.isFinite(since) && closedAt >= since && closedAt <= now && now - closedAt < 2 * ENTRY_STEP_MS;
 }
 
+export const EXIT_RULE_TEXT = "Exit when a fresh opposite swing shows (HH/LH for a BUY, LL/HL for a SELL), unless SL is hit first. No fixed TP price.";
+
+/** Exit emails cover fresh-swing exits only, with the same opt-in and no-backfill window as entries. */
+export function exitEmailEligible(trade: SwingEntryTrade, enabled: boolean, enabledAt: string | null, now: number): boolean {
+  if (trade.exitReason !== "Fresh swing" || trade.exitT === undefined) return false;
+  return entryEmailEligible({ ...trade, entryT: trade.exitT }, enabled, enabledAt, now);
+}
+
+/** Delivery-claim time of an exit: one second inside its candle, so it can never equal an entry claim (candle open). */
+export function exitClaimAt(trade: SwingEntryTrade): string {
+  return new Date((trade.exitT ?? trade.entryT) + 1000).toISOString();
+}
+
+export function exitEmail(trade: SwingEntryTrade) {
+  const fmt = (price: number) => price.toFixed(2);
+  const exit = trade.exit ?? trade.entry;
+  return {
+    side: trade.side, entry: fmt(trade.entry), sl: fmt(trade.sl), exit: fmt(exit),
+    swing: trade.side === "BUY" ? "fresh swing high (HH / LH)" : "fresh swing low (LL / HL)",
+    exitAt: new Date((trade.exitT ?? trade.entryT) + ENTRY_STEP_MS).toISOString(),
+    points: ((exit - trade.entry) * (trade.side === "BUY" ? 1 : -1)).toFixed(2),
+  };
+}
+
 export function combinedEntryEmail(trade: SwingEntryTrade, previous?: SwingEntryTrade) {
   const fmt = (price: number) => price.toFixed(2);
   const previousExit = previous?.exit !== undefined && previous.exitT !== undefined ? {
@@ -20,7 +44,7 @@ export function combinedEntryEmail(trade: SwingEntryTrade, previous?: SwingEntry
   return {
     side: trade.side, entry: fmt(trade.entry), sl: fmt(trade.sl),
     confirmedAt: new Date(trade.entryT + ENTRY_STEP_MS).toISOString(),
-    tp: "Entry-to-entry: exit at the next opposite confirmed entry, unless SL is hit first. No fixed TP price.",
+    tp: EXIT_RULE_TEXT,
     previous: previousExit,
   };
 }

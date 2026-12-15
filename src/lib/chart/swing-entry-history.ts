@@ -4,7 +4,7 @@
 export type SwingHistoryBar = { t: number; o: number; h: number; l: number; c: number };
 export type SwingEntryTrade = {
   t: number; entryT: number; side: "BUY" | "SELL"; entry: number; sl: number;
-  exitT?: number; exit?: number; exitReason?: "SL" | "Opposite entry";
+  exitT?: number; exit?: number; exitReason?: "SL" | "Opposite entry" | "Fresh swing";
 };
 type Setup = { index: number; side: "BUY" | "SELL"; extreme: number; pullbackWick?: number; ref?: number; refRange?: number };
 export const SWING_HISTORY_DAYS = 30;
@@ -14,6 +14,8 @@ export function replaySwingEntries(bars: SwingHistoryBar[], radius = SWING_LEFT_
   const trades: SwingEntryTrade[] = [];
   let buy: Setup | null = null;
   let sell: Setup | null = null;
+  // Bar index of the open trade's entry candle: an exit swing must print later.
+  let entryIndex = -1;
   for (let k = radius; k < bars.length; k++) {
     const b = bars[k];
     if (!b) continue;
@@ -63,6 +65,7 @@ export function replaySwingEntries(bars: SwingHistoryBar[], radius = SWING_LEFT_
       active = { t: pivot.t, entryT: b.t, side: setup.side, entry: b.c,
         sl: setup.pullbackWick ?? (setup.side === "BUY" ? b.l : b.h) };
       trades.push(active);
+      entryIndex = k;
       // The opposite setup must belong to the next leg, never a stale pivot
       // preceding the swing that just entered.
       if (buy && buy.index <= setup.index) buy = null;
@@ -73,6 +76,12 @@ export function replaySwingEntries(bars: SwingHistoryBar[], radius = SWING_LEFT_
     const left = bars.slice(k - radius, k);
     const freshLow = left.every(p => b.l < p.l);
     const freshHigh = left.every(p => b.h > p.h);
+    // Owner rule: the first fresh opposite swing after the entry candle ends
+    // the trade at that candle's close (BUY on a fresh high, SELL on a fresh low).
+    if (active && active.exitT === undefined && k > entryIndex
+      && (active.side === "BUY" ? freshHigh && !freshLow : freshLow && !freshHigh)) {
+      active.exitT = b.t; active.exit = b.c; active.exitReason = "Fresh swing";
+    }
     // Outside bars are ambiguous: wait for an unambiguous extreme.
     // A rolling seven-bar extreme is not necessarily a new swing extreme.
     // Keep Candle 1 and Candle 2 fixed through weaker pullbacks; only a new

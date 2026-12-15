@@ -40,6 +40,7 @@ import { getTerminalChart } from "@/lib/gold-analysis.functions";
 import { TvArrow, TvCircle, TvCross, TvEye, TvEyeOff, TvFib, TvHLine, TvMagnet, TvRay, TvRect, TvText, TvTrash, TvTrend, TvVLine } from "./tv-tool-icons";
 import { cn } from "@/lib/utils";
 import { FullscreenNotice } from "./FullscreenNotice";
+import { exitAlertKey, playExitAlert, shouldSoundExit } from "@/lib/chart/exit-alert";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { CalendarRange, ChevronDown, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
@@ -197,7 +198,7 @@ const TOOLS: Array<{ id: DrawingTool; icon: LucideIcon | ((p: { className?: stri
 const SMC_LABELS: Array<{ key: keyof SmcToggles; label: string; hint: string }> = [
   { key: "pressure", label: "Buyer / seller pressure", hint: "Percentages and confirmed levels" },
   { key: "priceAction", label: "Swing price action", hint: "Pattern + buyers / sellers each" },
-  { key: "swingBreak", label: "High / Low strategy", hint: "Candle-2 wick retest, natural SL; exit at opposite entry (15M only)" },
+  { key: "swingBreak", label: "High / Low strategy", hint: "Candle-2 wick retest, natural SL; exit when a fresh opposite swing shows (15M only)" },
   { key: "simpleSwings", label: "High / Low (Swings)", hint: "Simple wick-aligned HH / HL / LH / LL labels only; no lines or trade plan" },
   { key: "swingSweep", label: "Fresh sweep (1H–1D)", hint: "Did the fresh high / low sweep \n" },
   { key: "breaks", label: "BOS / CHoCH", hint: "Confirmed close-through breaks" },
@@ -521,6 +522,20 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
     return computeSmcOverlay(closed, last.close, forming, { useVolume: asset === "BTCUSD", seriesKey: `${asset}:${stepSeconds}` });
   }, [bars, rawBars, stepSeconds, serverTime, asset]);
 
+  // Fresh-swing exit of the High / Low strategy: notice above the chart plus a
+  // sound when it appears while the chart is open (never for one present on load).
+  const exitTrade = wantsSwingBreak && strategiesUnlocked ? smc?.swingBreak ?? null : null;
+  const exitKey = exitAlertKey(exitTrade, serverTime ?? Date.now(), stepSeconds * 1000);
+  const exitSeen = useRef<{ series: string; key: string | null } | null>(null);
+  const [exitDismissed, setExitDismissed] = useState<string | null>(null);
+  useEffect(() => {
+    if (!smc) return;
+    const series = `${asset}:${stepSeconds}`;
+    const seen = exitSeen.current;
+    if (shouldSoundExit(seen?.series === series ? seen.key : undefined, exitKey)) playExitAlert();
+    exitSeen.current = { series, key: exitKey };
+  }, [smc, exitKey, asset, stepSeconds]);
+
   // Next-candle projection removed from the chart.
   const projection = useMemo(
     () => (false as boolean && smc ? projectNextCandles(bars, stepSeconds, smc.trend, smc.buySide, smc.sellSide, 4) : null),
@@ -803,6 +818,12 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
     <div ref={workspaceRef} data-testid="chart-workspace" className={cn("relative flex h-full min-h-0 w-full bg-background", fullscreen ? "terminal-zen" : toolbarHost ? "" : "md:pt-[38px]")}>
       {fullscreen && (
         <FullscreenNotice onExit={() => setFullscreen(false)} />
+      )}
+      {exitKey && exitTrade && exitDismissed !== exitKey && (
+        <div role="status" data-testid="swing-exit-notice" className="absolute left-1/2 top-12 z-30 flex max-w-[calc(100%-6rem)] -translate-x-1/2 items-center gap-2 rounded-lg border border-border bg-background px-3 py-1.5 text-[12px] font-medium text-foreground shadow-sm">
+          <span className="min-w-0 truncate">Exit {exitTrade.side} at {exitTrade.exit?.toFixed((exitTrade.exit ?? 0) < 10 ? 5 : 2)}: fresh swing {exitTrade.side === "BUY" ? "high" : "low"} shown</span>
+          <button type="button" aria-label="Dismiss exit notice" className="shrink-0 text-muted-foreground hover:text-foreground" onClick={() => setExitDismissed(exitKey)}><X className="size-3.5" aria-hidden="true" /></button>
+        </div>
       )}
       <AlertDialog open={deleteIds !== null} onOpenChange={(open) => { if (!open) setDeleteIds(null); }}>
         <AlertDialogContent overlayClassName="terminal-drawing-backdrop" className={cn("terminal-drawing-dialog", theme === "dark" && "dark terminal-dark")}>
