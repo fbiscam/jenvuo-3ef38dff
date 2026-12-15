@@ -1168,6 +1168,12 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
 
           {/* TradingView-style bottom bar: quick ranges + live clock (desktop). */}
           <div className={cn("hidden h-8 shrink-0 items-center gap-0.5 border-t-4 border-terminal-line dark:border-border bg-background px-2 font-sans md:flex", fullscreen && "flex overflow-x-auto")}>
+            {/* Touch screens have no Escape key: this stays after the hint fades. */}
+            {fullscreen && (
+              <button type="button" onClick={() => setFullscreen(false)} title="Exit fullscreen" aria-label="Exit fullscreen chart" data-testid="fullscreen-exit" className="mr-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-foreground hover:bg-accent">
+                <Minimize2 className="h-4 w-4" />
+              </button>
+            )}
             {RANGE_BUTTONS.map((r) => (
               <button
                 key={r.key}
