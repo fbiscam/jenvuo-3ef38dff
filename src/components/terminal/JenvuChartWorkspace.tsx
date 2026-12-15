@@ -198,7 +198,7 @@ const TOOLS: Array<{ id: DrawingTool; icon: LucideIcon | ((p: { className?: stri
 const SMC_LABELS: Array<{ key: keyof SmcToggles; label: string; hint: string }> = [
   { key: "pressure", label: "Buyer / seller pressure", hint: "Percentages and confirmed levels" },
   { key: "priceAction", label: "Swing price action", hint: "Pattern + buyers / sellers each" },
-  { key: "swingBreak", label: "High / Low strategy", hint: "10-fractal confirmed labels, Candle-2 wick retest, natural SL; confirmed opposite swing exit (15M only)" },
+  { key: "swingBreak", label: "High / Low strategy", hint: "7-candle structure with live turns, Candle-2 wick retest, natural SL; first opposite swing exit (15M only)" },
   { key: "simpleSwings", label: "High / Low (Swings)", hint: "Simple wick-aligned HH / HL / LH / LL labels only; no lines or trade plan" },
   { key: "swingSweep", label: "Fresh sweep (1H–1D)", hint: "Did the fresh high / low sweep \n" },
   { key: "breaks", label: "BOS / CHoCH", hint: "Confirmed close-through breaks" },
@@ -527,7 +527,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   const latestExit = useRef<{ series: string; trade: NonNullable<NonNullable<typeof smc>["swingBreak"]> } | null>(null);
   const candidateExit = wantsSwingBreak && strategiesUnlocked ? smc?.swingBreak ?? null : null;
   const exitSeries = `${asset}:${stepSeconds}`;
-  // Keep the first confirmed exit price/key until the next entry so refreshes
+  // Keep the first observed exit price/key until the next entry so refreshes
   // cannot repeat the sound or restore exited risk levels.
   const previousExit = latestExit.current;
   const exitTrade = candidateExit && previousExit?.series === exitSeries
@@ -832,7 +832,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
       )}
       {exitKey && exitTrade && exitDismissed !== exitKey && (
         <div role="status" data-testid="swing-exit-notice" className="absolute left-1/2 top-12 z-30 flex max-w-[calc(100%-6rem)] -translate-x-1/2 items-center gap-2 rounded-lg border border-border bg-background px-3 py-1.5 text-[12px] font-medium text-foreground shadow-sm">
-          <span className="min-w-0 truncate">Exit {exitTrade.side} at {exitTrade.exit?.toFixed((exitTrade.exit ?? 0) < 10 ? 5 : 2)}: fresh swing {exitTrade.side === "BUY" ? "high" : "low"} confirmed</span>
+          <span className="min-w-0 truncate">Exit {exitTrade.side} at {exitTrade.exit?.toFixed((exitTrade.exit ?? 0) < 10 ? 5 : 2)}: fresh swing {exitTrade.side === "BUY" ? "high" : "low"} shown</span>
           <button type="button" aria-label="Dismiss exit notice" className="shrink-0 text-muted-foreground hover:text-foreground" onClick={() => setExitDismissed(exitKey)}><X className="size-3.5" aria-hidden="true" /></button>
         </div>
       )}

@@ -233,3 +233,7 @@
 - [x] Shared ten-candle fractal base across labels and causal replay; Entry/SL retest formulas unchanged.
 - [x] Owner chose confirmed-only: no provisional labels or forming exits; exit on next displayed opposite ten-fractal confirmation and hide exited Entry/SL until a new entry.
 - [x] 239 chart/email/sound regressions pass, including BUY/SELL nine-vs-ten closed right-bar boundaries. Temporary-account Terminal verifies hidden unconfirmed HL, confirmed HL/exit on tenth closed bar, one three-beep cue, hidden old levels and new BUY Entry 103 / SL 97; desktop/phone dialog checks pass. Latest build OK; reported utils error absent. Natural market exit, original screenshot OHLC and recipient email delivery untested.
+
+## Restore responsive High / Low — Dec 15
+- [ ] Restore shared seven-candle depth, immediate live turns and matching first-visible exits; preserve separated intermediate swings and unchanged Entry/SL formulas.
+- [ ] Run regression tests and temporary-account Terminal checks for intermediate labels, exit/sound and clean/new levels; verify latest code checks.

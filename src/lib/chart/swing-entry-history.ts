@@ -82,12 +82,11 @@ export function replaySwingEntries(bars: SwingHistoryBar[], radius = SWING_LEFT_
     const left = bars.slice(k - radius, k);
     const freshLow = left.every(p => b.l < p.l);
     const freshHigh = left.every(p => b.h > p.h);
-    // Exit only when the opposite ten-fractal label first becomes confirmed
-    // and visible. Prefix replay records the confirmation candle, not the pivot.
+    // Exit uses the same first-visible opposite swing as the chart.
+    // Prefix replay records when it was observed, never backdates to its wick.
     if (active && active.exitT === undefined && k > entryIndex) {
       const shown = visibleLiveSwings(bars.slice(Math.max(0, k + 1 - 400), k + 1), null, radius);
-      if (shown.confirmed.some(p => p.label.length === 2 && p.t > active!.entryT &&
-        p.confirmedIndex === Math.min(k, 399) && p.kind === (active!.side === "BUY" ? "high" : "low"))) {
+      if ([...shown.confirmed, ...shown.live].some(p => p.t > active!.entryT && p.kind === (active!.side === "BUY" ? "high" : "low"))) {
         active.exitT = b.t; active.exit = b.c; active.exitReason = "Fresh swing";
       }
     }
@@ -98,8 +97,16 @@ export function replaySwingEntries(bars: SwingHistoryBar[], radius = SWING_LEFT_
     if (freshLow && !freshHigh && (!buy || b.l < buy.extreme)) buy = { index: k, side: "BUY", extreme: b.l };
     if (freshHigh && !freshLow && (!sell || b.h > sell.extreme)) sell = { index: k, side: "SELL", extreme: b.h };
   }
-  // Forming candles never count toward the ten closed right-side bars and
-  // cannot create a swing exit, entry or change the fixed SL.
+  // A forming candle may display the first opposite swing now, but never
+  // confirms an entry or changes the fixed pullback SL.
+  const active = trades.at(-1);
+  if (forming && active && active.exitT === undefined && forming.t > active.entryT) {
+    const shown = visibleLiveSwings(bars.slice(-400), forming, radius);
+    if ([...shown.confirmed, ...shown.live].some(p => p.t > active.entryT && p.kind === (active.side === "BUY" ? "high" : "low"))) {
+      active.exitT = forming.t; active.exit = forming.c;
+      active.exitReason = "Fresh swing"; active.exitOnForming = true;
+    }
+  }
   return trades;
 }
 

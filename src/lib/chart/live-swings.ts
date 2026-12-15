@@ -1,7 +1,7 @@
 import { alternateSwings, detectMarketStructureEvidence, type StructurePivot, type StructureCandle as Candle } from "@/lib/analysis/market-structure-evidence";
 
 /** Shared High/Low depth for chart labels and causal entry/exit replay. */
-export const FRACTAL_RADIUS = 10;
+export const FRACTAL_RADIUS = 7;
 export type LivePivot = {
   t: number;
   price: number;
@@ -28,8 +28,8 @@ export type LivePivot = {
  * including the forming one. It updates live as the current candle moves and
  * becomes a confirmed pivot once FRACTAL_RADIUS later candles close.
  */
-/** Only locked ten-fractal swings are displayed; forming turns are not signals. */
-export const SHOW_LIVE_SWINGS = false;
+/** Display immediate provisional turns alongside confirmed structure. Live wicks may move. */
+export const SHOW_LIVE_SWINGS = true;
 /** Instant display has no ATR-distance wait; confirmed structure remains separate. */
 export const EARLY_SWING_ATR = 0;
 
@@ -138,7 +138,7 @@ export function computeLivePivots(
   }
   // Structural confirmation: once the opposite swing has printed AFTER a live
   // pivot (e.g. high → new low → price moved up), the earlier swing is locked
-  // in immediately — no need to wait for the full 10 candles.
+  // in immediately — no need to wait for the full fractal-depth candles.
   const hi = out.find((p) => p.kind === "high");
   const lo = out.find((p) => p.kind === "low");
   // Heavy confirmation read: early-lock level, hold probability and ETA.
