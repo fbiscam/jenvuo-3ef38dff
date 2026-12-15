@@ -3152,8 +3152,8 @@ html.dark body .console-pill.console-pill-white {
 }
 .value-flash-up { animation: value-flash-up 1.2s ease-out; }
 .value-flash-down { animation: value-flash-down 1.2s ease-out; }
-.api-create-overlay { background: color-mix(in oklab, var(--foreground) 48%, transparent); }
-.api-create-dialog { --border: color-mix(in oklab, var(--foreground) 14%, var(--background)); background: var(--background); color: var(--foreground); box-shadow: 0 8px 18px color-mix(in oklab, var(--foreground) 16%, transparent); }
+.api-create-overlay { background: transparent; backdrop-filter: none; }
+.api-create-dialog { --border: color-mix(in oklab, var(--foreground) 14%, var(--background)); background: var(--background); color: var(--foreground); box-shadow: none; }
 .api-create-dialog .api-create-option { height: 34px; opacity: 1; color: var(--muted-foreground); box-shadow: none; }
 .code-api-brand { width: 16px; height: 16px; flex-shrink: 0; }
 .slack-brand { --slack-blue: #36c5f0; --slack-green: #2eb67d; --slack-yellow: #ecb22e; --slack-red: #e01e5a; }
@@ -3247,13 +3247,14 @@ body:has(.terminal-dark) :is([role="dialog"], [role="alertdialog"]) button { bac
 .terminal-dialog-close svg { width: 20px; height: 20px; }
 .terminal-dialog-close:hover { background: var(--muted); }
 .terminal-indicator-backdrop { background: transparent; backdrop-filter: none; }
+.terminal-indicator-library { box-shadow: none; }
 body:has(.terminal-dark) .terminal-indicator-backdrop { background: rgb(0 0 0 / 45%); }
 .terminal-indicator-library:not(.terminal-dark) {
   --background: #ffffff;
   --foreground: #131313;
   --accent-foreground: #131313;
   background-color: #ffffff;
-  box-shadow: 0 8px 32px rgb(0 0 0 / 14%), 0 2px 8px rgb(0 0 0 / 6%);
+  box-shadow: none;
 }
 body:has(.terminal-dark) [role="dialog"].terminal-indicator-library {
   --background: #000000;

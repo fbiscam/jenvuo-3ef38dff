@@ -16,7 +16,7 @@
 - Native vertical/horizontal chart grid creates time/price-aligned blocks without changing candle timestamps; simple High / Low renders labels independently of the wick-linked strategy.
 - Time-axis ticks use native adaptive spacing and half-hour-aligned intraday labels; a transparent time-only series extends grid/ticks into future whitespace without adding candles. `chart/presentation.ts` owns future timestamps and candle-open change maths.
 
-- News reminders render inline above the chart, using the same entitlement-filtered pair events as the side panel; never use global toasts for calendar releases because they cover the price scale.
+- Economic news stays in Technicals & News, never in a chart-top reminder or global calendar toast. Why: keep the chart unobstructed.
 - Terminal response controls use AI Elements actions; contextual follow-ups never assert outcomes, and retries replace the prior turn while retaining earlier history and attachments.
 - Terminal Seasonals uses per-market history without extra pair buttons; dashboard Overview renders `OverviewSeasonals` beside API credit with URL-backed logo-only market selection and the shared per-market seasonal cache. Keep the main chart market controls independent. The Overview card shows no forecast-disclaimer note, keeps month and year labels at 13px, and puts the selected pair's logo on a white circle.
 - The forming-candle bucket has a local boundary clock independent of price changes; preserve closed candles and existing network cadence to avoid late rollover and extra Cloud calls.
@@ -43,7 +43,7 @@
 - Terminal delete/text dialogs opt into a scoped soft-blur overlay and top-right cancel control; other dialogs retain their overlay. Why: match the chart reference without restyling unrelated screens.
 - Fullscreen is an in-window fixed workspace, never the browser Fullscreen API; keep the canvas mounted, hide panels and restore on Escape or the exit notice. Why: preserve chart state and browser chrome.
 - FullscreenNotice hides five seconds after each entry, not the chart; Escape remains active to restore panels. Why: keep the chart clear.
-- Scope Indicators presentation separately: light uses a transparent unblurred backdrop and pure-white neutral dialog with soft shadow; dark retains its black surface, white text/stars and dimmed unblurred backdrop. Why: opening light Indicators must not tint the chart or change other popups.
+- Scope Indicators presentation separately: neither look has a dialog shadow; light uses a transparent unblurred backdrop and pure-white neutral dialog, dark retains its black surface and dimmed unblurred backdrop. Why: keep the chart clear without changing other popups.
 - Portaled top-bar menus explicitly scope white text/icons to the active dark dashboard/Terminal; the shared timeframe popup uses black with transparent rows. Why: portals cannot inherit local theme tokens and generic grey popup rules must not box each timeframe.
 
 - Do not expose swing replay/backtest indicators, summary or timed hold reminders; keep normal High/Low and active Entry/SL. Why: owner wants a clean live Terminal, not the historical review layer.

@@ -26,7 +26,6 @@ import type { FileUIPart } from "ai";
 import { analyzeGold, type GoldSignal } from "@/lib/gold-analysis.functions";
 import { getNewsAccess, getPairNewsWeek, MAX_NEWS, type NewsEvent } from "@/lib/news.functions";
 import { terminalFollowUps } from "@/lib/terminal-follow-ups";
-import { terminalNewsReminder } from "@/lib/terminal-news";
 import { TerminalResponseActions } from "@/components/terminal/TerminalResponseActions";
 import {
   JenvuChartWorkspace,
@@ -394,7 +393,6 @@ function TerminalPage() {
     .map(event => ({ ...event, forecast: event.forecast ?? undefined, previous: event.previous ?? undefined, minutesUntil: Math.round((Date.parse(event.date) - newsNow) / 60_000) }));
   const relevantNews = eventsFor(infoAsset);
   const nextGoldNews = relevantNews[0];
-  const newsReminder = terminalNewsReminder(eventsFor(asset), newsNow);
 
   function addMessage(message: ChatMsg) {
     const previous = messagesRef.current.at(-1);
@@ -750,7 +748,6 @@ function TerminalPage() {
               theme === "dark" && "bg-background",
             )}
           >
-            {newsReminder && <div role="status" aria-label="News reminder" className="mx-3 my-2 flex min-w-0 items-start gap-2 rounded-lg border border-border bg-secondary px-3 py-2 text-xs"><Newspaper className="h-4 w-4 shrink-0" /><span className="min-w-0 break-words">{newsReminder}</span></div>}
             <JenvuChartWorkspace
               ref={chartRef}
               timeframes={TIMEFRAMES}

@@ -213,3 +213,9 @@
 - [x] Upgrade Killzones presentation with six logo-led markets, clocks and clear activity windows; official Nasdaq/NSE logos identify indices.
 - [x] Shared modern Scam Check/Scam Tool desk; opt-in public company/domain research, evidence cards and existing OmniRoute-first AI interpretation. Live company check produced seven public sources and a cited AI report; a subsequent AI outage preserved sources and showed incomplete review.
 - [x] 16 session/evidence regressions pass; desktop/phone all market and tool selections, loaded logos, consent and reload checks pass. Latest build OK; reported utils.ts error is not present in current code. Live company AI success and provider-unavailable fallback exercised; no payment, private-wallet blacklist or legal-licence verification claimed.
+
+## Dialogs, news and steady selectors — Dec 15
+- [ ] Remove Indicators/API dialog shadows and API backdrop blur/tint; single short copy success popup.
+- [ ] Remove chart-top news reminder; retain Technicals & News.
+- [ ] Equal-size original index logos, session visual and stable scrolling for all market/tool selections.
+- [ ] Recheck High/Low regressions, running desktop/phone flows and reported error; save changes.

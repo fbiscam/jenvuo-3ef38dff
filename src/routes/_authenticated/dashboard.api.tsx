@@ -127,7 +127,7 @@ function ExtensionPage() {
       setFreshKey(res.key);
       setName("");
       setShowCreate(false);
-      toast.success("API key created — you can copy it anytime from the list.");
+      toast.success("API key created");
       await refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not create the key");
@@ -219,7 +219,7 @@ function ExtensionPage() {
   const copyText = async (value: string, message: string) => {
     try {
       await navigator.clipboard.writeText(value);
-      toast.success(message);
+      toast.success(message, { id: "api-key-copy" });
     } catch {
       toast.error("Copy failed");
     }
@@ -241,7 +241,7 @@ function ExtensionPage() {
         if (!copiedSuccessfully) throw new Error("Clipboard unavailable");
       }
       setCopied(id);
-      toast.success("Full API key copied");
+      toast.success("API key copied", { id: "api-key-copy" });
       setTimeout(() => setCopied(null), 1800);
     } catch {
       toast.error("Copy failed");
