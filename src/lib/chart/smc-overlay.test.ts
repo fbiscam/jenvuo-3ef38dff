@@ -50,7 +50,7 @@ describe("smc overlay fractal labels", () => {
     expect(next?.entry).toBe(103);
     expect(next?.sl).toBe(82);
   });
-  it("the full overlay replaces an open LH endpoint and relabels its next higher wick HH", () => {
+  it("the full overlay keeps a confirmed LH when a live low separates it from the next HH", () => {
     const bars = Array.from({ length: 48 }, (_, i) => bar(i, 100));
     bars[7] = bar(7, 85);
     bars[15] = bar(15, 110);
@@ -58,13 +58,13 @@ describe("smc overlay fractal labels", () => {
     bars[40] = bar(40, 105);
     const first = { ...bar(48, 108), high: 109, low: 107 };
     const before = computeSmcOverlay(bars, first.close, first, { seriesKey: "endpoint-extension-regression" });
-    expect(before.livePivots.find(p => p.kind === "high")?.label).toBe("LH");
-    expect(before.pivots.some(p => p.t === bars[40]!.time * 1000)).toBe(false);
+    expect(before.livePivots.find(p => p.kind === "high")?.label).toBe("HH");
+    expect(before.pivots.some(p => p.t === bars[40]!.time * 1000)).toBe(true);
     const next = { ...bar(49, 111), high: 113, low: 110 };
     const after = computeSmcOverlay([...bars, first], next.close, next, { seriesKey: "endpoint-extension-regression" });
     expect(after.livePivots.find(p => p.kind === "high")?.label).toBe("HH");
     expect(after.livePivots.find(p => p.kind === "high")?.t).toBe(next.time * 1000);
-    expect(after.pivots.some(p => p.t === bars[40]!.time * 1000)).toBe(false);
+    expect(after.pivots.some(p => p.t === bars[40]!.time * 1000)).toBe(true);
     expect(after.pivots.find(p => p.t === bars[28]!.time * 1000)?.price).toBe(89);
   });
   it("moves a provisional LH to HH on a higher continuing wick without leaving the old endpoint", () => {

@@ -173,27 +173,67 @@ export function computeLivePivots(
   return out;
 }
 
-/** Replace only the open ZigZag endpoint; keep the underlying confirmed evidence intact. */
+function swingLabel(kind: LivePivot["kind"], price: number, previous?: { price: number }): LivePivot["label"] {
+  if (!previous) return kind === "high" ? "H" : "L";
+  return kind === "high" ? (price > previous.price ? "HH" : "LH") : (price < previous.price ? "LL" : "HL");
+}
+
+/** Replace only a genuinely open ZigZag endpoint; an intervening opposite swing starts a new leg. */
 export function extendLiveZigzag(confirmed: StructurePivot[], live: LivePivot[]) {
   const last = confirmed.at(-1);
   const extension = last && live.find((p) => p.kind === last.kind && p.t > last.t &&
     (p.kind === "high" ? p.price > last.price : p.price < last.price));
-  if (!last || !extension) return { confirmed, live };
-  const history = confirmed.slice(0, -1);
-  const previous = [...history].reverse().find((p) => p.kind === extension.kind);
-  const label: LivePivot["label"] = previous
-    ? extension.kind === "high"
-      ? extension.price > previous.price ? "HH" : "LH"
-      : extension.price < previous.price ? "LL" : "HL"
-    : extension.kind === "high" ? "H" : "L";
-  return { confirmed: history, live: live.map((p) => p === extension ? { ...p, label } : p) };
+  const separated = !!(last && extension && [...confirmed, ...live].some((p) =>
+    p.kind !== last.kind && p.t > last.t && p.t < extension.t));
+  const history = last && extension && !separated ? confirmed.slice(0, -1) : confirmed;
+  // Every provisional label compares with the previous same-kind point in the
+  // visible sequence, including a recovered live High/Low between two candles.
+  const ordered = [...history, ...live].sort((a, b) => a.t - b.t);
+  return {
+    confirmed: history,
+    live: live.map((p) => ({
+      ...p,
+      label: swingLabel(p.kind, p.price, [...ordered].reverse().find((q) => q !== p && q.kind === p.kind && q.t < p.t)),
+    })),
+  };
+}
+
+/**
+ * When the newest opposite extreme has already printed, the current tail can
+ * contain High → Low → High while computeLivePivots only returns the newest
+ * High and Low. Recover the earlier turn from the prefix ending at the first
+ * of those candidates, before alternation filtering can discard it.
+ */
+function recoverIntermediateSwing(closed: Candle[], forming: Candle | null, confirmed: StructurePivot[], candidates: LivePivot[], radius: number) {
+  const last = confirmed.at(-1);
+  if (!last || candidates.length < 2) return candidates;
+  const ordered = [...candidates].sort((a, b) => a.t - b.t);
+  for (let i = 0; i < ordered.length - 1; i++) {
+    const first = ordered[i];
+    const next = ordered[i + 1];
+    if (!first || !next || first.kind === next.kind || first.kind !== last.kind) continue;
+    const extendsLast = first.kind === "high" ? first.price > last.price : first.price < last.price;
+    if (extendsLast) continue;
+    const all = forming ? [...closed, forming] : closed;
+    const firstIndex = all.findIndex((c) => c.t === first.t);
+    if (firstIndex < 0) continue;
+    const onForming = forming?.t === first.t;
+    const prefix = computeLivePivots(onForming ? closed : closed.slice(0, firstIndex + 1), onForming ? forming : null, confirmed, radius, true);
+    const intermediate = prefix.find((p) => p.kind === next.kind && p.t > last.t && p.t < first.t);
+    if (intermediate) {
+      const insertAt = candidates.indexOf(first);
+      return [...candidates.slice(0, insertAt), intermediate, ...candidates.slice(insertAt)];
+    }
+  }
+  return candidates;
 }
 
 /** Shared displayed provisional sequence for chart and causal exit replay. */
 export function visibleLiveSwings(closed: Candle[], forming: Candle | null, radius = FRACTAL_RADIUS, pivots?: StructurePivot[]) {
   const confirmed = alternateSwings(pivots ?? detectMarketStructureEvidence(closed, radius).pivots);
   const last = confirmed.at(-1);
-  const candidates = computeLivePivots(closed, forming, confirmed, radius, true);
+  const detected = computeLivePivots(closed, forming, confirmed, radius, true);
+  const candidates = recoverIntermediateSwing(closed, forming, confirmed, detected, radius);
   const live = candidates
     .filter(p => !confirmed.some(q => q.kind === p.kind && q.t === p.t))
     .filter(p => !last || last.kind !== p.kind || (p.kind === "high" ? p.price > last.price : p.price < last.price) ||
