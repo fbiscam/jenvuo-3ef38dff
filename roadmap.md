@@ -219,3 +219,8 @@
 - [x] Remove chart-top news reminder; retain Technicals & News.
 - [x] Equal-size original Nasdaq/NSE logos, illustrative session activity graph and stable scrolling for both market selectors and both investigation pages (router reset and browser anchoring).
 - [x] 237 chart/session/email regressions pass; temporary-account desktop/phone dialog, index-logo, scroll, actual API create/copy checks pass. Controlled first-visible swing exit produces three sound oscillators with no repeat; naturally occurring market exit not witnessed. Latest build OK; reported utils.ts error absent from current source.
+
+## Immediate swings and clean exit levels — Dec 15
+- [ ] Restore early provisional turns without ATR display wait; preserve closed entries and SL.
+- [ ] Hide exited Entry/SL until the next entry, including latched forming exits; retain one sound/notice.
+- [ ] Run chart regressions and controlled signed-in Terminal checks; inspect latest build errors.

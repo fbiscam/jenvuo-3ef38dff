@@ -24,7 +24,7 @@ import { classifySwingSweep, type SwingSweep } from "./swing-sweep";
 import { classifySwingPriceAction, type SwingPriceAction } from "./swing-price-action";
 import { strongSwingKeys } from "./swing-strength";
 import { computeSwingTradePlan, type SwingTradePlan } from "./swing-trade-plan";
-import { replaySwingEntries, type SwingEntryTrade } from "./swing-entry-history";
+import { replaySwingEntries, swingLevelsVisible, type SwingEntryTrade } from "./swing-entry-history";
 import { computeEarlyEntry, type EarlyEntry } from "./early-entry";
 import {
   isHighProbabilityLiquiditySweep,
@@ -1577,8 +1577,9 @@ export function renderSmcOverlay(
     const p = smc.swingPlan;
     sdPlan({ t: p.t, plan: { side: `${p.side} ${p.grade}`, entry: p.entry, sl: p.sl, tp1: p.tp1, tp2: p.tp2 } } as unknown as SdZone);
   }
-  // Latest Entry/SL extends to the edge until a confirmed entry replaces it.
+  // Exited levels stay hidden until the next qualifying entry.
   const drawSwingTrade = (b: SwingEntryTrade) => {
+    if (!swingLevelsVisible(b)) return;
     const x0 = pr.x(b.entryT / 1000);
     const x1 = pr.width;
     if (x0 == null || x1 == null || x0 > pr.width || x1 < 0) return;

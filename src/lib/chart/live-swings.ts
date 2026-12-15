@@ -29,8 +29,8 @@ export type LivePivot = {
  */
 /** Live swing labels are on: a fresh high/low shows immediately and may move until FRACTAL_RADIUS candles close and lock it. */
 export const SHOW_LIVE_SWINGS = true;
-/** Move away from the latest opposite swing (in 14-candle ATRs) that shows the new swing label early. */
-export const EARLY_SWING_ATR = 1;
+/** Instant display has no ATR-distance wait; confirmed structure remains separate. */
+export const EARLY_SWING_ATR = 0;
 
 export function computeLivePivots(
   closed: Candle[],
@@ -97,7 +97,7 @@ export function computeLivePivots(
   // previous `radius` candles of the old leg, so the rule above shows nothing
   // until those candles roll away. In instant mode, label the most extreme
   // candle printed AFTER the latest opposite swing as soon as price has moved
-  // at least EARLY_SWING_ATR away from that swing.
+  // away from that swing, without an ATR-distance confirmation wait.
   if (instant) {
     const ranges = closed.slice(-14).map((c, k, a) => {
       const pc = k ? a[k - 1]?.c : undefined;
@@ -105,12 +105,14 @@ export function computeLivePivots(
     });
     const earlyAtr = ranges.length ? ranges.reduce((x, y) => x + y, 0) / ranges.length : 0;
     for (const kind of ["high", "low"] as const) {
-      if (earlyAtr <= 0 || out.some((p) => p.kind === kind)) continue;
+      if (earlyAtr <= 0) continue;
       const other = kind === "high" ? "low" : "high";
       const anchor = [out.find((p) => p.kind === other), [...confirmed].reverse().find((p) => p.kind === other)]
         .filter((p): p is LivePivot | StructurePivot => p != null)
         .sort((a, b) => b.t - a.t)[0];
       if (!anchor) continue;
+      const existing = out.find((p) => p.kind === kind);
+      if (existing && existing.t > anchor.t) continue;
       let best = -1;
       for (let i = 0; i < all.length; i++) {
         const c = all[i];
@@ -121,8 +123,9 @@ export function computeLivePivots(
       const pick = best >= 0 ? all[best] : undefined;
       if (!pick) continue;
       const v = kind === "high" ? pick.h : pick.l;
-      if ((kind === "high" ? v - anchor.price : anchor.price - v) < EARLY_SWING_ATR * earlyAtr) continue;
+      if ((kind === "high" ? v - anchor.price : anchor.price - v) <= EARLY_SWING_ATR * earlyAtr) continue;
       const prev = [...confirmed].reverse().find((p) => p.kind === kind);
+      if (existing) out.splice(out.indexOf(existing), 1);
       out.push({
         t: pick.t, price: v, kind,
         label: !prev ? (kind === "high" ? "H" : "L") : kind === "high" ? (v > prev.price ? "HH" : "LH") : v < prev.price ? "LL" : "HL",
@@ -190,8 +193,10 @@ export function extendLiveZigzag(confirmed: StructurePivot[], live: LivePivot[])
 export function visibleLiveSwings(closed: Candle[], forming: Candle | null, radius = FRACTAL_RADIUS, pivots?: StructurePivot[]) {
   const confirmed = alternateSwings(pivots ?? detectMarketStructureEvidence(closed, radius).pivots);
   const last = confirmed.at(-1);
-  const live = computeLivePivots(closed, forming, confirmed, radius, true)
+  const candidates = computeLivePivots(closed, forming, confirmed, radius, true);
+  const live = candidates
     .filter(p => !confirmed.some(q => q.kind === p.kind && q.t === p.t))
-    .filter(p => !last || last.kind !== p.kind || (p.kind === "high" ? p.price > last.price : p.price < last.price));
+    .filter(p => !last || last.kind !== p.kind || (p.kind === "high" ? p.price > last.price : p.price < last.price) ||
+      candidates.some(q => q.kind !== p.kind && q.t > last.t && q.t < p.t));
   return extendLiveZigzag(confirmed, live);
 }

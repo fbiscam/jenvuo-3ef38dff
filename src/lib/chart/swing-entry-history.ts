@@ -11,6 +11,11 @@ type Setup = { index: number; side: "BUY" | "SELL"; extreme: number; pullbackWic
 export const SWING_HISTORY_DAYS = 30;
 export const SWING_LEFT_BARS = 7;
 
+/** Only the current, unexited entry owns visible risk levels. */
+export function swingLevelsVisible(trade: SwingEntryTrade): boolean {
+  return trade.exitT === undefined;
+}
+
 export function replaySwingEntries(bars: SwingHistoryBar[], radius = SWING_LEFT_BARS, forming: SwingHistoryBar | null = null): SwingEntryTrade[] {
   const trades: SwingEntryTrade[] = [];
   let buy: Setup | null = null;

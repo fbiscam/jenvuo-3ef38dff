@@ -59,12 +59,12 @@
 
 - Terminal swing-entry replay lives in swing-entry-history.ts; process closed candles chronologically and share its output between active levels and history so future pivots cannot backdate entries. The legacy swing-break module is not the Terminal engine.
 
-- Terminal renders the latest confirmed swing Entry/SL to the chart edge until a new confirmed entry replaces it, including after an internal SL; never replay history or EXIT labels; Candle 2 sets the wick reference and later closed candles confirm by touch plus beyond-wick close. Pending references change only on a more extreme same-side wick. Why: preserve actual swing anchors rather than replace them with weaker rolling extrema.
+- Terminal renders Entry/SL only while swingLevelsVisible is true; every exit hides levels until a new qualifying entry, with no historical EXIT labels. Candle 2 wick reference and larger closed retest entry rules stay unchanged. Why: exited risk levels must not look like an active trade.
 
 - Gold weekend history requests end at the last open New York hour for both Gate and Binance; short timeframes otherwise return only filtered weekend minutes and appear blank.
 
 - Terminal retest entry requires full high-low range strictly greater than both the swing candle and Candle 2; smaller/equal crosses keep waiting without a candle-count expiry. Why: the owner requires a larger qualifying reaction, not an immediate Candle-2 or small-candle entry.
 - Terminal replay freezes BUY SL at the lowest wick and SELL SL at the highest wick across Candle 2 through entry inclusive; pending invalidation still uses Candle 1. Why: risk is anchored to the full post-pivot pullback, not only the last reaction candle.
-- Terminal swing replay exits on the first displayed opposite provisional label after entry (BUY high, SELL low), including the forming candle; live-swings.ts owns the shared chart/replay detector, early 1-ATR labels and endpoint extension. Entry/SL remain closed-candle-only; closed SL wins on the same candle. `exit-alert.ts` (tested) keys the Terminal beep/notice to a newly observed forming exit or an exit closed within one candle and never sounds for one present on load. Why: owner wants out the moment the opposite swing shows, without replaying old exits as alerts.
+- Terminal swing replay exits on the first displayed opposite provisional label after entry (BUY high, SELL low), including forming candles; live-swings.ts shares immediate turns without an ATR-distance wait across chart/replay. Entry/SL remain closed-candle-only; closed SL wins on the same candle. exit-alert.ts sounds only newly observed recent exits, never old exits on load. Why: exit must match the first visible swing.
 
 - live-swings.ts is client-safe shared detection for chart labels and causal prefix exit replay; keep historical entry generation independent of provisional display. Why: a separate seven-left-bar exit gate lagged the first visible opposite label.

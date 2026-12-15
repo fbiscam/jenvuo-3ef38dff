@@ -1,10 +1,24 @@
 import { visibleLiveSwings } from "./live-swings";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { replaySwingEntries, lastThirtyDayTrades, type SwingHistoryBar } from "./swing-entry-history";
+import { replaySwingEntries, lastThirtyDayTrades, swingLevelsVisible, type SwingHistoryBar } from "./swing-entry-history";
 const b = (t: number, o: number, h: number, l: number, c: number): SwingHistoryBar => ({ t, o, h, l, c });
 const buy = () => [b(0, 100, 105, 95, 100), b(1, 98, 103, 90, 98), b(2, 98, 104, 92, 100), b(3, 104, 110, 93, 105)];
 describe("causal Candle-2 wick entry and opposite-entry exit", () => {
+  it("hides Entry/SL immediately on a forming exit and restores only a new entry", () => {
+    const [open] = replaySwingEntries(buy(), 1);
+    assert.ok(open); assert.equal(swingLevelsVisible(open), true);
+    const [exited] = replaySwingEntries(buy(), 1, b(4, 105, 120, 104, 108));
+    assert.ok(exited); assert.equal(swingLevelsVisible(exited), false);
+    const trades = replaySwingEntries([...buy(), b(4, 105, 120, 104, 108), b(5, 108, 119, 103, 104), b(6, 104, 119, 99, 102)], 1);
+    const next = trades.at(-1);
+    assert.ok(next); assert.equal(next.side, "SELL"); assert.equal(next.entryT, 6);
+    assert.equal(swingLevelsVisible(next), true);
+  });
+  it("hides levels after a closed stop too", () => {
+    const [trade] = replaySwingEntries([...buy(), b(4, 85, 120, 80, 102)], 1);
+    assert.ok(trade); assert.equal(swingLevelsVisible(trade), false);
+  });
   it("enters on the first later wick retest close, not Candle 2 or body", () => {
     assert.equal(replaySwingEntries(buy().slice(0, 3), 1).length, 0);
     const [trade] = replaySwingEntries(buy(), 1);
