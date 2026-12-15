@@ -1,6 +1,7 @@
 import { alternateSwings, detectMarketStructureEvidence, type StructurePivot, type StructureCandle as Candle } from "@/lib/analysis/market-structure-evidence";
 
-const FRACTAL_RADIUS = 7;
+/** Shared High/Low depth for chart labels and causal entry/exit replay. */
+export const FRACTAL_RADIUS = 10;
 export type LivePivot = {
   t: number;
   price: number;

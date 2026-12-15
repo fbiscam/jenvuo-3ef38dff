@@ -1,11 +1,11 @@
 /** Jenvu EA closed-candle rules. Entry evidence is evaluated when available,
  * never backdated to the pivot or before the reaction closes. Hourly simulation is not an MT5 backtest. */
 import { isMarketClosed } from "../signals/qualification";
-import { computeSmcOverlay, computeLivePivots } from "./smc-overlay";
+import { FRACTAL_RADIUS, computeSmcOverlay, computeLivePivots } from "./smc-overlay";
 import { classifySwingPriceAction } from "./swing-price-action";
 import { classifySwingSweep } from "./swing-sweep";
 import { isHighProbabilityPriceAction, isHighProbabilitySweep } from "./high-probability";
-export const SWING_LEFT = 7; // same left length as the chart labels (FRACTAL_RADIUS)
+export const SWING_LEFT = FRACTAL_RADIUS;
 export const MAX_OPEN = Infinity; // one per symbol; no portfolio cap
 export const BREAKER_PCT = 4.5;
 export const BREAKEVEN_PIPS = 2;

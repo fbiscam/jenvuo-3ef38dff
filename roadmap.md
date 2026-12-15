@@ -228,3 +228,7 @@
 ## Preserve intermediate High / Low swings — Dec 15
 - [x] Reproduce missing confirmed and provisional intermediate swings in both directions; preserve separated LH/HL and compare new labels against the visible sequence. Entry/SL calculations unchanged.
 - [x] 238 chart/email/sound tests pass; temporary-account Terminal canvas retains LH → HL → HH after reload. Controlled exit hides Entry/SL, sounds once, and new qualifying entry restores new levels; latest build OK. Original screenshot OHLC and naturally occurring market exit were not replayed; email delivery remains untested.
+
+## Restore 10-fractal High / Low — Dec 15
+- [ ] Restore shared ten-candle fractal base across labels and causal replay, retaining provisional timing and Entry/SL formulas.
+- [ ] Test ten-candle confirmation boundaries, intermediate legs and entry/exit lifecycle; verify Terminal and current error checks.

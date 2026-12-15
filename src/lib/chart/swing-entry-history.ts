@@ -1,5 +1,5 @@
-import { visibleLiveSwings } from "./live-swings";
-/** Causal replay: a fresh extreme is known from its seven LEFT candles only.
+import { FRACTAL_RADIUS, visibleLiveSwings } from "./live-swings";
+/** Causal replay: a fresh extreme is known from its FRACTAL_RADIUS LEFT candles only.
  * It remains provisional until a later Candle-2 wick retest closes beyond the
  * reference. Never retrospectively enter on a pivot found using right bars. */
 export type SwingHistoryBar = { t: number; o: number; h: number; l: number; c: number };
@@ -9,7 +9,7 @@ export type SwingEntryTrade = {
 };
 type Setup = { index: number; side: "BUY" | "SELL"; extreme: number; pullbackWick?: number; ref?: number; refRange?: number };
 export const SWING_HISTORY_DAYS = 30;
-export const SWING_LEFT_BARS = 7;
+export const SWING_LEFT_BARS = FRACTAL_RADIUS;
 
 /** Only the current, unexited entry owns visible risk levels. */
 export function swingLevelsVisible(trade: SwingEntryTrade): boolean {
@@ -91,7 +91,7 @@ export function replaySwingEntries(bars: SwingHistoryBar[], radius = SWING_LEFT_
       }
     }
     // Outside bars are ambiguous: wait for an unambiguous extreme.
-    // A rolling seven-bar extreme is not necessarily a new swing extreme.
+    // A rolling fractal-depth extreme is not necessarily a new swing extreme.
     // Keep Candle 1 and Candle 2 fixed through weaker pullbacks; only a new
     // outer wick replaces the provisional pivot and starts its own Candle 2.
     if (freshLow && !freshHigh && (!buy || b.l < buy.extreme)) buy = { index: k, side: "BUY", extreme: b.l };

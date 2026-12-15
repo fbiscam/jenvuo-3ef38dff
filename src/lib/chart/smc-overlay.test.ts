@@ -51,21 +51,21 @@ describe("smc overlay fractal labels", () => {
     expect(next?.sl).toBe(82);
   });
   it("the full overlay keeps a confirmed LH when a live low separates it from the next HH", () => {
-    const bars = Array.from({ length: 48 }, (_, i) => bar(i, 100));
-    bars[7] = bar(7, 85);
-    bars[15] = bar(15, 110);
-    bars[28] = bar(28, 90);
-    bars[40] = bar(40, 105);
-    const first = { ...bar(48, 108), high: 109, low: 107 };
+    const bars = Array.from({ length: 58 }, (_, i) => bar(i, 100));
+    bars[10] = bar(10, 85);
+    bars[22] = bar(22, 110);
+    bars[35] = bar(35, 90);
+    bars[47] = bar(47, 105);
+    const first = { ...bar(58, 108), high: 109, low: 107 };
     const before = computeSmcOverlay(bars, first.close, first, { seriesKey: "endpoint-extension-regression" });
     expect(before.livePivots.find(p => p.kind === "high")?.label).toBe("HH");
-    expect(before.pivots.some(p => p.t === bars[40]!.time * 1000)).toBe(true);
-    const next = { ...bar(49, 111), high: 113, low: 110 };
+    expect(before.pivots.some(p => p.t === bars[47]!.time * 1000)).toBe(true);
+    const next = { ...bar(59, 111), high: 113, low: 110 };
     const after = computeSmcOverlay([...bars, first], next.close, next, { seriesKey: "endpoint-extension-regression" });
     expect(after.livePivots.find(p => p.kind === "high")?.label).toBe("HH");
     expect(after.livePivots.find(p => p.kind === "high")?.t).toBe(next.time * 1000);
-    expect(after.pivots.some(p => p.t === bars[40]!.time * 1000)).toBe(true);
-    expect(after.pivots.find(p => p.t === bars[28]!.time * 1000)?.price).toBe(89);
+    expect(after.pivots.some(p => p.t === bars[47]!.time * 1000)).toBe(true);
+    expect(after.pivots.find(p => p.t === bars[35]!.time * 1000)?.price).toBe(89);
   });
   it("moves a provisional LH to HH on a higher continuing wick without leaving the old endpoint", () => {
     const pivots = [
@@ -140,17 +140,17 @@ describe("smc overlay fractal labels", () => {
     expect(moved.livePivots?.find((p) => p.kind === "low" && p.onFormingCandle)?.price).toBe(96);
     expect(moved.swingBreak).toEqual(smc.swingBreak);
   });
-  it("confirms a fixed swing after seven closed candles, not six", () => {
-    expect(FRACTAL_RADIUS).toBe(7);
-    const bars = Array.from({ length: 50 }, (_, i) => bar(i, 100 + i * 0.01));
+  it("confirms a fixed swing after ten closed candles, not nine", () => {
+    expect(FRACTAL_RADIUS).toBe(10);
+    const bars = Array.from({ length: 55 }, (_, i) => bar(i, 100 + i * 0.01));
     bars[15] = bar(15, 110);
     bars[28] = bar(28, 95);
     bars[40] = bar(40, 120);
     const pivotTime = bars[40]?.time;
     if (pivotTime === undefined) throw new Error("Missing test peak");
-    const before = computeSmcOverlay(bars.slice(0, 47), 100);
+    const before = computeSmcOverlay(bars.slice(0, 50), 100);
     expect(before.pivots.some((p) => p.t === pivotTime * 1000)).toBe(false);
-    const confirmed = computeSmcOverlay(bars.slice(0, 48), 100);
+    const confirmed = computeSmcOverlay(bars.slice(0, 51), 100);
     const peak = confirmed.pivots.find((p) => p.t === pivotTime * 1000);
     expect(peak?.label).toBe("HH");
     expect(peak?.price).toBe(121);
@@ -175,7 +175,7 @@ describe("smc overlay fractal labels", () => {
     expect(breakLabelBaseline(299, false, 300)).toBe(297);
   });
 
-  it("labels an equal-low double bottom once after seven candles from the last touch", () => {
+  it("labels an equal-low double bottom once after ten candles from the last touch", () => {
     const bars = Array.from({ length: 55 }, (_, i) => bar(i, 100));
     bars[15] = bar(15, 90);
     bars[28] = bar(28, 110);
@@ -183,9 +183,9 @@ describe("smc overlay fractal labels", () => {
     bars[42] = bar(42, 95);
     const lastTouch = bars[42]?.time;
     if (lastTouch === undefined) throw new Error("Missing double-bottom candle");
-    const before = computeSmcOverlay(bars.slice(0, 49), 100);
+    const before = computeSmcOverlay(bars.slice(0, 52), 100);
     expect(before.pivots.some((p) => p.t === lastTouch * 1000)).toBe(false);
-    const confirmed = computeSmcOverlay(bars.slice(0, 50), 100);
+    const confirmed = computeSmcOverlay(bars.slice(0, 53), 100);
     const lows = confirmed.pivots.filter((p) => p.kind === "low" && p.price === 94);
     expect(lows).toHaveLength(1);
     expect(lows[0]?.t).toBe(lastTouch * 1000);
@@ -193,7 +193,7 @@ describe("smc overlay fractal labels", () => {
     expect(computeSmcOverlay(bars, 100).pivots.find((p) => p.t === lastTouch * 1000)?.label).toBe("HL");
   });
 
-  it("only labels swings with seven lower candles on each side", () => {
+  it("only labels swings with ten lower candles on each side", () => {
     // Zig-zag with a 25-bar period: swings every ~12 bars.
     const bars = Array.from({ length: 200 }, (_, i) => bar(i, 100 + 10 * Math.sin((i / 25) * 2 * Math.PI) + i * 0.05));
     const smc = computeSmcOverlay(bars, bars.at(-1)!.close);
@@ -219,7 +219,7 @@ describe("smc overlay fractal labels", () => {
     expect(computeLivePivots([...base, peak, up], null, confirmed, FRACTAL_RADIUS, true).find((p) => p.kind === "high")?.price).toBe(110);
   });
 
-  it("derives BOS/CHoCH and liquidity only from confirmed seven-bar pivots", () => {
+  it("derives BOS/CHoCH and liquidity only from confirmed ten-bar pivots", () => {
     const bars = Array.from({ length: 80 }, (_, i): OhlcvBar => ({
       time: 1_700_000_000 + i * 1800,
       open: 100,

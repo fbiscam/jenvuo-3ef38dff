@@ -3,8 +3,8 @@
  * engines and the same 400-closed-candle structure window as the Terminal AI evidence,
  * so what the user sees on the chart is what the AI verifies.
  */
-import { computeLivePivots, extendLiveZigzag, SHOW_LIVE_SWINGS, visibleLiveSwings, type LivePivot } from "./live-swings";
-export { computeLivePivots, extendLiveZigzag, SHOW_LIVE_SWINGS, EARLY_SWING_ATR, type LivePivot } from "./live-swings";
+import { FRACTAL_RADIUS, computeLivePivots, extendLiveZigzag, SHOW_LIVE_SWINGS, visibleLiveSwings, type LivePivot } from "./live-swings";
+export { FRACTAL_RADIUS, computeLivePivots, extendLiveZigzag, SHOW_LIVE_SWINGS, EARLY_SWING_ATR, type LivePivot } from "./live-swings";
 import {
   detectMarketStructureEvidence,
   type StructureBreak,
@@ -102,8 +102,6 @@ export function resolveZoneOverlaps(
 
 
 export const SMC_WINDOW = 150;
-/** HH/HL/LH/LL chart labels use a Fractals-style swing length of FRACTAL_RADIUS bars each side. */
-export const FRACTAL_RADIUS = 7;
 /** Closed bars scanned for FRACTAL_RADIUS-bar fractal labels (wider window so enough swings form). */
 export const FRACTAL_WINDOW = 400;
 

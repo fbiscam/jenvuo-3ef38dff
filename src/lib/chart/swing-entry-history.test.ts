@@ -1,10 +1,26 @@
 import { visibleLiveSwings } from "./live-swings";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { replaySwingEntries, lastThirtyDayTrades, swingLevelsVisible, type SwingHistoryBar } from "./swing-entry-history";
+import { SWING_LEFT_BARS, replaySwingEntries, lastThirtyDayTrades, swingLevelsVisible, type SwingHistoryBar } from "./swing-entry-history";
 const b = (t: number, o: number, h: number, l: number, c: number): SwingHistoryBar => ({ t, o, h, l, c });
 const buy = () => [b(0, 100, 105, 95, 100), b(1, 98, 103, 90, 98), b(2, 98, 104, 92, 100), b(3, 104, 110, 93, 105)];
 describe("causal Candle-2 wick entry and opposite-entry exit", () => {
+  it("uses the ten-candle base by default with unchanged retest entry, pullback SL and forming exit", () => {
+    assert.equal(SWING_LEFT_BARS, 10);
+    const padding = Array.from({ length: 10 }, (_, t) => b(t, 100, 105, 95, 100));
+    const bars = [...padding, ...buy().slice(1).map((row, index) => ({ ...row, t: 10 + index }))];
+    const [open] = replaySwingEntries(bars);
+    assert.equal(open?.entryT, 12);
+    assert.equal(open?.entry, 105);
+    assert.equal(open?.sl, 92);
+    assert.ok(open && swingLevelsVisible(open));
+    const [exited] = replaySwingEntries(bars, undefined, b(13, 105, 120, 104, 108));
+    assert.equal(exited?.exitT, 13);
+    assert.equal(exited?.exitReason, "Fresh swing");
+    assert.equal(exited?.entry, 105);
+    assert.equal(exited?.sl, 92);
+    assert.ok(exited && !swingLevelsVisible(exited));
+  });
   it("hides Entry/SL immediately on a forming exit and restores only a new entry", () => {
     const [open] = replaySwingEntries(buy(), 1);
     assert.ok(open); assert.equal(swingLevelsVisible(open), true);

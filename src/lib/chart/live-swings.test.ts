@@ -1,8 +1,23 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { extendLiveZigzag, visibleLiveSwings } from "./live-swings";
+import { FRACTAL_RADIUS, extendLiveZigzag, visibleLiveSwings } from "./live-swings";
 
 describe("immediate provisional turns", () => {
+  it("defaults to ten-candle structure while still showing a forming HL immediately", () => {
+    assert.equal(FRACTAL_RADIUS, 10);
+    const closed = Array.from({ length: 35 }, (_, t) => ({ t, o: 100, h: 102, l: 90, c: 100 }));
+    closed[33] = { t: 33, o: 102, h: 110, l: 101, c: 109 };
+    closed[34] = { t: 34, o: 109, h: 109.5, l: 105, c: 108 };
+    const history = [{ t: 20, index: 20, confirmedIndex: 30, price: 90, kind: "low" as const, label: "L" as const }];
+    const forming = { t: 35, o: 108, h: 108.5, l: 104.8, c: 105 };
+    const shown = visibleLiveSwings(closed, forming, undefined, history);
+    const low = shown.live.find(p => p.kind === "low");
+    assert.equal(low?.t, 35);
+    assert.equal(low?.label, "HL");
+    assert.equal(low?.onFormingCandle, true);
+    assert.equal(low?.confirmIn, 10);
+    assert.deepEqual(shown.confirmed, history);
+  });
   it("shows an HL inside the previous seven-candle range before confirmation", () => {
     const closed = Array.from({ length: 30 }, (_, t) => ({ t, o: 100, h: 102, l: 90, c: 100 }));
     closed[28] = { t: 28, o: 102, h: 110, l: 101, c: 109 };
