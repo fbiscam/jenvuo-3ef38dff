@@ -221,6 +221,6 @@
 - [x] 237 chart/session/email regressions pass; temporary-account desktop/phone dialog, index-logo, scroll, actual API create/copy checks pass. Controlled first-visible swing exit produces three sound oscillators with no repeat; naturally occurring market exit not witnessed. Latest build OK; reported utils.ts error absent from current source.
 
 ## Immediate swings and clean exit levels — Dec 15
-- [ ] Restore early provisional turns without ATR display wait; preserve closed entries and SL.
-- [ ] Hide exited Entry/SL until the next entry, including latched forming exits; retain one sound/notice.
-- [ ] Run chart regressions and controlled signed-in Terminal checks; inspect latest build errors.
+- [x] Restore early provisional HL/LH turns inside the previous seven-candle range without ATR display wait; preserve closed entries and SL.
+- [x] Hide exited Entry/SL until the next entry, including latched forming exits; retain one sound/notice.
+- [x] 234 chart/email/sound tests pass; temporary-account controlled Terminal verifies active SELL levels, forming low exit and hidden levels, three oscillators with no repeat, then new BUY Entry 105 / SL 99. Desktop/phone dark Indicators checks pass; latest build OK and reported utils error absent. Natural market exit and original screenshot candles were not replayed; prepared email delivery remains untested.
