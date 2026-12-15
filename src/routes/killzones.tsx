@@ -29,7 +29,7 @@ function KillzonesPage() {
   const state = now ? activityState(selected, now) : null;
   const clock = (zone: string) => now?.toLocaleTimeString("en-GB", { timeZone: zone, hour12: false }) ?? "--:--:--";
   const localWindow = (hour: number, zone: string) => now ? windowInstant(hour, selected, now).toLocaleTimeString("en-GB", { timeZone: zone, hour: "2-digit", minute: "2-digit" }) : "--:--";
-  return <div className="public-cloudflare min-h-dvh bg-background text-foreground"><SiteHeader /><main className="jenvu-home-content mx-auto max-w-[1200px] px-5 pb-16 sm:px-8">
+  return <div style={{ overflowAnchor: "none" }} className="public-cloudflare min-h-dvh bg-background text-foreground"><SiteHeader /><main className="jenvu-home-content mx-auto max-w-[1200px] px-5 pb-16 sm:px-8">
     <section className="flex flex-col justify-between gap-6 pb-8 pt-12 md:flex-row md:items-end md:pt-16">
       <div><span className="inline-flex items-center gap-2 rounded-full bg-gc-surface px-3 py-1.5 text-xs"><Clock3 size={14} /> The session desk · Free tool</span><h1 className="mt-5 text-[38px] font-medium leading-[1.08] tracking-tight sm:text-[54px]">Right market.<br />Right moment.</h1><p className="mt-4 max-w-[540px] text-base leading-relaxed text-gc-ink-muted">Follow the rhythm of six markets. See the active window, plan your session, and keep every clock in sync.</p></div>
       <Link to="/app" className="inline-flex items-center gap-2 self-start rounded-full bg-foreground px-5 py-3 text-sm text-background md:self-end">Open Terminal <ArrowUpRight size={16} /></Link>

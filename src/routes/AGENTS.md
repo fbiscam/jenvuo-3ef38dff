@@ -5,4 +5,4 @@
 - Privacy and Terms use PageShell plain mode, preserving policy navigation/footer while omitting promotional controls and decorative imagery.
 - Killzones uses the display-only catalog in lib/killzones.ts and a URL market selector, leaving Terminal session rules unchanged; index hours use venue clocks while existing FX/Gold windows stay UTC.
 - Scam Check and Scam Tool share ScamInvestigation so consent, reports and evidence presentation cannot diverge.
-- Market/tool search changes preserve scroll in both Killzones selectors and the shared investigation desk; session graphs are explicitly illustrative, not price returns. Why: changing a selection must not jump the page or invent growth.
+- Market/tool search changes preserve scroll in both Killzones selectors and the shared investigation desk; disable browser anchoring in changing content, and label session graphs as illustrative. Why: router resets and layout anchoring must not jump the page or invent growth.

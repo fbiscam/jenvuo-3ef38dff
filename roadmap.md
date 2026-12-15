@@ -215,7 +215,7 @@
 - [x] 16 session/evidence regressions pass; desktop/phone all market and tool selections, loaded logos, consent and reload checks pass. Latest build OK; reported utils.ts error is not present in current code. Live company AI success and provider-unavailable fallback exercised; no payment, private-wallet blacklist or legal-licence verification claimed.
 
 ## Dialogs, news and steady selectors — Dec 15
-- [ ] Remove Indicators/API dialog shadows and API backdrop blur/tint; single short copy success popup.
-- [ ] Remove chart-top news reminder; retain Technicals & News.
-- [ ] Equal-size original index logos, session visual and stable scrolling for all market/tool selections.
-- [ ] Recheck High/Low regressions, running desktop/phone flows and reported error; save changes.
+- [x] Remove Indicators/API dialog shadows and API backdrop blur/tint; short deduplicated “API key copied” success popup.
+- [x] Remove chart-top news reminder; retain Technicals & News.
+- [x] Equal-size original Nasdaq/NSE logos, illustrative session activity graph and stable scrolling for both market selectors and both investigation pages (router reset and browser anchoring).
+- [x] 237 chart/session/email regressions pass; temporary-account desktop/phone dialog, index-logo, scroll, actual API create/copy checks pass. Controlled first-visible swing exit produces three sound oscillators with no repeat; naturally occurring market exit not witnessed. Latest build OK; reported utils.ts error absent from current source.
