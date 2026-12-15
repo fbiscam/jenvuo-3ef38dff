@@ -492,6 +492,8 @@ function memoryFor(key: string): StructureMemory {
  */
 /** Live swing labels are on: a fresh high/low shows immediately and may move until FRACTAL_RADIUS candles close and lock it. */
 export const SHOW_LIVE_SWINGS = true;
+/** Move away from the latest opposite swing (in 14-candle ATRs) that shows the new swing label early. */
+export const EARLY_SWING_ATR = 1;
 
 export function computeLivePivots(
   closed: Candle[],
@@ -552,6 +554,45 @@ export function computeLivePivots(
         confirmIn: Math.max(0, radius - Math.max(0, closed.length - 1 - i)),
       });
       break;
+    }
+  }
+  // Early turn (owner request): a new opposite swing often sits inside the
+  // previous `radius` candles of the old leg, so the rule above shows nothing
+  // until those candles roll away. In instant mode, label the most extreme
+  // candle printed AFTER the latest opposite swing as soon as price has moved
+  // at least EARLY_SWING_ATR away from that swing.
+  if (instant) {
+    const ranges = closed.slice(-14).map((c, k, a) => {
+      const pc = k ? a[k - 1]?.c : undefined;
+      return Math.max(c.h - c.l, pc === undefined ? 0 : Math.abs(c.h - pc), pc === undefined ? 0 : Math.abs(c.l - pc));
+    });
+    const earlyAtr = ranges.length ? ranges.reduce((x, y) => x + y, 0) / ranges.length : 0;
+    for (const kind of ["high", "low"] as const) {
+      if (earlyAtr <= 0 || out.some((p) => p.kind === kind)) continue;
+      const other = kind === "high" ? "low" : "high";
+      const anchor = [out.find((p) => p.kind === other), [...confirmed].reverse().find((p) => p.kind === other)]
+        .filter((p): p is LivePivot | StructurePivot => p != null)
+        .sort((a, b) => b.t - a.t)[0];
+      if (!anchor) continue;
+      let best = -1;
+      for (let i = 0; i < all.length; i++) {
+        const c = all[i];
+        if (!c || c.t <= anchor.t) continue;
+        const bestC = best >= 0 ? all[best] : undefined;
+        if (!bestC || (kind === "high" ? c.h >= bestC.h : c.l <= bestC.l)) best = i;
+      }
+      const pick = best >= 0 ? all[best] : undefined;
+      if (!pick) continue;
+      const v = kind === "high" ? pick.h : pick.l;
+      if ((kind === "high" ? v - anchor.price : anchor.price - v) < EARLY_SWING_ATR * earlyAtr) continue;
+      const prev = [...confirmed].reverse().find((p) => p.kind === kind);
+      out.push({
+        t: pick.t, price: v, kind,
+        label: !prev ? (kind === "high" ? "H" : "L") : kind === "high" ? (v > prev.price ? "HH" : "LH") : v < prev.price ? "LL" : "HL",
+        onFormingCandle: forming != null && best === all.length - 1,
+        barsAfter: all.length - 1 - best,
+        confirmIn: Math.max(0, radius - Math.max(0, closed.length - 1 - best)),
+      });
     }
   }
   // Structural confirmation: once the opposite swing has printed AFTER a live

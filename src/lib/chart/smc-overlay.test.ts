@@ -102,6 +102,21 @@ describe("smc overlay fractal labels", () => {
     expect(high?.confirmedByOpposite === true).toBe(false);
     expect((high?.confirmIn ?? 0) > 0).toBe(true);
   });
+  it("labels a new high right after a low once price moves 1 ATR away, without waiting for older candles to roll off", () => {
+    // Falling leg: every earlier candle has a higher high than the bounce.
+    const candles = Array.from({ length: 30 }, (_, t) => ({ t, o: 200 - t * 2, h: 201 - t * 2, l: 198 - t * 2, c: 199 - t * 2 }));
+    candles[29] = { t: 29, o: 142, h: 143, l: 130, c: 131 };
+    const small = { t: 30, o: 131, h: 132, l: 130.5, c: 131.5 };
+    const flat = computeLivePivots(candles, small, [], FRACTAL_RADIUS, true);
+    expect(flat.find(p => p.kind === "low")?.price).toBe(130);
+    expect(flat.find(p => p.kind === "high")).toBe(undefined);
+    const bounce = { t: 30, o: 131, h: 136, l: 130.5, c: 135 };
+    const live = computeLivePivots(candles, bounce, [], FRACTAL_RADIUS, true);
+    const high = live.find(p => p.kind === "high");
+    expect(high?.t).toBe(30); expect(high?.price).toBe(136); expect(high?.onFormingCandle).toBe(true);
+    // The bot path (not instant) keeps its own confirmation and gets no early label.
+    expect(computeLivePivots(candles, bounce, []).find(p => p.kind === "high")).toBe(undefined);
+  });
   it("keeps Entry/SL drawn after a closed fresh opposite swing exits the trade", () => {
     const bars = Array.from({ length: 48 }, (_, i) => ({ ...bar(i, 100), time: 1_700_000_000 + i * 900 }));
     bars[15] = { ...bars[15]!, open: 105, high: 107, low: 104, close: 106 };
