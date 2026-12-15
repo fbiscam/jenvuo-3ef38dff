@@ -1,16 +1,17 @@
+import { visibleLiveSwings } from "./live-swings";
 /** Causal replay: a fresh extreme is known from its seven LEFT candles only.
  * It remains provisional until a later Candle-2 wick retest closes beyond the
  * reference. Never retrospectively enter on a pivot found using right bars. */
 export type SwingHistoryBar = { t: number; o: number; h: number; l: number; c: number };
 export type SwingEntryTrade = {
   t: number; entryT: number; side: "BUY" | "SELL"; entry: number; sl: number;
-  exitT?: number; exit?: number; exitReason?: "SL" | "Opposite entry" | "Fresh swing";
+  exitT?: number; exitOnForming?: boolean; exit?: number; exitReason?: "SL" | "Opposite entry" | "Fresh swing";
 };
 type Setup = { index: number; side: "BUY" | "SELL"; extreme: number; pullbackWick?: number; ref?: number; refRange?: number };
 export const SWING_HISTORY_DAYS = 30;
 export const SWING_LEFT_BARS = 7;
 
-export function replaySwingEntries(bars: SwingHistoryBar[], radius = SWING_LEFT_BARS): SwingEntryTrade[] {
+export function replaySwingEntries(bars: SwingHistoryBar[], radius = SWING_LEFT_BARS, forming: SwingHistoryBar | null = null): SwingEntryTrade[] {
   const trades: SwingEntryTrade[] = [];
   let buy: Setup | null = null;
   let sell: Setup | null = null;
@@ -76,11 +77,13 @@ export function replaySwingEntries(bars: SwingHistoryBar[], radius = SWING_LEFT_
     const left = bars.slice(k - radius, k);
     const freshLow = left.every(p => b.l < p.l);
     const freshHigh = left.every(p => b.h > p.h);
-    // Owner rule: the first fresh opposite swing after the entry candle ends
-    // the trade at that candle's close (BUY on a fresh high, SELL on a fresh low).
-    if (active && active.exitT === undefined && k > entryIndex
-      && (active.side === "BUY" ? freshHigh && !freshLow : freshLow && !freshHigh)) {
-      active.exitT = b.t; active.exit = b.c; active.exitReason = "Fresh swing";
+    // Exit uses the exact provisional labels displayed by the chart, not a
+    // different rolling-extreme gate. Replaying prefixes prevents lookahead.
+    if (active && active.exitT === undefined && k > entryIndex) {
+      const shown = visibleLiveSwings(bars.slice(Math.max(0, k + 1 - 400), k + 1), null, radius);
+      if (shown.live.some(p => p.t > active!.entryT && p.kind === (active!.side === "BUY" ? "high" : "low"))) {
+        active.exitT = b.t; active.exit = b.c; active.exitReason = "Fresh swing";
+      }
     }
     // Outside bars are ambiguous: wait for an unambiguous extreme.
     // A rolling seven-bar extreme is not necessarily a new swing extreme.
@@ -88,6 +91,16 @@ export function replaySwingEntries(bars: SwingHistoryBar[], radius = SWING_LEFT_
     // outer wick replaces the provisional pivot and starts its own Candle 2.
     if (freshLow && !freshHigh && (!buy || b.l < buy.extreme)) buy = { index: k, side: "BUY", extreme: b.l };
     if (freshHigh && !freshLow && (!sell || b.h > sell.extreme)) sell = { index: k, side: "SELL", extreme: b.h };
+  }
+  // Forming wicks can show the first opposite label now. They never confirm
+  // entries or change SL; the notice uses the currently available price.
+  const active = trades.at(-1);
+  if (forming && active && active.exitT === undefined && forming.t > active.entryT) {
+    const shown = visibleLiveSwings(bars.slice(-400), forming, radius);
+    if (shown.live.some(p => p.t > active.entryT && p.kind === (active.side === "BUY" ? "high" : "low"))) {
+      active.exitT = forming.t; active.exit = forming.c;
+      active.exitReason = "Fresh swing"; active.exitOnForming = true;
+    }
   }
   return trades;
 }
