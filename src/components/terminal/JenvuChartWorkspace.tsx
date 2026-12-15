@@ -524,7 +524,18 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
 
   // Fresh-swing exit of the High / Low strategy: notice above the chart plus a
   // sound when it appears while the chart is open (never for one present on load).
-  const exitTrade = wantsSwingBreak && strategiesUnlocked ? smc?.swingBreak ?? null : null;
+  const latestExit = useRef<{ series: string; trade: NonNullable<NonNullable<typeof smc>["swingBreak"]> } | null>(null);
+  const candidateExit = wantsSwingBreak && strategiesUnlocked ? smc?.swingBreak ?? null : null;
+  const exitSeries = `${asset}:${stepSeconds}`;
+  // A provisional label can move. Keep the first observed exit price/key until
+  // the next entry so one trade cannot beep repeatedly as the wick continues.
+  const previousExit = latestExit.current;
+  const exitTrade = candidateExit && previousExit?.series === exitSeries
+    && previousExit.trade.entryT === candidateExit.entryT && previousExit.trade.exitReason === "Fresh swing"
+    ? previousExit.trade : candidateExit;
+  useEffect(() => {
+    latestExit.current = exitTrade ? { series: exitSeries, trade: exitTrade } : null;
+  }, [exitSeries, exitTrade]);
   const exitKey = exitAlertKey(exitTrade, serverTime ?? Date.now(), stepSeconds * 1000);
   const exitSeen = useRef<{ series: string; key: string | null } | null>(null);
   const [exitDismissed, setExitDismissed] = useState<string | null>(null);

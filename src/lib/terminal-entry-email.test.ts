@@ -74,6 +74,20 @@ describe("optional combined Terminal entry emails", () => {
     const html = (await render(createElement(exitTemplate.component, data))).replace(/<!--.*?-->/gs, "");
     assert.match(html, /Exit BUY/); assert.match(html, /121\.50/); assert.match(html, /16\.50.*price points/);
   });
+  it("prepared exit email accepts a first forming label immediately and preserves opt-in", () => {
+    const exited: SwingEntryTrade = { ...trade, exitT: at + 2 * ENTRY_STEP_MS, exit: 121.5, exitReason: "Fresh swing", exitOnForming: true };
+    const now = at + 2 * ENTRY_STEP_MS + 1000;
+    assert.equal(exitEmailEligible(exited, true, new Date(at).toISOString(), now), true);
+    assert.equal(exitEmailEligible(exited, false, new Date(at).toISOString(), now), false);
+    assert.equal(exitEmailEligible(exited, true, new Date(now + 1).toISOString(), now), false);
+    assert.equal(exitEmail(exited).exitAt, new Date(exited.exitT!).toISOString());
+  });
+  it("a forming swing exit can sound immediately without waiting for close, but never repeats", () => {
+    const exited: SwingEntryTrade = { ...trade, exitT: at, exit: 121.5, exitReason: "Fresh swing", exitOnForming: true };
+    const key = exitAlertKey(exited, at + 1000, ENTRY_STEP_MS);
+    assert.notEqual(key, null); assert.equal(shouldSoundExit(null, key), true);
+    assert.equal(shouldSoundExit(key, key), false); assert.equal(shouldSoundExit(undefined, key), false);
+  });
   it("Terminal sound plays only for a new fresh-swing exit seen while the chart is open", () => {
     const exited: SwingEntryTrade = { ...trade, exitT: at, exit: 121.5, exitReason: "Fresh swing" };
     const key = exitAlertKey(exited, at + ENTRY_STEP_MS + 1000, ENTRY_STEP_MS);

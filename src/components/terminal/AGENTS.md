@@ -48,6 +48,8 @@
 
 - Do not expose swing replay/backtest indicators, summary or timed hold reminders; keep normal High/Low and active Entry/SL. Why: owner wants a clean live Terminal, not the historical review layer.
 
-- Terminal surfaces use neutral greys in both looks (scoped token block at the end of `src/styles.css`, grid colours in `CHART_THEMES`); the indicator library groups real categories under section headings in a Name/About table and never lists invented scripts, authors or popularity counts. Desktop shows the theme switch left of Technicals & News in the chart toolbar; phones keep it in the header slot. Why: owner wants no blue tint and a TradingView-like library without fake entries.
+- Terminal surfaces use neutral greys in both looks (scoped token block at the end of `src/styles.css`, grid colours in `CHART_THEMES`); the indicator library uses the original simple category navigation and two-line name/description rows in a compact 540px dialog and never lists invented scripts, authors or popularity counts. Desktop shows the theme switch left of Technicals & News in the chart toolbar; phones keep it in the header slot. Why: owner wants no blue tint and a TradingView-like library without fake entries.
 - Chart-only (fullscreen) mode keeps a visible exit button in the bottom range bar: touch screens have no Escape key once the 5-second hint fades.
 - The High / Low fresh-swing exit shows an inline dismissible notice over the chart and plays a short generated beep (no audio file); browsers block sound until the page has been clicked. Why: owner wants an audible exit cue without toasts covering the price scale.
+
+- Cache the first observed fresh-swing exit per series and entry in the workspace so moving provisional wicks cannot change the exit price or replay its sound. Why: one trade needs one exit cue.

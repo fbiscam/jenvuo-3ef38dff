@@ -14,7 +14,9 @@ export const EXIT_RULE_TEXT = "Exit when a fresh opposite swing shows (HH/LH for
 /** Exit emails cover fresh-swing exits only, with the same opt-in and no-backfill window as entries. */
 export function exitEmailEligible(trade: SwingEntryTrade, enabled: boolean, enabledAt: string | null, now: number): boolean {
   if (trade.exitReason !== "Fresh swing" || trade.exitT === undefined) return false;
-  return entryEmailEligible({ ...trade, entryT: trade.exitT }, enabled, enabledAt, now);
+  const observedAt = trade.exitT + (trade.exitOnForming ? 0 : ENTRY_STEP_MS);
+  const since = enabledAt ? Date.parse(enabledAt) : NaN;
+  return enabled && Number.isFinite(since) && observedAt >= since && observedAt <= now && now - observedAt < 2 * ENTRY_STEP_MS;
 }
 
 /** Delivery-claim time of an exit: one second inside its candle, so it can never equal an entry claim (candle open). */
@@ -28,7 +30,7 @@ export function exitEmail(trade: SwingEntryTrade) {
   return {
     side: trade.side, entry: fmt(trade.entry), sl: fmt(trade.sl), exit: fmt(exit),
     swing: trade.side === "BUY" ? "fresh swing high (HH / LH)" : "fresh swing low (LL / HL)",
-    exitAt: new Date((trade.exitT ?? trade.entryT) + ENTRY_STEP_MS).toISOString(),
+    exitAt: new Date((trade.exitT ?? trade.entryT) + (trade.exitOnForming ? 0 : ENTRY_STEP_MS)).toISOString(),
     points: ((exit - trade.entry) * (trade.side === "BUY" ? 1 : -1)).toFixed(2),
   };
 }

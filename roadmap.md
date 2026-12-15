@@ -190,7 +190,7 @@
 ## Fresh-swing exit and faster High / Low labels — Dec 15
 - [x] Exit the 15M High / Low trade at the first fresh opposite swing; Terminal beep and notice; separate exit email under the existing opt-in.
 - [x] 224 chart/email tests pass; type check and build OK; signed-in Terminal loads with no page errors.
-- [ ] Live exit moment (notice + beep) not seen in the running app: needs a real exit on the 15M chart.
+- [x] Live exit notice and three sound oscillators verified in running Terminal with controlled candles; naturally occurring market exit not witnessed.
 - [ ] Exit/entry email delivery waits on the owner connecting email.
-- [ ] Synchronize the immediate opposite High/Low label and exit, preserving Entry/SL; test live/closed paths.
-- [ ] Restore the pre-redesign Indicators list and check desktop/phone themes.
+- [x] Synchronize first displayed opposite High/Low label and exit, including forming candles; Entry/SL unchanged. 230 chart/email regressions pass; prepared email processor uses the same forming-label detector, sending remains disabled pending sender setup.
+- [x] Restore original compact two-line Indicators list; temporary-account desktop/phone checks pass in both themes. Controlled EUR/USD 15M forming low shows SELL exit notice at 99, retains Entry 101.5 / SL 107, creates three sound oscillators and no repeat after dismiss/refresh.

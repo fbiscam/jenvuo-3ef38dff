@@ -13,9 +13,12 @@ export async function processTerminalEntryEmails() {
   const { loadTerminalChart } = await import("./gold-analysis.functions");
   const payload = await loadTerminalChart("15m", "XAUUSD");
   const now = Date.now();
-  const bars = payload.bars.filter(b => (b.time + payload.stepSeconds) * 1000 <= now && !isMarketClosed(new Date(b.time * 1000)))
-    .map(b => ({ t: b.time * 1000, o: b.open, h: b.high, l: b.low, c: b.close }));
-  const trades = replaySwingEntries(bars);
+  const open = payload.bars.filter(b => !isMarketClosed(new Date(b.time * 1000)));
+  const candle = (b: typeof open[number]) => ({ t: b.time * 1000, o: b.open, h: b.high, l: b.low, c: b.close });
+  const bars = open.filter(b => (b.time + payload.stepSeconds) * 1000 <= now).map(candle);
+  const current = open.at(-1);
+  const forming = current && (current.time + payload.stepSeconds) * 1000 > now ? candle(current) : null;
+  const trades = replaySwingEntries(bars, undefined, forming);
   const { sendTemplateEmail } = await import("./email-templates/send-email");
   let sent = 0;
   let after = "";

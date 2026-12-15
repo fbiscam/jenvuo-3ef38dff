@@ -1,3 +1,4 @@
+import { visibleLiveSwings } from "./live-swings";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { replaySwingEntries, lastThirtyDayTrades, type SwingHistoryBar } from "./swing-entry-history";
@@ -29,12 +30,34 @@ describe("causal Candle-2 wick entry and opposite-entry exit", () => {
     const [trade] = replaySwingEntries([...bars, b(4, 95, 96, 85, 88)], 1);
     assert.equal(trade?.exitT, 4); assert.equal(trade?.exit, 88); assert.equal(trade?.exitReason, "Fresh swing");
   });
+  it("BUY exits on a forming high at the same instant its label appears, with unchanged Entry/SL", () => {
+    const forming = b(4, 105, 120, 104, 108);
+    const labels = visibleLiveSwings(buy(), forming, 1).live;
+    assert.ok(labels.some(p => p.kind === "high" && p.t === 4));
+    const [trade] = replaySwingEntries(buy(), 1, forming);
+    assert.equal(trade?.exitT, 4); assert.equal(trade?.exit, 108);
+    assert.equal(trade?.exitOnForming, true); assert.equal(trade?.exitReason, "Fresh swing");
+    assert.equal(trade?.entry, 105); assert.equal(trade?.sl, 92);
+  });
+  it("SELL exits on the first forming low label, not after the candle closes", () => {
+    const bars = [b(0, 100, 105, 95, 100), b(1, 102, 110, 97, 102), b(2, 102, 108, 96, 100), b(3, 96, 107, 90, 95)];
+    const forming = b(4, 95, 96, 85, 88);
+    assert.ok(visibleLiveSwings(bars, forming, 1).live.some(p => p.kind === "low" && p.t === 4));
+    const [trade] = replaySwingEntries(bars, 1, forming);
+    assert.equal(trade?.exitT, 4); assert.equal(trade?.exit, 88); assert.equal(trade?.exitOnForming, true);
+    assert.equal(trade?.entry, 95); assert.equal(trade?.sl, 108);
+  });
+  it("a forming candle without a new opposite label never creates an exit or entry", () => {
+    const [trade] = replaySwingEntries(buy(), 1, b(4, 105, 109, 100, 104));
+    assert.equal(trade?.exitT, undefined);
+    assert.equal(replaySwingEntries(buy().slice(0, 3), 1, buy()[3]!).length, 0);
+  });
   it("a candle that is not a fresh opposite swing keeps the trade open", () => {
     const [trade] = replaySwingEntries([...buy(), b(4, 105, 109, 100, 104)], 1);
     assert.equal(trade?.exitT, undefined);
   });
   it("SL wins on a stop-and-opposite-entry candle, gaps exit at open", () => {
-    const bars = [...buy(), b(4, 105, 110, 104, 108), b(5, 108, 109, 103, 104), b(6, 85, 105, 80, 102)];
+    const bars = [...buy(), b(4, 85, 120, 80, 102)];
     const [trade] = replaySwingEntries(bars, 1);
     assert.equal(trade?.exitReason, "SL"); assert.equal(trade?.exit, 85);
   });
