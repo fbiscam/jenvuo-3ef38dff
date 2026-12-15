@@ -3236,7 +3236,15 @@ body:has(.terminal-dark) :is([role="dialog"], [role="alertdialog"]) button { bac
 .terminal-dialog-close, body:has(.terminal-dark) [role="alertdialog"] .terminal-dialog-close { position: absolute; right: 14px; top: 14px; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; background: transparent; color: inherit; }
 .terminal-dialog-close svg { width: 20px; height: 20px; }
 .terminal-dialog-close:hover { background: var(--muted); }
-.terminal-indicator-backdrop { background: rgb(0 0 0 / 45%); backdrop-filter: none; }
+.terminal-indicator-backdrop { background: transparent; backdrop-filter: none; }
+body:has(.terminal-dark) .terminal-indicator-backdrop { background: rgb(0 0 0 / 45%); }
+.terminal-indicator-library:not(.terminal-dark) {
+  --background: #ffffff;
+  --foreground: #131313;
+  --accent-foreground: #131313;
+  background-color: #ffffff;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 14%), 0 2px 8px rgb(0 0 0 / 6%);
+}
 body:has(.terminal-dark) [role="dialog"].terminal-indicator-library {
   --background: #000000;
   --foreground: #ffffff;
