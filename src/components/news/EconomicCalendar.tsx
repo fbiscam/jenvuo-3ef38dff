@@ -14,7 +14,7 @@ const PAIR_LABEL: Record<NewsPair, string> = { XAUUSD: "XAU/USD", EURUSD: "EUR/U
 
 function Chip({ on, onClick, children, disabled = false, label }: { on: boolean; onClick: () => void; children: React.ReactNode; disabled?: boolean; label?: string }) {
   return (
-    <Button type="button" variant="ghost" size="sm" aria-label={label} title={label} aria-pressed={on} disabled={disabled} onClick={onClick} className={cn("console-pill h-8 shrink-0 rounded-full border border-border px-3 text-xs", on ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}>
+    <Button type="button" variant="ghost" size="sm" aria-label={label} title={label} aria-pressed={on} disabled={disabled} onClick={onClick} className={cn("console-pill h-8 shrink-0 rounded-full border border-border px-3 text-[14px]", on ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}>
       {children}
     </Button>
   );
@@ -35,30 +35,30 @@ export function EconomicCalendar({ now }: { now: number }) {
   return (
     <NewsSection icon={CalendarDays} title="Economic Calendar" sub="Upcoming high-impact news · Gold, EUR/USD and Bitcoin · Local time." id="economic-calendar-heading"
       action={<Button variant="ghost" size="icon-sm" className="console-pill shrink-0" aria-label="Refresh calendar" title="Refresh calendar" onClick={() => void q.refetch()}><RefreshCw className={cn("h-4 w-4", q.isFetching && "animate-spin")} /></Button>}>
-      {!access.isPending && !access.data?.length && <p role="status" className="px-5 py-3 text-sm text-muted-foreground">News requires an active Pro, Elite or Ultra plan.</p>}
+      {!access.isPending && !access.data?.length && <p role="status" className="px-5 py-3 text-[16px] text-muted-foreground">News requires an active Pro, Elite or Ultra plan.</p>}
       <div className="flex gap-2 overflow-x-auto border-b border-border px-5 py-3 [scrollbar-width:none]">
         <Chip on={pair === "All"} onClick={() => setPair("All")}>All pairs</Chip>
         {NEWS_PAIRS.map((p) => <Chip key={p} label={PAIR_LABEL[p]} disabled={!access.data?.includes(p)} on={pair === p} onClick={() => setPair(p)}><AssetLogo asset={p} size={22} /></Chip>)}
       </div>
       {q.isPending ? (
-        <p className="flex min-h-[180px] items-center justify-center gap-2 p-5 text-[14px] text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Loading calendar…</p>
+        <p className="flex min-h-[180px] items-center justify-center gap-2 p-5 text-[16px] text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Loading calendar…</p>
       ) : q.isError ? (
-        <p className="p-5 text-[14px] text-muted-foreground">Calendar unavailable right now. Please try again shortly.</p>
+        <p className="p-5 text-[16px] text-muted-foreground">Calendar unavailable right now. Please try again shortly.</p>
       ) : rows.length === 0 ? (
-        <p className="p-5 text-[14px] text-muted-foreground">No upcoming high-impact news this week.</p>
+        <p className="p-5 text-[16px] text-muted-foreground">No upcoming high-impact news this week.</p>
       ) : (
         [...days.entries()].map(([day, list]) => (
           <div key={day} className="grid gap-3 border-b border-border p-4 last:border-b-0 sm:grid-cols-[150px_1fr] sm:p-5">
-            <h3 className="text-[14px] font-medium text-muted-foreground">{day}</h3>
+            <h3 className="text-[16px] font-medium text-muted-foreground">{day}</h3>
             <ul className="space-y-2">
               {list.map((e) => {
                 return (
                   <li key={e.date + e.country + e.title} className="flex items-start gap-3 px-3 py-2.5">
-                    <span className="w-14 shrink-0 pt-0.5 text-xs tabular-nums text-muted-foreground">{new Date(e.date).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}</span>
+                    <span className="w-[66px] shrink-0 pt-0.5 text-[14px] tabular-nums text-muted-foreground">{new Date(e.date).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}</span>
                     <span aria-hidden="true" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-destructive" />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm">{e.country} · {e.title}</span>
-                      <span className="block text-xs text-muted-foreground">
+                      <span className="block text-[16px]">{e.country} · {e.title}</span>
+                      <span className="block text-[14px] text-muted-foreground">
                         {e.impact} impact{e.forecast ? ` · Forecast ${e.forecast}` : ""}{e.previous ? ` · Previous ${e.previous}` : ""}
                       </span>
                     </span>

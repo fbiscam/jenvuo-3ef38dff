@@ -2071,6 +2071,16 @@ html body .jenvu-zoom-dashboard main h2 {
   padding: 0 0 6px !important;
 }
 
+/* Calendar readability without changing other dashboard headings. */
+html body .jenvu-zoom-dashboard main #economic-calendar-heading {
+  font-size: 20px !important;
+}
+@media (min-width: 640px) {
+  html body .jenvu-zoom-dashboard main #economic-calendar-heading {
+    font-size: 22px !important;
+  }
+}
+
 /* Cards: flat light-grey panels with a soft line, no shadow */
 html body .jenvu-zoom-dashboard main .bg-white,
 html body .jenvu-zoom-dashboard main .console-card {

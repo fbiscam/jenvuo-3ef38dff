@@ -13,10 +13,10 @@ export function NewsSection({ icon: Icon, title, sub, id, action, children }: {
     <section className="mt-10" aria-labelledby={id}>
       <div className="mb-4 flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <h2 id={id} className="flex items-center gap-2 text-[18px] font-medium sm:text-[20px]">
+          <h2 id={id} className="flex items-center gap-2 text-[20px] font-medium sm:text-[22px]">
             <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" /> {title}
           </h2>
-          <p className="mt-0.5 text-[14px] text-muted-foreground">{sub}</p>
+          <p className="mt-0.5 text-[16px] text-muted-foreground">{sub}</p>
         </div>
         {action}
       </div>
