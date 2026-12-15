@@ -887,8 +887,8 @@ export function computeSmcOverlay(
   );
   // Full available history, not the 400-bar structure window; closed bars only.
   const replay = replaySwingEntries(bars.map(toCandle), R, forming ? toCandle(forming) : null);
-  // Display the latest confirmed reference even after its internal stop. Only
-  // a later confirmed entry replaces these levels; stops are not new entries.
+  // Keep exit data for the notice; swingLevelsVisible hides exited risk lines
+  // until a new qualifying closed entry owns the reference.
   const swingBreak = replay.at(-1) ?? null;
   const earlyEntry = computeEarlyEntry(fractalBars);
   return {

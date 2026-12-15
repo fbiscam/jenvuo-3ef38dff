@@ -58,12 +58,11 @@ describe("smc overlay fractal labels", () => {
     bars[47] = bar(47, 105);
     const first = { ...bar(58, 108), high: 109, low: 107 };
     const before = computeSmcOverlay(bars, first.close, first, { seriesKey: "endpoint-extension-regression" });
-    expect(before.livePivots.find(p => p.kind === "high")?.label).toBe("HH");
+    expect(before.livePivots).toHaveLength(0);
     expect(before.pivots.some(p => p.t === bars[47]!.time * 1000)).toBe(true);
     const next = { ...bar(59, 111), high: 113, low: 110 };
     const after = computeSmcOverlay([...bars, first], next.close, next, { seriesKey: "endpoint-extension-regression" });
-    expect(after.livePivots.find(p => p.kind === "high")?.label).toBe("HH");
-    expect(after.livePivots.find(p => p.kind === "high")?.t).toBe(next.time * 1000);
+    expect(after.livePivots).toHaveLength(0);
     expect(after.pivots.some(p => p.t === bars[47]!.time * 1000)).toBe(true);
     expect(after.pivots.find(p => p.t === bars[35]!.time * 1000)?.price).toBe(89);
   });
@@ -118,7 +117,7 @@ describe("smc overlay fractal labels", () => {
     // The bot path (not instant) keeps its own confirmation and gets no early label.
     expect(computeLivePivots(candles, bounce, []).find(p => p.kind === "high")).toBe(undefined);
   });
-  it("retains exit data after a fresh opposite swing for the notice, not active lines", () => {
+  it("does not display or exit from a forming low before ten-fractal confirmation", () => {
     const bars = Array.from({ length: 48 }, (_, i) => ({ ...bar(i, 100), time: 1_700_000_000 + i * 900 }));
     bars[15] = { ...bars[15]!, open: 105, high: 107, low: 104, close: 106 };
     bars[28] = { ...bars[28]!, open: 94, high: 96, low: 89, close: 95 };
@@ -127,17 +126,14 @@ describe("smc overlay fractal labels", () => {
       const step = (i - 41) * 0.5;
       bars[i] = { ...bars[i]!, open: 104 - step, high: 104.5 - step, low: 102.5 - step, close: 103 - step };
     }
-    bars[44] = { ...bars[44]!, open: 102.5, high: 107, low: 100, close: 101.5 }; // range 7 > C1 6 and C2 2
+    bars[44] = { ...bars[44]!, open: 102.5, high: 107, low: 100, close: 101.5 };
     const forming = { ...bar(48, 98), time: 1_700_000_000 + 48 * 900, open: 99, high: 99.5, low: 97 };
     const smc = computeSmcOverlay(bars, 98, forming);
-    const low = smc.livePivots?.find((p) => p.kind === "low" && p.onFormingCandle);
-    expect(low?.price).toBe(97);
+    expect(smc.livePivots).toHaveLength(0);
     expect(smc.swingBreak?.entry).toBe(101.5);
-    // Bar 46 is the first post-entry low turn; no 1-ATR wait until bar 47.
-    expect(smc.swingBreak?.exitT).toBe((1_700_000_000 + 46 * 900) * 1000);
-    expect(smc.swingBreak?.exitReason).toBe("Fresh swing");
+    expect(smc.swingBreak?.exitT).toBe(undefined);
     const moved = computeSmcOverlay(bars, 97, { ...forming, low: 96, close: 97 });
-    expect(moved.livePivots?.find((p) => p.kind === "low" && p.onFormingCandle)?.price).toBe(96);
+    expect(moved.livePivots).toHaveLength(0);
     expect(moved.swingBreak).toEqual(smc.swingBreak);
   });
   it("confirms a fixed swing after ten closed candles, not nine", () => {

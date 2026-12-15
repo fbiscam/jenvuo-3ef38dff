@@ -28,8 +28,8 @@ export type LivePivot = {
  * including the forming one. It updates live as the current candle moves and
  * becomes a confirmed pivot once FRACTAL_RADIUS later candles close.
  */
-/** Live swing labels are on: a fresh high/low shows immediately and may move until FRACTAL_RADIUS candles close and lock it. */
-export const SHOW_LIVE_SWINGS = true;
+/** Only locked ten-fractal swings are displayed; forming turns are not signals. */
+export const SHOW_LIVE_SWINGS = false;
 /** Instant display has no ATR-distance wait; confirmed structure remains separate. */
 export const EARLY_SWING_ATR = 0;
 
@@ -235,8 +235,9 @@ function recoverIntermediateSwing(closed: Candle[], forming: Candle | null, conf
 }
 
 /** Shared displayed provisional sequence for chart and causal exit replay. */
-export function visibleLiveSwings(closed: Candle[], forming: Candle | null, radius = FRACTAL_RADIUS, pivots?: StructurePivot[]) {
+export function visibleLiveSwings(closed: Candle[], forming: Candle | null, radius = FRACTAL_RADIUS, pivots?: StructurePivot[], showLive = SHOW_LIVE_SWINGS) {
   const confirmed = alternateSwings(pivots ?? detectMarketStructureEvidence(closed, radius).pivots);
+  if (!showLive) return { confirmed, live: [] as LivePivot[] };
   const last = confirmed.at(-1);
   const detected = computeLivePivots(closed, forming, confirmed, radius, true);
   const candidates = recoverIntermediateSwing(closed, forming, confirmed, detected, radius);

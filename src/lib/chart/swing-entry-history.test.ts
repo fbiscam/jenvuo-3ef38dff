@@ -5,31 +5,63 @@ import { SWING_LEFT_BARS, replaySwingEntries, lastThirtyDayTrades, swingLevelsVi
 const b = (t: number, o: number, h: number, l: number, c: number): SwingHistoryBar => ({ t, o, h, l, c });
 const buy = () => [b(0, 100, 105, 95, 100), b(1, 98, 103, 90, 98), b(2, 98, 104, 92, 100), b(3, 104, 110, 93, 105)];
 describe("causal Candle-2 wick entry and opposite-entry exit", () => {
-  it("uses the ten-candle base by default with unchanged retest entry, pullback SL and forming exit", () => {
+  const confirmedSell = () => {
+    const bars = Array.from({ length: 54 }, (_, t) => b(t, 100, 101, 99, 100));
+    bars[10] = b(10, 106.5, 107, 106, 106.5);
+    bars[23] = b(23, 100, 101, 80, 100);
+    bars[36] = b(36, 104, 108, 102, 105);
+    bars[37] = b(37, 104, 104.5, 102.5, 103);
+    bars[38] = b(38, 103, 104, 102, 102.5);
+    bars[39] = b(39, 102.5, 107, 100, 101.5);
+    bars[43] = b(43, 98, 99, 95, 98);
+    return bars;
+  };
+  it("uses the ten-candle base with unchanged retest entry and pullback SL", () => {
     assert.equal(SWING_LEFT_BARS, 10);
-    const padding = Array.from({ length: 10 }, (_, t) => b(t, 100, 105, 95, 100));
-    const bars = [...padding, ...buy().slice(1).map((row, index) => ({ ...row, t: 10 + index }))];
-    const [open] = replaySwingEntries(bars);
-    assert.equal(open?.entryT, 12);
-    assert.equal(open?.entry, 105);
-    assert.equal(open?.sl, 92);
-    assert.ok(open && swingLevelsVisible(open));
-    const [exited] = replaySwingEntries(bars, undefined, b(13, 105, 120, 104, 108));
-    assert.equal(exited?.exitT, 13);
-    assert.equal(exited?.exitReason, "Fresh swing");
-    assert.equal(exited?.entry, 105);
-    assert.equal(exited?.sl, 92);
-    assert.ok(exited && !swingLevelsVisible(exited));
+    const [trade] = replaySwingEntries(confirmedSell().slice(0, 43));
+    assert.equal(trade?.entryT, 39); assert.equal(trade?.entry, 101.5);
+    assert.equal(trade?.sl, 107); assert.equal(trade?.exitT, undefined);
+    assert.ok(trade && swingLevelsVisible(trade));
   });
-  it("hides Entry/SL immediately on a forming exit and restores only a new entry", () => {
-    const [open] = replaySwingEntries(buy(), 1);
-    assert.ok(open); assert.equal(swingLevelsVisible(open), true);
-    const [exited] = replaySwingEntries(buy(), 1, b(4, 105, 120, 104, 108));
-    assert.ok(exited); assert.equal(swingLevelsVisible(exited), false);
-    const trades = replaySwingEntries([...buy(), b(4, 105, 120, 104, 108), b(5, 108, 119, 103, 104), b(6, 104, 119, 99, 102)], 1);
+  it("SELL waits nine closed right bars, then exits when the tenth confirms the HL", () => {
+    const bars = confirmedSell();
+    const [waiting] = replaySwingEntries(bars.slice(0, 53));
+    assert.equal(waiting?.exitT, undefined);
+    const shown = visibleLiveSwings(bars, null);
+    assert.ok(shown.confirmed.some(p => p.t === 43 && p.label === "HL" && p.confirmedIndex === 53));
+    const [trade] = replaySwingEntries(bars);
+    assert.equal(trade?.exitT, 53); assert.equal(trade?.exit, 100);
+    assert.equal(trade?.exitReason, "Fresh swing");
+    assert.equal(trade?.entry, 101.5); assert.equal(trade?.sl, 107);
+    assert.ok(trade && !swingLevelsVisible(trade));
+  });
+  it("BUY mirrors: the tenth closed right bar confirms the LH and exits without backdating", () => {
+    const bars = confirmedSell().map(row => b(row.t, 200 - row.o, 200 - row.l, 200 - row.h, 200 - row.c));
+    assert.equal(replaySwingEntries(bars.slice(0, 53))[0]?.exitT, undefined);
+    const [trade] = replaySwingEntries(bars);
+    assert.equal(trade?.side, "BUY"); assert.equal(trade?.entry, 98.5);
+    assert.equal(trade?.sl, 93); assert.equal(trade?.exitT, 53);
+    assert.equal(trade?.exitReason, "Fresh swing");
+    assert.ok(visibleLiveSwings(bars, null).confirmed.some(p => p.t === 43 && p.label === "LH"));
+  });
+  it("a forming tenth candle never confirms a label or exits a SELL or BUY", () => {
+    for (const bars of [confirmedSell(), confirmedSell().map(row => b(row.t, 200 - row.o, 200 - row.l, 200 - row.h, 200 - row.c))]) {
+      const [trade] = replaySwingEntries(bars.slice(0, 53), undefined, bars[53]!);
+      assert.equal(trade?.exitT, undefined); assert.equal(trade?.exitOnForming, undefined);
+      assert.ok(trade && swingLevelsVisible(trade));
+      assert.equal(visibleLiveSwings(bars.slice(0, 53), bars[53]!).live.length, 0);
+    }
+  });
+  it("hides exited levels and restores them only for a new qualifying entry", () => {
+    const bars = confirmedSell();
+    bars.push(b(54, 100, 108, 97, 103));
+    const trades = replaySwingEntries(bars);
+    assert.equal(trades[0]?.exitT, 53);
+    assert.ok(trades[0] && !swingLevelsVisible(trades[0]));
     const next = trades.at(-1);
-    assert.ok(next); assert.equal(next.side, "SELL"); assert.equal(next.entryT, 6);
-    assert.equal(swingLevelsVisible(next), true);
+    assert.equal(next?.side, "BUY"); assert.equal(next?.entryT, 54);
+    assert.equal(next?.entry, 103); assert.equal(next?.sl, 97);
+    assert.ok(next && swingLevelsVisible(next));
   });
   it("hides levels after a closed stop too", () => {
     const [trade] = replaySwingEntries([...buy(), b(4, 85, 120, 80, 102)], 1);
@@ -41,41 +73,6 @@ describe("causal Candle-2 wick entry and opposite-entry exit", () => {
     assert.equal(trade?.entryT, 3); assert.equal(trade?.entry, 105); assert.equal(trade?.sl, 92);
     const bodyOnly = [...buy().slice(0, 3), b(3, 102, 103, 101, 102.5)];
     assert.equal(replaySwingEntries(bodyOnly, 1).length, 0);
-  });
-  it("BUY exits at the close of the first fresh high after the entry candle", () => {
-    // The entry candle is itself a fresh high: it never exits its own trade.
-    assert.equal(replaySwingEntries(buy(), 1)[0]?.exitT, undefined);
-    const bars = [...buy(), b(4, 105, 120, 104, 108), b(5, 108, 119, 103, 104), b(6, 104, 119, 99, 102)];
-    const trades = replaySwingEntries(bars, 1);
-    assert.equal(trades[0]?.exitT, 4); assert.equal(trades[0]?.exit, 108);
-    assert.equal(trades[0]?.exitReason, "Fresh swing");
-    assert.equal(trades[0]?.entry, 105); assert.equal(trades[0]?.sl, 92);
-    assert.equal(trades[1]?.entryT, 6); assert.equal(trades[1]?.side, "SELL"); assert.equal(trades[1]?.sl, 119);
-  });
-  it("SELL exits at the close of the first fresh low after the entry candle", () => {
-    const bars = [b(0, 100, 105, 95, 100), b(1, 102, 110, 97, 102), b(2, 102, 108, 96, 100), b(3, 96, 107, 90, 95)];
-    const [open] = replaySwingEntries(bars, 1);
-    assert.equal(open?.side, "SELL"); assert.equal(open?.entry, 95); assert.equal(open?.sl, 108);
-    assert.equal(open?.exitT, undefined);
-    const [trade] = replaySwingEntries([...bars, b(4, 95, 96, 85, 88)], 1);
-    assert.equal(trade?.exitT, 4); assert.equal(trade?.exit, 88); assert.equal(trade?.exitReason, "Fresh swing");
-  });
-  it("BUY exits on a forming high at the same instant its label appears, with unchanged Entry/SL", () => {
-    const forming = b(4, 105, 120, 104, 108);
-    const labels = visibleLiveSwings(buy(), forming, 1).live;
-    assert.ok(labels.some(p => p.kind === "high" && p.t === 4));
-    const [trade] = replaySwingEntries(buy(), 1, forming);
-    assert.equal(trade?.exitT, 4); assert.equal(trade?.exit, 108);
-    assert.equal(trade?.exitOnForming, true); assert.equal(trade?.exitReason, "Fresh swing");
-    assert.equal(trade?.entry, 105); assert.equal(trade?.sl, 92);
-  });
-  it("SELL exits on the first forming low label, not after the candle closes", () => {
-    const bars = [b(0, 100, 105, 95, 100), b(1, 102, 110, 97, 102), b(2, 102, 108, 96, 100), b(3, 96, 107, 90, 95)];
-    const forming = b(4, 95, 96, 85, 88);
-    assert.ok(visibleLiveSwings(bars, forming, 1).live.some(p => p.kind === "low" && p.t === 4));
-    const [trade] = replaySwingEntries(bars, 1, forming);
-    assert.equal(trade?.exitT, 4); assert.equal(trade?.exit, 88); assert.equal(trade?.exitOnForming, true);
-    assert.equal(trade?.entry, 95); assert.equal(trade?.sl, 108);
   });
   it("a forming candle without a new opposite label never creates an exit or entry", () => {
     const [trade] = replaySwingEntries(buy(), 1, b(4, 105, 109, 100, 104));

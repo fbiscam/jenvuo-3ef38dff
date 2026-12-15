@@ -9,7 +9,7 @@ export function entryEmailEligible(trade: SwingEntryTrade, enabled: boolean, ena
   return enabled && Number.isFinite(since) && closedAt >= since && closedAt <= now && now - closedAt < 2 * ENTRY_STEP_MS;
 }
 
-export const EXIT_RULE_TEXT = "Exit when a fresh opposite swing shows (HH/LH for a BUY, LL/HL for a SELL), unless SL is hit first. No fixed TP price.";
+export const EXIT_RULE_TEXT = "Exit when a fresh opposite swing confirms after ten closed right-side candles (HH/LH for a BUY, LL/HL for a SELL), unless SL is hit first. No fixed TP price.";
 
 /** Exit emails cover fresh-swing exits only, with the same opt-in and no-backfill window as entries. */
 export function exitEmailEligible(trade: SwingEntryTrade, enabled: boolean, enabledAt: string | null, now: number): boolean {

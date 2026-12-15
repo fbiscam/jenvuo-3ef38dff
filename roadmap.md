@@ -230,5 +230,6 @@
 - [x] 238 chart/email/sound tests pass; temporary-account Terminal canvas retains LH → HL → HH after reload. Controlled exit hides Entry/SL, sounds once, and new qualifying entry restores new levels; latest build OK. Original screenshot OHLC and naturally occurring market exit were not replayed; email delivery remains untested.
 
 ## Restore 10-fractal High / Low — Dec 15
-- [ ] Restore shared ten-candle fractal base across labels and causal replay, retaining provisional timing and Entry/SL formulas.
-- [ ] Test ten-candle confirmation boundaries, intermediate legs and entry/exit lifecycle; verify Terminal and current error checks.
+- [x] Shared ten-candle fractal base across labels and causal replay; Entry/SL retest formulas unchanged.
+- [x] Owner chose confirmed-only: no provisional labels or forming exits; exit on next displayed opposite ten-fractal confirmation and hide exited Entry/SL until a new entry.
+- [x] 239 chart/email/sound regressions pass, including BUY/SELL nine-vs-ten closed right-bar boundaries. Temporary-account Terminal verifies hidden unconfirmed HL, confirmed HL/exit on tenth closed bar, one three-beep cue, hidden old levels and new BUY Entry 103 / SL 97; desktop/phone dialog checks pass. Latest build OK; reported utils error absent. Natural market exit, original screenshot OHLC and recipient email delivery untested.

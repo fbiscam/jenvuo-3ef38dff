@@ -52,4 +52,4 @@
 - Chart-only (fullscreen) mode keeps a visible exit button in the bottom range bar: touch screens have no Escape key once the 5-second hint fades.
 - The High / Low fresh-swing exit shows an inline dismissible notice over the chart and plays a short generated beep (no audio file); browsers block sound until the page has been clicked. Why: owner wants an audible exit cue without toasts covering the price scale.
 
-- Cache the first observed fresh-swing exit per series and entry, and pass that latched trade to the chart renderer so its Entry/SL cannot reappear as provisional wicks move. Why: one trade needs one exit cue and stays visually exited until the next entry.
+- Cache the first observed fresh-swing exit per series and entry, and pass that latched trade to the chart renderer so its Entry/SL cannot reappear during refreshes. Why: one trade needs one exit cue and stays visually exited until the next entry.
