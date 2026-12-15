@@ -32,7 +32,6 @@ const PlanUpgradeEmail = ({
   amount = '$229 / month',
   features = [
     'AI extension chat and chart analysis',
-    'Real-time ICT session alerts',
     'Priority signal delivery',
     'Extended market replay & journal',
   ],
@@ -148,7 +147,6 @@ export const template: TemplateEntry = {
     amount: '$229 / month',
     features: [
       'AI extension chat and chart analysis',
-      'Real-time ICT session alerts',
       'Priority signal delivery',
       'Extended market replay & journal',
     ],
