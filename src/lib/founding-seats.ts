@@ -19,10 +19,9 @@ export function seatsFullMessage(now: Date = new Date()): string {
 }
 
 /**
- * Master switch for new Founding applications. Reopened on Nov 16, 2026 so free-trial
- * users can apply for JX Bot; set to false to close the form again.
+ * Shared page/server switch for new applications. Existing members are unaffected.
  */
-export const FOUNDING_APPLICATIONS_OPEN = true;
+export const FOUNDING_APPLICATIONS_OPEN = false;
 
 export const FOUNDING_CLOSED_MESSAGE =
-  "Founding applications are closed for now. We'll reopen them soon.";
+  "Founding applications are closed for now. We aren't taking new applications at the moment.";

@@ -19,7 +19,7 @@ describe("Founding seats", () => {
 import { FOUNDING_APPLICATIONS_OPEN } from "./founding-seats";
 
 describe("Founding applications switch", () => {
-  it("is open so free-trial users can apply for JX Bot", () => {
-    expect(FOUNDING_APPLICATIONS_OPEN).toBe(true);
+  it("rejects new applications while the owner has closed the program", () => {
+    expect(FOUNDING_APPLICATIONS_OPEN).toBe(false);
   });
 });

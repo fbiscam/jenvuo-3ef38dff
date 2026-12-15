@@ -26,12 +26,12 @@ export const Route = createFileRoute("/founding")({
       {
         name: "description",
         content:
-          `Invite-only program for 50 Gold, Bitcoin and EUR/USD traders a month. Approved traders get 1 month of Pro or Elite; the plan's API credit ($${foundingCreditFor("pro").toFixed(2)} Pro, $${foundingCreditFor("elite").toFixed(2)} Elite) unlock once their ID is verified within 2 days.`,
+          FOUNDING_APPLICATIONS_OPEN ? `Invite-only program for 50 Gold, Bitcoin and EUR/USD traders a month. Approved traders get 1 month of Pro or Elite; the plan's API credit ($${foundingCreditFor("pro").toFixed(2)} Pro, $${foundingCreditFor("elite").toFixed(2)} Elite) unlock once their ID is verified within 2 days.` : "Founding applications are closed for now. Explore Jenvu's monthly Terminal plans instead.",
       },
       { property: "og:title", content: "Founding Trader Program" },
       {
         property: "og:description",
-        content: "Approval unlocks 1 month of Pro or Elite. Verify your ID within 2 days to unlock the plan's API credit.",
+        content: FOUNDING_APPLICATIONS_OPEN ? "Approval unlocks 1 month of Pro or Elite. Verify your ID within 2 days to unlock the plan's API credit." : "Founding applications are closed for now. We aren't taking new applications at the moment.",
       },
       { property: "og:url", content: "https://jenvu.com/founding" },
       { property: "og:type", content: "website" },
@@ -124,7 +124,7 @@ function FoundingPage() {
 
       <main className="w-full px-5 pb-24 pt-20 sm:pt-28">
         <FormHero eyebrow="Founding" title="Founding Trader Program">
-          An invite-only program for 50 traders a month.
+          {FOUNDING_APPLICATIONS_OPEN ? "An invite-only program for 50 traders a month." : "New Founding applications are currently closed."}
         </FormHero>
 
         <div className="mx-auto mt-8 grid max-w-[880px] gap-3 text-left sm:grid-cols-2">
@@ -142,7 +142,7 @@ function FoundingPage() {
           </div>
         </div>
 
-        <FormCallout
+        {FOUNDING_APPLICATIONS_OPEN && <FormCallout
           action={
             <Link to="/pricing" className={CALLOUT_BUTTON}>
               See plans and pricing
@@ -154,7 +154,7 @@ function FoundingPage() {
             <div className="h-full rounded-full bg-foreground transition-all duration-700 ease-out" style={{ width: `${pct}%` }} />
           </div>
           <p className="mt-3">Prefer to start right away without applying?</p>
-        </FormCallout>
+        </FormCallout>}
 
         <div id="apply" className="mx-auto mt-16 max-w-[605px] scroll-mt-24">
           {submitted ? (
@@ -169,7 +169,7 @@ function FoundingPage() {
             <div className="rounded-xl bg-gc-surface p-6 text-center" role="status" aria-live="polite">
               <h2 className="text-[22px] font-normal tracking-tight">Applications are closed for now.</h2>
               <p className="mt-2 text-[15px] text-gc-ink-muted">
-                We aren't taking new Founding applications at the moment. They will reopen soon, so please check back later.
+                We aren't taking new Founding applications at the moment. Existing applications and member access are unchanged.
               </p>
               <Link to="/pricing" className={`${CALLOUT_BUTTON} mt-5`}>See plans and pricing</Link>
             </div>

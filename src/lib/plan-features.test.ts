@@ -12,7 +12,7 @@ describe("billing plan features", () => {
     const f = planFeatures("ultra");
     expect(f).toContain("Terminal paid strategies");
     expect(f).toContain("News for 3 pairs");
-    expect(f).toContain("$15.8 API credit");
+    expect(f).toContain("$35 API credit");
     expect(f).toContain("9 API keys");
   });
 });

@@ -1,5 +1,10 @@
 # Roadmap
 
+## Founding closure and site audit — Dec 15
+- [x] Close new applications through the shared page/server switch; preserve existing members and remove reopening promises.
+- [ ] Run all regression tests and current type check; exercise public pages and signed-in dashboard/Terminal on desktop and phone.
+- [ ] Report verified findings and untested external flows without claiming the whole site is bug-free.
+
 ## White Indicators backdrop — Dec 15
 - [x] Leave the light chart clear when Indicators opens; pure-white dialog, neutral categories and soft shadow. Dark theme and other dialogs unchanged.
 - [x] Temporary-account desktop/phone browser checks pass for transparent backdrop, white dialog, neutral selection, search, close and unchanged dark look; no page errors. Latest build OK; reported utils error is not present in current code.

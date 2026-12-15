@@ -1,5 +1,7 @@
 # Shared business rules
 
+- Founding availability is controlled only by `FOUNDING_APPLICATIONS_OPEN` in `founding-seats.ts`; the public page and submission handler share it so closing intake does not change existing members.
+
 - Customer-facing JX Bot daily target and drawdown copy must interpolate DAILY_TARGET_PCT and DAILY_DRAWDOWN_PCT from mt5-licenses.ts, not duplicate rates or display legacy fixed-dollar daily targets: keeps pricing, guides and AI knowledge aligned with server enforcement.
 - JX Bot access is `botAccessFor` in `mt5-licenses.ts` (tested): any active non-trial paid plan gives its tier, an active Founding month (DB `founding_bot_check()`) its plan, every other account the Free tier (1 IP, fixed USD daily stop); `readPlan` and `checkBotByIp` both use it, and the sidebar always opens the JX Bot page (it locks download/IPs server-side): one rule for the EA validator and page.
 - A Founding trial plan ends at `trial_ends_at` in `process_founding_renewals()` with no grace and its `founding_trial_grant` credit is zeroed: the Founding month is a fixed term, not a renewal.
