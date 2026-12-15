@@ -11,13 +11,27 @@ describe("causal Candle-2 wick entry and opposite-entry exit", () => {
     const bodyOnly = [...buy().slice(0, 3), b(3, 102, 103, 101, 102.5)];
     assert.equal(replaySwingEntries(bodyOnly, 1).length, 0);
   });
-  it("keeps trade through a fresh swing; exits only at opposite wick entry", () => {
+  it("BUY exits at the close of the first fresh high after the entry candle", () => {
+    // The entry candle is itself a fresh high: it never exits its own trade.
+    assert.equal(replaySwingEntries(buy(), 1)[0]?.exitT, undefined);
     const bars = [...buy(), b(4, 105, 120, 104, 108), b(5, 108, 119, 103, 104), b(6, 104, 119, 99, 102)];
-    assert.equal(replaySwingEntries(bars.slice(0, 6), 1)[0]?.exitT, undefined);
     const trades = replaySwingEntries(bars, 1);
-    assert.equal(trades[0]?.exitT, 6); assert.equal(trades[0]?.exit, 102);
-    assert.equal(trades[0]?.exitReason, "Opposite entry");
+    assert.equal(trades[0]?.exitT, 4); assert.equal(trades[0]?.exit, 108);
+    assert.equal(trades[0]?.exitReason, "Fresh swing");
+    assert.equal(trades[0]?.entry, 105); assert.equal(trades[0]?.sl, 92);
     assert.equal(trades[1]?.entryT, 6); assert.equal(trades[1]?.side, "SELL"); assert.equal(trades[1]?.sl, 119);
+  });
+  it("SELL exits at the close of the first fresh low after the entry candle", () => {
+    const bars = [b(0, 100, 105, 95, 100), b(1, 102, 110, 97, 102), b(2, 102, 108, 96, 100), b(3, 96, 107, 90, 95)];
+    const [open] = replaySwingEntries(bars, 1);
+    assert.equal(open?.side, "SELL"); assert.equal(open?.entry, 95); assert.equal(open?.sl, 108);
+    assert.equal(open?.exitT, undefined);
+    const [trade] = replaySwingEntries([...bars, b(4, 95, 96, 85, 88)], 1);
+    assert.equal(trade?.exitT, 4); assert.equal(trade?.exit, 88); assert.equal(trade?.exitReason, "Fresh swing");
+  });
+  it("a candle that is not a fresh opposite swing keeps the trade open", () => {
+    const [trade] = replaySwingEntries([...buy(), b(4, 105, 109, 100, 104)], 1);
+    assert.equal(trade?.exitT, undefined);
   });
   it("SL wins on a stop-and-opposite-entry candle, gaps exit at open", () => {
     const bars = [...buy(), b(4, 105, 110, 104, 108), b(5, 108, 109, 103, 104), b(6, 85, 105, 80, 102)];

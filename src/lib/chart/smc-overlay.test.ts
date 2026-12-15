@@ -102,7 +102,7 @@ describe("smc overlay fractal labels", () => {
     expect(high?.confirmedByOpposite === true).toBe(false);
     expect((high?.confirmIn ?? 0) > 0).toBe(true);
   });
-  it("retains the active entry through a fresh forming swing without a closed opposite entry", () => {
+  it("keeps Entry/SL drawn after a closed fresh opposite swing exits the trade", () => {
     const bars = Array.from({ length: 48 }, (_, i) => ({ ...bar(i, 100), time: 1_700_000_000 + i * 900 }));
     bars[15] = { ...bars[15]!, open: 105, high: 107, low: 104, close: 106 };
     bars[28] = { ...bars[28]!, open: 94, high: 96, low: 89, close: 95 };
@@ -117,7 +117,9 @@ describe("smc overlay fractal labels", () => {
     const low = smc.livePivots?.find((p) => p.kind === "low" && p.onFormingCandle);
     expect(low?.price).toBe(97);
     expect(smc.swingBreak?.entry).toBe(101.5);
-    expect(smc.swingBreak?.exitT).toBe(undefined);
+    // Bar 47 closes a fresh low after the SELL entry: exit there; forming candle never exits.
+    expect(smc.swingBreak?.exitT).toBe((1_700_000_000 + 47 * 900) * 1000);
+    expect(smc.swingBreak?.exitReason).toBe("Fresh swing");
     const moved = computeSmcOverlay(bars, 97, { ...forming, low: 96, close: 97 });
     expect(moved.livePivots?.find((p) => p.kind === "low" && p.onFormingCandle)?.price).toBe(96);
     expect(moved.swingBreak).toEqual(smc.swingBreak);

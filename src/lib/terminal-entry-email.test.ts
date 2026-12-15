@@ -1,6 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { combinedEntryEmail, entryEmailEligible, ENTRY_STEP_MS } from "./terminal-entry-email";
+import { combinedEntryEmail, entryEmailEligible, exitClaimAt, exitEmail, exitEmailEligible, ENTRY_STEP_MS } from "./terminal-entry-email";
+import { template as exitTemplate } from "./email-templates/terminal-exit";
+import { exitAlertKey, shouldSoundExit } from "./chart/exit-alert";
 import type { SwingEntryTrade } from "./chart/swing-entry-history";
 import { createElement } from "react";
 import { render } from "@react-email/render";
@@ -40,7 +42,7 @@ describe("optional combined Terminal entry emails", () => {
   it("first entry has no invented previous exit or fixed TP", () => {
     const message = combinedEntryEmail(trade);
     assert.equal(message.previous, null);
-    assert.match(message.tp, /Entry-to-entry/);
+    assert.match(message.tp, /fresh opposite swing/);
     assert.match(message.tp, /No fixed TP price/);
   });
   it("renders one combined message with new levels and the previous exit", async () => {
@@ -51,6 +53,37 @@ describe("optional combined Terminal entry emails", () => {
     assert.match(html, /Previous signal trade/);
     assert.match(html, /15\.00.*price points/);
     assert.match(html, /No fixed TP price/);
-    assert.match(html, /Turn entry emails off in General Settings/);
+    assert.match(html, /Turn entry and exit emails off in General Settings/);
+  });
+  it("exit email goes only for a fresh-swing exit that closed after opt-in", () => {
+    const exited: SwingEntryTrade = { ...trade, exitT: at + 2 * ENTRY_STEP_MS, exit: 121.5, exitReason: "Fresh swing" };
+    const on = new Date(at).toISOString();
+    assert.equal(exitEmailEligible(exited, true, on, at + 3 * ENTRY_STEP_MS), true);
+    assert.equal(exitEmailEligible(exited, false, on, at + 3 * ENTRY_STEP_MS), false);
+    assert.equal(exitEmailEligible(exited, true, on, at + 3 * ENTRY_STEP_MS - 1), false);
+    assert.equal(exitEmailEligible(exited, true, on, at + 6 * ENTRY_STEP_MS), false);
+    assert.equal(exitEmailEligible({ ...exited, exitReason: "SL" }, true, on, at + 3 * ENTRY_STEP_MS), false);
+    assert.equal(exitEmailEligible(trade, true, on, at + 3 * ENTRY_STEP_MS), false);
+    assert.notEqual(exitClaimAt(exited), new Date(exited.exitT!).toISOString());
+  });
+  it("exit email shows exit, entry, SL and the result in points", async () => {
+    const data = exitEmail({ ...trade, exitT: at + 2 * ENTRY_STEP_MS, exit: 121.5, exitReason: "Fresh swing" });
+    assert.equal(data.exit, "121.50"); assert.equal(data.points, "16.50");
+    assert.equal(data.exitAt, new Date(at + 3 * ENTRY_STEP_MS).toISOString());
+    assert.equal(exitEmail({ ...trade, side: "SELL", exitT: at, exit: 100, exitReason: "Fresh swing" }).points, "5.00");
+    const html = (await render(createElement(exitTemplate.component, data))).replace(/<!--.*?-->/gs, "");
+    assert.match(html, /Exit BUY/); assert.match(html, /121\.50/); assert.match(html, /16\.50.*price points/);
+  });
+  it("Terminal sound plays only for a new fresh-swing exit seen while the chart is open", () => {
+    const exited: SwingEntryTrade = { ...trade, exitT: at, exit: 121.5, exitReason: "Fresh swing" };
+    const key = exitAlertKey(exited, at + ENTRY_STEP_MS + 1000, ENTRY_STEP_MS);
+    assert.ok(key);
+    assert.equal(exitAlertKey(exited, at + 3 * ENTRY_STEP_MS, ENTRY_STEP_MS), null);
+    assert.equal(exitAlertKey({ ...exited, exitReason: "SL" }, at + ENTRY_STEP_MS + 1000, ENTRY_STEP_MS), null);
+    assert.equal(exitAlertKey(trade, at + ENTRY_STEP_MS + 1000, ENTRY_STEP_MS), null);
+    assert.equal(shouldSoundExit(undefined, key), false);
+    assert.equal(shouldSoundExit(null, key), true);
+    assert.equal(shouldSoundExit(key, key), false);
+    assert.equal(shouldSoundExit(key, null), false);
   });
 });

@@ -186,3 +186,10 @@
 - [x] Indicators box regrouped under Personal / Built-in / Smart money headings with a Name/About table; only real indicators listed.
 - [x] Blue tint removed from Terminal grid, lines, hovers and panels in both looks.
 - [x] Theme icon moved left of Technicals & News on desktop; phones keep it in the header. Signed-in browser check passes in both looks and on phone.
+
+## Fresh-swing exit and faster High / Low labels — Dec 15
+- [x] Exit the 15M High / Low trade at the first fresh opposite swing; Terminal beep and notice; separate exit email under the existing opt-in.
+- [x] 224 chart/email tests pass; type check and build OK; signed-in Terminal loads with no page errors.
+- [ ] Live exit moment (notice + beep) not seen in the running app: needs a real exit on the 15M chart.
+- [ ] Exit/entry email delivery waits on the owner connecting email.
+- [ ] High / Low label arrives late: waits on the owner's choice of how many candles (7 now, 5 or 3).
