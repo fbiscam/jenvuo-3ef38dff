@@ -2,8 +2,9 @@
 
 ## Founding closure and site audit — Dec 15
 - [x] Close new applications through the shared page/server switch; preserve existing members and remove reopening promises.
-- [ ] Run all regression tests and current type check; exercise public pages and signed-in dashboard/Terminal on desktop and phone.
-- [ ] Report verified findings and untested external flows without claiming the whole site is bug-free.
+- [x] 875 TypeScript and 21 isolated server/API tests pass; latest build OK, reported utils error absent. Direct submission rejects before database access.
+- [x] Browser: 22 public pages render, closed form works on desktop/phone, temporary-account API/Usage/Billing/General and desktop/phone Terminal pass without page errors.
+- [x] Audit limits: real payments, Google/email sign-in submission, email inbox delivery and every account/role combination not exercised. Saved security scans have no findings but deep scan is dated Dec 12, not a fresh security guarantee.
 
 ## White Indicators backdrop — Dec 15
 - [x] Leave the light chart clear when Indicators opens; pure-white dialog, neutral categories and soft shadow. Dark theme and other dialogs unchanged.
