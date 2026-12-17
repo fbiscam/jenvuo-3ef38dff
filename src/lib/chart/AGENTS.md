@@ -12,7 +12,7 @@
 - Pin the chart view to the latest candle when history is replaced and ignore empty polls; the index-based view otherwise lands on empty space and candles vanish.
 - Liquidity sweeps (`src/lib/chart/liquidity-sweeps.ts`) use closed candles only: untaken 3-bar + 10-bar swings cluster within 0.15 ATR into EQH/EQL pools with a deterministic 0-100 target score (top 3 per side within 8 ATR, best = NEXT SWEEP); a sweep is a wick beyond + close back inside (or next-candle reclaim), a failed hold turns it into a run, and only sweeps ≥40 strength are drawn; this keeps sweep history fixed and uncluttered.
 - Fresh FVGs (`src/lib/chart/fresh-fvgs.ts`) use closed candles only: 3-candle gap with a ≥50% body displacement candle and ≥0.1 ATR size, removed on a close beyond the far edge or full fill, newer same-side gap replaces older, only the newest 1 standalone FVG shown when zones are hidden (zone-paired FVGs never hide their own zone); a newer FVG or zone printed on top of any older FVG or zone hides it (resolveZoneOverlaps, render time, always fed both lists regardless of switches), plan moves to the newest surviving zone; keeps gaps identical across browsers.
-- Terminal High/Low draws confirmed FRACTAL_RADIUS swings and immediate provisional turns; legacy Candle-1 reaction helpers stay separate. Why: responsive labels must not wait for right-side confirmation.
+- Terminal High/Low draws only confirmed shared FRACTAL_RADIUS swings; legacy Candle-1 reaction helpers stay separate. Why: the owner restored locked ten-fractal labels.
 - Confirmed HH/HL/LH/LL swings and BOS/CHoCH breaks are frozen per asset+timeframe (label and candle never change once confirmed, price follows the candle); only the live, unconfirmed swing may move; a remembered swing re-detected on a neighbouring candle is not drawn twice.
 
 - Candle updates: the chart may update only the last candle in place when every older candle is identical to the previous payload; otherwise it must reload the full history. Why: server-side scale re-anchors or revised candles left stale candles on screen while labels/zones used the new prices, so HH/HL/LH/LL floated off their wicks.
@@ -36,7 +36,7 @@
 - Tool how-to text lives in `src/lib/chart-tools-guide.ts`, read by the Help article and the Terminal AI prompt (Ask Jenvu gets it through the Help articles); update it when a tool's rules change so answers match the chart.
 - 1H swing plan (`swing-trade-plan.ts`) is kept but switched off in the Terminal (user asked to hide Entry/SL/TP on fresh swings).
 
-- High/Low enables provisional turns (`SHOW_LIVE_SWINGS`) alongside shared fractal-depth structure; only unconfirmed wicks may move. Why: the owner restored first-visible High/Low timing.
+- High/Low disables provisional turns (`SHOW_LIVE_SWINGS`); keep provisional helpers available only for explicit callers. Why: forming wicks must not create Terminal labels or exits.
 - EUR/USD 1m–30m candles use CME 6E=F futures OHLC shifted by the median spot basis (`shiftFuturesToSpot`, tested), with live spot rows after the futures' ~10-min delay: Yahoo spot intraday rows are flat sampled quotes.
 - EUR/USD 1m–30m: `joinEurSeams` snaps opens within 5 pips to the previous close after stitching futures/Binance/spot sources (tested): seams made candles look flipped.
 - Candle 1 early entry (`early-entry.ts`, tested) is DISABLED on the Terminal (user asked to remove it); formerly: fresh extreme beating the previous 10 closed candles, next closed candle stays inside it and closes reversal-side past its midpoint with body ≥0.3 ATR → Entry/SL/TP lines (SL extreme ±0.1 ATR, TP 2R/3R) until SL or TP2; overrides the "no Entry/SL/TP outside Zone + FVG" rule for this one tool. Why: user's entries were late waiting for the confirmed swing label.
@@ -65,7 +65,7 @@
 
 - Terminal retest entry requires full high-low range strictly greater than both the swing candle and Candle 2; smaller/equal crosses keep waiting without a candle-count expiry. Why: the owner requires a larger qualifying reaction, not an immediate Candle-2 or small-candle entry.
 - Terminal replay freezes BUY SL at the lowest wick and SELL SL at the highest wick across Candle 2 through entry inclusive; pending invalidation still uses Candle 1. Why: risk is anchored to the full post-pivot pullback, not only the last reaction candle.
-- Terminal swing replay exits on the first displayed opposite swing after entry (BUY high, SELL low), including forming turns; record observation time, never backdate to its wick. Closed SL wins on the same candle; sound only newly observed exits. Why: exit must match the visible chart.
+- Terminal swing replay exits on the first displayed opposite swing after entry (BUY high, SELL low), only on its closed fractal confirmation; record observation time, never backdate to its wick. Closed SL wins on the same candle; sound only newly observed exits. Why: exit must match the visible chart.
 
 - live-swings.ts is client-safe shared detection for chart labels and causal prefix exit replay; keep historical entry generation independent of provisional display. Why: exit timing must match the same visible swing shown on the chart.
 
