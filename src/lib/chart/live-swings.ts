@@ -1,4 +1,5 @@
 import { alternateSwings, detectMarketStructureEvidence, type StructurePivot, type StructureCandle as Candle } from "@/lib/analysis/market-structure-evidence";
+import { compute30mConfirmations } from "./confirmation-30m";
 
 /** Shared High/Low depth for chart labels and causal entry/exit replay. */
 export const FRACTAL_RADIUS = 10;
@@ -33,9 +34,12 @@ export const SHOW_LIVE_SWINGS = true;
 /** Instant display has no ATR-distance wait; confirmed structure remains separate. */
 export const EARLY_SWING_ATR = 0;
 
-/** An early displayed turn needs a closed pullback, not a single forming wick. */
-export const SWING_PULLBACK_BARS = 3;
+/** An early displayed turn needs a closed pullback, not a single forming wick.
+ * Five closed candles each side keeps short pauses inside one leg. */
+export const SWING_PULLBACK_BARS = 5;
 export const SWING_PULLBACK_ATR = 1;
+/** Closed bars scanned for next-candle Price Action / Sweep evidence. */
+export const SWING_EVIDENCE_WINDOW = 120;
 export function properSwingPullback(closed: Candle[], p: Pick<LivePivot, "t" | "price" | "kind">): boolean {
   const index = closed.findIndex(c => c.t === p.t);
   if (index < 0 || closed.length - 1 - index < SWING_PULLBACK_BARS) return false;
@@ -44,7 +48,7 @@ export function properSwingPullback(closed: Candle[], p: Pick<LivePivot, "t" | "
     k ? Math.abs(c.h - history[k - 1]!.c) : 0,
     k ? Math.abs(c.l - history[k - 1]!.c) : 0));
   const atr = ranges.reduce((sum, n) => sum + n, 0) / ranges.length;
-  return atr > 0 && closed.slice(index + SWING_PULLBACK_BARS).some(c =>
+  return atr > 0 && closed.slice(index + 1).some(c =>
     (p.kind === "high" ? p.price - c.c : c.c - p.price) >= SWING_PULLBACK_ATR * atr);
 }
 
@@ -215,9 +219,13 @@ export function extendLiveZigzag(confirmed: StructurePivot[], live: LivePivot[])
 }
 
 /** Shared displayed provisional sequence for chart and causal exit replay. */
-export function visibleLiveSwings(closed: Candle[], forming: Candle | null, radius = FRACTAL_RADIUS, pivots?: StructurePivot[], showLive = SHOW_LIVE_SWINGS) {
+export function visibleLiveSwings(closed: Candle[], forming: Candle | null, radius = FRACTAL_RADIUS, pivots?: StructurePivot[], showLive = SHOW_LIVE_SWINGS, strict30m = false) {
   const confirmed = alternateSwings(pivots ?? detectMarketStructureEvidence(closed, radius).pivots);
-  if (!showLive) return { confirmed, live: [] as LivePivot[] };
+  if (!showLive) return { confirmed, live: [] as LivePivot[], evidence: compute30mConfirmations([], strict30m) };
+  // A fresh extreme whose next one or two CLOSED candles print qualifying
+  // Price Action or a strong held sweep is shown at once, without waiting for
+  // the local pullback. It still disappears if its wick is retaken.
+  const evidence = compute30mConfirmations(closed.slice(-SWING_EVIDENCE_WINDOW), strict30m);
   const last = confirmed.at(-1);
   // Local closed pivots replace the zero-distance endpoint fallback. Ten-bar
   // historical confirmation stays independent; local turns need 3 bars each
@@ -237,6 +245,15 @@ export function visibleLiveSwings(closed: Candle[], forming: Candle | null, radi
         confirmIn: Math.max(0, radius - (closed.length - 1 - i))});
     }
   }
+  const firstTail = last ? closed.findIndex(c => c.t === last.t) + 1 : closed.length - radius * 2;
+  for (const a of evidence.anchors) {
+    const i = closed.findIndex(c => c.t === a.t);
+    if (i < firstTail || candidates.some(p => p.t === a.t && p.kind === a.kind)) continue;
+    candidates.push({t: a.t, price: a.price, kind: a.kind, label: a.kind === "high" ? "H" : "L",
+      onFormingCandle: false, barsAfter: closed.length - 1 - i,
+      confirmIn: Math.max(0, radius - (closed.length - 1 - i))});
+  }
+  candidates.sort((a, b) => a.t - b.t);
   const all = forming ? [...closed, forming] : closed;
   const intact = candidates.filter(p => {
     const opposite = candidates.find(q => q.kind !== p.kind && q.t > p.t);
@@ -254,5 +271,5 @@ export function visibleLiveSwings(closed: Candle[], forming: Candle | null, radi
       if (p.kind === "high" ? p.price >= lastLive.price : p.price <= lastLive.price) live[live.length - 1] = p;
     } else live.push(p);
   }
-  return extendLiveZigzag(confirmed, live);
+  return { ...extendLiveZigzag(confirmed, live), evidence };
 }

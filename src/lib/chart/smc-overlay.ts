@@ -556,7 +556,7 @@ export function computeSmcOverlay(
       }
     }
   }
-  const displayed = visibleLiveSwings(fractalBars, forming ? toCandle(forming) : null, R, zigzag);
+  const displayed = visibleLiveSwings(fractalBars, forming ? toCandle(forming) : null, R, zigzag, undefined, opts.strict30m === true);
   const pivotsLabelled = displayed.confirmed.filter((p) => p.label.length === 2).map(lockLabel);
   const livePivots = displayed.live;
   const selectedPois = selectHighConfidencePois(poi, price);
@@ -894,7 +894,7 @@ export function computeSmcOverlay(
     })).filter((p) => p.index >= 0),
   );
   // Full available history, not the 400-bar structure window; closed bars only.
-  const replay = replaySwingEntries(bars.map(toCandle), R, forming ? toCandle(forming) : null);
+  const replay = replaySwingEntries(bars.map(toCandle), R, forming ? toCandle(forming) : null, opts.strict30m === true);
   // Keep exit data for the notice; swingLevelsVisible hides exited risk lines
   // until a new qualifying closed entry owns the reference.
   const swingBreak = replay.at(-1) ?? null;
@@ -906,6 +906,17 @@ export function computeSmcOverlay(
     // Closed evidence may accompany an early endpoint, but never floats away
     // from its actual displayed wick or changes Entry/SL confirmation.
     confirmation.anchors = confirmation.anchors.filter(a => [...pivotsLabelled, ...livePivots].some(p => p.t === a.t && p.kind === a.kind));
+  }
+  // Next-candle evidence that put a High/Low on the chart keeps its confirmed
+  // tag there, instead of a separate "Watch" marker.
+  const paShown = confirmation?.priceAction ?? priceAction;
+  const sweepShown = confirmation?.swingSweeps ?? swingSweeps;
+  for (const a of displayed.evidence.anchors) {
+    if (![...pivotsLabelled, ...livePivots].some(p => p.t === a.t && p.kind === a.kind)) continue;
+    const pa = displayed.evidence.priceAction[a.t], sw = displayed.evidence.swingSweeps[a.t];
+    if (pa && !isHighProbabilityPriceAction(paShown[a.t])) paShown[a.t] = pa;
+    if (sw && !isHighProbabilitySweep(sweepShown[a.t])) sweepShown[a.t] = sw;
+    if (confirmation && !confirmation.anchors.some(q => q.t === a.t && q.kind === a.kind)) confirmation.anchors.push(a);
   }
   return {
     earlyEntry,

@@ -16,7 +16,7 @@ export function swingLevelsVisible(trade: SwingEntryTrade): boolean {
   return trade.exitT === undefined;
 }
 
-export function replaySwingEntries(bars: SwingHistoryBar[], radius = SWING_LEFT_BARS, forming: SwingHistoryBar | null = null): SwingEntryTrade[] {
+export function replaySwingEntries(bars: SwingHistoryBar[], radius = SWING_LEFT_BARS, forming: SwingHistoryBar | null = null, strict30m = false): SwingEntryTrade[] {
   const trades: SwingEntryTrade[] = [];
   let buy: Setup | null = null;
   let sell: Setup | null = null;
@@ -85,7 +85,7 @@ export function replaySwingEntries(bars: SwingHistoryBar[], radius = SWING_LEFT_
     // Share the filtered visible sequence with the chart. Record observation
     // time, never backdate execution to the swing's wick.
     if (active && active.exitT === undefined && k > entryIndex) {
-      const shown = visibleLiveSwings(bars.slice(Math.max(0, k + 1 - 400), k + 1), null, radius);
+      const shown = visibleLiveSwings(bars.slice(Math.max(0, k + 1 - 400), k + 1), null, radius, undefined, undefined, strict30m);
       if ([...shown.confirmed, ...shown.live].some(p => p.t > active!.entryT &&
         p.kind === (active!.side === "BUY" ? "high" : "low"))) {
         active.exitT = b.t; active.exit = b.c; active.exitReason = "Fresh swing";
