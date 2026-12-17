@@ -26,7 +26,8 @@ describe("strict 30M confirmation labels", () => {
     const normal = computeSmcOverlay(closed, move.c, null);
     const strict = computeSmcOverlay(closed, move.c, null, { strict30m: true });
     assert.equal(strict.swingWatches?.length, 1);
-    assert.deepEqual(strict.confirmationAnchors, []);
+    assert.equal(strict.confirmationAnchors?.[0]?.t, swing.t);
+    assert.ok(strict.livePivots?.some(p => p.t === swing.t));
     assert.deepEqual(strict.swingBreak, normal.swingBreak);
   });
   it("does not use forming reaction candles for Watch", () => {
@@ -98,7 +99,7 @@ describe("strict 30M confirmation labels", () => {
     assert.deepEqual(strict.confirmationAnchors, []);
     assert.deepEqual(strict.swingBreak, before.swingBreak);
     const after = computeSmcOverlay([...closed, forming], move.c, null, { strict30m: true });
-    assert.equal(after.confirmationAnchors?.length, 0);
+    assert.equal(after.confirmationAnchors?.length, 1);
     const tail = Array.from({ length: 8 }, (_, i) => ({ ...forming, time: forming.time + (i + 1) * 1800, open: 99, high: 100, low: 98, close: 99 }));
     const locked = computeSmcOverlay([...closed, forming, ...tail], 99, null, { strict30m: true });
     assert.equal(locked.confirmationAnchors?.length, 1);
@@ -108,5 +109,36 @@ describe("strict 30M confirmation labels", () => {
     assert.equal(anchor?.confirmedT, move.t);
     assert.ok(locked.pivots.some(p => p.t === anchor?.t && p.price === anchor?.price));
     assert.equal(before.confirmationAnchors, undefined);
+  });
+});
+
+describe("early displayed swing evidence", () => {
+  it("a local LH and mirrored HL can confirm PA without falsely claiming liquidity was swept", () => {
+    const bars = [...base, swing, pause, move];
+    bars[20] = b(20, 100, 112, 99, 100);
+    bars[23] = b(23, 100, 101, 96, 100);
+    for (const seq of [bars, mirror(bars)]) {
+      const high = seq === bars;
+      const points = [
+        { t: seq[20]!.t, price: high ? 112 : 88, kind: high ? "high" as const : "low" as const },
+        { t: seq[23]!.t, price: high ? 96 : 104, kind: high ? "low" as const : "high" as const },
+        { t: seq[26]!.t, price: high ? 104 : 96, kind: high ? "high" as const : "low" as const },
+      ];
+      const evidence = compute30mConfirmations(seq, true, points);
+      assert.ok(evidence.priceAction[swing.t]?.reacted);
+      assert.equal(evidence.anchors.find(p => p.t === swing.t)?.confirmedT, move.t);
+      assert.equal(evidence.swingSweeps[swing.t], undefined);
+      assert.equal(compute30mConfirmations(seq).priceAction[swing.t], undefined);
+      assert.equal(compute30mConfirmations(seq.slice(0, 28), true, points).priceAction[swing.t], undefined);
+    }
+  });
+  it("the full 30M overlay draws qualified tags before ten right candles, at the early wick", () => {
+    const rows = [...base, swing, pause, move].map(x => ({ time: x.t / 1000, open: x.o, high: x.h, low: x.l, close: x.c, volume: 0 }));
+    const result = computeSmcOverlay(rows, move.c, null, { strict30m: true });
+    assert.ok(result.livePivots?.some(p => p.t === swing.t && p.price === swing.h && p.confirmIn > 0));
+    assert.equal(result.confirmationAnchors?.[0]?.t, swing.t);
+    assert.equal(result.confirmationAnchors?.[0]?.price, swing.h);
+    assert.ok(result.swingSweeps?.[swing.t]?.strong);
+    assert.ok(result.priceAction?.[swing.t]?.reacted);
   });
 });

@@ -881,7 +881,7 @@ export function computeSmcOverlay(
   for (const p of [...pivotsLabelled, ...livePivots]) {
     if (opts.strict30m) continue;
     if (!strongKeys.has(`${p.kind}:${p.t}`)) continue;
-    priceAction[p.t] = classifySwingPriceAction(fractalBars, closedIdx.get(p.t) ?? -1, p.kind, pressure[p.t]);
+    priceAction[p.t] = classifySwingPriceAction(fractalBars, closedIdx.get(p.t) ?? -1, p.kind, pressure[p.t], false, true);
     swingSweeps[p.t] = classifySwingSweep(fractalBars, closedIdx.get(p.t) ?? -1, p.kind);
   }
   const swingPlan = computeSwingTradePlan(
@@ -899,12 +899,13 @@ export function computeSmcOverlay(
   // until a new qualifying closed entry owns the reference.
   const swingBreak = replay.at(-1) ?? null;
   const earlyEntry = computeEarlyEntry(fractalBars);
-  const confirmation = opts.strict30m ? compute30mConfirmations(fractalBars) : null;
+  const confirmation = opts.strict30m ? compute30mConfirmations(fractalBars, true, [...displayed.confirmed, ...livePivots]) : null;
   const swingWatches = computeEarlySwingWatches(fractalBars, forming ? toCandle(forming) : null, opts.strict30m === true);
   const estimatedTp1 = estimatedSwingTarget(swingBreak, pivotsLabelled, fractalBars);
   if (confirmation) {
-    // Never draw a free-floating tag without the displayed ten-fractal High/Low.
-    confirmation.anchors = confirmation.anchors.filter(a => pivotsLabelled.some(p => p.t === a.t && p.kind === a.kind));
+    // Closed evidence may accompany an early endpoint, but never floats away
+    // from its actual displayed wick or changes Entry/SL confirmation.
+    confirmation.anchors = confirmation.anchors.filter(a => [...pivotsLabelled, ...livePivots].some(p => p.t === a.t && p.kind === a.kind));
   }
   return {
     earlyEntry,
@@ -1591,6 +1592,8 @@ export function renderSmcOverlay(
   }
   // Pending evidence is explicitly Watch, never a provisional HH/HL/LH/LL.
   for (const p of smc.swingWatches ?? []) {
+    if (smc.confirmationAnchors?.some(a => a.t === p.t && a.kind === p.kind) ||
+        isHighProbabilityPriceAction(smc.priceAction?.[p.t]) || isHighProbabilitySweep(smc.swingSweeps?.[p.t])) continue;
     const names = [toggles.priceAction && p.pa ? "PA" : "", toggles.swingSweep && p.sweep ? "Sweep" : ""].filter(Boolean);
     if (!names.length) continue;
     const x = pr.x(p.t / 1000), y = pr.y(p.price);

@@ -85,7 +85,7 @@ export function replaySwingEntries(bars: SwingHistoryBar[], radius = SWING_LEFT_
     // Exit only when the opposite ten-fractal label first becomes confirmed
     // and visible. Prefix replay records the confirmation candle, not the pivot.
     if (active && active.exitT === undefined && k > entryIndex) {
-      const shown = visibleLiveSwings(bars.slice(Math.max(0, k + 1 - 400), k + 1), null, radius);
+      const shown = visibleLiveSwings(bars.slice(Math.max(0, k + 1 - 400), k + 1), null, radius, undefined, false);
       if (shown.confirmed.some(p => p.label.length === 2 && p.t > active!.entryT &&
         p.confirmedIndex === Math.min(k, 399) && p.kind === (active!.side === "BUY" ? "high" : "low"))) {
         active.exitT = b.t; active.exit = b.c; active.exitReason = "Fresh swing";

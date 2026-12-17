@@ -49,7 +49,7 @@ describe("causal Candle-2 wick entry and opposite-entry exit", () => {
       const [trade] = replaySwingEntries(bars.slice(0, 53), undefined, bars[53]!);
       assert.equal(trade?.exitT, undefined); assert.equal(trade?.exitOnForming, undefined);
       assert.ok(trade && swingLevelsVisible(trade));
-      assert.equal(visibleLiveSwings(bars.slice(0, 53), bars[53]!).live.length, 0);
+      assert.ok(visibleLiveSwings(bars.slice(0, 53), bars[53]!).live.length > 0);
     }
   });
   it("hides exited levels and restores them only for a new qualifying entry", () => {

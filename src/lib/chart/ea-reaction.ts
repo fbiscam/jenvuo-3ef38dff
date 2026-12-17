@@ -23,13 +23,15 @@ function atrAt(bars: ReactionBar[], i: number): number {
   return n ? sum / n : 0;
 }
 
-export function evaluateEaReaction(bars: ReactionBar[], i: number, kind: "high" | "low", strict30m = false): EaReaction {
+export function evaluateEaReaction(bars: ReactionBar[], i: number, kind: "high" | "low", strict30m = false, displayedSwing = false): EaReaction {
   const empty: EaReaction = { pa: "none", sweep: 0, level: null, buyers: 50, reaction: 0, expired: false };
   const s = bars[i], first = bars[i + 1], high = kind === "high";
   if (!s || i < (strict30m ? 10 : 7) || !first) return empty;
   // The EA observes the swing on Candle 1, not retrospectively on Candle 2.
-  const isHigh = first.h < s.h && first.c < s.c && bars.slice(i - (strict30m ? 10 : 7), i).every(b => b.h <= s.h);
-  const isLow = first.l > s.l && first.c > s.c && bars.slice(i - (strict30m ? 10 : 7), i).every(b => b.l >= s.l);
+  // Display selection already establishes the local leg. A lower high can have
+  // strong PA without beating the prior leg's high; actual sweep still must.
+  const isHigh = first.h < s.h && first.c < s.c && (displayedSwing || bars.slice(i - (strict30m ? 10 : 7), i).every(b => b.h <= s.h));
+  const isLow = first.l > s.l && first.c > s.c && (displayedSwing || bars.slice(i - (strict30m ? 10 : 7), i).every(b => b.l >= s.l));
   if (isHigh === isLow || (high ? !isHigh : !isLow)) return { ...empty, expired: true };
   const atr = atrAt(bars, i), body = Math.abs(s.c - s.o), range = s.h - s.l;
   const wick = high ? s.h - Math.max(s.o, s.c) : Math.min(s.o, s.c) - s.l;

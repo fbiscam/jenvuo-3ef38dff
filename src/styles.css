@@ -75,8 +75,8 @@
   --color-terminal-line: #ebebeb;
   --color-terminal-volume: oklch(0.55 0.23 264);
   --color-terminal-volume-average: oklch(0.75 0.12 210);
-  --font-display: "Google Sans Flex", "Google Sans", "Product Sans", "Poppins", system-ui, sans-serif;
-  --font-sans: "Google Sans Flex", "Google Sans", "Product Sans", "Poppins", system-ui, sans-serif;
+  --font-display: "Geist", "Google Sans Flex", "Google Sans", "Product Sans", "Poppins", system-ui, sans-serif;
+  --font-sans: "Geist", "Google Sans Flex", "Google Sans", "Product Sans", "Poppins", system-ui, sans-serif;
   --font-mono: "Google Sans Flex", "Google Sans", "Product Sans", system-ui, sans-serif;
   --font-code: "JetBrains Mono", ui-monospace, monospace;
   --font-stat-heading: "Geist", "Google Sans Flex", system-ui, sans-serif;
@@ -391,7 +391,7 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
-    font-family: "Google Sans Flex", "Google Sans", "Product Sans", "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   }
 
 }
@@ -2102,7 +2102,7 @@ html body .jenvu-zoom-dashboard main .divide-y > * + * { border-color: var(--con
 html body .jenvu-zoom-dashboard main .rounded-xl,
 html body .jenvu-zoom-dashboard main .rounded-2xl,
 html body .jenvu-zoom-dashboard main .rounded-lg,
-html body .jenvu-zoom-dashboard main .console-card { border-radius: 16px !important; }
+html body .jenvu-zoom-dashboard main .console-card { border-radius: 0 !important; }
 
 /* Buttons: pills (cards that are whole buttons keep their shape) */
 html body .jenvu-zoom-dashboard main button:not([class*="p-4"]):not([class*="p-5"]):not([class*="p-6"]):not([role="checkbox"]):not([role="radio"]),
@@ -3325,4 +3325,22 @@ body:has(.terminal-dark) .jenvu-terminal-shell {
   --gc-sky: #333333;
   --gc-blue-soft: #333333;
   --gc-line: #333333;
+}
+
+/* Frontier reference: clean grotesque type, flat-edged controls and panels.
+   Circular identities and functional switches deliberately retain their shape. */
+html body { font-family: var(--font-sans); }
+html body :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+html body :is(button, input, textarea, select) { font-family: inherit; }
+html body :is(button, a, input:not([type="range"]):not([type="radio"]), textarea, select,
+  section, article, [role="dialog"], [data-slot="card"], .console-card,
+  [class*="rounded"], .auth-scene, .jx-feature-card, .jx-preview-window,
+  .jx-note, .jx-target-panel, .why-product, .why-benefit, .why-review,
+  .why-floating, .why-demo-window, .product-demo, .products-step,
+  .products-developer, .status-summary, .status-group):not(img):not(svg):not([role="switch"]):not([role="switch"] *):not([role="img"]):not([role="img"] *):not([data-slot^="avatar"]):not([data-slot^="avatar"] *):not(.why-review-avatar):not(.rounded-full:has(> img)):not(.rounded-full:has(> img) *) {
+  border-radius: 0 !important;
 }

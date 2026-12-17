@@ -1,5 +1,10 @@
 # Roadmap
 
+## Reference look and responsive swings — Dec 17
+- [ ] Reference-like Geist typography and square buttons, cards and sections site-wide; preserve logos/avatars/switches.
+- [ ] Early latest LH/HL and pivot-aligned closed PA/Sweep evidence; preserve entry/SL, confirmed risk handling and estimated target.
+- [ ] Run regression tests, browser checks and final type/error checks.
+
 ## Early evidence and estimated target — Dec 17
 - [x] Keep confirmed ten-fractal High/Low and Entry/SL; add cancelable PA/Sweep Watch separate from entries/exits.
 - [x] Add display-only Estimated TP1 from untaken confirmed opposing liquidity known at entry; no fabricated target or TP2.

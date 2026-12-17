@@ -28,8 +28,8 @@ export type LivePivot = {
  * including the forming one. It updates live as the current candle moves and
  * becomes a confirmed pivot once FRACTAL_RADIUS later candles close.
  */
-/** Terminal displays only locked ten-fractal swings; provisional helpers remain available separately. */
-export const SHOW_LIVE_SWINGS = false;
+/** Latest endpoint displays early; ten-fractal history and risk confirmation stay separate. */
+export const SHOW_LIVE_SWINGS = true;
 /** Instant display has no ATR-distance wait; confirmed structure remains separate. */
 export const EARLY_SWING_ATR = 0;
 
