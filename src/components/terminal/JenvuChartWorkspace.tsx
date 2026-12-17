@@ -91,7 +91,7 @@ import { buildLiveBars, liveStreamMatchesHistory, reconcileLiveBars } from "@/li
 import { candleChange } from "@/lib/chart/presentation";
 import { stabilizeGoldBars } from "@/lib/chart/stable-gold-bars";
 import { lockClosedBars } from "@/lib/chart/closed-bar-lock";
-import { SWING_STRATEGY_TIMEFRAMES, SWING_EXIT_HINT } from "@/lib/chart/swing-strategy-policy";
+import { SWING_STRATEGY_TIMEFRAMES, withoutSwingTrade } from "@/lib/chart/swing-strategy-policy";
 import { sessionBucketMs } from "@/lib/chart/session-buckets";
 import { useLivePriceStream } from "@/hooks/useLivePriceStream";
 import { isMarketClosed } from "@/lib/signals/qualification";
@@ -198,7 +198,6 @@ const TOOLS: Array<{ id: DrawingTool; icon: LucideIcon | ((p: { className?: stri
 const SMC_LABELS: Array<{ key: keyof SmcToggles; label: string; hint: string }> = [
   { key: "pressure", label: "Buyer / seller pressure", hint: "Percentages and confirmed levels" },
   { key: "priceAction", label: "Swing price action", hint: "Pattern + buyers / sellers each" },
-  { key: "swingBreak", label: "High / Low strategy", hint: "10-fractal history, filtered early swings, Candle-2 wick retest, SL and estimated TP; 15M / 30M / 45M / 1H / 4H" },
   { key: "simpleSwings", label: "High / Low (Swings)", hint: "Simple wick-aligned HH / HL / LH / LL labels only; no lines or trade plan" },
   { key: "swingSweep", label: "Fresh sweep (30M / 1H–1D)", hint: "Did the fresh high / low sweep \n" },
   { key: "breaks", label: "BOS / CHoCH", hint: "Confirmed close-through breaks" },
@@ -430,14 +429,14 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   const wantsZones = (smcToggles.sdStrategy ?? true) && SD_ZONE_TIMEFRAMES.has(timeframe.key);
   const wantsSwingSweep = (smcToggles.swingSweep ?? true) && (timeframe.key === "30m" || SWING_SWEEP_TIMEFRAMES.has(timeframe.key));
   const wantsPriceAction = (smcToggles.priceAction ?? true) && (timeframe.key === "30m" || SWING_SWEEP_TIMEFRAMES.has(timeframe.key));
-  const wantsSwingBreak = (smcToggles.swingBreak ?? true) && SWING_BREAK_TIMEFRAMES.has(timeframe.key) && (asset === "XAUUSD" || asset === "EURUSD");
+  const wantsSwingBreak = false;
   const strategyAccess = useStrategyAccess(true);
   const strategiesUnlocked = strategyAccess.allowed;
   const chartSmcToggles = useMemo<SmcToggles>(() => {
     if (!strategiesUnlocked) return Object.fromEntries(Object.keys(smcToggles).map(key => [key, false])) as SmcToggles;
     const zonesOn = wantsZones && strategiesUnlocked;
     const historyOn = (smcToggles.sdHistory ?? false) && SD_HISTORY_TIMEFRAMES.has(timeframe.key) && strategiesUnlocked;
-    return { ...smcToggles, structure: (smcToggles.swingBreak ?? true) && strategiesUnlocked, sdZones: zonesOn, sdStrategy: zonesOn, sdHistory: historyOn, sdPlan: true, swingSweep: wantsSwingSweep && strategiesUnlocked, sweeps: (smcToggles.sweeps ?? true) && SWING_SWEEP_TIMEFRAMES.has(timeframe.key), priceAction: wantsPriceAction && strategiesUnlocked, swingPlan: false, swingBreak: wantsSwingBreak && strategiesUnlocked, earlyEntry: false };
+    return withoutSwingTrade({ ...smcToggles, structure: true, sdZones: zonesOn, sdStrategy: zonesOn, sdHistory: historyOn, sdPlan: true, swingSweep: wantsSwingSweep && strategiesUnlocked, sweeps: (smcToggles.sweeps ?? true) && SWING_SWEEP_TIMEFRAMES.has(timeframe.key), priceAction: wantsPriceAction && strategiesUnlocked, swingPlan: false, swingBreak: wantsSwingBreak && strategiesUnlocked, earlyEntry: false });
   }, [smcToggles, timeframe.key, wantsZones, wantsSwingSweep, wantsPriceAction, wantsSwingBreak, strategiesUnlocked]);
   // Keep the last non-empty history for this pair/timeframe so a failed or
   // empty poll never blanks the chart.
@@ -1033,7 +1032,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
               sundayGridBreak={hasWeekendClose(asset)}
               indicators={strategiesUnlocked ? indicators : []}
               scripts={chartScripts}
-              smc={smc && exitTrade ? { ...smc, swingBreak: exitTrade } : smc}
+              smc={smc ? { ...smc, swingBreak: null, estimatedTp1: null } : smc}
               smcToggles={chartSmcToggles}
               showSmcPressure={showSmcPressure}
               projection={projection}
@@ -1058,12 +1057,6 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
               theme={theme}
               chartStyle={chartStyle}
             />
-
-            {wantsSwingBreak && strategiesUnlocked && (
-              <div data-testid="swing-exit-rule" className="pointer-events-none absolute bottom-8 left-3 z-[3] max-w-[calc(100%-24px)] rounded-md bg-background/90 px-2 py-1 font-sans text-[11px] text-foreground">
-                {SWING_EXIT_HINT} TP is estimated, not guaranteed.
-              </div>
-            )}
 
             {/* Legend */}
             <div

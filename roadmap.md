@@ -3,7 +3,7 @@
 ## Complete next-candle swing confirmation — Dec 17
 - [x] Keep strict closed one/two-candle PA/Sweep evidence and show its High/Low without the ten-candle display wait; filter short pauses separately.
 - [x] Regression checks and signed-in 30M Terminal screen pass; code checks report build OK.
-- [ ] Swing strategy removal waits on owner’s open question: Indicators only, or chart levels too.
+- [ ] Remove Swing strategy option and chart Entry/SL/TP/exit cue, preserve High/Low and PA/Sweep; verify browser and tests.
 
 ## Restore original public presentation — Dec 17
 - [x] Remove new particle-wave top section and restore the previous centered headline and rounded API/docs actions.

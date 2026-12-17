@@ -27,3 +27,11 @@ describe("multi-timeframe swing strategy", () => {
     for (const key of ["1m","5m","10m","2h","1d"]) assert.equal(SWING_STRATEGY_TIMEFRAMES.has(key),false);
   });
 });
+import { withoutSwingTrade } from "./swing-strategy-policy";
+describe("retired swing trade display", () => {
+  it("disables saved trade levels without disabling High/Low or PA/Sweep", () => {
+    const result = withoutSwingTrade({ swingBreak: true, swingPlan: true, earlyEntry: true, structure: true, priceAction: true, swingSweep: true });
+    assert.equal(result.swingBreak, false); assert.equal(result.swingPlan, false); assert.equal(result.earlyEntry, false);
+    assert.equal(result.structure, true); assert.equal(result.priceAction, true); assert.equal(result.swingSweep, true);
+  });
+});
