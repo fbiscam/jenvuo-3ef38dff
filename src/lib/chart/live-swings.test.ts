@@ -1,9 +1,9 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { FRACTAL_RADIUS, SHOW_LIVE_SWINGS, extendLiveZigzag, visibleLiveSwings } from "./live-swings";
+import { FRACTAL_RADIUS, SHOW_LIVE_SWINGS, properSwingPullback, extendLiveZigzag, visibleLiveSwings } from "./live-swings";
 
 describe("immediate provisional turns", () => {
-  it("defaults to early display while keeping ten-candle historical structure", () => {
+  it("keeps ten-candle history but does not display a forming single-candle HL", () => {
     assert.equal(FRACTAL_RADIUS, 10);
     const closed = Array.from({ length: 35 }, (_, t) => ({ t, o: 100, h: 102, l: 90, c: 100 }));
     closed[33] = { t: 33, o: 102, h: 110, l: 101, c: 109 };
@@ -12,10 +12,10 @@ describe("immediate provisional turns", () => {
     const forming = { t: 35, o: 108, h: 108.5, l: 104.8, c: 105 };
     const shown = visibleLiveSwings(closed, forming, undefined, history);
     assert.equal(SHOW_LIVE_SWINGS, true);
-    assert.ok(shown.live.some(p => p.t === 35 && p.label === "HL" && p.onFormingCandle));
+    assert.ok(!shown.live.some(p => p.t === 35));
     assert.deepEqual(shown.confirmed, history);
   });
-  it("shows an HL inside the previous seven-candle range before confirmation", () => {
+  it("rejects a forming HL inside the previous range", () => {
     const closed = Array.from({ length: 30 }, (_, t) => ({ t, o: 100, h: 102, l: 90, c: 100 }));
     closed[28] = { t: 28, o: 102, h: 110, l: 101, c: 109 };
     closed[29] = { t: 29, o: 109, h: 109.5, l: 105, c: 108 };
@@ -23,21 +23,19 @@ describe("immediate provisional turns", () => {
     const forming = { t: 30, o: 108, h: 108.5, l: 104.8, c: 105 };
     const shown = visibleLiveSwings(closed, forming, 7, history, true);
     const low = shown.live.find(p => p.kind === "low");
-    assert.equal(low?.t, 30); assert.equal(low?.label, "HL");
-    assert.equal(low?.onFormingCandle, true); assert.equal(low?.confirmIn, 7);
+    assert.equal(low, undefined);
     assert.equal(shown.confirmed[0]?.t, 20);
   });
-  it("shows an LH on a small bounce and moves only the provisional endpoint", () => {
+  it("rejects a forming LH even as its wick extends", () => {
     const closed = Array.from({ length: 30 }, (_, t) => ({ t, o: 100, h: 110, l: 98, c: 100 }));
     closed[28] = { t: 28, o: 98, h: 99, l: 90, c: 91 };
     closed[29] = { t: 29, o: 91, h: 95, l: 90.5, c: 94 };
     const history = [{ t: 20, index: 20, confirmedIndex: 27, price: 110, kind: "high" as const, label: "H" as const }];
     const forming = { t: 30, o: 94, h: 95.2, l: 93, c: 95 };
     const shown = visibleLiveSwings(closed, forming, 7, history, true);
-    assert.equal(shown.live.find(p => p.kind === "high")?.t, 30);
-    assert.equal(shown.live.find(p => p.kind === "high")?.label, "LH");
+    assert.equal(shown.live.find(p => p.kind === "high"), undefined);
     const moved = visibleLiveSwings(closed, { ...forming, h: 96 }, 7, history, true);
-    assert.equal(moved.live.find(p => p.kind === "high")?.price, 96);
+    assert.equal(moved.live.find(p => p.kind === "high"), undefined);
     assert.deepEqual(moved.confirmed, history);
   });
   it("keeps a confirmed LH when an HL separates it from the next high", () => {
@@ -68,7 +66,6 @@ describe("immediate provisional turns", () => {
     assert.deepEqual(shown.live.map(p => [p.kind, p.t, p.label]), [
       ["high", 30, "HH"],
       ["low", 34, "HL"],
-      ["high", 37, "LH"],
     ]);
   });
   it("keeps a confirmed HL when an LH separates it from the next low", () => {
@@ -99,7 +96,25 @@ describe("immediate provisional turns", () => {
     assert.deepEqual(shown.live.map(p => [p.kind, p.t, p.label]), [
       ["low", 30, "LL"],
       ["high", 34, "LH"],
-      ["low", 37, "HL"],
     ]);
+  });
+});
+
+describe("proper closed swing pullback", () => {
+  it("requires three CLOSED right candles and one local ATR retreat in both directions", () => {
+    const seed = Array.from({ length: 30 }, (_, t) => ({ t, o: 100, h: 101, l: 99, c: 100 }));
+    seed.push({ t: 30, o: 100, h: 110, l: 99, c: 105 });
+    const tail = [31, 32, 33].map(t => ({ t, o: 104, h: 106, l: 102, c: 103 }));
+    for (const high of [true, false]) {
+      const rows = high ? seed : seed.map(c => ({...c, o: 200-c.o, h: 200-c.l, l: 200-c.h, c: 200-c.c}));
+      const after = high ? tail : tail.map(c => ({...c, o: 200-c.o, h: 200-c.l, l: 200-c.h, c: 200-c.c}));
+      const p = {t:30, price:high ? 110 : 90, kind:high ? "high" as const : "low" as const};
+      assert.equal(properSwingPullback([...rows, ...after.slice(0,2)], p), false);
+      assert.equal(properSwingPullback([...rows, ...after], p), true);
+      const shown = visibleLiveSwings([...rows,...after], null);
+      assert.ok(shown.live.some(q => q.t===30 && q.kind===p.kind));
+      assert.ok(!visibleLiveSwings([...rows,...after.slice(0,2)], after[2]!).live.some(q => q.t===30));
+      assert.equal(properSwingPullback([...rows,...after.slice(0,2), {...after[2]!, c: high ? 109.9 : 90.1}], p), false);
+    }
   });
 });

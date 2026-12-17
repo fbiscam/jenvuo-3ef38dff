@@ -44,9 +44,8 @@ export function properSwingPullback(closed: Candle[], p: Pick<LivePivot, "t" | "
     k ? Math.abs(c.h - history[k - 1]!.c) : 0,
     k ? Math.abs(c.l - history[k - 1]!.c) : 0));
   const atr = ranges.reduce((sum, n) => sum + n, 0) / ranges.length;
-  const last = closed.at(-1)!;
-  const retreat = p.kind === "high" ? p.price - last.c : last.c - p.price;
-  return atr > 0 && retreat >= SWING_PULLBACK_ATR * atr;
+  return atr > 0 && closed.slice(index + SWING_PULLBACK_BARS).some(c =>
+    (p.kind === "high" ? p.price - c.c : c.c - p.price) >= SWING_PULLBACK_ATR * atr);
 }
 
 export function computeLivePivots(
@@ -215,49 +214,45 @@ export function extendLiveZigzag(confirmed: StructurePivot[], live: LivePivot[])
   };
 }
 
-/**
- * When the newest opposite extreme has already printed, the current tail can
- * contain High → Low → High while computeLivePivots only returns the newest
- * High and Low. Recover the earlier turn from the prefix ending at the first
- * of those candidates, before alternation filtering can discard it.
- */
-function recoverIntermediateSwing(closed: Candle[], forming: Candle | null, confirmed: StructurePivot[], candidates: LivePivot[], radius: number) {
-  const last = confirmed.at(-1);
-  if (!candidates.length) return candidates;
-  const startT = last?.t ?? closed[Math.max(0, closed.length - radius * 2)]?.t ?? -Infinity;
-  const all = forming ? [...closed, forming] : closed;
-  const recovered = [...candidates].sort((a, b) => a.t - b.t);
-  // Walk causal prefixes backwards. A latest LH can follow an unconfirmed
-  // High -> Low leg entirely inside ten bars; neither turn may be discarded.
-  for (let n = 0; n < radius * 2; n++) {
-    const first = recovered[0];
-    if (!first || first.t <= startT) break;
-    const firstIndex = all.findIndex((c) => c.t === first.t);
-    if (firstIndex < 0) break;
-    const onForming = forming?.t === first.t;
-    const prefix = computeLivePivots(onForming ? closed : closed.slice(0, firstIndex + 1), onForming ? forming : null, confirmed, radius, true);
-    const intermediate = prefix.find((p) => p.kind !== first.kind && p.t > startT && p.t < first.t);
-    if (!intermediate) break;
-    const index = all.findIndex((c) => c.t === intermediate.t);
-    recovered.unshift({ ...intermediate,
-      barsAfter: all.length - 1 - index,
-      confirmIn: Math.max(0, radius - Math.max(0, closed.length - 1 - index)),
-    });
-  }
-  return recovered;
-}
-
 /** Shared displayed provisional sequence for chart and causal exit replay. */
 export function visibleLiveSwings(closed: Candle[], forming: Candle | null, radius = FRACTAL_RADIUS, pivots?: StructurePivot[], showLive = SHOW_LIVE_SWINGS) {
   const confirmed = alternateSwings(pivots ?? detectMarketStructureEvidence(closed, radius).pivots);
   if (!showLive) return { confirmed, live: [] as LivePivot[] };
   const last = confirmed.at(-1);
-  const detected = computeLivePivots(closed, forming, confirmed, radius, true);
-  const candidates = recoverIntermediateSwing(closed, forming, confirmed, detected, radius);
-  const live = candidates
-    .filter(p => properSwingPullback(closed, p))
+  // Local closed pivots replace the zero-distance endpoint fallback. Ten-bar
+  // historical confirmation stays independent; local turns need 3 bars each
+  // side and a 1-ATR closed retreat before they can become visible.
+  const candidates: LivePivot[] = [];
+  const start = Math.max(SWING_PULLBACK_BARS, last ? closed.findIndex(c => c.t === last.t) + 1 : closed.length - radius * 2);
+  for (let i = start; i + SWING_PULLBACK_BARS < closed.length; i++) {
+    const c = closed[i]!;
+    for (const kind of ["high", "low"] as const) {
+      const price = kind === "high" ? c.h : c.l;
+      const around = closed.slice(i - SWING_PULLBACK_BARS, i + SWING_PULLBACK_BARS + 1);
+      if (around.some((q, k) => k !== SWING_PULLBACK_BARS &&
+        (kind === "high" ? q.h > price || (k > SWING_PULLBACK_BARS && q.h === price) : q.l < price || (k > SWING_PULLBACK_BARS && q.l === price)))) continue;
+      if (!properSwingPullback(closed, {t: c.t, price, kind})) continue;
+      candidates.push({t: c.t, price, kind, label: kind === "high" ? "H" : "L",
+        onFormingCandle: false, barsAfter: closed.length - 1 - i,
+        confirmIn: Math.max(0, radius - (closed.length - 1 - i))});
+    }
+  }
+  const all = forming ? [...closed, forming] : closed;
+  const intact = candidates.filter(p => {
+    const opposite = candidates.find(q => q.kind !== p.kind && q.t > p.t);
+    return !all.some(c => c.t > p.t && (!opposite || c.t <= opposite.t) &&
+      (p.kind === "high" ? c.h > p.price : c.l < p.price));
+  });
+  const eligible = intact
     .filter(p => !confirmed.some(q => q.kind === p.kind && q.t === p.t))
     .filter(p => !last || last.kind !== p.kind || (p.kind === "high" ? p.price > last.price : p.price < last.price) ||
-      candidates.some(q => q.kind !== p.kind && q.t > last.t && q.t < p.t));
+      intact.some(q => q.kind !== p.kind && q.t > last.t && q.t < p.t));
+  const live: LivePivot[] = [];
+  for (const p of eligible.sort((a, b) => a.t - b.t)) {
+    const lastLive = live.at(-1);
+    if (lastLive?.kind === p.kind) {
+      if (p.kind === "high" ? p.price >= lastLive.price : p.price <= lastLive.price) live[live.length - 1] = p;
+    } else live.push(p);
+  }
   return extendLiveZigzag(confirmed, live);
 }

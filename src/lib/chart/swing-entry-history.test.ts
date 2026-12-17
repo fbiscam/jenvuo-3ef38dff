@@ -23,40 +23,40 @@ describe("causal Candle-2 wick entry and opposite-entry exit", () => {
     assert.equal(trade?.sl, 107); assert.equal(trade?.exitT, undefined);
     assert.ok(trade && swingLevelsVisible(trade));
   });
-  it("SELL waits nine closed right bars, then exits when the tenth confirms the HL", () => {
+  it("SELL exits on the first filtered HL after three closed right bars, before fractal lock", () => {
     const bars = confirmedSell();
-    const [waiting] = replaySwingEntries(bars.slice(0, 53));
+    const [waiting] = replaySwingEntries(bars.slice(0, 46));
     assert.equal(waiting?.exitT, undefined);
     const shown = visibleLiveSwings(bars, null);
     assert.ok(shown.confirmed.some(p => p.t === 43 && p.label === "HL" && p.confirmedIndex === 53));
     const [trade] = replaySwingEntries(bars);
-    assert.equal(trade?.exitT, 53); assert.equal(trade?.exit, 100);
+    assert.equal(trade?.exitT, 46); assert.equal(trade?.exit, 100);
     assert.equal(trade?.exitReason, "Fresh swing");
     assert.equal(trade?.entry, 101.5); assert.equal(trade?.sl, 107);
     assert.ok(trade && !swingLevelsVisible(trade));
   });
-  it("BUY mirrors: the tenth closed right bar confirms the LH and exits without backdating", () => {
+  it("BUY mirrors the first filtered LH exit without backdating", () => {
     const bars = confirmedSell().map(row => b(row.t, 200 - row.o, 200 - row.l, 200 - row.h, 200 - row.c));
-    assert.equal(replaySwingEntries(bars.slice(0, 53))[0]?.exitT, undefined);
+    assert.equal(replaySwingEntries(bars.slice(0, 46))[0]?.exitT, undefined);
     const [trade] = replaySwingEntries(bars);
     assert.equal(trade?.side, "BUY"); assert.equal(trade?.entry, 98.5);
-    assert.equal(trade?.sl, 93); assert.equal(trade?.exitT, 53);
+    assert.equal(trade?.sl, 93); assert.equal(trade?.exitT, 46);
     assert.equal(trade?.exitReason, "Fresh swing");
     assert.ok(visibleLiveSwings(bars, null).confirmed.some(p => p.t === 43 && p.label === "LH"));
   });
-  it("a forming tenth candle never confirms a label or exits a SELL or BUY", () => {
+  it("a forming third candle does not satisfy the closed pullback or exit", () => {
     for (const bars of [confirmedSell(), confirmedSell().map(row => b(row.t, 200 - row.o, 200 - row.l, 200 - row.h, 200 - row.c))]) {
-      const [trade] = replaySwingEntries(bars.slice(0, 53), undefined, bars[53]!);
+      const [trade] = replaySwingEntries(bars.slice(0, 46), undefined, bars[46]!);
       assert.equal(trade?.exitT, undefined); assert.equal(trade?.exitOnForming, undefined);
       assert.ok(trade && swingLevelsVisible(trade));
-      assert.ok(visibleLiveSwings(bars.slice(0, 53), bars[53]!).live.length > 0);
+      assert.ok(!visibleLiveSwings(bars.slice(0, 46), bars[46]!).live.some(p => p.t === 43));
     }
   });
   it("hides exited levels and restores them only for a new qualifying entry", () => {
     const bars = confirmedSell();
     bars.push(b(54, 100, 108, 97, 103));
     const trades = replaySwingEntries(bars);
-    assert.equal(trades[0]?.exitT, 53);
+    assert.equal(trades[0]?.exitT, 46);
     assert.ok(trades[0] && !swingLevelsVisible(trades[0]));
     const next = trades.at(-1);
     assert.equal(next?.side, "BUY"); assert.equal(next?.entryT, 54);

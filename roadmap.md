@@ -269,6 +269,8 @@
 
 
 ## Clean multi-timeframe swing strategy — Dec 17
-- [ ] Filter premature High/Low turns and align fresh-swing exits with displayed labels.
-- [ ] Enable unchanged Entry/SL and estimated liquidity TP on 15M/30M/45M/1H/4H, with visible immediate-exit instructions; keep PA/Sweep.
-- [ ] Run regressions, signed-in Terminal checks and latest typecheck.
+- [x] Filter premature High/Low turns and align fresh-swing exits with displayed labels.
+- [x] Enable unchanged Entry/SL and estimated liquidity TP on 15M/30M/45M/1H/4H, with visible immediate-exit instructions; keep PA/Sweep.
+- [x] Run regressions, signed-in Terminal checks and latest typecheck.
+
+- Verified 265 tests and temporary-account browser controls on five timeframes. Controlled 30M SELL Entry 101.50 / SL 107.00 / Estimated TP1 80.00 stays open after two right candles; third closed pullback shows HL and hides all exited levels. Original screenshot OHLC, natural live exit and email delivery were not exercised.

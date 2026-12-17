@@ -901,7 +901,7 @@ export function computeSmcOverlay(
   const earlyEntry = computeEarlyEntry(fractalBars);
   const confirmation = opts.strict30m ? compute30mConfirmations(fractalBars, true, [...displayed.confirmed, ...livePivots]) : null;
   const swingWatches = computeEarlySwingWatches(fractalBars, forming ? toCandle(forming) : null, opts.strict30m === true);
-  const estimatedTp1 = estimatedSwingTarget(swingBreak, pivotsLabelled, fractalBars);
+  const estimatedTp1 = estimatedSwingTarget(swingBreak, displayed.confirmed, fractalBars);
   if (confirmation) {
     // Closed evidence may accompany an early endpoint, but never floats away
     // from its actual displayed wick or changes Entry/SL confirmation.

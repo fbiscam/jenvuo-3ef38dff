@@ -26,8 +26,8 @@ describe("strict 30M confirmation labels", () => {
     const normal = computeSmcOverlay(closed, move.c, null);
     const strict = computeSmcOverlay(closed, move.c, null, { strict30m: true });
     assert.equal(strict.swingWatches?.length, 1);
-    assert.equal(strict.confirmationAnchors?.[0]?.t, swing.t);
-    assert.ok(strict.livePivots?.some(p => p.t === swing.t));
+    assert.equal(strict.confirmationAnchors?.length, 0);
+    assert.ok(!strict.livePivots?.some(p => p.t === swing.t));
     assert.deepEqual(strict.swingBreak, normal.swingBreak);
   });
   it("does not use forming reaction candles for Watch", () => {
@@ -99,7 +99,7 @@ describe("strict 30M confirmation labels", () => {
     assert.deepEqual(strict.confirmationAnchors, []);
     assert.deepEqual(strict.swingBreak, before.swingBreak);
     const after = computeSmcOverlay([...closed, forming], move.c, null, { strict30m: true });
-    assert.equal(after.confirmationAnchors?.length, 1);
+    assert.equal(after.confirmationAnchors?.length, 0);
     const tail = Array.from({ length: 8 }, (_, i) => ({ ...forming, time: forming.time + (i + 1) * 1800, open: 99, high: 100, low: 98, close: 99 }));
     const locked = computeSmcOverlay([...closed, forming, ...tail], 99, null, { strict30m: true });
     assert.equal(locked.confirmationAnchors?.length, 1);
@@ -114,7 +114,7 @@ describe("strict 30M confirmation labels", () => {
 
 describe("early displayed swing evidence", () => {
   it("a local LH and mirrored HL can confirm PA without falsely claiming liquidity was swept", () => {
-    const bars = [...base, swing, pause, move];
+    const bars = [...base, swing, pause, move, b(29, 98, 99, 97, 98)];
     bars[20] = b(20, 100, 112, 99, 100);
     bars[23] = b(23, 100, 101, 96, 100);
     for (const seq of [bars, mirror(bars)]) {
@@ -139,7 +139,7 @@ describe("early displayed swing evidence", () => {
     }
   });
   it("the full 30M overlay draws qualified tags before ten right candles, at the early wick", () => {
-    const rows = [...base, swing, pause, move].map(x => ({ time: x.t / 1000, open: x.o, high: x.h, low: x.l, close: x.c, volume: 0 }));
+    const rows = [...base, swing, pause, move, b(29, 98, 99, 97, 98)].map(x => ({ time: x.t / 1000, open: x.o, high: x.h, low: x.l, close: x.c, volume: 0 }));
     const result = computeSmcOverlay(rows, move.c, null, { strict30m: true });
     assert.ok(result.livePivots?.some(p => p.t === swing.t && p.price === swing.h && p.confirmIn > 0));
     assert.equal(result.confirmationAnchors?.[0]?.t, swing.t);
