@@ -3,7 +3,7 @@
 ## Early evidence and estimated target — Dec 17
 - [x] Keep confirmed ten-fractal High/Low and Entry/SL; add cancelable PA/Sweep Watch separate from entries/exits.
 - [x] Add display-only Estimated TP1 from untaken confirmed opposing liquidity known at entry; no fabricated target or TP2.
-- [ ] Run regression tests, Terminal checks and final type check.
+- [x] 244 chart tests and latest build pass. Temporary-account Terminal verifies Watch before lock, forming-wick cancellation, confirmed pivot-aligned tags at tenth right close and unchanged SELL Entry/SL with Estimated TP1; no TP2 or page errors. Original screenshot/natural market move not replayed; reported utils error absent.
 
 ## Founding closure and site audit — Dec 15
 - [x] Close new applications through the shared page/server switch; preserve existing members and remove reopening promises.
