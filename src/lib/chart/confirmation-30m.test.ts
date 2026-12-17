@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { compute30mConfirmations } from "./confirmation-30m";
 import { evaluateEaReaction, type ReactionBar } from "./ea-reaction";
 import { computeSmcOverlay } from "./smc-overlay";
+import { computeEarlySwingWatches } from "./early-swing-watch";
 
 const b = (t: number, o: number, h: number, l: number, c: number): ReactionBar => ({ t: t * 1800000, o, h, l, c });
 const base = Array.from({ length: 26 }, (_, i) => i === 15 ? b(i, 100, 101, 96, 100) : i === 10 ? b(i, 100, 102.5, 99, 100) : b(i, 100, 101, 99, 100));
@@ -12,6 +13,38 @@ const move = b(28, 99.9, 100, 97, 97.5);
 const mirror = (bars: ReactionBar[]) => bars.map(x => ({ ...x, o: 200 - x.o, h: 200 - x.l, l: 200 - x.h, c: 200 - x.c }));
 
 describe("strict 30M confirmation labels", () => {
+  it("shows closed PA/Sweep evidence as Watch before the ten-fractal lock, without changing entries", () => {
+    const bars = [...base, swing, pause, move];
+    for (const seq of [bars, mirror(bars)]) {
+      const watch = computeEarlySwingWatches(seq, null);
+      assert.equal(watch.length, 1);
+      assert.equal(watch[0]?.t, swing.t);
+      assert.equal(watch[0]?.pa, true);
+      assert.equal(watch[0]?.sweep, true);
+    }
+    const closed = bars.map(x => ({ time: x.t / 1000, open: x.o, high: x.h, low: x.l, close: x.c, volume: 0 }));
+    const normal = computeSmcOverlay(closed, move.c, null);
+    const strict = computeSmcOverlay(closed, move.c, null, { strict30m: true });
+    assert.equal(strict.swingWatches?.length, 1);
+    assert.deepEqual(strict.confirmationAnchors, []);
+    assert.deepEqual(strict.swingBreak, normal.swingBreak);
+  });
+  it("does not use forming reaction candles for Watch", () => {
+    assert.deepEqual(computeEarlySwingWatches([...base, swing, pause], move), []);
+  });
+  it("cancels a Watch when the original wick is retaken, closed or forming", () => {
+    const bars = [...base, swing, pause, move];
+    const retake = b(29, 99, 104, 98, 99);
+    assert.deepEqual(computeEarlySwingWatches(bars, retake), []);
+    assert.deepEqual(computeEarlySwingWatches([...bars, retake], null), []);
+    assert.deepEqual(computeEarlySwingWatches(mirror(bars), mirror([retake])[0] ?? null), []);
+  });
+  it("replaces Watch with ordinary confirmed evidence at ten closed right candles", () => {
+    const tail = Array.from({ length: 8 }, (_, i) => b(29 + i, 99, 100, 98, 99));
+    const before = [...base, swing, pause, move, ...tail.slice(0, 7)];
+    assert.equal(computeEarlySwingWatches(before, tail[7] ?? null).length, 1);
+    assert.deepEqual(computeEarlySwingWatches([...before, ...tail.slice(7)], null), []);
+  });
   it("waits for a closed first or second reaction, anchored to the pivot with actual confirmation time", () => {
     assert.equal(compute30mConfirmations([...base, swing]).anchors.length, 0);
     assert.equal(compute30mConfirmations([...base, swing, pause]).anchors.length, 0);

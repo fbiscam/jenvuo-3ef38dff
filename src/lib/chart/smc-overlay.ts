@@ -22,6 +22,8 @@ import { computeLiquidityMap, type LiquidityMap } from "./liquidity-sweeps";
 import { computeFreshFvgs, computeSwingFvgs, FVG_MAX_TOTAL, type FreshFvg } from "./fresh-fvgs";
 import { classifySwingSweep, type SwingSweep } from "./swing-sweep";
 import { compute30mConfirmations, type ConfirmationAnchor } from "./confirmation-30m";
+import { computeEarlySwingWatches, type SwingWatch } from "./early-swing-watch";
+import { estimatedSwingTarget } from "./estimated-swing-target";
 import { classifySwingPriceAction, type SwingPriceAction } from "./swing-price-action";
 import { strongSwingKeys } from "./swing-strength";
 import { computeSwingTradePlan, type SwingTradePlan } from "./swing-trade-plan";
@@ -136,8 +138,10 @@ export type SmcOverlay = {
   priceAction?: Record<number, SwingPriceAction>;
   /** Fresh-swing liquidity sweep verdict (previous 10 candles), keyed by pivot time. */
   swingSweeps?: Record<number, SwingSweep>;
-  /** 30M evidence plotted only at its closed confirmation candle. */
+  /** Confirmed 30M evidence anchored to the displayed pivot wick. */
   confirmationAnchors?: ConfirmationAnchor[];
+  swingWatches?: SwingWatch[];
+  estimatedTp1?: number | null;
   /** 1H fresh-swing Entry/SL/TP (price action and/or sweep). */
   swingPlan?: SwingTradePlan | null;
   swingBreak?: SwingEntryTrade | null;
@@ -896,6 +900,8 @@ export function computeSmcOverlay(
   const swingBreak = replay.at(-1) ?? null;
   const earlyEntry = computeEarlyEntry(fractalBars);
   const confirmation = opts.strict30m ? compute30mConfirmations(fractalBars) : null;
+  const swingWatches = computeEarlySwingWatches(fractalBars, forming ? toCandle(forming) : null, opts.strict30m === true);
+  const estimatedTp1 = estimatedSwingTarget(swingBreak, pivotsLabelled, fractalBars);
   if (confirmation) {
     // Never draw a free-floating tag without the displayed ten-fractal High/Low.
     confirmation.anchors = confirmation.anchors.filter(a => pivotsLabelled.some(p => p.t === a.t && p.kind === a.kind));
@@ -904,6 +910,8 @@ export function computeSmcOverlay(
     earlyEntry,
     swingPlan,
     swingBreak,
+    swingWatches,
+    estimatedTp1,
     swingSweeps: confirmation?.swingSweeps ?? swingSweeps,
     priceAction: confirmation?.priceAction ?? priceAction,
     ...(confirmation ? { confirmationAnchors: confirmation.anchors } : {}),
@@ -1581,6 +1589,23 @@ export function renderSmcOverlay(
       ctx.restore();
     }
   }
+  // Pending evidence is explicitly Watch, never a provisional HH/HL/LH/LL.
+  for (const p of smc.swingWatches ?? []) {
+    const names = [toggles.priceAction && p.pa ? "PA" : "", toggles.swingSweep && p.sweep ? "Sweep" : ""].filter(Boolean);
+    if (!names.length) continue;
+    const x = pr.x(p.t / 1000), y = pr.y(p.price);
+    if (x == null || y == null || x < 0 || x > pr.width) continue;
+    const text = `${names.join("/")} Watch · unconfirmed`;
+    ctx.save();
+    ctx.font = "600 11px 'JetBrains Mono', ui-monospace, monospace";
+    const w = ctx.measureText(text).width;
+    const baseline = p.kind === "high" ? y - 18 : y + 28;
+    ctx.fillStyle = plate(ctx, 0.94);
+    ctx.fillRect(x - w / 2 - 4, baseline - 12, w + 8, 16);
+    ctx.fillStyle = isDarkCanvas(ctx) ? "#d1d4dc" : "#5d606b";
+    ctx.fillText(text, x - w / 2, baseline);
+    ctx.restore();
+  }
   // 1H fresh-swing plan (price action and/or sweep) — user request.
   for (const p of smc.confirmationAnchors ?? []) {
     const x = pr.x(p.t / 1000), y = pr.y(p.price);
@@ -1604,12 +1629,13 @@ export function renderSmcOverlay(
       [`${b.side} ENTRY`, b.entry, "#FD5510"],
       ["SL", b.sl, "rgb(239,68,68)"],
     ];
+    if (smc.estimatedTp1 != null) rows.push(["Estimated TP1", smc.estimatedTp1, "#089981"]);
     for (const [name, price, color] of rows) {
       const y = pr.y(price);
       if (y == null) continue;
       const start = Math.max(0, x0), end = Math.min(pr.width, x1);
       ctx.strokeStyle = color; ctx.fillStyle = color;
-      ctx.setLineDash(name === "SL" ? [4, 3] : []);
+      ctx.setLineDash(name === "SL" || name === "Estimated TP1" ? [4, 3] : []);
       ctx.beginPath(); ctx.moveTo(start, y); ctx.lineTo(end, y); ctx.stroke();
       const text = `${name} ${price.toFixed(price < 10 ? 5 : 2)}`;
       const labelX = Math.max(4, Math.min(end - ctx.measureText(text).width - 4, pr.width - ctx.measureText(text).width - 4));

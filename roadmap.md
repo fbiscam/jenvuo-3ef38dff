@@ -1,5 +1,10 @@
 # Roadmap
 
+## Early evidence and estimated target — Dec 17
+- [x] Keep confirmed ten-fractal High/Low and Entry/SL; add cancelable PA/Sweep Watch separate from entries/exits.
+- [x] Add display-only Estimated TP1 from untaken confirmed opposing liquidity known at entry; no fabricated target or TP2.
+- [ ] Run regression tests, Terminal checks and final type check.
+
 ## Founding closure and site audit — Dec 15
 - [x] Close new applications through the shared page/server switch; preserve existing members and remove reopening promises.
 - [x] 875 TypeScript and 21 isolated server/API tests pass; latest build OK, reported utils error absent. Direct submission rejects before database access.

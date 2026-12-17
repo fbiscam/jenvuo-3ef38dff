@@ -7,7 +7,7 @@ import type { ReactionBar } from "./ea-reaction";
 export type ConfirmationAnchor = { t: number; price: number; kind: "high" | "low"; swingT: number; confirmedT: number };
 
 /** Separate, causal 30M evidence. Call with CLOSED bars only; no trade levels. */
-export function compute30mConfirmations(closed: ReactionBar[]) {
+export function compute30mConfirmations(closed: ReactionBar[], strict30m = true) {
   const candidates: { t: number; price: number; kind: "high" | "low"; index: number }[] = [];
   for (let i = 10; i < closed.length; i++) {
     const s = closed[i];
@@ -25,8 +25,8 @@ export function compute30mConfirmations(closed: ReactionBar[]) {
   const swingSweeps: Record<number, SwingSweep> = {};
   for (const p of candidates) {
     if (!strong.has(`${p.kind}:${p.t}`)) continue;
-    const pa = classifySwingPriceAction(closed, p.index, p.kind, undefined, true);
-    const sw = classifySwingSweep(closed, p.index, p.kind, true);
+    const pa = classifySwingPriceAction(closed, p.index, p.kind, undefined, strict30m);
+    const sw = classifySwingSweep(closed, p.index, p.kind, strict30m);
     const paOk = isHighProbabilityPriceAction(pa);
     const swOk = isHighProbabilitySweep(sw) && sw.strong === true;
     if (!paOk && !swOk) continue;
