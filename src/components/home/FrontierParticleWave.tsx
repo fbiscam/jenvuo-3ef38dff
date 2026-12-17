@@ -26,14 +26,14 @@ export function FrontierParticleWave() {
     };
     const draw = () => {
       ctx.clearRect(0, 0, width, height);
-      const columns = width < 600 ? 110 : 180;
+      const columns = width < 600 ? 140 : 260;
       const rows = width < 600 ? 34 : 54;
       for (let row = 0; row < rows; row++) {
         const depth = row / rows;
         ctx.fillStyle = colors[row % 5 === 0 || (row > rows * 0.42 && row % 2 === 0) ? 1 : 0] ?? "currentColor";
         for (let column = 0; column < columns; column++) {
           // Phase grows leftwards: points enter on the right and leave on the left.
-          const u = ((column / columns - phase) % 1 + 1) % 1;
+          const u = ((column / columns + depth * 0.047 - phase) % 1 + 1) % 1;
           const x = width * (1.15 - 1.4 * u);
           const spread = Math.pow(u, 1.55);
           const y = height * (0.24 + 0.29 * u + spread * depth * 0.65)

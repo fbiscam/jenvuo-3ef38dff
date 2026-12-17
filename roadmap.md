@@ -3,7 +3,7 @@
 ## Frontier homepage and complete sharp surfaces — Dec 17
 - [x] Replace centered top section with reference-inspired left layout, right-to-left colored particle ribbon, real model-family strip and actual Jenvu links; no invented model release or customer claims.
 - [x] Strengthen square-corner coverage for public/dashboard/PWA blocks and photos; keep circular identities and functional switches. Keep Geist throughout and monospace code unchanged.
-- [ ] Verify desktop/phone light/dark, motion pause/resume and reduced motion, public and signed-in pages, links and newest build error check.
+- [x] Desktop/phone light/dark screenshots, animated frames, pause/resume and static reduced motion pass. All 23 checked public pages and 10 temporary-account dashboard pages pass square-panel/Geist/width checks; business/model links navigate; no page errors and latest build OK. Exact proprietary reference font remains unidentified; Geist is an approximation. This is a presentation change, not a new swing-strategy change.
 
 ## Reference look and responsive swings — Dec 17
 - [x] Reference-like Geist typography and square buttons, cards and sections site-wide; preserve logos/avatars/switches.

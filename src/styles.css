@@ -3347,14 +3347,14 @@ html body :is(button, a, input:not([type="range"]):not([type="radio"]), textarea
 
 /* Higher specificity than historical dashboard/PWA rules; includes photo panels
    and bordered blocks that do not carry a rounded utility. Identities stay round. */
-html:root body :is(section, article, aside, header, footer, nav, button, a,
+html:root body :is(div, section, article, aside, header, footer, nav, button, a, blockquote,
   input:not([type="range"]):not([type="radio"]), textarea, select, img,
   [role="dialog"], [role="alertdialog"], [data-slot="card"],
   [class*="rounded"], [class*="border"], [style*="border-radius"],
-  .console-card, .dash-tile, .dash-hero-card, .dash-glass):not(svg):not([role="switch"]):not([role="switch"] *):not([data-slot^="avatar"]):not([data-slot^="avatar"] *):not(.why-review-avatar):not(img.rounded-full):not([role="img"]):not([role="img"] *):not(.rounded-full:has(> img):not(a):not(button)) {
+  .console-card, .dash-tile, .dash-hero-card, .dash-glass):not(svg):not([role="switch"]):not([role="switch"] *):not([data-slot^="avatar"]):not([data-slot^="avatar"] *):not(.why-review-avatar):not(img.rounded-full):not([role="img"]):not([role="img"] *):not(.rounded-full:has(> img):not(a):not(button)):not(.rounded-full:has(> img):not(a):not(button) *) {
   border-radius: 0 !important;
 }
-html:root body :is(h1, h2, h3, h4, h5, h6, p, div, span, a, button, input, textarea, select, label, li, td, th):not(pre *):not(code *):not(kbd *):not(samp *):not(svg *):not(.font-code):not(.font-code *) {
+html:root body :is(h1, h2, h3, h4, h5, h6, p, div, span, a, button, input, textarea, select, label, li, td, th):not(pre *):not(code *):not(kbd *):not(samp *):not(svg *):not(.font-code):not(.font-code *):not(.jx-ide-code):not(.jx-ide-code *):not(.jx-ide-textarea):not(.product-code):not(.product-code *) {
   font-family: var(--font-sans) !important;
 }
 
