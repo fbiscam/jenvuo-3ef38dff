@@ -5,3 +5,6 @@ export const SWING_EXIT_HINT = "When you see the next opposite High/Low, exit im
 export function withoutSwingTrade<T extends { swingBreak?: boolean; swingPlan?: boolean; earlyEntry?: boolean }>(toggles: T) {
   return { ...toggles, swingBreak: false, swingPlan: false, earlyEntry: false };
 }
+
+/** Same strict closed-candle evidence on the owner-selected chart intervals. */
+export const STRICT_SWING_CONFIRMATION_SECONDS = new Set([1800, 2700, 3600, 14400]);

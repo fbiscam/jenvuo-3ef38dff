@@ -1,9 +1,13 @@
 # Roadmap
 
+## Stricter PA/Sweep confirmation — Dec 17
+- [x] Apply stricter closed reaction filters consistently on 30M, 45M, 1H and 4H, keeping trade overlays removed.
+- [x] 266 chart tests pass including strong/weak, delayed/forming and mirrored evidence on all four intervals; signed-in Terminal timeframe/menu checks pass. Live candle loading was not part of this check; newest build OK.
+
 ## Complete next-candle swing confirmation — Dec 17
 - [x] Keep strict closed one/two-candle PA/Sweep evidence and show its High/Low without the ten-candle display wait; filter short pauses separately.
 - [x] Regression checks and signed-in 30M Terminal screen pass; code checks report build OK.
-- [ ] Remove Swing strategy option and chart Entry/SL/TP/exit cue, preserve High/Low and PA/Sweep; verify browser and tests.
+- [x] Removed Swing strategy option and chart Entry/SL/TP/exit cue; retained High/Low and PA/Sweep verified by tests and signed-in Terminal menu checks.
 
 ## Restore original public presentation — Dec 17
 - [x] Remove new particle-wave top section and restore the previous centered headline and rounded API/docs actions.

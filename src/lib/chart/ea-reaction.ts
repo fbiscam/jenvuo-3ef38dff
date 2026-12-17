@@ -11,6 +11,9 @@ export type EaReaction = {
   expired: boolean;
 };
 export const EA_REACTION_BARS = 2;
+// Strict chart evidence only; legacy EA parity remains unchanged.
+export const STRICT_REVERSAL_CONTROL = 60;
+export const STRICT_REACTION_ATR = 0.35;
 
 function atrAt(bars: ReactionBar[], i: number): number {
   let sum = 0, n = 0;
@@ -67,12 +70,13 @@ export function evaluateEaReaction(bars: ReactionBar[], i: number, kind: "high" 
       }
     }
     if (strict30m) {
-      // Require a directional closed body and displacement, not a weak wick poke.
+      // Require stronger OHLC control, directional body and displacement on strict chart intervals.
       const directional = high ? current.c < current.o : current.c > current.o;
       const clear = high ? Math.min(s.o, s.c) - current.c : current.c - Math.max(s.o, s.c);
-      if (!directional || Math.abs(current.c - current.o) < 0.3 * atr || clear < 0.3 * atr) pa = "none";
-      // On 30M only a strong same-candle rejection and held reclaim may print.
-      if (sweep !== 2 || !directional || Math.abs(current.c - current.o) < 0.3 * atr || clear < 0.3 * atr) sweep = 0;
+      const controlOk = (high ? 100 - buyers : buyers) >= STRICT_REVERSAL_CONTROL;
+      if (!controlOk || !directional || Math.abs(current.c - current.o) < STRICT_REACTION_ATR * atr || clear < STRICT_REACTION_ATR * atr) pa = "none";
+      // Only a strong same-candle rejection and held reclaim may print.
+      if (sweep !== 2 || !controlOk || !directional || Math.abs(current.c - current.o) < STRICT_REACTION_ATR * atr || clear < STRICT_REACTION_ATR * atr) sweep = 0;
       if (level !== null && (high ? s.h > level : s.l < level) &&
           reactions.some(b => high ? b.c >= level : b.c <= level)) sweep = 0;
     }

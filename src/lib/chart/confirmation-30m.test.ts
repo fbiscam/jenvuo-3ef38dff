@@ -4,6 +4,7 @@ import { compute30mConfirmations } from "./confirmation-30m";
 import { evaluateEaReaction, type ReactionBar } from "./ea-reaction";
 import { computeSmcOverlay } from "./smc-overlay";
 import { computeEarlySwingWatches } from "./early-swing-watch";
+import { STRICT_SWING_CONFIRMATION_SECONDS, withoutSwingTrade } from "./swing-strategy-policy";
 
 const b = (t: number, o: number, h: number, l: number, c: number): ReactionBar => ({ t: t * 1800000, o, h, l, c });
 const base = Array.from({ length: 26 }, (_, i) => i === 15 ? b(i, 100, 101, 96, 100) : i === 10 ? b(i, 100, 102.5, 99, 100) : b(i, 100, 101, 99, 100));
@@ -162,4 +163,69 @@ describe("early displayed swing evidence", () => {
     assert.ok(result.swingSweeps?.[swing.t]?.strong);
     assert.ok(result.priceAction?.[swing.t]?.reacted);
   });
+});
+
+describe("strict owner-selected timeframe confirmation", () => {
+  for (const [name, seconds] of [["30M", 1800], ["45M", 2700], ["1H", 3600], ["4H", 14400]] as const) {
+    it(`${name}: confirms strong mirrored evidence on the next closed candle, never forming`, () => {
+      for (const seq of [[...base, swing, { ...move, t: pause.t }], mirror([...base, swing, { ...move, t: pause.t }])]) {
+        const rows = seq.map((x, i) => ({ time: 1700000000 + i * seconds, open: x.o, high: x.h, low: x.l, close: x.c, volume: 0 }));
+        const last = rows.at(-1)!;
+        const strict = STRICT_SWING_CONFIRMATION_SECONDS.has(seconds);
+        assert.equal(strict, true);
+        const pending = computeSmcOverlay(rows.slice(0, -1), last.close, last, { strict30m: strict });
+        assert.equal(pending.confirmationAnchors?.length, 0);
+        const result = computeSmcOverlay(rows, last.close, null, { strict30m: strict });
+        assert.equal(result.confirmationAnchors?.length, 1);
+        assert.equal(result.confirmationAnchors?.[0]?.confirmedT, last.time * 1000);
+        assert.ok(result.priceAction?.[rows[26]!.time * 1000]?.reacted);
+        assert.ok(result.swingSweeps?.[rows[26]!.time * 1000]?.strong);
+        const visible = withoutSwingTrade({ swingBreak: true, swingPlan: true, earlyEntry: true });
+        assert.equal(visible.swingBreak, false);
+      }
+    });
+    it(`${name}: waits for second closed reaction; rejects weak, retaken and expired evidence`, () => {
+      const variants = [
+        { sequence: [...base, swing, pause, move], count: 1 },
+        { sequence: [...base, swing, pause, { ...pause, t: move.t }], count: 0 },
+        { sequence: [...base, swing, pause, { ...move, h: swing.h }], count: 0 },
+        { sequence: [...base, swing, pause, { ...pause, t: move.t }, { ...move, t: move.t + 1800000 }], count: 0 },
+      ];
+      for (const { sequence, count } of variants) {
+        for (const seq of [sequence, mirror(sequence)]) {
+          const rows = seq.map((x, i) => ({ time: 1700000000 + i * seconds, open: x.o, high: x.h, low: x.l, close: x.c, volume: 0 }));
+          const result = computeSmcOverlay(rows, rows.at(-1)!.close, null, { strict30m: STRICT_SWING_CONFIRMATION_SECONDS.has(seconds) });
+          assert.equal(result.confirmationAnchors?.length, count);
+          if (count) assert.equal(result.confirmationAnchors?.[0]?.confirmedT, rows[28]!.time * 1000);
+        }
+      }
+    });
+  }
+  it("stricter control rejects a 57% reversal even when the former filter accepted it", () => {
+    const reaction = b(27, 100, 103, 90, 97);
+    for (const seq of [[...base, swing, reaction], mirror([...base, swing, reaction])]) {
+      const high = seq[26]!.h === swing.h;
+      const ordinary = evaluateEaReaction(seq, 26, high ? "high" : "low");
+      const share = high ? 100 - ordinary.buyers : ordinary.buyers;
+      assert.ok(share >= 55 && share < 60);
+      assert.notEqual(ordinary.pa, "none");
+      const strict = evaluateEaReaction(seq, 26, high ? "high" : "low", true);
+      assert.equal(strict.pa, "none");
+      assert.equal(strict.sweep, 0);
+    }
+  });
+  for (const [name, reaction] of [
+    ["small body", b(27, 99.9, 100, 97, 99.2)],
+    ["small displacement", b(27, 101, 101.5, 97, 99.3)],
+  ] as const) {
+    it(`stricter 0.35 ATR rejects ${name} accepted at 0.3 ATR`, () => {
+      for (const seq of [[...base, swing, reaction], mirror([...base, swing, reaction])]) {
+        const kind = seq[26]!.h === swing.h ? "high" : "low";
+        assert.notEqual(evaluateEaReaction(seq, 26, kind).pa, "none");
+        const strict = evaluateEaReaction(seq, 26, kind, true);
+        assert.equal(strict.pa, "none");
+        assert.equal(strict.sweep, 0);
+      }
+    });
+  }
 });
