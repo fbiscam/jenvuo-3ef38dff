@@ -190,7 +190,7 @@
 }
 
 :root {
-  --radius: 0;
+  --radius: 0.625rem;
   /* Light theme — tuned for WCAG AA and color-blind safety.
      Muted-foreground darkened to pass 4.5:1 on white.
      Destructive shifted to orange-red (Okabe-Ito) so red/green confusion is reduced.
@@ -2106,10 +2106,10 @@ html body .jenvu-zoom-dashboard main .console-card { border-radius: 0 !important
 
 /* Buttons: pills (cards that are whole buttons keep their shape) */
 html body .jenvu-zoom-dashboard main button:not([class*="p-4"]):not([class*="p-5"]):not([class*="p-6"]):not([role="checkbox"]):not([role="radio"]),
-html body .jenvu-zoom-dashboard main a[role="button"] { border-radius: 0 !important; }
+html body .jenvu-zoom-dashboard main a[role="button"] { border-radius: 9999px !important; }
 
 /* Console building blocks */
-.console-card { background-color: var(--console-card, #f4f4f4); border-radius: 0; border: 1px solid var(--console-line, #ebe9e4); }
+.console-card { background-color: var(--console-card, #f4f4f4); border-radius: 16px; border: 1px solid var(--console-line, #ebe9e4); }
 .dash-dark .console-card { border-color: rgba(255,255,255,0.1); }
 .console-pill, .console-pill-solid {
   display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px;
@@ -3325,72 +3325,4 @@ body:has(.terminal-dark) .jenvu-terminal-shell {
   --gc-sky: #333333;
   --gc-blue-soft: #333333;
   --gc-line: #333333;
-}
-
-/* Frontier reference: clean grotesque type, flat-edged controls and panels.
-   Circular identities and functional switches deliberately retain their shape. */
-html body { font-family: var(--font-sans); }
-html body :is(h1, h2, h3, h4, h5, h6) {
-  font-family: var(--font-display);
-  font-weight: 500;
-  letter-spacing: -0.035em;
-}
-html body :is(button, input, textarea, select) { font-family: inherit; }
-html body :is(button, a, input:not([type="range"]):not([type="radio"]), textarea, select,
-  section, article, [role="dialog"], [data-slot="card"], .console-card,
-  [class*="rounded"], .auth-scene, .jx-feature-card, .jx-preview-window,
-  .jx-note, .jx-target-panel, .why-product, .why-benefit, .why-review,
-  .why-floating, .why-demo-window, .product-demo, .products-step,
-  .products-developer, .status-summary, .status-group):not(img):not(svg):not([role="switch"]):not([role="switch"] *):not([role="img"]):not([role="img"] *):not([data-slot^="avatar"]):not([data-slot^="avatar"] *):not(.why-review-avatar):not(.rounded-full:has(> img)):not(.rounded-full:has(> img) *) {
-  border-radius: 0 !important;
-}
-
-/* Higher specificity than historical dashboard/PWA rules; includes photo panels
-   and bordered blocks that do not carry a rounded utility. Identities stay round. */
-html:root body :is(div, section, article, aside, header, footer, nav, button, a, blockquote,
-  input:not([type="range"]):not([type="radio"]), textarea, select, img,
-  [role="dialog"], [role="alertdialog"], [data-slot="card"],
-  [class*="rounded"], [class*="border"], [style*="border-radius"],
-  .console-card, .dash-tile, .dash-hero-card, .dash-glass):not(svg):not([role="switch"]):not([role="switch"] *):not([data-slot^="avatar"]):not([data-slot^="avatar"] *):not(.why-review-avatar):not(img.rounded-full):not([role="img"]):not([role="img"] *):not(.rounded-full:has(> img):not(a):not(button)):not(.rounded-full:has(> img):not(a):not(button) *) {
-  border-radius: 0 !important;
-}
-html:root body :is(h1, h2, h3, h4, h5, h6, p, div, span, a, button, input, textarea, select, label, li, td, th):not(pre *):not(code *):not(kbd *):not(samp *):not(svg *):not(.font-code):not(.font-code *):not(.jx-ide-code):not(.jx-ide-code *):not(.jx-ide-textarea):not(.product-code):not(.product-code *) {
-  font-family: var(--font-sans) !important;
-}
-
-:root {
-  --frontier-surface: oklch(0.976 0.002 260);
-  --frontier-wave-blue: oklch(0.57 0.22 265);
-  --frontier-wave-red: oklch(0.65 0.24 28);
-}
-.dark {
-  --frontier-surface: oklch(0 0 0);
-  --frontier-wave-blue: oklch(0.48 0.22 265);
-  --frontier-wave-red: oklch(0.58 0.24 28);
-}
-.frontier-home { position: relative; isolation: isolate; overflow: hidden; background: var(--frontier-surface); }
-.frontier-home-inner { position: relative; z-index: 1; max-width: 1160px; margin-inline: auto; padding: 64px 28px 48px; pointer-events: none; }
-.frontier-home-inner a { pointer-events: auto; }
-.frontier-title { min-height: 135px; }
-.frontier-rule { height: 1px; background: var(--border); position: relative; }
-.frontier-rule::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 8px; background: var(--frontier-wave-red); }
-.frontier-copy-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 28px; margin-top: 220px; border-top: 1px solid var(--border); padding-top: 16px; }
-.frontier-copy { font-size: 18px; line-height: 1.7; color: var(--foreground); }
-.frontier-copy span { background: var(--frontier-surface); box-decoration-break: clone; padding: 3px 6px; }
-.frontier-action { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 8px 13px; font-size: 13px; transition: opacity 150ms ease; }
-.frontier-action:hover { opacity: 0.8; }
-.frontier-model-link { display: inline-flex; align-items: center; gap: 10px; background: var(--frontier-surface); border: 1px solid var(--border); padding: 6px 8px; font-size: 12px; white-space: nowrap; }
-.frontier-model-link > span:last-child { display: inline-flex; align-items: center; gap: 4px; }
-.frontier-provider-strip { margin-top: 92px; display: grid; grid-template-columns: 1fr repeat(4, 1.3fr); align-items: center; }
-.frontier-provider { display: flex; gap: 9px; justify-content: center; align-items: center; min-height: 34px; border-left: 1px solid var(--border); font-size: 19px; font-weight: 600; color: var(--muted-foreground); }
-.frontier-provider img { filter: grayscale(1); }
-.frontier-motion-control { position: absolute; right: 14px; bottom: 12px; z-index: 2; display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--border); color: var(--muted-foreground); background: var(--frontier-surface); }
-@media (max-width: 767px) {
-  .frontier-home-inner { padding: 40px 22px 42px; }
-  .frontier-title { min-height: 128px; }
-  .frontier-copy-row { flex-direction: column; margin-top: 155px; gap: 26px; }
-  .frontier-copy { font-size: 16px; }
-  .frontier-provider-strip { grid-template-columns: repeat(2, 1fr); gap: 22px 0; margin-top: 55px; }
-  .frontier-provider-strip > span { grid-column: 1 / -1; }
-  .frontier-provider { font-size: 16px; justify-content: flex-start; padding-left: 15px; }
 }

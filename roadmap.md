@@ -1,5 +1,10 @@
 # Roadmap
 
+## Restore original public presentation — Dec 17
+- [x] Remove new particle-wave top section and restore the previous centered headline and rounded API/docs actions.
+- [x] Remove global sharp-corner and typography overrides; retain Google Sans Flex, existing dashboard square-card rules and all strategy logic.
+- [x] Desktop/phone light/dark homepage checks pass: original centered heading, rounded API/docs actions, no particle-wave section, Google Sans Flex, pause/resume and no overflow. Docs navigation and Pricing rounded contact action pass; no page errors. Latest build OK; reported utils error absent.
+
 ## Frontier homepage and complete sharp surfaces — Dec 17
 - [x] Replace centered top section with reference-inspired left layout, right-to-left colored particle ribbon, real model-family strip and actual Jenvu links; no invented model release or customer claims.
 - [x] Strengthen square-corner coverage for public/dashboard/PWA blocks and photos; keep circular identities and functional switches. Keep Geist throughout and monospace code unchanged.

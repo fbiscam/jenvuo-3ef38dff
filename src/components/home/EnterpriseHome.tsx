@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, ArrowUp, ArrowUpRight, Bell, Bot, ChevronRight, Code2, MessageCircle, Plus, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUp, ArrowUpRight, Bell, Bot, ChevronRight, Code2, MessageCircle, Pause, Play, Plus, Sparkles } from "lucide-react";
 import { openAskJenvu } from "@/components/AskJenvuWidget";
 import { RevealWords } from "@/components/RevealWords";
 import showController from "@/assets/home/show-imagine-controller.webp";
@@ -15,11 +15,6 @@ import { shortTitle, type HomeArticle } from "@/lib/home-articles";
 import { insightCoverUrl } from "@/lib/insight-cover";
 import starsNebula from "@/assets/platform/stars-nebula.webp";
 import starsPlain from "@/assets/platform/stars-plain.webp";
-import { FrontierParticleWave } from "./FrontierParticleWave";
-import openAiLogo from "@/assets/model-logos/openai.svg";
-import claudeLogo from "@/assets/model-logos/claude-color.svg";
-import geminiLogo from "@/assets/model-logos/gemini-color.svg";
-import deepseekLogo from "@/assets/model-logos/deepseek-color.svg";
 
 /* Same section as the Platform page's "Powered by frontier models". */
 const FRONTIER = [
@@ -63,33 +58,59 @@ const pill =
 const h2 = "text-[34px] font-medium leading-[1.1] tracking-tight text-foreground sm:text-[48px]";
 const sub = "mx-auto mt-5 max-w-2xl text-[18px] sm:text-[19px] leading-relaxed text-muted-foreground";
 
-/* Reference-inspired layout with actual Jenvu products, not invented model claims. */
+/* Rotating last word of the hero heading; a colourful line sweeps under it and the word changes as it passes. */
+const ROTATING = ["trade.", "analyze.", "backtest.", "execute.", "automate."];
+function RotatingWord() {
+  const [i, setI] = React.useState(0);
+  const [still, setStill] = React.useState(true);
+  React.useEffect(() => {
+    setStill(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
+  React.useEffect(() => {
+    if (still) return;
+    const t = window.setInterval(() => setI((n) => (n + 1) % ROTATING.length), 2600);
+    return () => window.clearInterval(t);
+  }, [still]);
+  return (
+    <span className="relative inline-block whitespace-nowrap pb-2">
+      <span key={i} className={still ? "" : "ent-word-in inline-block"}>{ROTATING[i]}</span>
+      <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[4px] overflow-hidden rounded-full">
+        <span key={`l${i}`} className={`block h-full w-full rounded-full ${still ? "" : "ent-sweep"}`} style={{ background: "var(--ent-rainbow)" }} />
+      </span>
+      <button type="button" aria-label={still ? "Play heading animation" : "Pause heading animation"} onClick={() => setStill((paused) => !paused)} className="ml-2 inline-flex h-6 w-6 items-center justify-center rounded-full border border-border align-middle text-muted-foreground">
+        {still ? <Play size={12} /> : <Pause size={12} />}
+      </button>
+    </span>
+  );
+}
+
+/* 1 — Hero (xAI style): badge, headline, two pills */
 export function EntHero() {
   return (
-    <section className="frontier-home" aria-label="Jenvu frontier AI">
-      <FrontierParticleWave />
-      <div className="frontier-home-inner">
-        <div className="frontier-title">
-          <p className="text-[13px] text-muted-foreground">Scale faster</p>
-          <h1 className="mt-3 text-[34px] leading-[1.12] text-foreground sm:text-[44px]">Frontier AI models<br />for everything you create.</h1>
-        </div>
-        <div className="frontier-rule" />
-        <div className="frontier-copy-row">
-          <div>
-            <p className="frontier-copy"><span>Ask, code, create, and get real work done with Jenvu.</span><br /><span>AI chat, market intelligence, and one powerful API.</span></p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <Link to="/dashboard/chat" className="frontier-action bg-foreground text-background">Open Jenvu <ChevronRight size={14} /></Link>
-              <Link to="/contact" className="frontier-action bg-secondary text-secondary-foreground">Jenvu for business <ChevronRight size={14} /></Link>
-            </div>
-          </div>
-          <Link to="/models" className="frontier-model-link"><span className="bg-foreground px-1.5 py-0.5 text-[10px] text-background">EXPLORE</span><span>Meet Jenvu AI</span><span className="border-l border-border pl-3 text-muted-foreground">Our models <ChevronRight size={12} /></span></Link>
-        </div>
-        <div className="frontier-provider-strip" aria-label="Model families available through Jenvu; not customer endorsements">
-          <span className="text-[11px] text-muted-foreground">One API.<br />Leading models.</span>
-          {[{ name: "OpenAI", logo: openAiLogo, mono: true }, { name: "Claude", logo: claudeLogo, mono: false }, { name: "Gemini", logo: geminiLogo, mono: false }, { name: "DeepSeek", logo: deepseekLogo, mono: false }].map((provider) => (
-            <Link key={provider.name} to="/models" className="frontier-provider"><img src={provider.logo} alt="" width={24} height={24} className={`h-6 w-6 object-contain ${provider.mono ? "dark:invert" : ""}`} /><span>{provider.name}</span></Link>
-          ))}
-        </div>
+    <section className="bg-[image:var(--ent-hero-wash)] px-5 pb-20 pt-24 text-center sm:pb-24 sm:pt-28">
+      <Link to="/models" className="inline-flex items-center gap-2 rounded-full border border-foreground/[0.07] bg-background py-1.5 pl-1.5 pr-2 text-[13px] transition hover:bg-muted/40">
+        <span className="rounded-full bg-ent-orange/10 px-2 py-0.5 text-[11px] font-medium text-ent-orange">New</span>
+        <span className="font-medium text-foreground">Meet Jenvu AI</span>
+        <span className="text-muted-foreground">Our new models</span>
+        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-muted"><ArrowUpRight className="h-3 w-3" /></span>
+      </Link>
+      <h1 className="mx-auto mt-8 max-w-4xl text-[42px] font-medium leading-[1.08] tracking-tight text-foreground sm:text-[68px]">
+        <RevealWords>
+          Frontier AI models
+          <br />
+          for everything you <RotatingWord />
+        </RevealWords>
+      </h1>
+      <p className="mx-auto mt-6 max-w-2xl text-balance px-2 text-[18px] text-foreground sm:text-[19px] lg:max-w-none lg:whitespace-nowrap lg:px-0 lg:text-[21px]">
+        Reasoning, code, signals, execution, and risk. Tuned for precision market intelligence.
+      </p>
+      <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+        <Link to="/platform" className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-6 py-3 text-[15px] font-medium text-background transition hover:opacity-85">
+          Get API Access <ChevronRight className="h-4 w-4" />
+        </Link>
+        <Link to="/docs" className="inline-flex items-center rounded-full bg-gc-pill px-6 py-3 text-[15px] font-medium text-foreground transition hover:brightness-95">
+          View Documentation
+        </Link>
       </div>
     </section>
   );
