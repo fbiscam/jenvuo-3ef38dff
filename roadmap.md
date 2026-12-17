@@ -1,5 +1,10 @@
 # Roadmap
 
+## Frontier homepage and complete sharp surfaces — Dec 17
+- [x] Replace centered top section with reference-inspired left layout, right-to-left colored particle ribbon, real model-family strip and actual Jenvu links; no invented model release or customer claims.
+- [x] Strengthen square-corner coverage for public/dashboard/PWA blocks and photos; keep circular identities and functional switches. Keep Geist throughout and monospace code unchanged.
+- [ ] Verify desktop/phone light/dark, motion pause/resume and reduced motion, public and signed-in pages, links and newest build error check.
+
 ## Reference look and responsive swings — Dec 17
 - [x] Reference-like Geist typography and square buttons, cards and sections site-wide; preserve logos/avatars/switches.
 - [x] Early latest LH/HL and pivot-aligned closed PA/Sweep evidence; preserve entry/SL, confirmed risk handling and estimated target.
