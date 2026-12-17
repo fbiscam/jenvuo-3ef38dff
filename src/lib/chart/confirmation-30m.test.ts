@@ -130,6 +130,12 @@ describe("early displayed swing evidence", () => {
       assert.equal(evidence.swingSweeps[swing.t], undefined);
       assert.equal(compute30mConfirmations(seq).priceAction[swing.t], undefined);
       assert.equal(compute30mConfirmations(seq.slice(0, 28), true, points).priceAction[swing.t], undefined);
+      const rows = seq.map(x => ({ time: x.t / 1000, open: x.o, high: x.h, low: x.l, close: x.c, volume: 0 }));
+      const overlay = computeSmcOverlay(rows, seq.at(-1)!.c, null, { strict30m: true });
+      assert.ok(overlay.livePivots?.some(p => p.t === swing.t && p.label === (high ? "LH" : "HL")));
+      assert.ok(overlay.priceAction?.[swing.t]?.reacted);
+      assert.equal(overlay.swingSweeps?.[swing.t], undefined);
+
     }
   });
   it("the full 30M overlay draws qualified tags before ten right candles, at the early wick", () => {

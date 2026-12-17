@@ -1,9 +1,9 @@
 # Roadmap
 
 ## Reference look and responsive swings — Dec 17
-- [ ] Reference-like Geist typography and square buttons, cards and sections site-wide; preserve logos/avatars/switches.
-- [ ] Early latest LH/HL and pivot-aligned closed PA/Sweep evidence; preserve entry/SL, confirmed risk handling and estimated target.
-- [ ] Run regression tests, browser checks and final type/error checks.
+- [x] Reference-like Geist typography and square buttons, cards and sections site-wide; preserve logos/avatars/switches.
+- [x] Early latest LH/HL and pivot-aligned closed PA/Sweep evidence; preserve entry/SL, confirmed risk handling and estimated target.
+- [x] 246 chart regressions pass; temporary-account browser verifies early labels, local LH PA without false sweep, second-closed-candle aligned tags and unchanged Entry/SL/Estimated TP1. Eight public/auth/dashboard pages and mobile pricing pass sharp-corner/font checks. Original screenshot market OHLC not replayed; proprietary reference font unidentified (Geist approximation). Latest build OK.
 
 ## Early evidence and estimated target — Dec 17
 - [x] Keep confirmed ten-fractal High/Low and Entry/SL; add cancelable PA/Sweep Watch separate from entries/exits.

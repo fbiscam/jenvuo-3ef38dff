@@ -207,31 +207,28 @@ export function extendLiveZigzag(confirmed: StructurePivot[], live: LivePivot[])
  */
 function recoverIntermediateSwing(closed: Candle[], forming: Candle | null, confirmed: StructurePivot[], candidates: LivePivot[], radius: number) {
   const last = confirmed.at(-1);
-  if (!last || candidates.length < 2) return candidates;
-  const ordered = [...candidates].sort((a, b) => a.t - b.t);
-  for (let i = 0; i < ordered.length - 1; i++) {
-    const first = ordered[i];
-    const next = ordered[i + 1];
-    if (!first || !next || first.kind === next.kind || first.kind !== last.kind) continue;
-    const extendsLast = first.kind === "high" ? first.price > last.price : first.price < last.price;
-    if (extendsLast) continue;
-    const all = forming ? [...closed, forming] : closed;
+  if (!candidates.length) return candidates;
+  const startT = last?.t ?? closed[Math.max(0, closed.length - radius * 2)]?.t ?? -Infinity;
+  const all = forming ? [...closed, forming] : closed;
+  const recovered = [...candidates].sort((a, b) => a.t - b.t);
+  // Walk causal prefixes backwards. A latest LH can follow an unconfirmed
+  // High -> Low leg entirely inside ten bars; neither turn may be discarded.
+  for (let n = 0; n < radius * 2; n++) {
+    const first = recovered[0];
+    if (!first || first.t <= startT) break;
     const firstIndex = all.findIndex((c) => c.t === first.t);
-    if (firstIndex < 0) continue;
+    if (firstIndex < 0) break;
     const onForming = forming?.t === first.t;
     const prefix = computeLivePivots(onForming ? closed : closed.slice(0, firstIndex + 1), onForming ? forming : null, confirmed, radius, true);
-    const intermediate = prefix.find((p) => p.kind === next.kind && p.t > last.t && p.t < first.t);
-    if (intermediate) {
-      const index = all.findIndex((c) => c.t === intermediate.t);
-      const recovered = { ...intermediate,
-        barsAfter: all.length - 1 - index,
-        confirmIn: Math.max(0, radius - Math.max(0, closed.length - 1 - index)),
-      };
-      const insertAt = candidates.indexOf(first);
-      return [...candidates.slice(0, insertAt), recovered, ...candidates.slice(insertAt)];
-    }
+    const intermediate = prefix.find((p) => p.kind !== first.kind && p.t > startT && p.t < first.t);
+    if (!intermediate) break;
+    const index = all.findIndex((c) => c.t === intermediate.t);
+    recovered.unshift({ ...intermediate,
+      barsAfter: all.length - 1 - index,
+      confirmIn: Math.max(0, radius - Math.max(0, closed.length - 1 - index)),
+    });
   }
-  return candidates;
+  return recovered;
 }
 
 /** Shared displayed provisional sequence for chart and causal exit replay. */
