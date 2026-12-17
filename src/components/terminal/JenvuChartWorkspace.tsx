@@ -200,7 +200,7 @@ const SMC_LABELS: Array<{ key: keyof SmcToggles; label: string; hint: string }> 
   { key: "priceAction", label: "Swing price action", hint: "Pattern + buyers / sellers each" },
   { key: "swingBreak", label: "High / Low strategy", hint: "7-candle structure with live turns, Candle-2 wick retest, natural SL; first opposite swing exit (15M only)" },
   { key: "simpleSwings", label: "High / Low (Swings)", hint: "Simple wick-aligned HH / HL / LH / LL labels only; no lines or trade plan" },
-  { key: "swingSweep", label: "Fresh sweep (1H–1D)", hint: "Did the fresh high / low sweep \n" },
+  { key: "swingSweep", label: "Fresh sweep (30M / 1H–1D)", hint: "Did the fresh high / low sweep \n" },
   { key: "breaks", label: "BOS / CHoCH", hint: "Confirmed close-through breaks" },
   { key: "sdStrategy", label: "Zone + FVG strategy", hint: "Supply / demand zones, their FVG" },
   { key: "sdHistory", label: "Previous zones & FVG", hint: "Last 10 supply / demand zones\u00a0" },
@@ -428,8 +428,8 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   // Plan strategies (Fresh sweep, Swing price action, Zone + FVG) stay locked
   // unless the server says the account has a plan or a running Pro trial.
   const wantsZones = (smcToggles.sdStrategy ?? true) && SD_ZONE_TIMEFRAMES.has(timeframe.key);
-  const wantsSwingSweep = (smcToggles.swingSweep ?? true) && SWING_SWEEP_TIMEFRAMES.has(timeframe.key);
-  const wantsPriceAction = (smcToggles.priceAction ?? true) && SWING_SWEEP_TIMEFRAMES.has(timeframe.key);
+  const wantsSwingSweep = (smcToggles.swingSweep ?? true) && (timeframe.key === "30m" || SWING_SWEEP_TIMEFRAMES.has(timeframe.key));
+  const wantsPriceAction = (smcToggles.priceAction ?? true) && (timeframe.key === "30m" || SWING_SWEEP_TIMEFRAMES.has(timeframe.key));
   const wantsSwingBreak = (smcToggles.swingBreak ?? true) && SWING_BREAK_TIMEFRAMES.has(timeframe.key) && (asset === "XAUUSD" || asset === "EURUSD");
   const strategyAccess = useStrategyAccess(true);
   const strategiesUnlocked = strategyAccess.allowed;
@@ -519,7 +519,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
     const last = bars[bars.length - 1];
     const lastClosedT = closed.at(-1)?.time ?? -Infinity;
     const forming = last.time > lastClosedT ? last : null;
-    return computeSmcOverlay(closed, last.close, forming, { useVolume: asset === "BTCUSD", seriesKey: `${asset}:${stepSeconds}` });
+    return computeSmcOverlay(closed, last.close, forming, { useVolume: asset === "BTCUSD", seriesKey: `${asset}:${stepSeconds}`, strict30m: stepSeconds === 1800 });
   }, [bars, rawBars, stepSeconds, serverTime, asset]);
 
   // Fresh-swing exit of the High / Low strategy: notice above the chart plus a
@@ -864,7 +864,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
         onToggle={(id) => setIndicators((cur) => cur.includes(id) ? cur.filter((v) => v !== id) : [...cur, id])}
         overlays={SMC_LABELS.map((item) => ({
           ...item,
-          available: (item.key !== "swingBreak" || (SWING_BREAK_TIMEFRAMES.has(timeframe.key) && (asset === "XAUUSD" || asset === "EURUSD"))) && (item.key !== "sdStrategy" || SD_ZONE_TIMEFRAMES.has(timeframe.key)) && (item.key !== "sdHistory" || SD_HISTORY_TIMEFRAMES.has(timeframe.key)) && ((item.key !== "swingSweep" && item.key !== "sweeps" && item.key !== "priceAction") || SWING_SWEEP_TIMEFRAMES.has(timeframe.key)),
+          available: (item.key !== "swingBreak" || (SWING_BREAK_TIMEFRAMES.has(timeframe.key) && (asset === "XAUUSD" || asset === "EURUSD"))) && (item.key !== "sdStrategy" || SD_ZONE_TIMEFRAMES.has(timeframe.key)) && (item.key !== "sdHistory" || SD_HISTORY_TIMEFRAMES.has(timeframe.key)) && ((item.key !== "swingSweep" && item.key !== "sweeps" && item.key !== "priceAction") || SWING_SWEEP_TIMEFRAMES.has(timeframe.key) || (timeframe.key === "30m" && item.key !== "sweeps")),
           locked: !strategiesUnlocked,
           active: Boolean(chartSmcToggles[item.key]),
         }))}

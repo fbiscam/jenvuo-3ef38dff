@@ -21,6 +21,7 @@ import { computeFreshZones, type SdZone } from "./fresh-zones";
 import { computeLiquidityMap, type LiquidityMap } from "./liquidity-sweeps";
 import { computeFreshFvgs, computeSwingFvgs, FVG_MAX_TOTAL, type FreshFvg } from "./fresh-fvgs";
 import { classifySwingSweep, type SwingSweep } from "./swing-sweep";
+import { compute30mConfirmations, type ConfirmationAnchor } from "./confirmation-30m";
 import { classifySwingPriceAction, type SwingPriceAction } from "./swing-price-action";
 import { strongSwingKeys } from "./swing-strength";
 import { computeSwingTradePlan, type SwingTradePlan } from "./swing-trade-plan";
@@ -135,6 +136,8 @@ export type SmcOverlay = {
   priceAction?: Record<number, SwingPriceAction>;
   /** Fresh-swing liquidity sweep verdict (previous 10 candles), keyed by pivot time. */
   swingSweeps?: Record<number, SwingSweep>;
+  /** 30M evidence plotted only at its closed confirmation candle. */
+  confirmationAnchors?: ConfirmationAnchor[];
   /** 1H fresh-swing Entry/SL/TP (price action and/or sweep). */
   swingPlan?: SwingTradePlan | null;
   swingBreak?: SwingEntryTrade | null;
@@ -472,7 +475,7 @@ export function computeSmcOverlay(
   bars: OhlcvBar[],
   currentPrice: number | null,
   forming: OhlcvBar | null = null,
-  opts: { useVolume?: boolean; seriesKey?: string; fractalRadius?: number } = {},
+  opts: { useVolume?: boolean; seriesKey?: string; fractalRadius?: number; strict30m?: boolean } = {},
 ): SmcOverlay {
   const R = opts.fractalRadius ?? FRACTAL_RADIUS;
   // Gold spot has no central volume; different feeds report different (or zero)
@@ -872,6 +875,7 @@ export function computeSmcOverlay(
   const priceAction: Record<number, SwingPriceAction> = {};
   const swingSweeps: Record<number, SwingSweep> = {};
   for (const p of [...pivotsLabelled, ...livePivots]) {
+    if (opts.strict30m) continue;
     if (!strongKeys.has(`${p.kind}:${p.t}`)) continue;
     priceAction[p.t] = classifySwingPriceAction(fractalBars, closedIdx.get(p.t) ?? -1, p.kind, pressure[p.t]);
     swingSweeps[p.t] = classifySwingSweep(fractalBars, closedIdx.get(p.t) ?? -1, p.kind);
@@ -891,12 +895,14 @@ export function computeSmcOverlay(
   // until a new qualifying closed entry owns the reference.
   const swingBreak = replay.at(-1) ?? null;
   const earlyEntry = computeEarlyEntry(fractalBars);
+  const confirmation = opts.strict30m ? compute30mConfirmations(fractalBars) : null;
   return {
     earlyEntry,
     swingPlan,
     swingBreak,
-    swingSweeps,
-    priceAction,
+    swingSweeps: confirmation?.swingSweeps ?? swingSweeps,
+    priceAction: confirmation?.priceAction ?? priceAction,
+    ...(confirmation ? { confirmationAnchors: confirmation.anchors } : {}),
     freshFvgs,
     swingFvgs,
     reversal,
@@ -1424,7 +1430,8 @@ export function renderSmcOverlay(
     ctx.restore();
   };
   // Price action verdict beside each swing, stacked outside the pressure badge.
-  const priceActionTag = (t: number, xx: number, yy: number, up: boolean) => {
+  const priceActionTag = (t: number, xx: number, yy: number, up: boolean, confirmation = false) => {
+    if (smc.confirmationAnchors && !confirmation) return;
     const hasBadge = showPressure && smc.pressure?.[t] != null;
     const baseline = up ? (hasBadge ? yy - 32 : yy - 6) : (hasBadge ? yy + 60 : yy + 34);
     const rawPa = toggles.priceAction === false ? undefined : smc.priceAction?.[t];
@@ -1571,6 +1578,11 @@ export function renderSmcOverlay(
     }
   }
   // 1H fresh-swing plan (price action and/or sweep) — user request.
+  for (const p of smc.confirmationAnchors ?? []) {
+    const x = pr.x(p.t / 1000), y = pr.y(p.price);
+    if (x == null || y == null || x < 0 || x > pr.width) continue;
+    priceActionTag(p.t, x, p.kind === "high" ? y - 24 : y + 5, p.kind === "high", true);
+  }
   if (toggles.swingPlan && smc.swingPlan) {
     const p = smc.swingPlan;
     sdPlan({ t: p.t, plan: { side: `${p.side} ${p.grade}`, entry: p.entry, sl: p.sl, tp1: p.tp1, tp2: p.tp2 } } as unknown as SdZone);

@@ -23,13 +23,13 @@ function atrAt(bars: ReactionBar[], i: number): number {
   return n ? sum / n : 0;
 }
 
-export function evaluateEaReaction(bars: ReactionBar[], i: number, kind: "high" | "low"): EaReaction {
+export function evaluateEaReaction(bars: ReactionBar[], i: number, kind: "high" | "low", strict30m = false): EaReaction {
   const empty: EaReaction = { pa: "none", sweep: 0, level: null, buyers: 50, reaction: 0, expired: false };
   const s = bars[i], first = bars[i + 1], high = kind === "high";
-  if (!s || i < 7 || !first) return empty;
+  if (!s || i < (strict30m ? 10 : 7) || !first) return empty;
   // The EA observes the swing on Candle 1, not retrospectively on Candle 2.
-  const isHigh = first.h < s.h && first.c < s.c && bars.slice(i - 7, i).every(b => b.h <= s.h);
-  const isLow = first.l > s.l && first.c > s.c && bars.slice(i - 7, i).every(b => b.l >= s.l);
+  const isHigh = first.h < s.h && first.c < s.c && bars.slice(i - (strict30m ? 10 : 7), i).every(b => b.h <= s.h);
+  const isLow = first.l > s.l && first.c > s.c && bars.slice(i - (strict30m ? 10 : 7), i).every(b => b.l >= s.l);
   if (isHigh === isLow || (high ? !isHigh : !isLow)) return { ...empty, expired: true };
   const atr = atrAt(bars, i), body = Math.abs(s.c - s.o), range = s.h - s.l;
   const wick = high ? s.h - Math.max(s.o, s.c) : Math.min(s.o, s.c) - s.l;
@@ -63,6 +63,16 @@ export function evaluateEaReaction(bars: ReactionBar[], i: number, kind: "high" 
         const inside = high ? s.c < level : s.c > level;
         sweep = inside && wick >= Math.max(body, avg * 0.05) * 1.5 ? 2 : 1;
       }
+    }
+    if (strict30m) {
+      // Require a directional closed body and displacement, not a weak wick poke.
+      const directional = high ? current.c < current.o : current.c > current.o;
+      const clear = high ? Math.min(s.o, s.c) - current.c : current.c - Math.max(s.o, s.c);
+      if (!directional || Math.abs(current.c - current.o) < 0.3 * atr || clear < 0.3 * atr) pa = "none";
+      // On 30M only a strong same-candle rejection and held reclaim may print.
+      if (sweep !== 2 || !directional || Math.abs(current.c - current.o) < 0.3 * atr || clear < 0.3 * atr) sweep = 0;
+      if (level !== null && (high ? s.h > level : s.l < level) &&
+          reactions.some(b => high ? b.c >= level : b.c <= level)) sweep = 0;
     }
     if (pa !== "none" || sweep > 0) return { pa, sweep, level, buyers, reaction: r === 1 ? 1 : 2, expired: true };
     if (r === 2) return { ...empty, level, buyers, expired: true };

@@ -237,3 +237,7 @@
 ## Restore responsive High / Low — Dec 15
 - [ ] Restore shared seven-candle depth, immediate live turns and matching first-visible exits; preserve separated intermediate swings and unchanged Entry/SL formulas.
 - [ ] Run regression tests and temporary-account Terminal checks for intermediate labels, exit/sound and clean/new levels; verify latest code checks.
+
+## Strict 30M confirmation — Dec 17
+- [ ] Enable separate closed one/two-candle PA and strong held sweep labels on 30M, without changing 15M Entry/SL or pool sweeps.
+- [ ] Test timing, weak/re-taken/expired setups and both directions; check running Terminal and current type errors.

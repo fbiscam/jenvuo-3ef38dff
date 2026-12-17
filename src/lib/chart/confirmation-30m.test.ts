@@ -1,0 +1,71 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { compute30mConfirmations } from "./confirmation-30m";
+import { evaluateEaReaction, type ReactionBar } from "./ea-reaction";
+import { computeSmcOverlay } from "./smc-overlay";
+
+const b = (t: number, o: number, h: number, l: number, c: number): ReactionBar => ({ t: t * 1800000, o, h, l, c });
+const base = Array.from({ length: 26 }, (_, i) => i === 10 ? b(i, 100, 101, 96, 100) : b(i, 100, 101, 99, 100));
+const swing = b(26, 100.5, 104, 99.5, 100);
+const pause = b(27, 100, 100.5, 99.5, 99.9);
+const move = b(28, 99.9, 100, 97, 97.5);
+const mirror = (bars: ReactionBar[]) => bars.map(x => ({ ...x, o: 200 - x.o, h: 200 - x.l, l: 200 - x.h, c: 200 - x.c }));
+
+describe("strict 30M confirmation labels", () => {
+  it("waits for a closed first or second reaction, plotted at confirmation not pivot", () => {
+    assert.equal(compute30mConfirmations([...base, swing]).anchors.length, 0);
+    assert.equal(compute30mConfirmations([...base, swing, pause]).anchors.length, 0);
+    const result = compute30mConfirmations([...base, swing, pause, move]);
+    assert.equal(result.anchors.length, 1);
+    assert.equal(result.anchors[0]?.t, move.t);
+    assert.equal(result.anchors[0]?.swingT, swing.t);
+    assert.equal(result.swingSweeps[move.t]?.strong, true);
+    assert.equal(result.priceAction[move.t]?.reacted, true);
+  });
+  it("confirms on first closed candle and mirrors both high and low", () => {
+    for (const bars of [[...base, swing, { ...move, t: pause.t }], mirror([...base, swing, { ...move, t: pause.t }])]) {
+      const result = compute30mConfirmations(bars);
+      assert.equal(result.anchors.length, 1);
+      assert.equal(result.anchors[0]?.t, pause.t);
+      assert.equal(Object.values(result.priceAction)[0]?.reactionBars, 1);
+    }
+  });
+  it("rejects original-wick retakes in either direction", () => {
+    const bars = [...base, swing, pause, { ...move, h: swing.h }];
+    assert.equal(compute30mConfirmations(bars).anchors.length, 0);
+    assert.equal(compute30mConfirmations(mirror(bars)).anchors.length, 0);
+  });
+  it("does not revive expired setups with a third reaction", () => {
+    const bars = [...base, swing, pause, { ...pause, t: move.t }, { ...move, t: move.t + 1800000 }];
+    assert.equal(compute30mConfirmations(bars).anchors.length, 0);
+  });
+  it("rejects weak bodies and balanced candles", () => {
+    const bars = [...base, swing, b(27, 100, 101, 98, 99.9), b(28, 99.9, 101, 98, 99.8)];
+    assert.equal(compute30mConfirmations(bars).anchors.length, 0);
+  });
+  it("requires a 1.2 ATR leg from a preceding opposite extreme", () => {
+    const bars = [...base.map(x => ({ ...x, h: 104, l: 96 })), swing, pause, move];
+    assert.equal(compute30mConfirmations(bars).anchors.length, 0);
+  });
+  it("does not turn a weak sweep into a strong sweep", () => {
+    const result = evaluateEaReaction([...base, b(26, 102.6, 103, 100, 100.8), pause, move], 26, "high", true);
+    assert.equal(result.sweep, 0);
+  });
+  it("freezes first qualifying evidence against later reversal", () => {
+    const bars = [...base, swing, { ...move, t: pause.t }];
+    const first = compute30mConfirmations(bars);
+    const later = compute30mConfirmations([...bars, b(28, 97.5, 105, 97, 104)]);
+    assert.deepEqual(later.anchors.filter(x => x.swingT === swing.t), first.anchors);
+  });
+  it("never uses forming candles and leaves the 15M replay unchanged", () => {
+    const closed = [...base, swing, pause].map(x => ({ time: x.t / 1000, open: x.o, high: x.h, low: x.l, close: x.c, volume: 0 }));
+    const forming = { time: move.t / 1000, open: move.o, high: move.h, low: move.l, close: move.c, volume: 0 };
+    const before = computeSmcOverlay(closed, move.c, forming);
+    const strict = computeSmcOverlay(closed, move.c, forming, { strict30m: true });
+    assert.deepEqual(strict.confirmationAnchors, []);
+    assert.deepEqual(strict.swingBreak, before.swingBreak);
+    const after = computeSmcOverlay([...closed, forming], move.c, null, { strict30m: true });
+    assert.equal(after.confirmationAnchors?.length, 1);
+    assert.equal(before.confirmationAnchors, undefined);
+  });
+});
