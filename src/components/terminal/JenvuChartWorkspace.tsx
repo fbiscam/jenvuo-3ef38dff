@@ -91,6 +91,7 @@ import { buildLiveBars, liveStreamMatchesHistory, reconcileLiveBars } from "@/li
 import { candleChange } from "@/lib/chart/presentation";
 import { stabilizeGoldBars } from "@/lib/chart/stable-gold-bars";
 import { lockClosedBars } from "@/lib/chart/closed-bar-lock";
+import { SWING_STRATEGY_TIMEFRAMES, SWING_EXIT_HINT } from "@/lib/chart/swing-strategy-policy";
 import { sessionBucketMs } from "@/lib/chart/session-buckets";
 import { useLivePriceStream } from "@/hooks/useLivePriceStream";
 import { isMarketClosed } from "@/lib/signals/qualification";
@@ -105,9 +106,8 @@ const SD_ZONE_TIMEFRAMES = new Set(["1m", "3m", "5m", "10m", "15m", "30m", "45m"
 /** "Previous zones & FVG" (last 10 strategy zones) and its switch: 15m and higher only. */
 const SD_HISTORY_TIMEFRAMES = new Set(["15m", "30m", "45m", "1h", "2h", "3h", "4h", "6h", "12h", "1d"]);
 /** Swing price action, fresh swing sweep and liquidity sweeps: 1H, 2H, 4H and 1D only (lower timeframes are too noisy). */
-/** 15M Swing Break strategy (Entry/SL/TP) — user wants it on 15M only. */
-const SWING_BREAK_TIMEFRAMES = new Set(["15m"]);
-const SWING_SWEEP_TIMEFRAMES = new Set(["1h", "2h", "3h", "4h", "6h", "12h", "1d"]);
+const SWING_BREAK_TIMEFRAMES = SWING_STRATEGY_TIMEFRAMES;
+const SWING_SWEEP_TIMEFRAMES = new Set(["45m", "1h", "2h", "3h", "4h", "6h", "12h", "1d"]);
 const LOCKED_TOGGLE_KEYS = new Set<string>(LOCKED_STRATEGY_KEYS);
 
 const MemoChart = memo(ChartCanvas);
@@ -198,7 +198,7 @@ const TOOLS: Array<{ id: DrawingTool; icon: LucideIcon | ((p: { className?: stri
 const SMC_LABELS: Array<{ key: keyof SmcToggles; label: string; hint: string }> = [
   { key: "pressure", label: "Buyer / seller pressure", hint: "Percentages and confirmed levels" },
   { key: "priceAction", label: "Swing price action", hint: "Pattern + buyers / sellers each" },
-  { key: "swingBreak", label: "High / Low strategy", hint: "Confirmed 10-fractal structure, Candle-2 wick retest, natural SL; next confirmed opposite swing exit (15M only)" },
+  { key: "swingBreak", label: "High / Low strategy", hint: "10-fractal history, filtered early swings, Candle-2 wick retest, SL and estimated TP; 15M / 30M / 45M / 1H / 4H" },
   { key: "simpleSwings", label: "High / Low (Swings)", hint: "Simple wick-aligned HH / HL / LH / LL labels only; no lines or trade plan" },
   { key: "swingSweep", label: "Fresh sweep (30M / 1H–1D)", hint: "Did the fresh high / low sweep \n" },
   { key: "breaks", label: "BOS / CHoCH", hint: "Confirmed close-through breaks" },
@@ -1058,6 +1058,12 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
               theme={theme}
               chartStyle={chartStyle}
             />
+
+            {wantsSwingBreak && strategiesUnlocked && (
+              <div data-testid="swing-exit-rule" className="pointer-events-none absolute bottom-8 left-3 z-[3] max-w-[calc(100%-24px)] rounded-md bg-background/90 px-2 py-1 font-sans text-[11px] text-foreground">
+                {SWING_EXIT_HINT} TP is estimated, not guaranteed.
+              </div>
+            )}
 
             {/* Legend */}
             <div

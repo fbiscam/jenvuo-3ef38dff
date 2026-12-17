@@ -266,3 +266,9 @@
 - [x] Restore confirmed ten-fractal labels and corresponding exits; keep wick-retest Entry/SL formulas.
 - [x] Anchor strict 30M Sweep/PA evidence to displayed High/Low wicks, retaining actual confirmation timestamps.
 - [x] 236 chart regressions plus email/sound tests pass; temporary-account Terminal verifies no HH/tag before tenth right close, then wick-aligned HH/Sweep/PA without Entry/SL or page errors. Latest code checks pass; supplied utils error absent. Original screenshot and natural market move not replayed.
+
+
+## Clean multi-timeframe swing strategy — Dec 17
+- [ ] Filter premature High/Low turns and align fresh-swing exits with displayed labels.
+- [ ] Enable unchanged Entry/SL and estimated liquidity TP on 15M/30M/45M/1H/4H, with visible immediate-exit instructions; keep PA/Sweep.
+- [ ] Run regressions, signed-in Terminal checks and latest typecheck.

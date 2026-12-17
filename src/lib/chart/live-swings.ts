@@ -33,6 +33,22 @@ export const SHOW_LIVE_SWINGS = true;
 /** Instant display has no ATR-distance wait; confirmed structure remains separate. */
 export const EARLY_SWING_ATR = 0;
 
+/** An early displayed turn needs a closed pullback, not a single forming wick. */
+export const SWING_PULLBACK_BARS = 3;
+export const SWING_PULLBACK_ATR = 1;
+export function properSwingPullback(closed: Candle[], p: Pick<LivePivot, "t" | "price" | "kind">): boolean {
+  const index = closed.findIndex(c => c.t === p.t);
+  if (index < 0 || closed.length - 1 - index < SWING_PULLBACK_BARS) return false;
+  const history = closed.slice(Math.max(0, index - 13), index + 1);
+  const ranges = history.map((c, k) => Math.max(c.h - c.l,
+    k ? Math.abs(c.h - history[k - 1]!.c) : 0,
+    k ? Math.abs(c.l - history[k - 1]!.c) : 0));
+  const atr = ranges.reduce((sum, n) => sum + n, 0) / ranges.length;
+  const last = closed.at(-1)!;
+  const retreat = p.kind === "high" ? p.price - last.c : last.c - p.price;
+  return atr > 0 && retreat >= SWING_PULLBACK_ATR * atr;
+}
+
 export function computeLivePivots(
   closed: Candle[],
   forming: Candle | null,
@@ -239,6 +255,7 @@ export function visibleLiveSwings(closed: Candle[], forming: Candle | null, radi
   const detected = computeLivePivots(closed, forming, confirmed, radius, true);
   const candidates = recoverIntermediateSwing(closed, forming, confirmed, detected, radius);
   const live = candidates
+    .filter(p => properSwingPullback(closed, p))
     .filter(p => !confirmed.some(q => q.kind === p.kind && q.t === p.t))
     .filter(p => !last || last.kind !== p.kind || (p.kind === "high" ? p.price > last.price : p.price < last.price) ||
       candidates.some(q => q.kind !== p.kind && q.t > last.t && q.t < p.t));
