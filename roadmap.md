@@ -239,5 +239,5 @@
 - [ ] Run regression tests and temporary-account Terminal checks for intermediate labels, exit/sound and clean/new levels; verify latest code checks.
 
 ## Strict 30M confirmation — Dec 17
-- [ ] Enable separate closed one/two-candle PA and strong held sweep labels on 30M, without changing 15M Entry/SL or pool sweeps.
-- [ ] Test timing, weak/re-taken/expired setups and both directions; check running Terminal and current type errors.
+- [x] Enable separate closed one/two-candle PA and strong held sweep labels on 30M, without changing 15M Entry/SL or pool sweeps.
+- [x] 237 chart tests pass, including nine new strict-30M regressions. Temporary-account Terminal verifies 30M controls, unchanged 15M gates, no labels on forming Candle 2 and strong Sweep/PA on its close without Entry/SL. Latest build OK; current utils.ts has no reported number/string error. Naturally occurring market confirmation not witnessed.
