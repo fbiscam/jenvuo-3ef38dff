@@ -4,7 +4,7 @@ import { strongSwingKeys } from "./swing-strength";
 import { isHighProbabilityPriceAction, isHighProbabilitySweep } from "./high-probability";
 import type { ReactionBar } from "./ea-reaction";
 
-export type ConfirmationAnchor = { t: number; price: number; kind: "high" | "low"; swingT: number };
+export type ConfirmationAnchor = { t: number; price: number; kind: "high" | "low"; swingT: number; confirmedT: number };
 
 /** Separate, causal 30M evidence. Call with CLOSED bars only; no trade levels. */
 export function compute30mConfirmations(closed: ReactionBar[]) {
@@ -33,10 +33,10 @@ export function compute30mConfirmations(closed: ReactionBar[]) {
     const r = paOk ? pa.reactionBars : sw.reactionBars;
     const observed = closed[p.index + (r ?? 0)];
     if (!observed || !r) continue;
-    // Plot at the confirmation candle, never imply it was known at the swing.
-    anchors.push({ t: observed.t, price: p.kind === "high" ? observed.h : observed.l, kind: p.kind, swingT: p.t });
-    if (paOk) priceAction[observed.t] = pa;
-    if (swOk) swingSweeps[observed.t] = sw;
+    // Place evidence on the pivot wick, retaining its actual observation time.
+    anchors.push({ t: p.t, price: p.price, kind: p.kind, swingT: p.t, confirmedT: observed.t });
+    if (paOk) priceAction[p.t] = pa;
+    if (swOk) swingSweeps[p.t] = sw;
   }
   return { anchors, priceAction, swingSweeps };
 }

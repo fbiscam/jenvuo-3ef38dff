@@ -5,28 +5,28 @@ import { evaluateEaReaction, type ReactionBar } from "./ea-reaction";
 import { computeSmcOverlay } from "./smc-overlay";
 
 const b = (t: number, o: number, h: number, l: number, c: number): ReactionBar => ({ t: t * 1800000, o, h, l, c });
-const base = Array.from({ length: 26 }, (_, i) => i === 10 ? b(i, 100, 101, 96, 100) : b(i, 100, 101, 99, 100));
+const base = Array.from({ length: 26 }, (_, i) => i === 15 ? b(i, 100, 101, 96, 100) : i === 10 ? b(i, 100, 102.5, 99, 100) : b(i, 100, 101, 99, 100));
 const swing = b(26, 100.5, 104, 99.5, 100);
 const pause = b(27, 100, 100.5, 99.5, 99.9);
 const move = b(28, 99.9, 100, 97, 97.5);
 const mirror = (bars: ReactionBar[]) => bars.map(x => ({ ...x, o: 200 - x.o, h: 200 - x.l, l: 200 - x.h, c: 200 - x.c }));
 
 describe("strict 30M confirmation labels", () => {
-  it("waits for a closed first or second reaction, plotted at confirmation not pivot", () => {
+  it("waits for a closed first or second reaction, anchored to the pivot with actual confirmation time", () => {
     assert.equal(compute30mConfirmations([...base, swing]).anchors.length, 0);
     assert.equal(compute30mConfirmations([...base, swing, pause]).anchors.length, 0);
     const result = compute30mConfirmations([...base, swing, pause, move]);
     assert.equal(result.anchors.length, 1);
-    assert.equal(result.anchors[0]?.t, move.t);
+    assert.equal(result.anchors[0]?.t, swing.t);
     assert.equal(result.anchors[0]?.swingT, swing.t);
-    assert.equal(result.swingSweeps[move.t]?.strong, true);
-    assert.equal(result.priceAction[move.t]?.reacted, true);
+    assert.equal(result.swingSweeps[swing.t]?.strong, true);
+    assert.equal(result.priceAction[swing.t]?.reacted, true);
   });
   it("confirms on first closed candle and mirrors both high and low", () => {
     for (const bars of [[...base, swing, { ...move, t: pause.t }], mirror([...base, swing, { ...move, t: pause.t }])]) {
       const result = compute30mConfirmations(bars);
       assert.equal(result.anchors.length, 1);
-      assert.equal(result.anchors[0]?.t, pause.t);
+      assert.equal(result.anchors[0]?.confirmedT, pause.t);
       assert.equal(Object.values(result.priceAction)[0]?.reactionBars, 1);
     }
   });
@@ -65,7 +65,15 @@ describe("strict 30M confirmation labels", () => {
     assert.deepEqual(strict.confirmationAnchors, []);
     assert.deepEqual(strict.swingBreak, before.swingBreak);
     const after = computeSmcOverlay([...closed, forming], move.c, null, { strict30m: true });
-    assert.equal(after.confirmationAnchors?.length, 1);
+    assert.equal(after.confirmationAnchors?.length, 0);
+    const tail = Array.from({ length: 8 }, (_, i) => ({ ...forming, time: forming.time + (i + 1) * 1800, open: 99, high: 100, low: 98, close: 99 }));
+    const locked = computeSmcOverlay([...closed, forming, ...tail], 99, null, { strict30m: true });
+    assert.equal(locked.confirmationAnchors?.length, 1);
+    const anchor = locked.confirmationAnchors?.[0];
+    assert.equal(anchor?.t, swing.t);
+    assert.equal(anchor?.price, swing.h);
+    assert.equal(anchor?.confirmedT, move.t);
+    assert.ok(locked.pivots.some(p => p.t === anchor?.t && p.price === anchor?.price));
     assert.equal(before.confirmationAnchors, undefined);
   });
 });

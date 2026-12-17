@@ -896,6 +896,10 @@ export function computeSmcOverlay(
   const swingBreak = replay.at(-1) ?? null;
   const earlyEntry = computeEarlyEntry(fractalBars);
   const confirmation = opts.strict30m ? compute30mConfirmations(fractalBars) : null;
+  if (confirmation) {
+    // Never draw a free-floating tag without the displayed ten-fractal High/Low.
+    confirmation.anchors = confirmation.anchors.filter(a => pivotsLabelled.some(p => p.t === a.t && p.kind === a.kind));
+  }
   return {
     earlyEntry,
     swingPlan,

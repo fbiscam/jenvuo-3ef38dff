@@ -235,9 +235,14 @@
 - [x] 239 chart/email/sound regressions pass, including BUY/SELL nine-vs-ten closed right-bar boundaries. Temporary-account Terminal verifies hidden unconfirmed HL, confirmed HL/exit on tenth closed bar, one three-beep cue, hidden old levels and new BUY Entry 103 / SL 97; desktop/phone dialog checks pass. Latest build OK; reported utils error absent. Natural market exit, original screenshot OHLC and recipient email delivery untested.
 
 ## Restore responsive High / Low — Dec 15
-- [ ] Restore shared seven-candle depth, immediate live turns and matching first-visible exits; preserve separated intermediate swings and unchanged Entry/SL formulas.
-- [ ] Run regression tests and temporary-account Terminal checks for intermediate labels, exit/sound and clean/new levels; verify latest code checks.
+- [x] Superseded by the Dec 17 request for confirmed-only ten-fractal High/Low.
+- [x] Superseded: verify the requested ten-fractal rules below instead.
 
 ## Strict 30M confirmation — Dec 17
 - [x] Enable separate closed one/two-candle PA and strong held sweep labels on 30M, without changing 15M Entry/SL or pool sweeps.
 - [x] 237 chart tests pass, including nine new strict-30M regressions. Temporary-account Terminal verifies 30M controls, unchanged 15M gates, no labels on forming Candle 2 and strong Sweep/PA on its close without Entry/SL. Latest build OK; current utils.ts has no reported number/string error. Naturally occurring market confirmation not witnessed.
+
+## Ten-fractal and pivot-anchored tags — Dec 17
+- [x] Restore confirmed ten-fractal labels and corresponding exits; keep wick-retest Entry/SL formulas.
+- [x] Anchor strict 30M Sweep/PA evidence to displayed High/Low wicks, retaining actual confirmation timestamps.
+- [ ] Run chart regressions, Terminal browser check and latest typecheck.
