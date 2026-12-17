@@ -225,10 +225,10 @@ export function visibleLiveSwings(closed: Candle[], forming: Candle | null, radi
   // A fresh extreme whose next one or two CLOSED candles print qualifying
   // Price Action or a strong held sweep is shown at once, without waiting for
   // the local pullback. It still disappears if its wick is retaken.
-  const evidence = compute30mConfirmations(closed.slice(-SWING_EVIDENCE_WINDOW), strict30m);
+  let evidence = compute30mConfirmations(closed.slice(-SWING_EVIDENCE_WINDOW), strict30m);
   const last = confirmed.at(-1);
   // Local closed pivots replace the zero-distance endpoint fallback. Ten-bar
-  // historical confirmation stays independent; local turns need 3 bars each
+  // historical confirmation stays independent; local turns need 5 bars each
   // side and a 1-ATR closed retreat before they can become visible.
   const candidates: LivePivot[] = [];
   const start = Math.max(SWING_PULLBACK_BARS, last ? closed.findIndex(c => c.t === last.t) + 1 : closed.length - radius * 2);
@@ -245,6 +245,24 @@ export function visibleLiveSwings(closed: Candle[], forming: Candle | null, radi
         confirmIn: Math.max(0, radius - (closed.length - 1 - i))});
     }
   }
+  // Local lower highs / higher lows need not take the ten-bar extreme for
+  // PA. Three left bars locate the candidate; only strict closed evidence
+  // can bypass the five-bar noise boundary. Sweep still must take liquidity.
+  const evidenceStart = Math.max(10, closed.length - SWING_EVIDENCE_WINDOW);
+  const local = [...confirmed.map(p => ({ t: p.t, price: p.price, kind: p.kind }))];
+  for (let i = evidenceStart; i + 1 < closed.length; i++) {
+    const c = closed[i]!;
+    for (const kind of ["high", "low"] as const) {
+      const left = closed.slice(i - 3, i);
+      const after = closed.slice(i + 1, Math.min(closed.length, i + 3));
+      if (!left.every(q => kind === "high" ? q.h <= c.h : q.l >= c.l) ||
+          !after.every(q => kind === "high" ? q.h < c.h : q.l > c.l)) continue;
+      if (!local.some(p => p.t === c.t && p.kind === kind)) local.push({ t: c.t, price: kind === "high" ? c.h : c.l, kind });
+    }
+  }
+  const localEvidence = compute30mConfirmations(closed, strict30m, local);
+  evidence = { anchors: [...evidence.anchors, ...localEvidence.anchors.filter(a => !evidence.anchors.some(q => q.t === a.t && q.kind === a.kind))],
+    priceAction: {...evidence.priceAction, ...localEvidence.priceAction}, swingSweeps: {...evidence.swingSweeps, ...localEvidence.swingSweeps} };
   const firstTail = last ? closed.findIndex(c => c.t === last.t) + 1 : closed.length - radius * 2;
   for (const a of evidence.anchors) {
     const i = closed.findIndex(c => c.t === a.t);

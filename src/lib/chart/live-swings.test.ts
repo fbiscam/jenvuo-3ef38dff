@@ -65,7 +65,6 @@ describe("immediate provisional turns", () => {
     const shown = visibleLiveSwings(closed, null, 7, history, true);
     assert.deepEqual(shown.live.map(p => [p.kind, p.t, p.label]), [
       ["high", 30, "HH"],
-      ["low", 34, "HL"],
     ]);
   });
   it("keeps a confirmed HL when an LH separates it from the next low", () => {
@@ -95,26 +94,25 @@ describe("immediate provisional turns", () => {
     const shown = visibleLiveSwings(closed, null, 7, history, true);
     assert.deepEqual(shown.live.map(p => [p.kind, p.t, p.label]), [
       ["low", 30, "LL"],
-      ["high", 34, "LH"],
     ]);
   });
 });
 
 describe("proper closed swing pullback", () => {
-  it("requires three CLOSED right candles and one local ATR retreat in both directions", () => {
+  it("requires five CLOSED right candles and one local ATR retreat without qualifying PA", () => {
     const seed = Array.from({ length: 30 }, (_, t) => ({ t, o: 100, h: 101, l: 99, c: 100 }));
     seed.push({ t: 30, o: 100, h: 110, l: 99, c: 105 });
-    const tail = [31, 32, 33].map(t => ({ t, o: 104, h: 106, l: 102, c: 103 }));
+    const tail = [31, 32, 33, 34, 35].map(t => ({ t, o: 104, h: 106, l: 102, c: 103 }));
     for (const high of [true, false]) {
       const rows = high ? seed : seed.map(c => ({...c, o: 200-c.o, h: 200-c.l, l: 200-c.h, c: 200-c.c}));
       const after = high ? tail : tail.map(c => ({...c, o: 200-c.o, h: 200-c.l, l: 200-c.h, c: 200-c.c}));
       const p = {t:30, price:high ? 110 : 90, kind:high ? "high" as const : "low" as const};
-      assert.equal(properSwingPullback([...rows, ...after.slice(0,2)], p), false);
+      assert.equal(properSwingPullback([...rows, ...after.slice(0,4)], p), false);
       assert.equal(properSwingPullback([...rows, ...after], p), true);
       const shown = visibleLiveSwings([...rows,...after], null);
       assert.ok(shown.live.some(q => q.t===30 && q.kind===p.kind));
-      assert.ok(!visibleLiveSwings([...rows,...after.slice(0,2)], after[2]!).live.some(q => q.t===30));
-      assert.equal(properSwingPullback([...rows,...after.slice(0,2), {...after[2]!, c: high ? 109.9 : 90.1}], p), false);
+      assert.ok(!visibleLiveSwings([...rows,...after.slice(0,4)], after[4]!).live.some(q => q.t===30));
+      assert.equal(properSwingPullback([...rows,...after.map(c => ({...c, c: high ? 109.9 : 90.1}))], p), false);
     }
   });
 });

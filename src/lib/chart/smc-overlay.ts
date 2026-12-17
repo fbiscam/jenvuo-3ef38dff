@@ -900,7 +900,8 @@ export function computeSmcOverlay(
   const swingBreak = replay.at(-1) ?? null;
   const earlyEntry = computeEarlyEntry(fractalBars);
   const confirmation = opts.strict30m ? compute30mConfirmations(fractalBars, true, [...displayed.confirmed, ...livePivots]) : null;
-  const swingWatches = computeEarlySwingWatches(fractalBars, forming ? toCandle(forming) : null, opts.strict30m === true);
+  const swingWatches = computeEarlySwingWatches(fractalBars, forming ? toCandle(forming) : null, opts.strict30m === true)
+    .filter(w => ![...displayed.confirmed, ...livePivots].some(p => p.t === w.t && p.kind === w.kind));
   const estimatedTp1 = estimatedSwingTarget(swingBreak, displayed.confirmed, fractalBars);
   if (confirmation) {
     // Closed evidence may accompany an early endpoint, but never floats away

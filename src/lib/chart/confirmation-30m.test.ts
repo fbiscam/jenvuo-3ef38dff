@@ -13,7 +13,7 @@ const move = b(28, 99.9, 100, 97, 97.5);
 const mirror = (bars: ReactionBar[]) => bars.map(x => ({ ...x, o: 200 - x.o, h: 200 - x.l, l: 200 - x.h, c: 200 - x.c }));
 
 describe("strict 30M confirmation labels", () => {
-  it("shows closed PA/Sweep evidence as Watch before the ten-fractal lock, without changing entries", () => {
+  it("replaces Watch with confirmed next-candle tags before the ten-fractal lock", () => {
     const bars = [...base, swing, pause, move];
     for (const seq of [bars, mirror(bars)]) {
       const watch = computeEarlySwingWatches(seq, null);
@@ -25,9 +25,9 @@ describe("strict 30M confirmation labels", () => {
     const closed = bars.map(x => ({ time: x.t / 1000, open: x.o, high: x.h, low: x.l, close: x.c, volume: 0 }));
     const normal = computeSmcOverlay(closed, move.c, null);
     const strict = computeSmcOverlay(closed, move.c, null, { strict30m: true });
-    assert.equal(strict.swingWatches?.length, 1);
-    assert.equal(strict.confirmationAnchors?.length, 0);
-    assert.ok(!strict.livePivots?.some(p => p.t === swing.t));
+    assert.equal(strict.swingWatches?.length, 0);
+    assert.equal(strict.confirmationAnchors?.length, 1);
+    assert.ok(strict.livePivots?.some(p => p.t === swing.t));
     assert.deepEqual(strict.swingBreak, normal.swingBreak);
   });
   it("does not use forming reaction candles for Watch", () => {
@@ -99,7 +99,7 @@ describe("strict 30M confirmation labels", () => {
     assert.deepEqual(strict.confirmationAnchors, []);
     assert.deepEqual(strict.swingBreak, before.swingBreak);
     const after = computeSmcOverlay([...closed, forming], move.c, null, { strict30m: true });
-    assert.equal(after.confirmationAnchors?.length, 0);
+    assert.equal(after.confirmationAnchors?.length, 1);
     const tail = Array.from({ length: 8 }, (_, i) => ({ ...forming, time: forming.time + (i + 1) * 1800, open: 99, high: 100, low: 98, close: 99 }));
     const locked = computeSmcOverlay([...closed, forming, ...tail], 99, null, { strict30m: true });
     assert.equal(locked.confirmationAnchors?.length, 1);
@@ -113,6 +113,21 @@ describe("strict 30M confirmation labels", () => {
 });
 
 describe("early displayed swing evidence", () => {
+  it("shows strict PA/Sweep at the pivot on its first closed reaction, mirrored BUY/SELL", () => {
+    const first = [...base, swing, { ...move, t: pause.t }];
+    for (const seq of [first, mirror(first)]) {
+      const rows = seq.map(x => ({ time: x.t / 1000, open: x.o, high: x.h, low: x.l, close: x.c, volume: 0 }));
+      const result = computeSmcOverlay(rows, seq.at(-1)!.c, null, { strict30m: true });
+      assert.ok(result.livePivots?.some(p => p.t === swing.t));
+      assert.equal(result.confirmationAnchors?.find(a => a.t === swing.t)?.confirmedT, pause.t);
+      assert.ok(result.priceAction?.[swing.t]?.reacted);
+      assert.ok(result.swingSweeps?.[swing.t]?.strong);
+      assert.ok(!result.swingWatches?.some(w => w.t === swing.t));
+      const pending = computeSmcOverlay(rows.slice(0, -1), seq.at(-1)!.c, rows.at(-1)!, { strict30m: true });
+      assert.ok(!pending.confirmationAnchors?.some(a => a.t === swing.t));
+    }
+  });
+
   it("a local LH and mirrored HL can confirm PA without falsely claiming liquidity was swept", () => {
     const bars = [...base, swing, pause, move, b(29, 98, 99, 97, 98)];
     bars[20] = b(20, 100, 112, 99, 100);
