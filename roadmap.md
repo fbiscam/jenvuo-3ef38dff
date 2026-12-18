@@ -1,5 +1,9 @@
 # Roadmap
 
+## Confirmation entry and compact offline notice — Dec 18
+- [x] Freeze SELL SL at the next candle High and BUY SL at its Low; shorten the offline warning and remove duplicate exit notice.
+- [x] 273 chart tests pass; signed-in desktop/phone offline/reconnect and controlled 30M SELL Entry 3697.50 / Candle 2 SL 3700.50 verified. Latest build OK; natural market exits and email delivery not exercised.
+
 ## Stricter PA/Sweep confirmation — Dec 17
 - [x] Apply stricter closed reaction filters consistently on 30M, 45M, 1H and 4H, keeping trade overlays removed.
 - [x] 266 chart tests pass including strong/weak, delayed/forming and mirrored evidence on all four intervals; signed-in Terminal timeframe/menu checks pass. Live candle loading was not part of this check; newest build OK.

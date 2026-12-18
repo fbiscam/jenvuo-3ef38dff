@@ -9,7 +9,7 @@ const RECENT_ANCHORS = 3;
 /**
  * Swing-to-swing trade from strict closed-candle evidence: enter at the close
  * of the candle that confirmed Price Action / Sweep on a fresh High or Low,
- * stop behind that swing wick, exit the moment the next opposite High/Low is
+ * stop at the next candle's low (BUY) or high (SELL), exit the moment the next opposite High/Low is
  * displayed. Display guidance only; never a fixed target.
  */
 export function confirmationTrade(
@@ -23,15 +23,19 @@ export function confirmationTrade(
     const bar = closed[index];
     if (!bar) continue;
     const side = a.kind === "low" ? "BUY" : "SELL";
-    // The confirming close must still sit on the profitable side of the wick.
-    if (side === "BUY" ? bar.c <= a.price : bar.c >= a.price) continue;
+    const pivotIndex = closed.findIndex(c => c.t === a.t);
+    const reference = pivotIndex >= 0 ? closed[pivotIndex + 1] : undefined;
+    if (!reference || pivotIndex + 1 > index) continue;
+    const sl = side === "BUY" ? reference.l : reference.h;
+    // Never draw a stop on the wrong side of the confirming entry close.
+    if (side === "BUY" ? bar.c <= sl : bar.c >= sl) continue;
     if (trade) {
       if (trade.exitT === undefined) {
         if (trade.side === side) continue;
         trade.exitT = bar.t; trade.exit = bar.c; trade.exitReason = "Opposite entry";
       } else if (trade.exitT > bar.t) continue;
     }
-    const next: SwingEntryTrade = { t: a.t, entryT: bar.t, side, entry: bar.c, sl: a.price };
+    const next: SwingEntryTrade = { t: a.t, entryT: bar.t, side, entry: bar.c, sl };
     const exitKind = side === "BUY" ? "high" : "low";
     for (let k = index + 1; k < closed.length; k++) {
       const c = closed[k];

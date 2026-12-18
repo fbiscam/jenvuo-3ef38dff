@@ -10,6 +10,6 @@ export function withoutSwingTrade<T extends { swingBreak?: boolean; swingPlan?: 
 /** Same strict closed-candle evidence on the owner-selected chart intervals. */
 export const STRICT_SWING_CONFIRMATION_SECONDS = new Set([1800, 2700, 3600, 14400]);
 
-/** Entry at the confirming close, SL behind the swing wick, exit at the next opposite High/Low. */
+/** Entry at the confirming close, SL at the next candle's wick, exit at the next opposite High/Low. */
 export const CONFIRMATION_ENTRY_TIMEFRAMES = new Set(["30m", "45m", "1h", "4h"]);
 export const CONFIRMATION_ENTRY_HINT = "Entry on confirmed PA/Sweep. Exit immediately when the next opposite High/Low appears. No fixed TP; profit is not guaranteed.";

@@ -29,7 +29,10 @@ describe("strict 30M confirmation labels", () => {
     assert.equal(strict.swingWatches?.length, 0);
     assert.equal(strict.confirmationAnchors?.length, 1);
     assert.ok(strict.livePivots?.some(p => p.t === swing.t));
-    assert.deepEqual(strict.swingBreak, normal.swingBreak);
+    assert.equal(normal.swingBreak, null);
+    assert.equal(strict.swingBreak?.entry, 97.5);
+    assert.equal(strict.swingBreak?.sl, 100.5);
+    assert.equal(strict.swingBreak?.entryT, move.t);
   });
   it("does not use forming reaction candles for Watch", () => {
     assert.deepEqual(computeEarlySwingWatches([...base, swing, pause], move), []);

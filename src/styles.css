@@ -3285,8 +3285,8 @@ body:has(.terminal-dark) [role="dialog"].terminal-indicator-library button[aria-
   background: transparent;
 }
 .terminal-delete-action:hover, body:has(.terminal-dark) [role="alertdialog"] .terminal-delete-action:hover { background: #d82a38 !important; }
-.terminal-offline-notice { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 5px 12px; flex-shrink: 0; min-height: 30px; background: var(--background); color: var(--foreground); font-size: 12px; text-align: center; border-bottom: 1px solid var(--border); }
-.terminal-offline-notice svg { width: 18px; height: 18px; flex-shrink: 0; fill: #fb8c00; color: white; }
+.terminal-offline-notice { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 3px 12px; flex-shrink: 0; min-height: 24px; line-height: 16px; background: var(--background); color: var(--foreground); font-size: 12px; text-align: center; border-bottom: 1px solid var(--border); }
+.terminal-offline-notice svg { width: 16px; height: 16px; flex-shrink: 0; fill: #fb8c00; color: white; }
 @media (max-width: 480px) { .terminal-drawing-dialog { padding: 32px 24px 24px; } }
 
 /* In-window chart mode keeps the mounted canvas and the browser chrome. */

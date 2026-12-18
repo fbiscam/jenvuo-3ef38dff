@@ -18,7 +18,7 @@ export function TerminalOfflineNotice() {
   return (
     <div role="status" aria-label="Internet connection" className="terminal-offline-notice">
       <CircleAlert aria-hidden="true" />
-      <span>You're offline. The markets aren't. Don't miss your move.</span>
+      <span>You're offline. Check connection.</span>
     </div>
   );
 }

@@ -920,7 +920,7 @@ export function computeSmcOverlay(
     if (sw && !isHighProbabilitySweep(sweepShown[a.t])) sweepShown[a.t] = sw;
     if (confirmation && !confirmation.anchors.some(q => q.t === a.t && q.kind === a.kind)) confirmation.anchors.push(a);
   }
-  // Entry at the confirming close, SL behind the wick, exit at the first
+  // Entry at the confirming close, SL at Candle 2's wick, exit at the first
   // displayed opposite High/Low. No estimated target on these intervals.
   if (confirmation) swingBreak = confirmationTrade(fractalBars, confirmation.anchors, [...displayed.confirmed, ...livePivots], forming ? toCandle(forming) : null, R);
   const estimatedTp1 = confirmation ? null : estimatedSwingTarget(swingBreak, displayed.confirmed, fractalBars);
