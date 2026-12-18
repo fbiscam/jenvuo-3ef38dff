@@ -1,0 +1,63 @@
+import { FRACTAL_RADIUS, visibleLiveSwings } from "./live-swings";
+import type { ConfirmationAnchor } from "./confirmation-30m";
+import type { SwingEntryTrade, SwingHistoryBar } from "./swing-entry-history";
+
+type ShownPivot = { t: number; kind: "high" | "low" };
+/** Only the newest evidence can own the live trade; older ones are history. */
+const RECENT_ANCHORS = 3;
+
+/**
+ * Swing-to-swing trade from strict closed-candle evidence: enter at the close
+ * of the candle that confirmed Price Action / Sweep on a fresh High or Low,
+ * stop behind that swing wick, exit the moment the next opposite High/Low is
+ * displayed. Display guidance only; never a fixed target.
+ */
+export function confirmationTrade(
+  closed: SwingHistoryBar[], anchors: ConfirmationAnchor[], shown: ShownPivot[],
+  forming: SwingHistoryBar | null = null, radius = FRACTAL_RADIUS,
+): SwingEntryTrade | null {
+  let trade: SwingEntryTrade | null = null;
+  const recent = [...anchors].sort((a, b) => a.confirmedT - b.confirmedT).slice(-RECENT_ANCHORS);
+  for (const a of recent) {
+    const index = closed.findIndex(c => c.t === a.confirmedT);
+    const bar = closed[index];
+    if (!bar) continue;
+    const side = a.kind === "low" ? "BUY" : "SELL";
+    // The confirming close must still sit on the profitable side of the wick.
+    if (side === "BUY" ? bar.c <= a.price : bar.c >= a.price) continue;
+    if (trade) {
+      if (trade.exitT === undefined) {
+        if (trade.side === side) continue;
+        trade.exitT = bar.t; trade.exit = bar.c; trade.exitReason = "Opposite entry";
+      } else if (trade.exitT > bar.t) continue;
+    }
+    const next: SwingEntryTrade = { t: a.t, entryT: bar.t, side, entry: bar.c, sl: a.price };
+    const exitKind = side === "BUY" ? "high" : "low";
+    for (let k = index + 1; k < closed.length; k++) {
+      const c = closed[k];
+      if (!c) continue;
+      // Stops come first: OHLC cannot prove the order inside one candle.
+      if (side === "BUY" ? c.l <= next.sl : c.h >= next.sl) {
+        next.exitT = c.t; next.exit = side === "BUY" ? Math.min(c.o, next.sl) : Math.max(c.o, next.sl); next.exitReason = "SL";
+        break;
+      }
+      // Same displayed sequence the chart had when this candle closed.
+      const seen = visibleLiveSwings(closed.slice(Math.max(0, k + 1 - 400), k + 1), null, radius, undefined, undefined, true);
+      if ([...seen.confirmed, ...seen.live].some(p => p.kind === exitKind && p.t >= next.entryT)) {
+        next.exitT = c.t; next.exit = c.c; next.exitReason = "Fresh swing";
+        break;
+      }
+    }
+    trade = next;
+  }
+  if (trade && trade.exitT === undefined && forming) {
+    const exitKind = trade.side === "BUY" ? "high" : "low";
+    const entryT = trade.entryT;
+    if (trade.side === "BUY" ? forming.l <= trade.sl : forming.h >= trade.sl) {
+      trade.exitT = forming.t; trade.exit = trade.sl; trade.exitReason = "SL"; trade.exitOnForming = true;
+    } else if (shown.some(p => p.kind === exitKind && p.t >= entryT)) {
+      trade.exitT = forming.t; trade.exit = forming.c; trade.exitReason = "Fresh swing"; trade.exitOnForming = true;
+    }
+  }
+  return trade;
+}

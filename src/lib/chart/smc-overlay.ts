@@ -27,6 +27,7 @@ import { estimatedSwingTarget } from "./estimated-swing-target";
 import { classifySwingPriceAction, type SwingPriceAction } from "./swing-price-action";
 import { strongSwingKeys } from "./swing-strength";
 import { computeSwingTradePlan, type SwingTradePlan } from "./swing-trade-plan";
+import { confirmationTrade } from "./confirmation-trade";
 import { replaySwingEntries, swingLevelsVisible, type SwingEntryTrade } from "./swing-entry-history";
 import { computeEarlyEntry, type EarlyEntry } from "./early-entry";
 import {
@@ -894,15 +895,15 @@ export function computeSmcOverlay(
     })).filter((p) => p.index >= 0),
   );
   // Full available history, not the 400-bar structure window; closed bars only.
-  const replay = replaySwingEntries(bars.map(toCandle), R, forming ? toCandle(forming) : null, opts.strict30m === true);
+  // Strict intervals take their trade from confirmed evidence below instead.
+  const replay = opts.strict30m ? [] : replaySwingEntries(bars.map(toCandle), R, forming ? toCandle(forming) : null, false);
   // Keep exit data for the notice; swingLevelsVisible hides exited risk lines
   // until a new qualifying closed entry owns the reference.
-  const swingBreak = replay.at(-1) ?? null;
+  let swingBreak = replay.at(-1) ?? null;
   const earlyEntry = computeEarlyEntry(fractalBars);
   const confirmation = opts.strict30m ? compute30mConfirmations(fractalBars, true, [...displayed.confirmed, ...livePivots]) : null;
   const swingWatches = computeEarlySwingWatches(fractalBars, forming ? toCandle(forming) : null, opts.strict30m === true)
     .filter(w => ![...displayed.confirmed, ...livePivots].some(p => p.t === w.t && p.kind === w.kind));
-  const estimatedTp1 = estimatedSwingTarget(swingBreak, displayed.confirmed, fractalBars);
   if (confirmation) {
     // Closed evidence may accompany an early endpoint, but never floats away
     // from its actual displayed wick or changes Entry/SL confirmation.
@@ -919,6 +920,10 @@ export function computeSmcOverlay(
     if (sw && !isHighProbabilitySweep(sweepShown[a.t])) sweepShown[a.t] = sw;
     if (confirmation && !confirmation.anchors.some(q => q.t === a.t && q.kind === a.kind)) confirmation.anchors.push(a);
   }
+  // Entry at the confirming close, SL behind the wick, exit at the first
+  // displayed opposite High/Low. No estimated target on these intervals.
+  if (confirmation) swingBreak = confirmationTrade(fractalBars, confirmation.anchors, [...displayed.confirmed, ...livePivots], forming ? toCandle(forming) : null, R);
+  const estimatedTp1 = confirmation ? null : estimatedSwingTarget(swingBreak, displayed.confirmed, fractalBars);
   return {
     earlyEntry,
     swingPlan,

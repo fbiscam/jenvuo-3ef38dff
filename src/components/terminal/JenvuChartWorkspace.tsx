@@ -91,7 +91,7 @@ import { buildLiveBars, liveStreamMatchesHistory, reconcileLiveBars } from "@/li
 import { candleChange } from "@/lib/chart/presentation";
 import { stabilizeGoldBars } from "@/lib/chart/stable-gold-bars";
 import { lockClosedBars } from "@/lib/chart/closed-bar-lock";
-import { SWING_STRATEGY_TIMEFRAMES, STRICT_SWING_CONFIRMATION_SECONDS, withoutSwingTrade } from "@/lib/chart/swing-strategy-policy";
+import { SWING_STRATEGY_TIMEFRAMES, STRICT_SWING_CONFIRMATION_SECONDS, CONFIRMATION_ENTRY_TIMEFRAMES, CONFIRMATION_ENTRY_HINT, withoutSwingTrade } from "@/lib/chart/swing-strategy-policy";
 import { sessionBucketMs } from "@/lib/chart/session-buckets";
 import { useLivePriceStream } from "@/hooks/useLivePriceStream";
 import { isMarketClosed } from "@/lib/signals/qualification";
@@ -429,14 +429,15 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   const wantsZones = (smcToggles.sdStrategy ?? true) && SD_ZONE_TIMEFRAMES.has(timeframe.key);
   const wantsSwingSweep = (smcToggles.swingSweep ?? true) && (timeframe.key === "30m" || SWING_SWEEP_TIMEFRAMES.has(timeframe.key));
   const wantsPriceAction = (smcToggles.priceAction ?? true) && (timeframe.key === "30m" || SWING_SWEEP_TIMEFRAMES.has(timeframe.key));
-  const wantsSwingBreak = false;
+  // Confirmation entry follows the PA / Sweep switches; no separate menu item.
+  const wantsSwingBreak = CONFIRMATION_ENTRY_TIMEFRAMES.has(timeframe.key) && (wantsPriceAction || wantsSwingSweep);
   const strategyAccess = useStrategyAccess(true);
   const strategiesUnlocked = strategyAccess.allowed;
   const chartSmcToggles = useMemo<SmcToggles>(() => {
     if (!strategiesUnlocked) return Object.fromEntries(Object.keys(smcToggles).map(key => [key, false])) as SmcToggles;
     const zonesOn = wantsZones && strategiesUnlocked;
     const historyOn = (smcToggles.sdHistory ?? false) && SD_HISTORY_TIMEFRAMES.has(timeframe.key) && strategiesUnlocked;
-    return withoutSwingTrade({ ...smcToggles, structure: true, sdZones: zonesOn, sdStrategy: zonesOn, sdHistory: historyOn, sdPlan: true, swingSweep: wantsSwingSweep && strategiesUnlocked, sweeps: (smcToggles.sweeps ?? true) && SWING_SWEEP_TIMEFRAMES.has(timeframe.key), priceAction: wantsPriceAction && strategiesUnlocked, swingPlan: false, swingBreak: wantsSwingBreak && strategiesUnlocked, earlyEntry: false });
+    return withoutSwingTrade({ ...smcToggles, structure: true, sdZones: zonesOn, sdStrategy: zonesOn, sdHistory: historyOn, sdPlan: true, swingSweep: wantsSwingSweep && strategiesUnlocked, sweeps: (smcToggles.sweeps ?? true) && SWING_SWEEP_TIMEFRAMES.has(timeframe.key), priceAction: wantsPriceAction && strategiesUnlocked, swingPlan: false, swingBreak: wantsSwingBreak && strategiesUnlocked, earlyEntry: false }, wantsSwingBreak && strategiesUnlocked);
   }, [smcToggles, timeframe.key, wantsZones, wantsSwingSweep, wantsPriceAction, wantsSwingBreak, strategiesUnlocked]);
   // Keep the last non-empty history for this pair/timeframe so a failed or
   // empty poll never blanks the chart.
@@ -835,6 +836,12 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
           <button type="button" aria-label="Dismiss exit notice" className="shrink-0 text-muted-foreground hover:text-foreground" onClick={() => setExitDismissed(exitKey)}><X className="size-3.5" aria-hidden="true" /></button>
         </div>
       )}
+      {exitKey && exitTrade && exitDismissed !== exitKey && (
+        <div role="status" data-testid="swing-exit-notice" className="absolute left-1/2 top-12 z-30 flex max-w-[calc(100%-6rem)] -translate-x-1/2 items-center gap-2 rounded-lg border border-border bg-background px-3 py-1.5 text-[12px] font-medium text-foreground shadow-sm">
+          <span className="min-w-0 truncate">Exit {exitTrade.side} now at {exitTrade.exit?.toFixed((exitTrade.exit ?? 0) < 10 ? 5 : 2)}: fresh {exitTrade.side === "BUY" ? "High" : "Low"} shown</span>
+          <button type="button" aria-label="Dismiss exit notice" className="shrink-0 text-muted-foreground hover:text-foreground" onClick={() => setExitDismissed(exitKey)}><X className="size-3.5" aria-hidden="true" /></button>
+        </div>
+      )}
       <AlertDialog open={deleteIds !== null} onOpenChange={(open) => { if (!open) setDeleteIds(null); }}>
         <AlertDialogContent overlayClassName="terminal-drawing-backdrop" className={cn("terminal-drawing-dialog", theme === "dark" && "dark terminal-dark")}>
           <button type="button" aria-label="Close delete dialog" className="terminal-dialog-close" onClick={() => setDeleteIds(null)}><X aria-hidden="true" /></button>
@@ -1032,7 +1039,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
               sundayGridBreak={hasWeekendClose(asset)}
               indicators={strategiesUnlocked ? indicators : []}
               scripts={chartScripts}
-              smc={smc ? { ...smc, swingBreak: null, estimatedTp1: null } : smc}
+              smc={smc ? { ...smc, swingBreak: wantsSwingBreak && strategiesUnlocked ? exitTrade : null, estimatedTp1: null } : smc}
               smcToggles={chartSmcToggles}
               showSmcPressure={showSmcPressure}
               projection={projection}
