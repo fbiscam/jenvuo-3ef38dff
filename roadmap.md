@@ -1,8 +1,8 @@
 # Roadmap
 
 ## One-candle fast exit — Dec 18
-- [ ] Add closed one-candle opposite-turn exit, provisional turn label and automatic level hiding; retain entry/SL and new-swing confirmation.
-- [ ] Verify mirrored rules, stop precedence, new-entry restoration, chart/sound and latest build.
+- [x] Add closed one-candle opposite-turn exit, provisional turn label and automatic level hiding; retain entry/SL and new-swing confirmation.
+- [x] 285 chart tests pass: mirrored rules across 30M/45M/1H/4H, stop precedence, weak next-entry rejection and strong confirmation restoration. Signed-in controlled 30M browser verifies SELL Entry/Candle-2 SL, closed reversal exit, three beeps, hidden levels and next confirmed BUY restoring Entry/SL without repeated sound. Latest build OK; natural market execution and email delivery not exercised. Browser candles used a non-streaming provider to isolate the flow; mixing simulated future candles with current live Gate ticks produced a chart rollover error, so that combination is not verified.
 
 ## Confirmation entry and compact offline notice — Dec 18
 - [x] Freeze SELL SL at the next candle High and BUY SL at its Low; shorten the offline warning and remove duplicate exit notice.

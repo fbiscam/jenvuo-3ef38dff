@@ -68,11 +68,27 @@ describe("fast exit chart integration", () => {
       assert.ok(exited.livePivots.some(p=>p.t===bars[29]!.time*1000 && p.kind==="low" && p.confirmIn>0));
       assert.ok(!exited.confirmationAnchors?.some(a=>a.t===bars[29]!.time*1000));
       assert.ok(exited.swingBreak && !swingLevelsVisible(exited.swingBreak));
-      const next = {time:1700000000+31*step,open:98.2,high:101,low:98,close:100.5,volume:0};
-      const restored = computeSmcOverlay([...bars,next],100.5,null,{strict30m:true});
-      assert.equal(restored.swingBreak?.side,"BUY"); assert.equal(restored.swingBreak?.entry,100.5);
+      const weak = {time:1700000000+31*step,open:98.2,high:101,low:98,close:100.5,volume:0};
+      const rejected = computeSmcOverlay([...bars,weak],100.5,null,{strict30m:true});
+      assert.ok(!rejected.confirmationAnchors?.some(a=>a.t===bars[29]!.time*1000));
+      assert.ok(rejected.swingBreak && !swingLevelsVisible(rejected.swingBreak));
+      // This close exceeds the existing 60% reversal-control requirement.
+      const next = {...weak,close:100.9};
+      const restored = computeSmcOverlay([...bars,next],100.9,null,{strict30m:true});
+      assert.ok(restored.confirmationAnchors?.some(a=>a.t===bars[29]!.time*1000 && a.confirmedT===next.time*1000));
+      assert.equal(restored.swingBreak?.side,"BUY"); assert.equal(restored.swingBreak?.entry,100.9);
       assert.equal(restored.swingBreak?.sl,92.5);
       assert.ok(restored.swingBreak && swingLevelsVisible(restored.swingBreak));
+      const mirrored = [...bars,next].map(b=>({...b,open:200-b.open,high:200-b.low,low:200-b.high,close:200-b.close}));
+      const mirroredExit = computeSmcOverlay(mirrored.slice(0,-1),101.8,null,{strict30m:true});
+      assert.equal(mirroredExit.swingBreak?.side,"BUY");
+      assert.equal(mirroredExit.swingBreak?.exitT,bars[30]!.time*1000);
+      assert.ok(mirroredExit.swingBreak && !swingLevelsVisible(mirroredExit.swingBreak));
+      const mirroredEntry = computeSmcOverlay(mirrored,99.1,null,{strict30m:true});
+      assert.equal(mirroredEntry.swingBreak?.side,"SELL");
+      assert.equal(mirroredEntry.swingBreak?.entry,99.1);
+      assert.equal(mirroredEntry.swingBreak?.sl,107.5);
+      assert.ok(mirroredEntry.swingBreak && swingLevelsVisible(mirroredEntry.swingBreak));
     });
   }
 });
