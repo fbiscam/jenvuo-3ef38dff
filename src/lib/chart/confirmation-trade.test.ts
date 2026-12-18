@@ -1,6 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { confirmationTrade } from "./confirmation-trade";
+import { confirmationTrade, oneCandleExitTurn } from "./confirmation-trade";
+import { swingLevelsVisible } from "./swing-entry-history";
+import { computeSmcOverlay } from "./smc-overlay";
 import type { ConfirmationAnchor } from "./confirmation-30m";
 import type { SwingHistoryBar } from "./swing-entry-history";
 
@@ -49,5 +51,82 @@ describe("confirmation entry Candle 2 stop", () => {
     const forming = { t: 4000, o: 98, h: 100, l: 96, c: 99 };
     const trade = confirmationTrade(rows, [anchor], [{ t: 3500, kind: "low" }], forming);
     assert.equal(trade?.exitReason, "Fresh swing"); assert.equal(trade?.exit, 99);
+  });
+});
+
+describe("fast exit chart integration", () => {
+  for (const step of [1800, 2700, 3600, 14400]) {
+    it(`keeps entry evidence separate from provisional exit on ${step}s`, () => {
+      const values = Array.from({ length: 26 }, (_, i) => i === 15 ? [100,101,96,100] : i === 10 ? [100,102.5,99,100] : [100,101,99,100]);
+      values.push([100.5,104,99.5,100],[100,100.5,99.5,99.9],[99.9,100,97,97.5],[97.5,98,92,93],[98.1,99,92.5,98.2]);
+      const bars = values.map((v, i) => ({ time: 1700000000 + i * step, open: v[0]!, high: v[1]!, low: v[2]!, close: v[3]!, volume: 0 }));
+      const waiting = computeSmcOverlay(bars.slice(0,-1),93,bars.at(-1)!,{strict30m:true});
+      assert.equal(waiting.swingBreak?.exitT, undefined);
+      const exited = computeSmcOverlay(bars,98.2,null,{strict30m:true});
+      assert.equal(exited.swingBreak?.entry,97.5); assert.equal(exited.swingBreak?.sl,100.5);
+      assert.equal(exited.swingBreak?.exitT,bars[30]!.time*1000);
+      assert.ok(exited.livePivots.some(p=>p.t===bars[29]!.time*1000 && p.kind==="low" && p.confirmIn>0));
+      assert.ok(!exited.confirmationAnchors?.some(a=>a.t===bars[29]!.time*1000));
+      assert.ok(exited.swingBreak && !swingLevelsVisible(exited.swingBreak));
+      const next = {time:1700000000+31*step,open:98.2,high:101,low:98,close:100.5,volume:0};
+      const restored = computeSmcOverlay([...bars,next],100.5,null,{strict30m:true});
+      assert.equal(restored.swingBreak?.side,"BUY"); assert.equal(restored.swingBreak?.entry,100.5);
+      assert.equal(restored.swingBreak?.sl,92.5);
+      assert.ok(restored.swingBreak && swingLevelsVisible(restored.swingBreak));
+    });
+  }
+});
+
+const falling: SwingHistoryBar[] = [...rows,
+  { t: 4000, o: 98, h: 99, l: 90, c: 92 },
+  { t: 5000, o: 92, h: 101, l: 91, c: 100 },
+];
+describe("one closed candle exit only", () => {
+  it("SELL exits on the first bullish close above the local Low candle High", () => {
+    const trade = confirmationTrade(falling, [anchor], []);
+    assert.equal(trade?.exitT, 5000); assert.equal(trade?.exit, 100);
+    assert.deepEqual(trade?.exitTurn, { t: 4000, price: 90, kind: "low" });
+    assert.equal(trade?.exitReason, "Fresh swing");
+    assert.ok(trade && !swingLevelsVisible(trade));
+    // The exit may lose money: no profit threshold or guarantee.
+    assert.ok(trade && trade.exit! > trade.entry);
+  });
+  it("BUY mirrors the first bearish close below the local High candle Low", () => {
+    const trade = confirmationTrade(mirror(falling), [buy], []);
+    assert.equal(trade?.exitT, 5000); assert.equal(trade?.exit, 100);
+    assert.deepEqual(trade?.exitTurn, { t: 4000, price: 110, kind: "high" });
+  });
+  it("does not exit on an unclosed reaction or small green pause", () => {
+    const trade = confirmationTrade(falling.slice(0, -1), [anchor], [], falling.at(-1)!);
+    assert.equal(trade?.exitT, undefined);
+    const pause = [...falling.slice(0, -1), { t: 5000, o: 92, h: 98, l: 91, c: 95 }];
+    assert.equal(confirmationTrade(pause, [anchor], [])?.exitT, undefined);
+  });
+  it("rejects a retaken wick and a non-local turn", () => {
+    const retaken = [...falling.slice(0, -1), { ...falling[4]!, l: 89 }];
+    assert.equal(oneCandleExitTurn(retaken, 4, "SELL", 3000), null);
+    const notLow = falling.map(b => b.t === 3000 ? { ...b, l: 89 } : b);
+    assert.equal(oneCandleExitTurn(notLow, 4, "SELL", 3000), null);
+  });
+  it("stop wins on the same candle as a fast turn", () => {
+    const stopped = [...falling.slice(0, -1), { ...falling[4]!, h: 107 }];
+    const trade = confirmationTrade(stopped, [anchor], []);
+    assert.equal(trade?.exitReason, "SL"); assert.equal(trade?.exit, 106);
+    assert.equal(trade?.exitTurn, undefined);
+  });
+  it("does not borrow a pre-entry extreme", () => {
+    assert.equal(oneCandleExitTurn(falling, 4, "SELL", 5000), null);
+  });
+  it("keeps exit latched after a later continuation", () => {
+    const trade = confirmationTrade([...falling, { t: 6000, o: 100, h: 101, l: 85, c: 86 }], [anchor], []);
+    assert.equal(trade?.exitT, 5000); assert.equal(trade?.exit, 100);
+  });
+  it("only new PA/Sweep confirmation restores Entry/SL at the next swing", () => {
+    const next: ConfirmationAnchor = { t: 4000, swingT: 4000, confirmedT: 5000, price: 90, kind: "low" };
+    const exited = confirmationTrade(falling, [anchor], []);
+    assert.ok(exited && !swingLevelsVisible(exited));
+    const entered = confirmationTrade(falling, [anchor, next], []);
+    assert.equal(entered?.side, "BUY"); assert.equal(entered?.entry, 100);
+    assert.equal(entered?.sl, 91); assert.ok(entered && swingLevelsVisible(entered));
   });
 });

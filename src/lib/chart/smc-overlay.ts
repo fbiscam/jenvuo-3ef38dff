@@ -923,6 +923,16 @@ export function computeSmcOverlay(
   // Entry at the confirming close, SL at Candle 2's wick, exit at the first
   // displayed opposite High/Low. No estimated target on these intervals.
   if (confirmation) swingBreak = confirmationTrade(fractalBars, confirmation.anchors, [...displayed.confirmed, ...livePivots], forming ? toCandle(forming) : null, R);
+  // Exit-only turn is added AFTER entry evidence. It must not manufacture PA,
+  // Sweep or a new entry, and historical ten-fractal pivots remain untouched.
+  const exitTurn = swingBreak?.exitTurn;
+  if (exitTurn && ![...pivotsLabelled, ...livePivots].some(p => p.t === exitTurn.t && p.kind === exitTurn.kind)) {
+    const previous = [...pivotsLabelled, ...livePivots].filter(p => p.kind === exitTurn.kind && p.t < exitTurn.t).sort((a, b) => b.t - a.t)[0];
+    const label = exitTurn.kind === "low" ? (previous && exitTurn.price > previous.price ? "HL" : "LL")
+      : (previous && exitTurn.price < previous.price ? "LH" : "HH");
+    const barsAfter = fractalBars.filter(c => c.t > exitTurn.t).length;
+    livePivots.push({ ...exitTurn, label, onFormingCandle: false, barsAfter, confirmIn: Math.max(0, R - barsAfter) });
+  }
   const estimatedTp1 = confirmation ? null : estimatedSwingTarget(swingBreak, displayed.confirmed, fractalBars);
   return {
     earlyEntry,

@@ -6,6 +6,8 @@ export type SwingHistoryBar = { t: number; o: number; h: number; l: number; c: n
 export type SwingEntryTrade = {
   t: number; entryT: number; side: "BUY" | "SELL"; entry: number; sl: number;
   exitT?: number; exitOnForming?: boolean; exit?: number; exitReason?: "SL" | "Opposite entry" | "Fresh swing";
+  /** Exit-only provisional one-candle turn; never new entry evidence. */
+  exitTurn?: { t: number; price: number; kind: "high" | "low" };
 };
 type Setup = { index: number; side: "BUY" | "SELL"; extreme: number; pullbackWick?: number; ref?: number; refRange?: number };
 export const SWING_HISTORY_DAYS = 30;

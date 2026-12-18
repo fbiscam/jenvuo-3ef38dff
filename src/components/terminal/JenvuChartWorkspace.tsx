@@ -832,7 +832,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
       )}
       {exitKey && exitTrade && exitDismissed !== exitKey && (
         <div role="status" data-testid="swing-exit-notice" className="absolute left-1/2 top-12 z-30 flex max-w-[calc(100%-6rem)] -translate-x-1/2 items-center gap-2 rounded-lg border border-border bg-background px-3 py-1.5 text-[12px] font-medium text-foreground shadow-sm">
-          <span className="min-w-0 truncate">Exit {exitTrade.side} now at {exitTrade.exit?.toFixed((exitTrade.exit ?? 0) < 10 ? 5 : 2)}: fresh {exitTrade.side === "BUY" ? "High" : "Low"} shown</span>
+          <span className="min-w-0 truncate">Exit {exitTrade.side} now at {exitTrade.exit?.toFixed((exitTrade.exit ?? 0) < 10 ? 5 : 2)}: {exitTrade.exitTurn ? "1-candle turn" : `fresh ${exitTrade.side === "BUY" ? "High" : "Low"} shown`}</span>
           <button type="button" aria-label="Dismiss exit notice" className="shrink-0 text-muted-foreground hover:text-foreground" onClick={() => setExitDismissed(exitKey)}><X className="size-3.5" aria-hidden="true" /></button>
         </div>
       )}

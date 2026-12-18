@@ -1,5 +1,9 @@
 # Roadmap
 
+## One-candle fast exit — Dec 18
+- [ ] Add closed one-candle opposite-turn exit, provisional turn label and automatic level hiding; retain entry/SL and new-swing confirmation.
+- [ ] Verify mirrored rules, stop precedence, new-entry restoration, chart/sound and latest build.
+
 ## Confirmation entry and compact offline notice — Dec 18
 - [x] Freeze SELL SL at the next candle High and BUY SL at its Low; shorten the offline warning and remove duplicate exit notice.
 - [x] 273 chart tests pass; signed-in desktop/phone offline/reconnect and controlled 30M SELL Entry 3697.50 / Candle 2 SL 3700.50 verified. Latest build OK; natural market exits and email delivery not exercised.

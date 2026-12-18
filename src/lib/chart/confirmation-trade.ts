@@ -6,6 +6,19 @@ type ShownPivot = { t: number; kind: "high" | "low" };
 /** Only the newest evidence can own the live trade; older ones are history. */
 const RECENT_ANCHORS = 3;
 
+/** Exit-only local turn: one CLOSED reversal bar breaks the prior extreme
+ * candle's opposite wick. This is not PA/Sweep entry evidence or a locked fractal. */
+export function oneCandleExitTurn(closed: SwingHistoryBar[], index: number, side: "BUY" | "SELL", entryT: number) {
+  const pivot = closed[index - 1], reaction = closed[index];
+  if (!pivot || !reaction || pivot.t < entryT) return null;
+  const left = closed.slice(Math.max(0, index - 4), index - 1);
+  const low = side === "SELL";
+  if (!left.length || !left.every(c => low ? c.l >= pivot.l : c.h <= pivot.h)) return null;
+  if (low ? reaction.l <= pivot.l || reaction.c <= reaction.o || reaction.c <= pivot.h
+    : reaction.h >= pivot.h || reaction.c >= reaction.o || reaction.c >= pivot.l) return null;
+  return { t: pivot.t, price: low ? pivot.l : pivot.h, kind: low ? "low" as const : "high" as const };
+}
+
 /**
  * Swing-to-swing trade from strict closed-candle evidence: enter at the close
  * of the candle that confirmed Price Action / Sweep on a fresh High or Low,
@@ -43,6 +56,12 @@ export function confirmationTrade(
       // Stops come first: OHLC cannot prove the order inside one candle.
       if (side === "BUY" ? c.l <= next.sl : c.h >= next.sl) {
         next.exitT = c.t; next.exit = side === "BUY" ? Math.min(c.o, next.sl) : Math.max(c.o, next.sl); next.exitReason = "SL";
+        break;
+      }
+      const turn = oneCandleExitTurn(closed, k, side, next.entryT);
+      if (turn) {
+        next.exitT = c.t; next.exit = c.c; next.exitReason = "Fresh swing";
+        next.exitTurn = turn;
         break;
       }
       // Same displayed sequence the chart had when this candle closed.
