@@ -2,7 +2,7 @@
 
 ## Clean chart restore — Dec 19
 - [x] Restore pre-retention swing display; remove resurrected historical tags and extra tracking endpoints, preserving strict confirmation and Candle-2 SL.
-- [ ] Run chart regressions, current code check and signed-in Terminal verification.
+- [x] 290 chart tests pass; latest code check OK. Temporary-account 30M chart and reload verified: clean LH/HL sequence, SELL Entry 3649.89 / Candle-2 SL 3661.27. No natural trading execution or email delivery checked.
 
 ## Homepage restore — Dec 19
 - [x] Restore previous centered homepage and Latest news only; preserve Terminal and every other page.
