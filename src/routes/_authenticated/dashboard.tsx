@@ -1650,7 +1650,7 @@ function DashboardHero({
       copy: "Capture any chart, get Claude Opus 5 analysis, and unlock a mandatory \nClaude Fable 5.1 senior review on eligible plans.",
       action: "Compare plans",
       to: "/pricing" as const,
-      note: "Plans from $29 · Terminal, News and API",
+      note: "Ultra $199 · 24/7 Terminal and $47 API credit",
     },
     {
       variant: "model" as const,

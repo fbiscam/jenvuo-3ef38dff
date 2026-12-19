@@ -2577,6 +2577,7 @@ export type Database = {
           network: string
           pay_amount_usd: number
           promo_code: string | null
+          quoted_plan_price: number | null
           reject_reason: string | null
           status: string
           submitted_at: string | null
@@ -2603,6 +2604,7 @@ export type Database = {
           network: string
           pay_amount_usd: number
           promo_code?: string | null
+          quoted_plan_price?: number | null
           reject_reason?: string | null
           status?: string
           submitted_at?: string | null
@@ -2628,6 +2630,7 @@ export type Database = {
           network?: string
           pay_amount_usd?: number
           promo_code?: string | null
+          quoted_plan_price?: number | null
           reject_reason?: string | null
           status?: string
           submitted_at?: string | null

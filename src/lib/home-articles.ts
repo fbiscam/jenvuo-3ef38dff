@@ -1,7 +1,8 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-export const HOME_ARTICLE_COUNT = 3;
+import { HOME_ARTICLE_SLUGS, selectHomeArticles } from "./home-article-policy";
+export { HOME_ARTICLE_COUNT, HOME_ARTICLE_SLUGS } from "./home-article-policy";
 export { shortTitle, HOME_TITLE_MAX_WORDS } from "./short-title";
 
 export type HomeArticle = {
@@ -13,13 +14,6 @@ export type HomeArticle = {
   published_at: string;
 };
 
-/** The three articles written for the homepage "Latest news" row; always shown, in this order. */
-export const HOME_ARTICLE_SLUGS = [
-  "streaming-replies-with-the-jenvu-api",
-  "build-a-gold-analysis-agent",
-  "choosing-the-right-model-per-task",
-] as const;
-
 export const homeArticlesQueryOptions = queryOptions({
   queryKey: ["home-articles", "pinned", ...HOME_ARTICLE_SLUGS],
   queryFn: async (): Promise<HomeArticle[]> => {
@@ -29,9 +23,7 @@ export const homeArticlesQueryOptions = queryOptions({
       .in("slug", [...HOME_ARTICLE_SLUGS]);
     if (error) throw error;
     const rows = (data ?? []) as HomeArticle[];
-    return HOME_ARTICLE_SLUGS.map((s) => rows.find((r) => r.slug === s)).filter(
-      (r): r is HomeArticle => !!r,
-    );
+    return selectHomeArticles(rows);
   },
   staleTime: 5 * 60_000,
 });

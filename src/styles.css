@@ -3488,3 +3488,5 @@ html.dark body .auth-split .auth-scene :is(p, span, svg) { color: var(--feature-
 }
 
 html.dark body .auth-split .auth-right .auth-google-button span { color: oklch(.904 0 0) !important; }
+
+html.dark body a.pricing-buy, html.dark body button.pricing-buy { color: var(--feature) !important; }

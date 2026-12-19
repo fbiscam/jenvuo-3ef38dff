@@ -11,8 +11,9 @@ describe("billing plan features", () => {
   it("lists Terminal, News, API credit and keys", () => {
     const f = planFeatures("ultra");
     expect(f).toContain("Terminal paid strategies");
+    expect(f).toContain("24/7 Terminal · All indicators");
     expect(f).toContain("News for 3 pairs");
-    expect(f).toContain("$35 API credit");
+    expect(f).toContain("$47 API credit");
     expect(f).toContain("9 API keys");
   });
 });

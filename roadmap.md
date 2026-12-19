@@ -1,9 +1,11 @@
 ## Dec 19 — Unified finish and single plan
-- [ ] Logo-only stable public menu; white dark-theme text and XVF throughout.
-- [ ] Three fixed homepage posts and source-matched Jenvu footer.
-- [ ] Animated rocket login, themed forms and dashboard sections.
-- [ ] One $199 plan, $47 API credit, 24/7 indicators; aligned checkout and safe legacy approval.
-- [ ] Tests, desktop/phone signed-in checks, independent review and commit.
+- [x] Logo-only stable public menu; white dark-theme text and XVF throughout.
+- [x] Three fixed homepage posts and source-matched Jenvu footer.
+- [x] Animated rocket login, themed forms and dashboard sections.
+- [x] One $199 plan, $47 API credit, 24/7 indicators; aligned checkout and safe legacy approval.
+- [x] 402 tests; desktop/phone, saved white theme, reduced-motion, signed-in menu/dashboard/Terminal checks; latest build OK.
+- [x] Transactional payment regressions: legacy quotes, exact credit, balance preservation, first period, switch, trial, early renewal and duplicate safety; all rolled back.
+- Independent review unavailable: the review tool was removed. Google sign-in and real payment transfer were not submitted.
 
 # Roadmap
 

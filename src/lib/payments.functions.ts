@@ -100,6 +100,7 @@ export const createTopupOrder = createServerFn({ method: "POST" })
         bonus_usd: quote.bonusUsd,
         promo_code: quote.promoCode,
         target_plan_id: data.planId || null,
+        quoted_plan_price: isPurchasablePlanId(data.planId) ? planPrice(data.planId) : null,
         is_upgrade: !!data.planId,
         with_bot: withBot,
         bot_new_seat: false,

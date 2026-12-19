@@ -7,6 +7,7 @@ export type PaidPlanId = import("./funded-tiers").FundedTierId;
 export function planFeatures(plan: PaidPlanId, _withBot = true): string[] {
   return [
     "Terminal paid strategies",
+    ...(plan === "ultra" ? ["24/7 Terminal · All indicators"] : []),
     "Terminal AI desk",
     `News for ${plan === "pro" ? 1 : plan === "elite" ? 2 : 3} pair${plan === "pro" ? "" : "s"}`,
     `$${PLAN_API_CREDIT[plan]} API credit`,

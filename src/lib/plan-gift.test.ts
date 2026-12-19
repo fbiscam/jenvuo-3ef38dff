@@ -38,9 +38,9 @@ describe("plan gift codes", () => {
     expect(normalizeGiftCode(" jnv-pro-1m-abcd-efgh ")).toBe("JNV-PRO-1M-ABCD-EFGH");
   });
   it("shows current credit, Terminal hours and news without the retired bot", () => {
-    for (const [plan, credit, hours, pairs] of [["pro", 10, 10, 1], ["elite", 20, 18, 2], ["ultra", 35, 24, 3]] as const) {
+    for (const [plan, credit, hours, pairs] of [["pro", 10, 10, 1], ["elite", 20, 18, 2], ["ultra", 47, 24, 3]] as const) {
       expect(GIFT_PLAN_PERKS[plan].perks.includes(`$${credit.toFixed(2)} API credit every month`)).toBe(true);
-      expect(GIFT_PLAN_PERKS[plan].perks.includes(`${hours} hours of Terminal strategies a day`)).toBe(true);
+      expect(GIFT_PLAN_PERKS[plan].perks.includes(plan === "ultra" ? "24/7 Terminal strategies" : `${hours} hours of Terminal strategies a day`)).toBe(true);
       expect(GIFT_PLAN_PERKS[plan].perks.includes(`Chart AI and ${pairs} news pairs`)).toBe(true);
       expect(GIFT_PLAN_PERKS[plan].perks.some(p => p.includes("JX Bot"))).toBe(false);
     }

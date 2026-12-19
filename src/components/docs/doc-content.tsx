@@ -46,7 +46,7 @@ export const DOC_GROUPS: DocGroup[] = [
         keywords: "sign up register signup login sign in founding apply",
         body: (
           <>
-            <p>Jenvu is invite-only. One person may hold only one account; each email belongs to one account. Existing members sign in, and new applicants apply through the Founding Program. Every new account starts on the Free plan: $35 API credit every month, 1 API key and 2 hours a day of the Terminal's paid indicators. Pro gives 5 API keys and 10 hours a day, Elite 7 keys and 18 hours, Ultra 9 keys and 24 hours.</p>
+            <p>Jenvu is invite-only. One person may hold only one account; each email belongs to one account. Existing members sign in, and new applicants apply through the Founding Program. Every new account starts on the Free plan: $35 API credit every month, 1 API key and 2 hours a day of the Terminal's paid indicators. Ultra costs $199 monthly with 9 API keys, all indicators, 24/7 Terminal access and $47 included API credit.</p>
             <ol>
               <li>Existing members: <a href="https://auth.jenvu.com/sign-in">sign in</a>. New applicants: <a href="https://jenvu.com/founding">apply through Founding</a>.</li>
               <li>Enter the 6-digit code we email you.</li>
@@ -162,7 +162,7 @@ export const DOC_GROUPS: DocGroup[] = [
           <>
             <p>The Terminal is open to <strong>every signed-in account</strong>, Free included.</p>
             <ul>
-              <li>The paid indicators (Fresh sweep, price action, Zone + FVG) run a set time each UTC day: Free 2 hours, Pro 10, Elite 18, Ultra 24 hours. When the time is used up they lock until 00:00 UTC.</li>
+              <li>Ultra includes 24/7 paid indicators (Fresh sweep, price action and Zone + FVG) with no daily time cap. Free and legacy allowances remain limited, resetting at 00:00 UTC. AI requires sufficient credit and respects API limits.</li>
               <li>Founding members get 1 month of Pro or Elite, and have <strong>2 days</strong> to upload an identity document. Their Founding plan (its Terminal hours) starts once the ID is verified, and the plan's API credit is added ($10.00 Pro, $20.00 Elite). After 30 days the plan and its credit end; continue on Free or buy a plan.</li>
             </ul>
             <p>Apply at <a href="https://jenvu.com/founding">jenvu.com/founding</a>.</p>
@@ -336,9 +336,7 @@ export const DOC_GROUPS: DocGroup[] = [
           <>
             <ul>
               <li><strong>Free</strong> — $0 per month, basic access.</li>
-              <li><strong>Pro</strong> — $29 per month.</li>
-              <li><strong>Elite</strong> — $49 per month.</li>
-              <li><strong>Ultra</strong> — $79 per month.</li>
+              <li><strong>Ultra</strong> — $199 per month, 24/7 Terminal, all indicators and $47 API credit.</li>
             </ul>
             <p>
               Each paid plan includes a monthly AI wallet ($10.00/$20.00/$35.00). News covers Gold on Pro, Gold + Bitcoin on Elite, all three pairs on Ultra. AI use is charged by actual tokens at $9.57 per million. See{" "}

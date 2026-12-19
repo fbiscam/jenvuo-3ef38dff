@@ -70,7 +70,7 @@ export default function SiteHeader() {
           />
           <Link to="/" aria-label="Jenvu home" className="flex shrink-0 items-center gap-2.5">
             <JenvuMark className="h-7 w-7 shrink-0 text-foreground" />
-            
+
           </Link>
 
           {searchOpen ? (
@@ -226,7 +226,7 @@ export default function SiteHeader() {
             <div className="flex items-center justify-between px-5 py-3">
               <Link to="/" onClick={() => setMobileMenuOpen(false)} aria-label="Jenvu home" className="flex items-center gap-2.5">
                 <JenvuMark className="h-7 w-7 text-foreground" />
-                
+
               </Link>
               <button
                 type="button"
