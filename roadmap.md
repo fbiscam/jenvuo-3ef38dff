@@ -1,19 +1,5 @@
 # Roadmap
 
-## Clean chart restore — Dec 19
-- [x] Restore pre-retention swing display; remove resurrected historical tags and extra tracking endpoints, preserving strict confirmation and Candle-2 SL.
-- [x] 290 chart tests pass; latest code check OK. Temporary-account 30M chart and reload verified: clean LH/HL sequence, SELL Entry 3649.89 / Candle-2 SL 3661.27. No natural trading execution or email delivery checked.
-
-## Homepage restore — Dec 19
-- [x] Restore previous centered homepage and Latest news only; preserve Terminal and every other page.
-- [x] Desktop/phone browser checks pass: centered heading, Latest news, pause/play controls and no horizontal overflow. Latest build OK; reported utils error absent from current code.
-
-## Current — Dec 19
-- [x] Reported utils type error is absent in current code; newest build OK.
-- [x] Retain confirmed PA/Sweep signals through historical merges and cold reconstruction; follow provisional wick endpoints without modifying Entry/Candle-2 SL or causing exits.
-- [x] Approved white/black particle homepage and animated Shipping the frontier product cards; preserved width, Google Sans Flex and rounded controls. Uses real product descriptions instead of an invented Jenvu 4.7 release.
-- [x] 293 chart tests pass. Homepage desktop/phone light/dark, pause controls and reduced motion pass. Temporary-account Terminal 30M opens; controlled SELL Entry 3697.50 / SL 3700.50, closed reversal exit, hidden old levels and moving LL to 3688 pass. Independent review clean. Natural market performance and email delivery not tested.
-
 ## One-candle fast exit — Dec 18
 - [x] Add closed one-candle opposite-turn exit, provisional turn label and automatic level hiding; retain entry/SL and new-swing confirmation.
 - [x] 285 chart tests pass: mirrored rules across 30M/45M/1H/4H, stop precedence, weak next-entry rejection and strong confirmation restoration. Signed-in controlled 30M browser verifies SELL Entry/Candle-2 SL, closed reversal exit, three beeps, hidden levels and next confirmed BUY restoring Entry/SL without repeated sound. Latest build OK; natural market execution and email delivery not exercised. Browser candles used a non-streaming provider to isolate the flow; mixing simulated future candles with current live Gate ticks produced a chart rollover error, so that combination is not verified.

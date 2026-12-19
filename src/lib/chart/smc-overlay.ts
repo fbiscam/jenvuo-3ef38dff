@@ -511,7 +511,7 @@ export function computeSmcOverlay(
   // Final-once: a confirmed swing keeps the first label it received on its own
   // candle forever — later window shifts can never rename or move it.
   const lockLabel = <T extends { t: number; kind: string; price: number; label: string }>(p: T): T => {
-    const key = `${opts.seriesKey ?? "default"}:${R}:${p.kind}:${p.t}`;
+    const key = `${p.kind}:${p.t}:${p.price}`;
     const locked = lockedLabels.get(key);
     if (locked) return { ...p, label: locked };
     lockedLabels.set(key, p.label);

@@ -58,14 +58,28 @@ const pill =
 const h2 = "text-[34px] font-medium leading-[1.1] tracking-tight text-foreground sm:text-[48px]";
 const sub = "mx-auto mt-5 max-w-2xl text-[18px] sm:text-[19px] leading-relaxed text-muted-foreground";
 
-/* Static heading word: no automatic rotation without a visible pause control. */
+/* Rotating last word of the hero heading; a colourful line sweeps under it and the word changes as it passes. */
+const ROTATING = ["trade.", "analyze.", "backtest.", "execute.", "automate."];
 function RotatingWord() {
+  const [i, setI] = React.useState(0);
+  const [still, setStill] = React.useState(true);
+  React.useEffect(() => {
+    setStill(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
+  React.useEffect(() => {
+    if (still) return;
+    const t = window.setInterval(() => setI((n) => (n + 1) % ROTATING.length), 2600);
+    return () => window.clearInterval(t);
+  }, [still]);
   return (
     <span className="relative inline-block whitespace-nowrap pb-2">
-      <span>trade.</span>
+      <span key={i} className={still ? "" : "ent-word-in inline-block"}>{ROTATING[i]}</span>
       <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[4px] overflow-hidden rounded-full">
-        <span className="block h-full w-full rounded-full" style={{ background: "var(--ent-rainbow)" }} />
+        <span key={`l${i}`} className={`block h-full w-full rounded-full ${still ? "" : "ent-sweep"}`} style={{ background: "var(--ent-rainbow)" }} />
       </span>
+      <button type="button" aria-label={still ? "Play heading animation" : "Pause heading animation"} onClick={() => setStill((paused) => !paused)} className="ml-2 inline-flex h-6 w-6 items-center justify-center rounded-full border border-border align-middle text-muted-foreground">
+        {still ? <Play size={12} /> : <Pause size={12} />}
+      </button>
     </span>
   );
 }
