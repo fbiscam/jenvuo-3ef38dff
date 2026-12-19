@@ -92,7 +92,7 @@ export default function SiteFooter({ className, plain = false }: { className?: s
             <Link to="/" className="inline-flex items-center gap-2.5 text-[22px] font-medium leading-none tracking-[-0.035em] text-foreground">
               <JenvuMark className="h-7 w-7 shrink-0" />Jenvu
             </Link>
-            <p className="mt-2 max-w-[250px] text-sm leading-6 text-muted-foreground">One connected workspace for market intelligence, trading research and AI models.</p>
+            <p className="mt-2 max-w-[250px] text-sm leading-6 text-muted-foreground">One connected workspace for market intelligence, trading research and AI models and building scripts &amp; Bots.</p>
           </div>
           {columns.map((group) => (
             <div key={group.label}>
