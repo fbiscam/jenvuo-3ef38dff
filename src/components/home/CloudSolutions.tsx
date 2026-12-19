@@ -1,4 +1,5 @@
 import * as React from "react";
+import originalLogo from "@/assets/jenvu-original-logo.png.asset.json";
 import { SignUpCta } from "@/components/SignUpCta";
 import { Link } from "@tanstack/react-router";
 import { openAskJenvu } from "@/components/AskJenvuWidget";
@@ -34,10 +35,10 @@ type Solution = {
 const SOLUTIONS: Solution[] = [
   { name: "Day traders", image: imgFloor, stat: "15M / 1H", statText: "fresh sweeps & swings marked live on Gold", body: "Catch liquidity sweeps on fresh highs and lows as candles close.", bold: "See how the Terminal reads intraday structure.", cta: "Explore the Jenvu Terminal", to: "/pricing" },
   { name: "Swing traders", image: imgVault, stat: "2H / 4H", statText: "supply, demand zones and FVGs kept on chart", body: "Higher-timeframe zones stay drawn until price truly invalidates them.", bold: "Plan swing trades with clear structure.", cta: "Explore zone tools", to: "/help" },
-  { name: "Automated traders", image: imgHome, stat: "MT5", statText: "Chart AI reads Gold, Bitcoin and EUR/USD context", body: "Explore price action and liquidity with daily plan hours and clearly visible AI usage.", bold: "Read the chart with AI context.", cta: "Explore chart AI", to: "/pricing" },
+  { name: "Chart AI traders", image: imgHome, stat: "Chart AI", statText: "Chart AI reads Gold, Bitcoin and EUR/USD context", body: "Explore price action and liquidity with daily plan hours and clearly visible AI usage.", bold: "Read the chart with AI context.", cta: "Explore chart AI", to: "/pricing" },
   { name: "AI-first traders", image: imgOffice, stat: "1 question", statText: "one clear answer from the AI desk, no noise", body: "Ask about the current chart and get a focused, structured reply.", bold: "Read the market with AI next to you.", cta: "Explore the AI desk", to: "/products" },
   { name: "Developers", image: imgDev, stat: "$9.57 / 1M", statText: "tokens for top-tier models through API keys", body: "Plug Jenvu models into your own apps, bots and trading tools.", bold: "Build with our API and extension.", cta: "Explore developer tools", to: "/help" },
-  { name: "Founding members", image: imgMeeting, stat: "2 days", statText: "to verify your ID after your plan is approved", body: "Approved Founding members get 1 month of Pro or Elite with the plan's API credit, plus chart AI after ID verification.", bold: "Apply to the invite-only program.", cta: "Explore the Founding Program", to: "/founding" },
+  { name: "Founding members", image: imgMeeting, stat: "Closed", statText: "new Founding applications are currently closed", body: "Approved Founding members get 1 month of Pro or Elite with the plan's API credit, plus chart AI after ID verification.", bold: "New applications are currently closed.", cta: "Explore the Founding Program", to: "/founding" },
   { name: "Session traders", image: imgLondon, stat: "London / NY", statText: "killzone sessions tracked on the chart", body: "Know when London and New York liquidity is most active on Gold and EUR/USD.", bold: "Time your entries around the sessions.", cta: "Explore session tools", to: "/help" },
   { name: "Gold investors", image: imgSouk, stat: "Gold", statText: "daily insights on Gold, Bitcoin and EUR/USD", body: "Follow Gold with daily insights, macro drivers and clear structure.", bold: "Stay close to the Gold, Bitcoin and EUR/USD markets.", cta: "Explore Gold insights", to: "/insights" },
   { name: "Students", image: imgLibrary, stat: "Free guides", statText: "on sweeps, zones and FVGs for every level", body: "Learn ICT and SMC ideas step by step with real Gold examples.", bold: "Build your trading knowledge.", cta: "Explore learning resources", to: "/insights" },
@@ -61,7 +62,7 @@ export function CloudSolutions() {
               <span className="hidden sm:inline">the way you trade Gold, Bitcoin and EUR/USD.</span>
               <span className="sm:hidden">how you trade.</span>
             </p>
-            <SignUpCta label="Apply now" className="mt-5 inline-flex rounded-full bg-gc-blue-deep px-5 py-2.5 text-sm font-medium text-gc-on-blue hover:bg-gc-navy" />
+            <SignUpCta label="Explore Jenvu" className="mt-5 inline-flex rounded-full bg-gc-blue-deep px-5 py-2.5 text-sm font-medium text-gc-on-blue hover:bg-gc-navy" />
           </div>
         </div>
 
@@ -192,8 +193,11 @@ export function CloudStartBanner() {
           </div>
           <img
             ref={logoRef}
-            src="/favicon.png"
+            src={originalLogo.url}
             alt=""
+            width={512}
+            height={512}
+            loading="lazy"
             aria-hidden="true"
             className="jenvu-logo-big pointer-events-none absolute -right-24 top-1/2 hidden h-[175%] -translate-y-1/2 object-contain md:block"
           />

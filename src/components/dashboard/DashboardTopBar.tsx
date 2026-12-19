@@ -152,7 +152,7 @@ export default function DashboardTopBar({
   return (
     <>
     {onTerminal && <TerminalOfflineNotice />}
-    <header className={`dashboard-topbar sticky top-0 z-30 ${pinned && !onTerminal ? "flex lg:hidden" : "flex"} ${onTerminal ? "terminal-topbar h-[38px] gap-1 px-2 sm:gap-2" : white ? "h-11 gap-2 px-2 sm:gap-3 sm:px-3" : "h-14 gap-2 px-2 sm:gap-3 sm:px-3"} shrink-0 items-center ${white ? "bg-background" : "console-topbar bg-background"}`}>
+    <header className={`dashboard-topbar sticky top-0 z-30 flex ${onTerminal ? "terminal-topbar h-[38px] gap-1 px-2 sm:gap-2" : white ? "h-11 gap-2 px-2 sm:gap-3 sm:px-3" : "h-14 gap-2 px-2 sm:gap-3 sm:px-3"} shrink-0 items-center ${white ? "bg-background" : "console-topbar bg-background"}`}>
       {!onTerminal && <button
         type="button"
         onClick={onMenu}
@@ -169,7 +169,7 @@ export default function DashboardTopBar({
       {/* The Terminal's chart toolbar is placed here. The slot always stays mounted (hidden off the
           Terminal) so the toolbar never floats over the page while leaving the Terminal. */}
       <div id="terminal-toolbar-slot" className={onTerminal ? "hidden min-w-0 flex-1 items-center md:flex" : "hidden"} />
-      {onTerminal || pinned ? null : (
+      {onTerminal ? null : (
       <div className={`relative mx-auto hidden w-full ${white ? "max-w-[700px]" : "max-w-[720px]"} sm:block`}>
         {/* Google Cloud style: grey pill at rest, white box with a blue outline while typing. */}
         <form
@@ -298,8 +298,8 @@ export default function DashboardTopBar({
             <span className="hidden lg:inline">Ask Jenvu</span>
           </button>
         )}
-        {!pinned && !onTerminal && <GiftBox />}
-        {!pinned && !onTerminal && <NotificationBell />}
+        {!onTerminal && <GiftBox />}
+        {!onTerminal && <NotificationBell />}
         {!pinned && (
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
@@ -342,7 +342,6 @@ export default function DashboardTopBar({
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              hidden={pinned}
               aria-label="Account menu"
               className={cn("ml-1 inline-flex items-center justify-center overflow-hidden rounded-full ring-1 ring-gc-line hover:ring-2 hover:ring-gc-blue-soft", onTerminal ? "h-[26px] w-[26px]" : "h-8 w-8")}
             >
