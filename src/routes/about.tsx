@@ -103,7 +103,7 @@ const products: Array<{
   {
     title: "Build on the Jenvu API",
     category: "Developers",
-    text: "Bring reasoning, coding and conversational models into your own tools and products.",
+    text: "Bring reasoning, coding and conversational models into your\u00a0\nown tools and AI products.",
     to: "/platform",
     link: "Explore the API",
     icon: Code2,
