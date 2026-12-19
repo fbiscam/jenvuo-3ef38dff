@@ -87,7 +87,7 @@ const products: Array<{
   {
     title: "Stay ahead with News Trading",
     category: "Calendar",
-    text: "Follow US high-impact releases and explore historical Gold reactions.\u00a0\nPairs follow your plan.",
+    text: "Follow US high-impact releases and explore historical Gold reactions.\u00a0 Pairs follow your plan and ups.",
     to: "/dashboard/news",
     link: "Explore News Trading",
     icon: Newspaper,
