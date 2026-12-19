@@ -1,5 +1,9 @@
 # Roadmap
 
+## Clean chart restore — Dec 19
+- [x] Restore pre-retention swing display; remove resurrected historical tags and extra tracking endpoints, preserving strict confirmation and Candle-2 SL.
+- [ ] Run chart regressions, current code check and signed-in Terminal verification.
+
 ## Homepage restore — Dec 19
 - [x] Restore previous centered homepage and Latest news only; preserve Terminal and every other page.
 - [x] Desktop/phone browser checks pass: centered heading, Latest news, pause/play controls and no horizontal overflow. Latest build OK; reported utils error absent from current code.
