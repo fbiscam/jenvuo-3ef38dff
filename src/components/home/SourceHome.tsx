@@ -63,7 +63,7 @@ const PRODUCTS: Array<{
     name: "NEWS TRADING",
     category: "Calendar",
     icon: Newspaper,
-    description: "Know what is coming before the headline. US economic releases and historical Gold reaction context in one place.",
+    description: "Know what is coming before the headline. US economic releases and historical Gold reaction in one place.",
     to: "/dashboard/news",
   },
   {
