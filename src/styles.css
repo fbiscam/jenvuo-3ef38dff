@@ -3503,7 +3503,8 @@ html.dark body a.pricing-buy, html.dark body button.pricing-buy { color: var(--f
 @media (max-width: 639px) {
   .home-frontier-title { font-size: clamp(18px, 5.7vw, 32px); }
   .home-frontier-copy { font-size: clamp(10px, 3.45vw, 18px); line-height: 2; }
-  .home-frontier-copy .home-copy-line { display: block; white-space: nowrap; }
+  .home-frontier-copy > span { display: block; padding: 0; background: transparent; }
+  .home-frontier-copy .home-copy-line { display: table; padding-inline: 8px; background: var(--background); white-space: nowrap; }
 }
 /* Preserve the original photo's black caption in both themes. */
 .auth-scene-photo { --feature-foreground: #000; background: #f4f8fa; }

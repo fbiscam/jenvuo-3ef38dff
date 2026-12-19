@@ -1,9 +1,9 @@
 ## Dec 19 — Section frames and form finish
-- [ ] Close homepage and About/Platform/Pricing grid frames; leave Start your desk open.
-- [ ] Align public header, position Search/profile and fit mobile headline/subtitle into two lines.
-- [ ] Restore original login rocket photo.
-- [ ] Apply source Contact Sales two-column layout and matching closed Founding presentation, preserving form delivery and eligibility.
-- [ ] Verify desktop/phone, signed-in header, forms and latest code checks.
+- [x] Close homepage and About/Platform/Pricing grid frames; leave Start your desk open.
+- [x] Align public header, position Search/profile and fit mobile headline/subtitle into two lines.
+- [x] Restore original login rocket photo.
+- [x] Apply source Contact Sales two-column layout and matching closed Founding presentation, preserving existing form delivery and eligibility.
+- [x] Desktop/phone checks pass, including five mobile widths, temporary-account header/menu, form validation, original image loading and 16 regressions. Latest build OK. Real contact submission/email delivery was not exercised; the handler is unchanged.
 
 ## Dec 19 — Unified finish and single plan
 - [x] Logo-only stable public menu; white dark-theme text and XVF throughout.

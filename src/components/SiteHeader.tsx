@@ -74,7 +74,7 @@ export default function SiteHeader() {
           </Link>
 
           {searchOpen ? (
-            <div className="hidden min-w-0 flex-1 md:flex lg:max-w-[520px]"><HeaderSearch onClose={closeSearch} /></div>
+            <div className="absolute inset-x-0 top-full min-w-0 bg-background px-6 pb-3 md:static md:flex md:flex-1 md:bg-transparent md:p-0 lg:max-w-[520px]"><HeaderSearch onClose={closeSearch} /></div>
           ) : (
           <nav className="hidden min-w-0 items-center justify-start gap-0.5 whitespace-nowrap text-[14px] text-foreground lg:flex [&>a]:rounded-none [&>a]:px-3 [&>a]:py-2 [&>a:hover]:bg-muted [&>a:hover]:text-foreground">
             <Link to="/about" activeProps={ACTIVE}>About</Link>
