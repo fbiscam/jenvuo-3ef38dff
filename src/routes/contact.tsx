@@ -155,7 +155,7 @@ function ContactPage() {
         <div className="grid lg:grid-cols-[.85fr_1.15fr] lg:gap-16">
         <div className="pb-10 lg:pb-0 lg:pt-3">
         <FormHero eyebrow="Contact sales" title="We’re here to help.">
-          Interested in what Jenvu can do for your trading or your team? Fill out the form and a member of our team will be in touch.
+          Interested in what Jenvu can do for your trading or your team? Fill the form and our team will be in touch.
         </FormHero>
 
         <FormCallout
