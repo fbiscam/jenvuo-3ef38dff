@@ -6,6 +6,9 @@ import { z } from "zod";
 import { submitContactMessage } from "@/lib/contact.functions";
 import { isValidWhatsApp } from "@/lib/contact-phone";
 import SiteFooter from "@/components/SiteFooter";
+import { NOTCH } from "@/components/site/page-primitives";
+import { InternalActionLink } from "@/components/site/action-link";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   ArrowUpRight,
   CALLOUT_BUTTON,
@@ -13,7 +16,6 @@ import {
   FormCallout,
   FormField,
   FormHero,
-  RadioCards,
   SUBMIT_BUTTON,
   formInputClass,
 } from "@/components/forms/CenteredForm";
@@ -149,9 +151,11 @@ function ContactPage() {
     <div className={`public-cloudflare min-h-dvh w-full bg-background text-gc-ink ${FORM_SANS} antialiased`}>
       <SiteHeader />
 
-      <main className="w-full px-5 pb-24 pt-20 sm:pt-28">
-        <FormHero eyebrow="Sales" title="Contact Sales">
-          Interested in what Jenvu can do for your trading or your team? Fill out the form and a member of our team will be in touch shortly.
+      <main className="mx-auto w-full max-w-[1232px] px-6 pb-24 pt-10 sm:pt-14">
+        <div className="grid lg:grid-cols-[.85fr_1.15fr] lg:gap-16">
+        <div className="pb-10 lg:pb-0 lg:pt-3">
+        <FormHero eyebrow="Contact sales" title="We’re here to help.">
+          Interested in what Jenvu can do for your trading or your team? Fill out the form and a member of our team will be in touch.
         </FormHero>
 
         <FormCallout
@@ -166,20 +170,22 @@ function ContactPage() {
           You can self-serve directly in the dashboard.
         </FormCallout>
 
-        <div className="mx-auto mt-16 max-w-[605px]">
+        <div className="mt-10 hidden lg:block"><p className="text-sm font-medium">Looking for workspace details?</p><div className="mt-3 flex flex-wrap gap-3"><InternalActionLink to="/about">About Jenvu</InternalActionLink><InternalActionLink to="/platform">API Platform</InternalActionLink></div></div>
+        </div>
+        <div className={`relative border-t pt-6 ${NOTCH}`}>
           {doneEmail ? (
-            <div className="rounded-xl bg-gc-surface p-6 text-center" role="status" aria-live="polite">
+            <div className="border bg-card p-6" role="status" aria-live="polite">
               <h2 className="text-[22px] font-normal tracking-tight">Message received.</h2>
               <p className="mt-2 text-[15px] text-gc-ink-muted">
-                Thanks — we'll reply to <span className="text-foreground">{doneEmail}</span> within one business day.
+                Thanks — we'll reply to <span className="text-foreground">{doneEmail}</span> about your request.
               </p>
               <button type="button" onClick={() => setDoneEmail(null)} className={`${CALLOUT_BUTTON} mt-5`}>
                 Send another message
               </button>
             </div>
           ) : (
-            <form onSubmit={onSubmit} className="space-y-7" noValidate>
-              <div className="grid grid-cols-1 gap-x-4 gap-y-7 sm:grid-cols-2">
+            <form onSubmit={onSubmit} className="grid gap-5 sm:grid-cols-2" noValidate>
+              <div className="grid grid-cols-1 gap-5 sm:col-span-2 sm:grid-cols-2">
                 <FormField label="First Name" htmlFor="c-first" required error={errors.firstName}>
                   <input id="c-first" type="text" autoComplete="given-name" maxLength={50} value={form.firstName} onChange={onChange("firstName")} className={formInputClass(!!errors.firstName)} />
                 </FormField>
@@ -196,18 +202,24 @@ function ContactPage() {
               <FormField label="Company Name (optional)" htmlFor="c-company" error={errors.company}>
                 <input id="c-company" type="text" autoComplete="organization" maxLength={80} value={form.company} onChange={onChange("company")} className={formInputClass(!!errors.company)} />
               </FormField>
-              <FormField label="Request Type" required error={errors.requestType}>
-                <RadioCards name="request-type" value={form.requestType} onChange={(v) => set("requestType", v)} options={REQUEST_TYPES} />
+              <FormField label="Request Type" htmlFor="c-request" required error={errors.requestType}>
+                <Select value={form.requestType} onValueChange={(value) => {
+                  const option = REQUEST_TYPES.find((item) => item.id === value);
+                  if (option) set("requestType", option.id);
+                }}>
+                  <SelectTrigger id="c-request" className="h-11 rounded-none border-gc-line bg-card px-3 shadow-none"><SelectValue placeholder="Select request type" /></SelectTrigger>
+                  <SelectContent className="rounded-none">{REQUEST_TYPES.map((option) => <SelectItem key={option.id} value={option.id} className="rounded-none">{option.label}</SelectItem>)}</SelectContent>
+                </Select>
               </FormField>
-              <FormField label="Message" htmlFor="c-message" required error={errors.message}>
+              <div className="sm:col-span-2"><FormField label="Message" htmlFor="c-message" required error={errors.message}>
                 <textarea id="c-message" rows={4} maxLength={2000} value={form.message} onChange={onChange("message")} className={`${formInputClass(!!errors.message)} min-h-[106px] resize-y`} placeholder="How can we help?" />
-              </FormField>
+              </FormField></div>
 
               {serverError && (
-                <div className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{serverError}</div>
+                <div className="sm:col-span-2 rounded-none border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{serverError}</div>
               )}
 
-              <div>
+              <div className="sm:col-span-2">
                 <button type="submit" disabled={busy} className={SUBMIT_BUTTON}>
                   {busy ? "Sending…" : "Contact Sales"}
                 </button>
@@ -218,6 +230,7 @@ function ContactPage() {
               </div>
             </form>
           )}
+        </div>
         </div>
       </main>
 

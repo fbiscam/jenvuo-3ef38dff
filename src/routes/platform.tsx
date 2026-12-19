@@ -161,7 +161,7 @@ function PlatformPage() {
             <h2 className="text-[28px] font-normal tracking-[-0.045em] sm:text-[32px]" id="api-models-title">Choose the model for the task.</h2>
             <InternalActionLink className="hidden sm:inline-flex" to="/models" variant="outline">View all models</InternalActionLink>
           </div>
-          <div className={`relative mt-5 grid border-t bg-card sm:grid-cols-2 lg:grid-cols-4 ${NOTCH}`}>
+          <div className={`relative mt-5 grid border-l border-t bg-card sm:grid-cols-2 lg:grid-cols-4 ${NOTCH}`}>
             {featuredModels.map((model) => (
               <article className="group relative flex min-h-[260px] flex-col border-b border-r p-6 transition-colors duration-300 hover:bg-secondary/45" key={model.id}>
                 <span className="absolute inset-x-0 top-0 h-px origin-left scale-x-0 bg-primary transition-transform duration-500 group-hover:scale-x-100" />
@@ -182,16 +182,16 @@ function PlatformPage() {
       <Reveal>
         <section className="mx-auto mt-24 max-w-[1232px] px-6 sm:mt-32" aria-labelledby="request-title">
           <SectionLabel icon={<Code2 className="size-2.5" />}>Your first request</SectionLabel>
-          <div className="mt-4 grid border-t lg:grid-cols-2">
-            <div className="py-7 lg:pr-12">
+          <div className="mt-4 grid border lg:grid-cols-2">
+            <div className="p-7 lg:pr-12">
               <h2 className="max-w-lg text-[30px] font-normal leading-tight tracking-[-0.045em]" id="request-title">One familiar endpoint. Your own software.</h2>
               <p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground">Use the OpenAI-compatible request format, choose a public Jenvu model ID and keep the API key in your environment. Responses can stream as the model writes.</p>
               <div className="mt-7"><CheckList items={["OpenAI-compatible chat completions", "Real public model IDs", "Streaming responses", "No full-app hosting or workflow builder"]} /></div>
               <div className="mt-7 flex flex-wrap gap-3"><InternalActionLink to="/docs" variant="primary">Open API docs</InternalActionLink><InternalActionLink to={user ? "/dashboard/api" : "/auth"}>{user ? "Manage keys" : "Sign in"}</InternalActionLink></div>
             </div>
-            <div className="py-7 lg:pl-12"><CodeExample /></div>
+            <div className="border-t p-7 lg:border-l lg:border-t-0 lg:pl-12"><CodeExample /></div>
           </div>
-          <div className="grid grid-cols-3 border-y">
+          <div className="grid grid-cols-3 border-x border-b">
             {[
               [`$${PRICE_PER_MILLION.toFixed(2)}`, "Per 1M input or output tokens"],
               [String(DISPLAY_MODEL_CATALOG.length), "Models available on Jenvu"],
@@ -208,11 +208,11 @@ function PlatformPage() {
           <SectionLabel icon={<ShieldCheck className="size-2.5" />}>Controls &amp; visibility</SectionLabel>
           <h2 className="mt-2 text-[28px] font-normal tracking-[-0.045em] sm:text-[32px]" id="controls-title">Run your integration with clear limits.</h2>
           <p className="mt-4 max-w-[690px] text-base leading-7 text-muted-foreground">Create keys, choose their model access and follow usage from the same Jenvu account you use for the rest of your workspace.</p>
-          <div className="mt-6 grid border-y md:grid-cols-3">
+          <div className="mt-6 grid border md:grid-cols-3">
             {controls.map((column) => {
               const Icon = column.icon;
               return (
-                <article className="border-b p-6 last:border-b-0 md:border-b-0 md:border-r" key={column.title}>
+                <article className="border-b p-6 last:border-b-0 md:border-b-0 md:border-r md:last:border-r-0" key={column.title}>
                   <Icon aria-hidden="true" className="size-5" strokeWidth={1.4} />
                   <h3 className="mb-5 mt-4 text-xl font-medium tracking-[-0.025em]">{column.title}</h3>
                   <CheckList items={column.items} />
@@ -227,7 +227,7 @@ function PlatformPage() {
         <section className="mx-auto mt-24 max-w-[1232px] px-6 sm:mt-32" aria-labelledby="api-use-cases-title">
           <SectionLabel icon={<Waypoints className="size-2.5" />}>Use cases</SectionLabel>
           <h2 className="mt-2 text-[28px] font-normal tracking-[-0.045em] sm:text-[32px]" id="api-use-cases-title">From trading research to production code.</h2>
-          <div className={`relative mt-5 grid gap-px border-t bg-border sm:grid-cols-2 lg:grid-cols-4 ${NOTCH}`}>
+          <div className={`relative mt-5 grid gap-px border bg-border sm:grid-cols-2 lg:grid-cols-4 ${NOTCH}`}>
             {useCases.map((useCase, index) => (
               <article className="group relative flex min-h-[240px] flex-col overflow-hidden bg-card p-6 transition-colors duration-300 hover:bg-secondary/60" data-testid="api-use-case" key={useCase.title}>
                 {index === 0 ? <TunnelArtwork /> : null}
@@ -247,7 +247,7 @@ function PlatformPage() {
 
       <Reveal>
         <section className="mx-auto my-24 max-w-[1232px] px-6 sm:my-32" aria-labelledby="api-started-title">
-          <div className={`relative border-t bg-card ${NOTCH}`}>
+          <div className={`relative border bg-card ${NOTCH}`}>
             <FunnelArtwork />
             <div className="relative z-10 p-6 sm:p-8">
               <SectionLabel icon={<Code2 className="size-2.5" />}>Get started</SectionLabel>

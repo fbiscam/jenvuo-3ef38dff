@@ -66,7 +66,7 @@ export default function SiteHeader() {
           {/* Divider limited to the content edges so it lines up with the page sections. */}
           <span
             aria-hidden
-            className={`pointer-events-none absolute bottom-0 inset-x-[calc(1.25rem*var(--edge-k,1))] h-px bg-border transition-opacity duration-200 ${scrolled ? "opacity-100" : "opacity-0"}`}
+            className={`pointer-events-none absolute bottom-0 inset-x-[calc(1.5rem*var(--edge-k,1))] h-px bg-border transition-opacity duration-200 ${scrolled ? "opacity-100" : "opacity-0"}`}
           />
           <Link to="/" aria-label="Jenvu home" className="flex shrink-0 items-center gap-2.5">
             <JenvuMark className="h-7 w-7 shrink-0 text-foreground" />
@@ -109,16 +109,16 @@ export default function SiteHeader() {
           )}
 
           <div className="site-header-actions ml-auto flex shrink-0 items-center gap-1.5">
-            <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search" tabIndex={searchOpen ? -1 : 0} aria-hidden={searchOpen} className={`hidden h-10 w-10 items-center justify-center rounded-none text-foreground hover:bg-muted md:inline-flex ${searchOpen ? "invisible" : ""}`}>
+            <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search" tabIndex={searchOpen ? -1 : 0} aria-hidden={searchOpen} className={`order-3 inline-flex h-10 w-10 items-center justify-center rounded-none text-foreground hover:bg-muted ${searchOpen ? "invisible" : ""}`}>
               <Search className="h-5 w-5" />
             </button>
-            <div className="hidden h-10 w-10 shrink-0 sm:flex items-center justify-center" data-testid="header-account-slot">
+            <div className={`h-10 w-10 shrink-0 items-center justify-center ${isAuthed ? "order-4 flex" : "order-0 hidden sm:flex"}`} data-testid="header-account-slot">
             {isAuthed ? (
               <Link
                 to="/dashboard/profile"
                 aria-label="Account settings"
                 title="Account settings"
-                className="ml-1 inline-flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-border hover:ring-2 hover:ring-foreground/30"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-border hover:ring-2 hover:ring-foreground/30"
               >
                 {avatarUrl && (
                   <img
@@ -138,11 +138,11 @@ export default function SiteHeader() {
             <button
               type="button"
               onClick={() => openAskJenvu("sales")}
-              className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-none bg-gc-pill px-4 text-[14px] font-medium text-foreground hover:brightness-95"
+              className="order-1 inline-flex h-10 items-center justify-center whitespace-nowrap rounded-none bg-gc-pill px-4 text-[14px] font-medium text-foreground hover:brightness-95"
             >
               Contact Sales
             </button>
-            <div className="relative hidden sm:block" onMouseLeave={() => setTryOpen(false)}>
+            <div className="relative order-2 hidden sm:block" onMouseLeave={() => setTryOpen(false)}>
               {/* Split button: signed out the left part is "Sign in";
                   signed in it reads "Try Jenvu" and opens the menu. The arrow always opens the menu. */}
               <div className="inline-flex h-10 w-[126px] items-stretch overflow-hidden rounded-none bg-foreground text-[14px] font-medium text-background">
@@ -211,7 +211,7 @@ export default function SiteHeader() {
               aria-label="Open menu"
               aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen(true)}
-              className="ml-1 inline-flex h-10 w-10 items-center justify-center rounded-none text-foreground hover:bg-muted lg:hidden"
+              className="order-5 ml-1 inline-flex h-10 w-10 items-center justify-center rounded-none text-foreground hover:bg-muted lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>

@@ -176,7 +176,7 @@ function AboutPage() {
       <Reveal>
         <section className="mx-auto mt-24 max-w-[1232px] px-6 sm:mt-28" aria-label="Our approach">
           <SectionLabel icon={<Layers className="size-2.5" />}>Our approach</SectionLabel>
-          <div className={`relative mt-4 grid border-t bg-card md:grid-cols-2 ${NOTCH}`}>
+          <div className={`relative mt-4 grid border bg-card md:grid-cols-2 ${NOTCH}`}>
             {principles.map((principle) => {
               const Icon = principle.icon;
               return (
@@ -195,7 +195,7 @@ function AboutPage() {
         <section className="mx-auto mt-24 max-w-[1232px] px-6 sm:mt-32" aria-labelledby="workspace-products-title">
           <SectionLabel icon={<Globe2 className="size-2.5" />}>One platform</SectionLabel>
           <h2 className="mt-2 text-[28px] font-normal tracking-[-0.045em] sm:text-[32px]" id="workspace-products-title">How we can help.</h2>
-          <div className={`relative mt-5 grid border-t bg-card sm:grid-cols-2 lg:grid-cols-4 ${NOTCH}`}>
+          <div className={`relative mt-5 grid border-l border-t bg-card sm:grid-cols-2 lg:grid-cols-4 ${NOTCH}`}>
             {products.map((product) => {
               const Icon = product.icon;
               return (
@@ -219,11 +219,11 @@ function AboutPage() {
           <SectionLabel icon={<ShieldCheck className="size-2.5" />}>Security &amp; control</SectionLabel>
           <h2 className="mt-2 text-[28px] font-normal tracking-[-0.045em] sm:text-[32px]" id="security-title">Clear controls without hidden complexity.</h2>
           <p className="mt-4 max-w-[690px] text-base leading-7 text-muted-foreground">Manage your account, keys and usage from one dashboard while keeping every trading decision under your own control.</p>
-          <div className="mt-6 grid border-y md:grid-cols-3">
+          <div className="mt-6 grid border md:grid-cols-3">
             {securityColumns.map((column) => {
               const Icon = column.icon;
               return (
-                <article className="border-b p-6 last:border-b-0 md:border-b-0 md:border-r" key={column.title}>
+                <article className="border-b p-6 last:border-b-0 md:border-b-0 md:border-r md:last:border-r-0" key={column.title}>
                   <Icon aria-hidden="true" className="size-5" strokeWidth={1.4} />
                   <h3 className="mb-5 mt-4 text-xl font-medium tracking-[-0.025em]">{column.title}</h3>
                   <CheckList items={column.items} />
@@ -237,20 +237,20 @@ function AboutPage() {
       <Reveal>
         <section className="mx-auto mt-24 max-w-[1232px] px-6 sm:mt-32" aria-labelledby="research-title">
           <SectionLabel icon={<FileSearch className="size-2.5" />}>Market research</SectionLabel>
-          <div className="mt-4 grid border-t lg:grid-cols-2">
-            <div className="py-7 lg:pr-12">
+          <div className="mt-4 grid border lg:grid-cols-2">
+            <div className="p-7 lg:pr-12">
               <h2 className="max-w-lg text-[30px] font-normal leading-tight tracking-[-0.045em]" id="research-title">From a live chart to a structured assessment.</h2>
               <p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground">Jenvu brings charts, technical context, economic releases and conversational models together so you can research a market question without losing the underlying evidence.</p>
               <div className="mt-7"><CheckList items={researchSteps} /></div>
             </div>
-            <div className="relative min-h-[300px] overflow-hidden border-r bg-card lg:min-h-[390px]"><BiosecurityArtwork className="pointer-events-none absolute inset-0 size-full" /></div>
+            <div className="relative min-h-[300px] overflow-hidden border-t bg-card lg:min-h-[390px] lg:border-l lg:border-t-0"><BiosecurityArtwork className="pointer-events-none absolute inset-0 size-full" /></div>
           </div>
         </section>
       </Reveal>
 
       <Reveal>
         <section className="mx-auto mt-24 max-w-[1232px] px-6 sm:mt-32" aria-labelledby="controls-title">
-          <div className={`relative border-t bg-card ${NOTCH}`}>
+          <div className={`relative border bg-card ${NOTCH}`}>
             <div className="relative flex min-h-[230px] flex-col justify-end overflow-hidden border-b p-6 sm:p-8">
               <FunnelArtwork />
               <div className="relative z-10">
@@ -270,7 +270,7 @@ function AboutPage() {
         <section className="mx-auto mt-24 max-w-[1232px] px-6 sm:mt-32" aria-labelledby="use-cases-title">
           <SectionLabel icon={<Building2 className="size-2.5" />}>Use cases</SectionLabel>
           <h2 className="mt-2 text-[28px] font-normal tracking-[-0.045em] sm:text-[32px]" id="use-cases-title">From the first question to the final review.</h2>
-          <div className={`relative mt-5 grid gap-px border-t bg-border sm:grid-cols-2 lg:grid-cols-4 ${NOTCH}`}>
+          <div className={`relative mt-5 grid gap-px border bg-border sm:grid-cols-2 lg:grid-cols-4 ${NOTCH}`}>
             {useCases.map((useCase, index) => (
               <article className={`group relative flex min-h-[230px] flex-col overflow-hidden bg-card p-6 transition-colors duration-300 hover:bg-secondary/60 ${index < 2 ? "lg:col-span-2" : ""}`} data-testid="use-case" key={useCase.title}>
                 {index === 0 ? <TunnelArtwork /> : null}
@@ -289,7 +289,7 @@ function AboutPage() {
 
       <Reveal>
         <section className="mx-auto my-24 max-w-[1232px] px-6 sm:my-32" aria-labelledby="next-title">
-          <div className={`relative border-t bg-card ${NOTCH}`}>
+          <div className={`relative border bg-card ${NOTCH}`}>
             <OrbitArtwork />
             <div className="relative z-10 p-6 sm:p-8">
               <h2 className="max-w-2xl text-[28px] font-normal leading-tight tracking-[-0.045em]" id="next-title">Ready to explore your Jenvu workspace?</h2>

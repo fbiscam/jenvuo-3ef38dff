@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
+import { NOTCH } from "@/components/site/page-primitives";
 import {
   CALLOUT_BUTTON,
   FORM_SANS,
@@ -122,19 +123,21 @@ function FoundingPage() {
     <div className={`public-cloudflare min-h-dvh w-full bg-background text-gc-ink ${FORM_SANS} antialiased`}>
       <SiteHeader />
 
-      <main className="w-full px-5 pb-24 pt-20 sm:pt-28">
+      <main className="mx-auto w-full max-w-[1232px] px-6 pb-24 pt-10 sm:pt-14">
+        <div className="grid lg:grid-cols-[.85fr_1.15fr] lg:gap-16">
+        <div className="pb-10 lg:pb-0 lg:pt-3">
         <FormHero eyebrow="Founding" title="Founding Trader Program">
           {FOUNDING_APPLICATIONS_OPEN ? "An invite-only program for 50 traders a month." : "New Founding applications are currently closed."}
         </FormHero>
 
-        <div className="mx-auto mt-8 grid max-w-[880px] gap-3 text-left sm:grid-cols-2">
-          <div className="rounded-xl bg-gc-surface px-5 py-4">
+        <div className="mt-8 grid gap-5 text-left">
+          <div className="border-t py-5">
             <p className="text-[12px] text-gc-ink-muted">What you get</p>
             <p className="mt-1.5 text-[15px] leading-relaxed text-foreground">
               Approved traders get 1 month of Pro or Elite, with the Terminal, News and API credit (${foundingCreditFor("pro").toFixed(2)} Pro, ${foundingCreditFor("elite").toFixed(2)} Elite).
             </p>
           </div>
-          <div className="rounded-xl bg-gc-surface px-5 py-4">
+          <div className="border-t py-5">
             <p className="text-[12px] text-gc-ink-muted">How it works</p>
             <p className="mt-1.5 text-[15px] leading-relaxed text-foreground">
               Verify your ID within 2 days to start. After 30 days, your Founding plan ends; choose a monthly plan to continue.
@@ -156,9 +159,10 @@ function FoundingPage() {
           <p className="mt-3">Prefer to start right away without applying?</p>
         </FormCallout>}
 
-        <div id="apply" className="mx-auto mt-16 max-w-[605px] scroll-mt-24">
+        </div>
+        <div id="apply" className={`relative scroll-mt-24 border-t pt-6 ${NOTCH}`}>
           {submitted ? (
-            <div className="rounded-xl bg-gc-surface p-6 text-center" role="status" aria-live="polite">
+            <div className="border bg-card p-6" role="status" aria-live="polite">
               <h2 className="text-[22px] font-normal tracking-tight">Application received.</h2>
               <p className="mt-2 text-[15px] text-gc-ink-muted">
                 Our team will review it and email you a decision within <span className="text-foreground">48 hours</span>. Please check your inbox and spam folder.
@@ -166,7 +170,7 @@ function FoundingPage() {
               <Link to="/" className={`${CALLOUT_BUTTON} mt-5`}>Back to home</Link>
             </div>
           ) : !FOUNDING_APPLICATIONS_OPEN ? (
-            <div className="rounded-xl bg-gc-surface p-6 text-center" role="status" aria-live="polite">
+            <div className="border bg-card p-6" role="status" aria-live="polite">
               <h2 className="text-[22px] font-normal tracking-tight">Applications are closed for now.</h2>
               <p className="mt-2 text-[15px] text-gc-ink-muted">
                 We aren't taking new Founding applications at the moment. Existing applications and member access are unchanged.
@@ -174,7 +178,7 @@ function FoundingPage() {
               <Link to="/pricing" className={`${CALLOUT_BUTTON} mt-5`}>See plans and pricing</Link>
             </div>
           ) : remaining === 0 ? (
-            <div className="rounded-xl bg-gc-surface p-6 text-center" role="status" aria-live="polite">
+            <div className="border bg-card p-6" role="status" aria-live="polite">
               <h2 className="text-[22px] font-normal tracking-tight">Seats are full this month.</h2>
               <p className="mt-2 text-[15px] text-gc-ink-muted">
                 All {seats.total} Founding seats for this month are taken. Seats open again on <span className="text-foreground">{formatSeatOpening(new Date(seats.nextOpenAt))}</span>.
@@ -230,6 +234,7 @@ function FoundingPage() {
               </div>
             </form>
           )}
+        </div>
         </div>
       </main>
 

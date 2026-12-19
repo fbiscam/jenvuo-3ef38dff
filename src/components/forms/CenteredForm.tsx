@@ -5,21 +5,21 @@ import * as React from "react";
  * (Contact and Founding). Restyle here once, not per page.
  */
 
-export const FORM_SANS = "font-['Google_Sans_Flex','Google_Sans','Product_Sans','Poppins',system-ui,sans-serif]";
+export const FORM_SANS = "font-sans";
 
 export function FormHero({ eyebrow, title, children }: { eyebrow: string; title: string; children: React.ReactNode }) {
   return (
-    <div className="mx-auto max-w-[640px] text-center">
+    <div className="max-w-[640px] text-left">
       <p className="text-[13px] text-gc-ink-muted">{eyebrow}</p>
-      <h1 className="mt-4 text-[2.6rem] font-normal leading-[1.05] tracking-tight sm:text-[3.6rem]">{title}</h1>
-      <div className="mx-auto mt-6 max-w-[540px] text-[17px] leading-relaxed text-foreground">{children}</div>
+      <h1 className="mt-5 text-[38px] font-normal leading-[1.08] tracking-[-0.05em] sm:text-[48px]">{title}</h1>
+      <div className="mt-6 max-w-md text-lg leading-8 tracking-[-0.02em] text-foreground">{children}</div>
     </div>
   );
 }
 
 export function FormCallout({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <div className="mx-auto mt-10 max-w-[404px] rounded-xl bg-gc-surface px-6 py-6 text-center">
+    <div className="mt-8 max-w-md border-t py-5 text-left">
       <div className="text-[14px] leading-relaxed text-foreground">{children}</div>
       {action && <div className="mt-4">{action}</div>}
     </div>
@@ -27,7 +27,7 @@ export function FormCallout({ children, action }: { children: React.ReactNode; a
 }
 
 export const CALLOUT_BUTTON =
-  "inline-flex items-center gap-1.5 rounded-full border border-gc-line bg-background px-3.5 py-1.5 text-[14px] text-foreground transition-colors hover:bg-gc-pill";
+  "inline-flex items-center gap-1.5 rounded-none border border-gc-line bg-background px-3.5 py-1.5 text-[14px] text-foreground transition-colors hover:bg-gc-pill";
 
 export function ArrowUpRight() {
   return (
@@ -64,7 +64,7 @@ export function FormField({
 
 export function formInputClass(hasError = false) {
   return [
-    "w-full rounded-lg border bg-background px-3.5 py-2.5 text-[15px] text-foreground placeholder:text-gc-ink-muted",
+    "w-full rounded-none border bg-card px-3.5 py-2.5 text-[15px] text-foreground placeholder:text-gc-ink-muted",
     "outline-none transition focus:border-foreground/40 focus:ring-1 focus:ring-foreground/20",
     hasError ? "border-destructive" : "border-gc-line",
   ].join(" ");
@@ -88,7 +88,7 @@ export function RadioCards<T extends string>({
         return (
           <label
             key={o.id}
-            className={`flex cursor-pointer items-center gap-3 rounded-lg bg-gc-surface px-3.5 py-2.5 text-[14px] text-foreground transition-colors hover:bg-gc-pill ${active ? "bg-gc-pill" : ""}`}
+            className={`flex cursor-pointer items-center gap-3 rounded-none border border-border bg-card px-3.5 py-2.5 text-[14px] text-foreground transition-colors hover:bg-gc-pill ${active ? "bg-gc-pill" : ""}`}
           >
             <input
               type="radio"
@@ -114,4 +114,4 @@ export function RadioCards<T extends string>({
 }
 
 export const SUBMIT_BUTTON =
-  "inline-flex items-center rounded-full bg-foreground px-4 py-2.5 text-[14px] font-medium text-background transition-opacity hover:opacity-85 disabled:opacity-60";
+  "inline-flex items-center rounded-none bg-foreground px-4 py-2.5 text-[14px] font-medium text-background transition-opacity hover:opacity-85 disabled:opacity-60";

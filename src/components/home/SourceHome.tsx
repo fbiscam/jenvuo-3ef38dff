@@ -101,19 +101,19 @@ function Hero() {
     <section className="relative" aria-labelledby="hero-title">
       <div className="relative mx-auto max-w-[1232px] px-6 pt-11">
         <p className="text-sm font-medium text-foreground">Scale faster</p>
-        <h1 className="mt-3 max-w-xl text-[32px] font-normal leading-[1.22] tracking-[-0.045em] sm:text-[36px]" id="hero-title">
-          Frontier AI models
+        <h1 className="home-frontier-title mt-3 max-w-xl font-normal leading-[1.22] tracking-[-0.045em] sm:text-[36px]" id="hero-title">
+          <span className="whitespace-nowrap">Frontier AI models</span>
           <br />
-          for everything you trade.
+          <span className="whitespace-nowrap">for everything you trade.</span>
         </h1>
         <div className={`relative mt-5 border-t ${NOTCH}`} data-testid="hero-divider">
           <HeroWave />
           <div className={`relative mt-44 border-t pt-4 sm:mt-52 md:mt-56 ${NOTCH}`} data-testid="hero-copy-divider">
             <div className="md:flex md:items-start md:justify-between md:gap-8">
               <div>
-                <p className="-ml-2 max-w-[508px] text-lg leading-9 tracking-[-0.025em] sm:text-xl sm:leading-9">
+                <p className="home-frontier-copy -ml-2 max-w-[508px] tracking-[-0.025em] sm:text-xl sm:leading-9">
                   <span className="box-decoration-clone bg-background px-2 py-1">
-                    Reasoning, code, signals, execution, and risk. Tuned for precision market intelligence.
+                    <span className="home-copy-line">Reasoning, code, signals, execution, and risk.</span>{" "}<span className="home-copy-line">Tuned for precision market intelligence.</span>
                   </span>
                 </p>
                 <div className="mt-4 flex flex-wrap gap-3">
@@ -155,7 +155,7 @@ function Products() {
       <section className="mx-auto mt-28 max-w-[1232px] px-6 sm:mt-36" aria-labelledby="products-title">
         <SectionLabel icon={<Globe2 className="size-2.5" />}>Jenvu, everywhere</SectionLabel>
         <h2 className="mt-2 text-[28px] font-normal tracking-[-0.045em] sm:text-[32px]" id="products-title">Market intelligence. For every kind of work.</h2>
-        <div className={`relative mt-4 grid border-t bg-card sm:grid-cols-2 lg:grid-cols-4 ${NOTCH}`}>
+        <div className={`relative mt-4 grid border-l border-t bg-card sm:grid-cols-2 lg:grid-cols-4 ${NOTCH}`}>
           {PRODUCTS.map((product) => {
             const Icon = product.icon;
             return (
@@ -195,7 +195,7 @@ function LatestNews({ articles }: { articles: HomeArticle[] }) {
           <h2 className="text-[28px] font-normal tracking-[-0.045em] sm:text-[32px]" id="news-title">From the Jenvu desk.</h2>
           <InternalActionLink to="/insights" showArrow={false} variant="outline">All posts ›</InternalActionLink>
         </div>
-        <div className={`relative mt-4 grid border-t md:grid-cols-2 ${NOTCH}`}>
+        <div className={`relative mt-4 grid border-l border-t md:grid-cols-2 ${NOTCH}`}>
           {articles.slice(0, 3).map((article, index) => (
             <Link
               key={article.id}
@@ -233,7 +233,7 @@ function WorkspaceFacts() {
           <h2 className="text-[28px] font-normal tracking-[-0.045em] sm:text-[32px]" id="workspace-title">Trading context and models at one desk.</h2>
           <InternalActionLink className="hidden sm:inline-flex" to="/models" variant="outline">Explore models</InternalActionLink>
         </div>
-        <div className={`relative mt-4 grid grid-cols-3 overflow-hidden border-t bg-card lg:grid-cols-[2fr_repeat(3,1fr)] ${NOTCH}`}>
+        <div className={`relative mt-4 grid grid-cols-3 overflow-hidden border-l border-t bg-card lg:grid-cols-[2fr_repeat(3,1fr)] ${NOTCH}`}>
           <ColossusArtwork />
           <article className="relative z-10 col-span-3 flex min-h-[232px] flex-col border-b border-r p-6 lg:col-span-1">
             <h3 className="text-sm font-semibold tracking-[0.04em]">CLAUDE OPUS 5.5</h3>
@@ -258,8 +258,8 @@ function Organization() {
       <section className="mx-auto mt-28 max-w-[1232px] px-6 sm:mt-36" aria-labelledby="organization-title">
         <SectionLabel icon={<Building2 className="size-2.5" />}>Workspace &amp; developers</SectionLabel>
         <h2 className="mt-2 text-[28px] font-normal tracking-[-0.045em] sm:text-[32px]" id="organization-title">Jenvu for your organization.</h2>
-        <div className={`relative mt-4 grid border-t md:grid-cols-2 ${NOTCH}`}>
-          <article className="group relative min-h-[232px] overflow-hidden border-r bg-card p-6 transition-colors duration-300 hover:bg-secondary/35">
+        <div className={`relative mt-4 grid border-l border-t md:grid-cols-2 ${NOTCH}`}>
+          <article className="group relative min-h-[232px] overflow-hidden border-b border-r bg-card p-6 transition-colors duration-300 hover:bg-secondary/35">
             <OrbitArtwork />
             <div className="relative z-10 flex min-h-[184px] flex-col">
               <h3 className="text-xl font-medium">About Jenvu</h3>
@@ -267,7 +267,7 @@ function Organization() {
               <InternalActionLink className="mt-auto self-start" to="/about" showArrow={false}>Explore About</InternalActionLink>
             </div>
           </article>
-          <article className="group relative min-h-[232px] overflow-hidden border-r bg-feature p-6 text-feature-foreground">
+          <article className="group relative min-h-[232px] overflow-hidden border-b border-r bg-feature p-6 text-feature-foreground">
             <FunnelArtwork />
             <div className="relative z-10 flex min-h-[184px] flex-col">
               <h3 className="text-xl font-medium">API Platform</h3>

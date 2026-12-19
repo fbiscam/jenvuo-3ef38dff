@@ -3490,3 +3490,22 @@ html.dark body .auth-split .auth-scene :is(p, span, svg) { color: var(--feature-
 html.dark body .auth-split .auth-right .auth-google-button span { color: oklch(.904 0 0) !important; }
 
 html.dark body a.pricing-buy, html.dark body button.pricing-buy { color: var(--feature) !important; }
+
+/* Current public layouts share the same 1232px section and menu edges. */
+:is(.site-public, .public-cloudflare) > .jenvu-home-header { --hz: 1; }
+:is(.site-public, .public-cloudflare) > .jenvu-home-header .site-edge { --edge-k: 1; }
+.home-frontier-title { font-size: 32px; }
+.home-frontier-copy { font-size: 18px; line-height: 2; }
+@media (min-width: 640px) {
+  .home-frontier-title { font-size: 36px; }
+  .home-frontier-copy { font-size: 20px; line-height: 1.8; }
+}
+@media (max-width: 639px) {
+  .home-frontier-title { font-size: clamp(18px, 5.7vw, 32px); }
+  .home-frontier-copy { font-size: clamp(10px, 3.45vw, 18px); line-height: 2; }
+  .home-frontier-copy .home-copy-line { display: block; white-space: nowrap; }
+}
+/* Preserve the original photo's black caption in both themes. */
+.auth-scene-photo { --feature-foreground: #000; background: #f4f8fa; }
+.auth-scene-photo .auth-scene-caption { padding-top: 84px; }
+.auth-scene-photo .auth-scene-brand { border-top: 0; }
