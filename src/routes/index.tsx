@@ -24,8 +24,7 @@ import {
   CloudHero,
 
 } from "@/components/home/CloudHome";
-import { EntLatestNews } from "@/components/home/EnterpriseHome";
-import { TradingHomeHero, TradingHomeFeatures, TradingHomeSteps, TradingHomeCta } from "@/components/home/TradingHome";
+import { EntHero, EntShowcase, EntLatestNews } from "@/components/home/EnterpriseHome";
 import { DevApiSection } from "@/components/home/DevApiSection";
 import { homeArticlesQueryOptions, type HomeArticle } from "@/lib/home-articles";
 import { GetStartedSection } from "@/components/platform/GetStartedSection";
@@ -405,12 +404,12 @@ function HomePage() {
 
       <div className="jenvu-home-content">
         <main>
-          <TradingHomeHero />
-          <TradingHomeFeatures />
-          <TradingHomeSteps />
+          <EntHero />
+          <EntShowcase />
+          <DevApiSection />
           <EcosystemGridSection />
           <EntLatestNews articles={homeArticles} />
-          <TradingHomeCta />
+          <GetStartedSection />
         </main>
       </div>
 

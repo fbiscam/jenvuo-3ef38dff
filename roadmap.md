@@ -1,10 +1,5 @@
 # Roadmap
 
-## TextNow-inspired homepage — Dec 19
-- [x] Replace homepage presentation with a static inline-image trading headline, rounded feature cards, market preview, four steps and final Terminal/plans actions. Preserve existing header/footer, ecosystem, Latest news and all Terminal behavior.
-- [x] Generated illustrative trading photos added; no invented testimonials, ratings, profits or automatic broker execution claims.
-- [x] Desktop/phone saved light/dark themes, image loading, Gold/Bitcoin/EUR preview selection, sections, Google Sans Flex and no horizontal overflow/page errors pass. Latest build OK; reported utils error absent from current source.
-
 ## Homepage restore — Dec 19
 - [x] Restore previous centered homepage and Latest news only; preserve Terminal and every other page.
 - [x] Desktop/phone browser checks pass: centered heading, Latest news, pause/play controls and no horizontal overflow. Latest build OK; reported utils error absent from current code.
