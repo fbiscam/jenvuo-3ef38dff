@@ -35,7 +35,7 @@ const IDEAS = [
   "Only highlight setups when bias, structure, liquidity and timing align",
   "Say so clearly when the market offers\u00a0",
   "Never promise profits or fixed win rates",
-  "Stay fast, private and accessible to traders everywhere",
+  "Stay fast, private and accessible to traders\u00a0",
 ];
 
 function FounderPage() {
