@@ -92,7 +92,7 @@ import { candleChange } from "@/lib/chart/presentation";
 import { stabilizeGoldBars } from "@/lib/chart/stable-gold-bars";
 import { lockClosedBars } from "@/lib/chart/closed-bar-lock";
 import { SWING_STRATEGY_TIMEFRAMES, STRICT_SWING_CONFIRMATION_SECONDS, CONFIRMATION_ENTRY_TIMEFRAMES, CONFIRMATION_ENTRY_HINT, withoutSwingTrade } from "@/lib/chart/swing-strategy-policy";
-import { DEFAULT_TERMINAL_INDICATORS } from "./terminal-defaults";
+import { DEFAULT_TERMINAL_INDICATORS, DEFAULT_TERMINAL_TIMEFRAME } from "./terminal-defaults";
 import { sessionBucketMs } from "@/lib/chart/session-buckets";
 import { useLivePriceStream } from "@/hooks/useLivePriceStream";
 import { isMarketClosed } from "@/lib/signals/qualification";
@@ -351,7 +351,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
       setIndicators(list);
     }
     const savedSmc = readJson<Partial<SmcToggles> | null>(SMC_KEY, null);
-    if (savedSmc && typeof savedSmc === "object") setSmcToggles({ ...DEFAULT_SMC, ...savedSmc });
+    if (savedSmc && typeof savedSmc === "object") setSmcToggles({ ...DEFAULT_SMC, swingFvgs: true, ...savedSmc });
     const savedScripts = readJson<SavedScript[]>(SCRIPTS_KEY, []);
     if (Array.isArray(savedScripts)) {
       // Mother/Son strategy: keep only the IB markers, drop the Mother high/low lines.
@@ -870,7 +870,12 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
           active: Boolean(chartSmcToggles[item.key]),
         }))}
         onOverlayToggle={(key) => setSmcToggles((cur) => ({ ...cur, [key]: !(cur[key] ?? DEFAULT_SMC[key]), ...(key === "swingBreak" ? { structure: !(cur[key] ?? DEFAULT_SMC[key]) } : {}) }))}
-        onDefaults={() => { setIndicators([...DEFAULT_TERMINAL_INDICATORS]); setSmcToggles({ ...DEFAULT_SMC }); }}
+        onDefaults={() => {
+          setIndicators([...DEFAULT_TERMINAL_INDICATORS]);
+          setSmcToggles({ ...DEFAULT_SMC });
+          const defaultTimeframe = timeframes.find((item) => item.key === DEFAULT_TERMINAL_TIMEFRAME);
+          if (defaultTimeframe) onTimeframeChange(defaultTimeframe);
+        }}
       />
       {!fullscreen && (toolbarHost ? (
         createPortal(rail, toolbarHost)

@@ -1,9 +1,9 @@
 # Roadmap
 
 ## Clean Terminal defaults — Dec 19
-- [ ] Default new/reset charts to 30M with zero technical indicators and only High/Low, BOS/CHoCH, Price Action and Fresh sweep.
-- [ ] Shorten the PA/Sweep hint on desktop and phones; preserve Entry, Candle-2 SL, TP and confirmation logic.
-- [ ] Run focused regressions and verify fresh versus saved setups on desktop and phone.
+- [x] Default new/reset charts to 30M with zero technical indicators and only High/Low, BOS/CHoCH, Price Action and Fresh sweep; hide default swing FVG boxes while retaining legacy saved setups.
+- [x] Shorten the PA/Sweep hint on desktop and phones; preserve Entry, Candle-2 SL, TP and confirmation logic. Delay settings writes until saved preferences hydrate.
+- [x] 292 chart tests pass. Temporary-account desktop/phone checks verify fresh defaults, no FVG text, compact one-line hint, no overflow, saved 1H/EMA reload and full Restore defaults; latest build OK.
 
 ## Clean chart restore — Dec 19
 - [x] Restore pre-retention swing display; remove resurrected historical tags and extra tracking endpoints, preserving strict confirmation and Candle-2 SL.

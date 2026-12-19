@@ -280,6 +280,8 @@ export type SmcToggles = {
   sweeps: boolean;
   /** Fresh bullish / bearish FVG indicator (closed-candle lifecycle). */
   freshFvg: boolean;
+  /** High/Low swing-leg FVG boxes; legacy saved setups retain them. */
+  swingFvgs?: boolean;
   /** Price action verdict (pattern + buyers/sellers) on every fresh high/low. */
   priceAction?: boolean;
   /** Fresh-swing liquidity sweep tag (4H only). */
@@ -294,6 +296,7 @@ export type SmcToggles = {
 
 export const DEFAULT_SMC: SmcToggles = {
   structure: true,
+  simpleSwings: true,
   pressure: false,
   breaks: true,
   fvg: false,
@@ -306,6 +309,7 @@ export const DEFAULT_SMC: SmcToggles = {
   sdPlan: false,
   sweeps: false,
   freshFvg: false,
+  swingFvgs: false,
   priceAction: true,
   swingSweep: true,
   swingBreak: true,
@@ -1360,7 +1364,7 @@ export function renderSmcOverlay(
   // legs, soft box to the right edge with a compact "FVG" tag; mitigated gaps
   // are already gone from the list — user request.
   const swingFvgKeys = new Set<string>();
-  if (toggles.structure) {
+  if (toggles.structure && ((toggles.swingFvgs ?? true) || toggles.freshFvg)) {
     for (const f of smc.swingFvgs ?? []) {
       swingFvgKeys.add(`${f.type}:${f.t}`);
       swingFvg(f);

@@ -12,6 +12,7 @@ describe("clean Terminal defaults", () => {
   it("keeps only High/Low, BOS/CHoCH, price action and fresh sweeps visible", () => {
     const expected = {
       structure: true,
+      simpleSwings: true,
       breaks: true,
       priceAction: true,
       swingSweep: true,
@@ -25,6 +26,7 @@ describe("clean Terminal defaults", () => {
       sdHistory: false,
       sweeps: false,
       freshFvg: false,
+      swingFvgs: false,
     } as const;
     for (const [key, value] of Object.entries(expected)) {
       assert.equal(DEFAULT_SMC[key as keyof typeof expected], value, key);

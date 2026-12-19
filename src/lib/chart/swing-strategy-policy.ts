@@ -12,4 +12,4 @@ export const STRICT_SWING_CONFIRMATION_SECONDS = new Set([1800, 2700, 3600, 1440
 
 /** Entry at the confirming close, SL at the next candle's wick, exit at the next opposite High/Low. */
 export const CONFIRMATION_ENTRY_TIMEFRAMES = new Set(["30m", "45m", "1h", "4h"]);
-export const CONFIRMATION_ENTRY_HINT = "Confirmed PA/Sweep entry · Opposite exit · No fixed TP";
+export const CONFIRMATION_ENTRY_HINT = "Confirmed PA/Sweep · Opposite exit · No fixed TP";

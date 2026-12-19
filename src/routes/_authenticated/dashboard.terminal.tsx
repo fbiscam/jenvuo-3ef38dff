@@ -367,6 +367,7 @@ function TerminalPage() {
   const audioProcessorRef = useRef<ScriptProcessorNode | null>(null);
   const audioChunksRef = useRef<Float32Array[]>([]);
   const hydratedRef = useRef(false);
+  const [settingsReady, setSettingsReady] = useState(false);
   const activeThreadIdRef = useRef<string | null>(null);
   const analyze = useServerFn(analyzeGold);
   const transcribe = useServerFn(transcribeVoiceMessage);
@@ -563,6 +564,7 @@ function TerminalPage() {
       // Keep a clean workspace if saved browser data is unavailable or malformed.
     } finally {
       hydratedRef.current = true;
+      setSettingsReady(true);
     }
   }, []);
 
@@ -576,12 +578,12 @@ function TerminalPage() {
   }, [threads, activeThreadId]);
 
   useEffect(() => {
-    if (!hydratedRef.current) return;
+    if (!settingsReady) return;
     window.localStorage.setItem(
       TERMINAL_SETTINGS_KEY,
       JSON.stringify({ timeframe: tf.key, deskOpen, theme, look: theme, pickedLook: pickedLookRef.current, watchlistOpen, tradingPanels: panelsOpen }),
     );
-  }, [tf.key, deskOpen, theme, watchlistOpen, panelsOpen]);
+  }, [settingsReady, tf.key, deskOpen, theme, watchlistOpen, panelsOpen]);
 
   useEffect(() => {
     // Gold weekend (Fri 21:00 → Sun 22:00 UTC): the last candle has closed, so
