@@ -9,6 +9,8 @@ import ProductPreview, { type ProductId } from "./ProductPreview";
 import { PUBLIC_API_MODEL_IDS } from "@/lib/public-api-models";
 import JenvuMark from "@/components/JenvuMark";
 import { TerminalLogo, NewsLogo, PlatformLogo } from "@/components/brand/ProductLogos";
+import { FieldWave } from "@/components/site/dotted-graphics";
+import { NOTCH } from "@/components/site/page-primitives";
 
 function ShieldMark({ className = "" }: { className?: string }) {
   return <ShieldCheck className={className} strokeWidth={1.5} aria-hidden="true" />;
@@ -55,14 +57,21 @@ export default function ProductsPage() {
     window.addEventListener('resize', onScroll);
     return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); cancelAnimationFrame(frame); };
   }, []);
-  return <div className="products-page min-h-dvh bg-background text-foreground">
+  return <div className="products-page site-public min-h-dvh bg-background text-foreground">
     <SiteHeader/>
     <main className="site-edge">
-      <section className="products-hero">
-        <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-muted-foreground"><JenvuMark className="h-5 w-5"/><span>Jenvu Products</span><span aria-hidden>│</span><span>Web, desktop and browser</span></div>
-        <h1>Jenvu products.<br/>One trading workspace.</h1>
-        <p>Analyze, automate, follow the news, and build.<br className="hidden sm:block"/> Terminal, News Trading and top AI models — together.</p>
-        <div className="products-actions"><Button asChild className="rounded-full" size="lg"><a href="https://dash.jenvu.com/terminal">Try Jenvu Terminal<ArrowRight/></a></Button><Button asChild variant="secondary" size="lg" className="rounded-full"><Link to="/pricing">View pricing</Link></Button></div>
+      <section className="relative border-b" aria-labelledby="products-page-title">
+        <div className="relative mx-auto max-w-[1232px] px-6 pb-16 pt-11">
+          <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground"><JenvuMark className="h-5 w-5"/><span>Jenvu Products</span><span aria-hidden>│</span><span>Web, desktop and browser</span></div>
+          <h1 id="products-page-title" className="mt-3 max-w-2xl text-[32px] font-normal leading-[1.22] tracking-[-0.045em] sm:text-[36px]">Jenvu products.<br/>One trading workspace.</h1>
+          <div className={`relative mt-5 border-t ${NOTCH}`}>
+            <FieldWave />
+            <div className={`relative mt-48 border-t pt-4 sm:mt-56 ${NOTCH}`}>
+              <p className="-ml-2 max-w-[650px] text-lg leading-9 tracking-[-0.025em] text-muted-foreground sm:text-xl sm:leading-9"><span className="box-decoration-clone bg-background px-2 py-1">Analyze, automate, follow the news, and build. Terminal, News Trading and top AI models — together.</span></p>
+              <div className="products-actions !mt-4 !justify-start"><Button asChild className="rounded-none" size="lg"><a href="https://dash.jenvu.com/terminal">Try Jenvu Terminal<ArrowRight/></a></Button><Button asChild variant="secondary" size="lg" className="rounded-none"><Link to="/pricing">View pricing</Link></Button></div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section className="products-showcase" aria-label="Jenvu products">
@@ -77,7 +86,7 @@ export default function ProductsPage() {
 
       <section className="products-section"><h2>And much more</h2><p className="mt-4 text-base">The tools behind your trading workspace — from market analysis to your next app.</p><div className="products-feature-grid">{features.map(([Icon,title,text]) => <div key={title} className="flex items-start gap-4"><Icon className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground"/><div><h3 className="text-base font-medium">{title}</h3><p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{text}</p></div></div>)}</div></section>
 
-      <section className="products-section products-start"><h2>Get started</h2><p className="mx-auto mt-4 max-w-xl text-base leading-relaxed">Jenvu is invite-only. Apply through the Founding Program, then compare Pro, Elite and Ultra.</p><div className="products-start-grid">{[['01','Apply for access','Apply through the Founding Program. Existing members can sign in with Google or email.'],['02','Pick your tools','Open Terminal, explore News Trading, check a scam or create an API key.'],['03','Make it your workspace','Follow your usage, review your analysis and manage your own risk.']].map(([n,title,text]) => <div key={n} className="products-step"><span className="text-sm text-muted-foreground">{n}</span><h3 className="mt-4 text-xl">{title}</h3><p className="mt-3 text-sm leading-relaxed">{text}</p></div>)}</div><div className="products-actions"><Button asChild size="lg" className="rounded-full"><a href={user ? "https://dash.jenvu.com/overview" : "https://jenvu.com/founding"}>{user ? "Open dashboard" : "Apply now"}<ArrowRight/></a></Button><Button asChild size="lg" variant="secondary" className="rounded-full"><Link to="/pricing">Compare plans</Link></Button></div></section>
+      <section className="products-section products-start"><h2>Get started</h2><p className="mx-auto mt-4 max-w-xl text-base leading-relaxed">Jenvu is invite-only. Existing members sign in; new Founding Program applications are currently closed.</p><div className="products-start-grid">{[['01','Sign in to access','Existing members sign in with Google or email. New Founding applications are closed.'],['02','Pick your tools','Open Terminal, explore News Trading, check a scam or create an API key.'],['03','Make it your workspace','Follow your usage, review your analysis and manage your own risk.']].map(([n,title,text]) => <div key={n} className="products-step"><span className="text-sm text-muted-foreground">{n}</span><h3 className="mt-4 text-xl">{title}</h3><p className="mt-3 text-sm leading-relaxed">{text}</p></div>)}</div><div className="products-actions"><Button asChild size="lg" className="rounded-full"><a href={user ? "https://dash.jenvu.com/overview" : "https://auth.jenvu.com/sign-in"}>{user ? "Open dashboard" : "Sign in"}<ArrowRight/></a></Button><Button asChild size="lg" variant="secondary" className="rounded-full"><Link to="/pricing">Compare plans</Link></Button></div></section>
 
       <section className="products-section products-developer"><div><h2>Building on Jenvu?</h2><p className="mt-4 max-w-xl text-sm leading-relaxed">Access the models in our API with one key. A familiar request format, streaming replies, and clear usage in your dashboard.</p></div><div className="flex flex-wrap gap-3"><Button asChild size="lg" className="rounded-full"><a href="https://dash.jenvu.com/api">Get API key<ArrowRight/></a></Button><Button asChild size="lg" variant="outline" className="rounded-full"><Link to="/docs">Read docs</Link></Button></div></section>
     </main><SiteFooter/>

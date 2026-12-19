@@ -1,12 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import JenvuMark from "@/components/JenvuMark";
-import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
 import { Globe } from "lucide-react";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import PakistanFlagMark from "@/components/PakistanFlagMark";
+import { useState } from "react";
+import { toast } from "sonner";
 
+import JenvuMark from "@/components/JenvuMark";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { FooterWave } from "@/components/site/dotted-graphics";
+import { supabase } from "@/integrations/supabase/client";
 
 function NewsletterSubscribe() {
   const [email, setEmail] = useState("");
@@ -21,9 +21,7 @@ function NewsletterSubscribe() {
       return;
     }
     setLoading(true);
-    const { error } = await supabase
-      .from("newsletter_subscribers")
-      .insert({ email: target });
+    const { error } = await supabase.from("newsletter_subscribers").insert({ email: target });
     setLoading(false);
     if (error && !/duplicate|unique/i.test(error.message)) {
       toast.error("Could not subscribe. Try again.");
@@ -35,24 +33,20 @@ function NewsletterSubscribe() {
   };
 
   return (
-    <form onSubmit={onSubmit} className="flex w-full flex-col gap-2.5">
-      <span className="text-[13px] text-muted-foreground">Get Jenvu updates by email</span>
-      <div className="flex items-center gap-2">
+    <form onSubmit={onSubmit} className="mt-6 flex w-full max-w-[280px] flex-col gap-2.5">
+      <label htmlFor="footer-email" className="text-[13px] text-muted-foreground">Get Jenvu updates by email</label>
+      <div className="flex items-stretch">
         <input
+          id="footer-email"
           type="email"
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@example.com"
           maxLength={255}
-          aria-label="Email address"
-          className="h-9 min-w-0 flex-1 rounded-full border border-gc-line bg-background px-4 text-[13px] text-gc-ink placeholder:text-gc-ink-muted outline-none focus:border-gc-blue-deep"
+          className="h-9 min-w-0 flex-1 border border-r-0 bg-background px-3 text-[13px] text-foreground outline-hidden placeholder:text-muted-foreground focus:border-foreground"
         />
-        <button
-          type="submit"
-          disabled={loading || done}
-          className="h-9 rounded-full bg-foreground px-4 text-[13px] font-medium text-background hover:opacity-85 disabled:opacity-60"
-        >
+        <button type="submit" disabled={loading || done} className="h-9 shrink-0 bg-primary px-3 text-[13px] font-medium text-primary-foreground hover:opacity-85 disabled:opacity-60">
           {done ? "Subscribed" : loading ? "…" : "Subscribe"}
         </button>
       </div>
@@ -60,144 +54,129 @@ function NewsletterSubscribe() {
   );
 }
 
-
-
-type FooterLink = { to: string; label: string; ext?: boolean; href?: string };
-type FooterGroup = { label: string; links: FooterLink[] };
-
 const SOCIAL = {
   x: "https://x.com/itsjenvu",
   facebook: "https://www.facebook.com/jenvucompany/",
   instagram: "https://www.instagram.com/jenvucompany/",
 };
 
-/* xAI-style footer: brand block on the left, five two-tier link columns on the right. */
-const columns: FooterGroup[][] = [
-  [
-    { label: "Products", links: [
+type FooterLink = { to: string; label: string; href?: string };
+type FooterGroup = { label: string; links: FooterLink[] };
+
+const columns: FooterGroup[] = [
+  {
+    label: "Products",
+    links: [
       { to: "/dashboard/terminal", label: "Jenvu Terminal" },
       { to: "/models", label: "Models" },
       { to: "/dashboard/api", label: "API Keys" },
-    ] },
-    { label: "Download", links: [
       { to: "/download", label: "Jenvu App" },
       { to: "/dashboard/extension", label: "Browser Extension" },
       { to: "/dashboard", label: "Dashboard" },
-    ] },
-  ],
-  [
-    { label: "Explore", links: [
+    ],
+  },
+  {
+    label: "Explore",
+    links: [
       { to: "/killzones", label: "Killzones" },
       { to: "/development", label: "Development" },
       { to: "/founding", label: "Founding Program" },
-    ] },
-    { label: "Resources", links: [
       { to: "/insights", label: "Blog" },
       { to: "/scam-check", label: "Scam Check" },
       { to: "/help", label: "Support" },
-    ] },
-  ],
-  [
-    { label: "Developers", links: [
+    ],
+  },
+  {
+    label: "Developers",
+    links: [
       { to: "/platform", label: "API Platform" },
       { to: "/docs", label: "API Docs" },
       { to: "/models", label: "Models" },
       { to: "/dashboard/api", label: "API Keys" },
-    ] },
-    { label: "Business", links: [
-      { to: "/pricing", label: "Pricing" },
-      { to: "/contact", label: "Contact Sales" },
       { to: "/dashboard/usage", label: "Usage" },
-    ] },
-  ],
-  [
-    { label: "Company", links: [
+      { to: "/status", label: "Status" },
+    ],
+  },
+  {
+    label: "Company",
+    links: [
       { to: "/about", label: "About" },
       { to: "/founder", label: "Founder" },
       { to: "/contact", label: "Contact" },
-    ] },
-    { label: "Trust", links: [
-      { to: "/status", label: "Status" },
-      { to: "/help", label: "Help Center" },
-      { to: "/disclaimer", label: "Risk Disclaimer" },
-    ] },
-  ],
-  [
-    { label: "Legal", links: [
+      { to: "/pricing", label: "Pricing" },
+      { to: "", href: SOCIAL.x, label: "X" },
+      { to: "", href: SOCIAL.instagram, label: "Instagram" },
+    ],
+  },
+  {
+    label: "Legal & Trust",
+    links: [
       { to: "/terms", label: "Terms of Use" },
       { to: "/privacy", label: "Privacy Policy" },
       { to: "/refund", label: "Refund Policy" },
       { to: "/cancellation", label: "Cancellation Policy" },
-    ] },
-    { label: "Social", links: [
-      { to: "", href: SOCIAL.x, label: "X" },
-      { to: "", href: SOCIAL.facebook, label: "Facebook" },
-      { to: "", href: SOCIAL.instagram, label: "Instagram" },
-    ] },
-  ],
+      { to: "/disclaimer", label: "Risk Disclaimer" },
+      { to: "/help", label: "Help Center" },
+    ],
+  },
 ];
 
-const linkCls = "text-[14px] text-muted-foreground transition-colors hover:text-foreground";
+const legalLinks = [
+  { to: "/terms", label: "Terms" },
+  { to: "/privacy", label: "Privacy" },
+  { to: "/refund", label: "Refunds" },
+  { to: "/cancellation", label: "Cancellation" },
+  { to: "/disclaimer", label: "Risk" },
+] as const;
 
-export default function SiteFooter({ className }: { className?: string }) {
+const linkCls = "text-sm text-muted-foreground transition-colors hover:text-foreground";
+
+export default function SiteFooter({ className, plain = false }: { className?: string; plain?: boolean }) {
   const year = new Date().getFullYear();
   return (
-    <footer className={`jenvu-site-footer hide-in-pwa relative bg-background ${className || ""}`}>
-      {/* Top line sits inside the page width (inset left/right), like the xAI footer. */}
+    <footer className={`jenvu-site-footer hide-in-pwa relative mt-8 bg-background ${className || ""}`}>
+      {!plain && <FooterWave />}
       <div className="site-edge">
-        <div className="flex flex-col gap-12 border-t border-gc-line py-12 lg:flex-row lg:gap-0">
-          {/* Brand block */}
-          <div className="flex shrink-0 flex-col justify-between gap-8 lg:w-[300px] lg:border-r lg:border-dashed lg:border-gc-line lg:pr-10">
-            <div>
-              <Link to="/" className="inline-flex items-center gap-2.5 text-[26px] font-medium leading-none tracking-tight text-foreground"><JenvuMark className="h-7 w-7 shrink-0" />Jenvu</Link>
-              <p className="mt-4 text-[13px] text-muted-foreground">© {year} Jenvu. All rights reserved.</p>
-            </div>
-            {/* Faint Pakistan flag fills the gap between the copyright and the newsletter. */}
-            <PakistanFlagMark className="hidden w-[220px] text-foreground/[0.08] lg:block" />
-            <div className="space-y-5">
-              <NewsletterSubscribe />
-              <div className="flex flex-nowrap items-center gap-2">
-                <ThemeToggle />
-                {/* Theme button, "Built with Jenvu" and "English" always sit on one line. */}
-                  <Link to="/platform" className="inline-flex items-center whitespace-nowrap rounded-full border border-border px-4 py-1.5 text-[13px] font-medium text-foreground transition-colors hover:bg-muted">
-                    Built with Jenvu
-                  </Link>
-                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border px-3 py-1.5 text-[13px] text-muted-foreground">
-                    <Globe className="h-3.5 w-3.5" aria-hidden /> English
-                  </span>
-              </div>
+        <div className="relative grid grid-cols-2 gap-10 border-t py-7 before:absolute before:left-0 before:top-0 before:h-px before:w-2 before:bg-signal md:grid-cols-3 md:gap-8 lg:grid-cols-[2.2fr_repeat(5,1fr)] lg:gap-6">
+          <div className="col-span-2 md:col-span-3 lg:col-span-1">
+            <Link to="/" className="inline-flex items-center gap-2.5 text-[22px] font-medium leading-none tracking-[-0.035em] text-foreground">
+              <JenvuMark className="h-7 w-7 shrink-0" />Jenvu
+            </Link>
+            <p className="mt-3 max-w-[250px] text-sm leading-6 text-muted-foreground">One connected workspace for market intelligence, trading research and AI models.</p>
+            <NewsletterSubscribe />
+            <div className="mt-6 flex flex-wrap items-center gap-2">
+              <ThemeToggle />
+              <Link to="/platform" className="inline-flex items-center whitespace-nowrap border px-3 py-1.5 text-[13px] font-medium text-foreground transition-colors hover:bg-muted">Built with Jenvu</Link>
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap border px-3 py-1.5 text-[13px] text-muted-foreground"><Globe className="h-3.5 w-3.5" aria-hidden /> English</span>
             </div>
           </div>
-
-          {/* Link columns: two rows so every title in a row sits on the same line */}
-          {/* Pushed to the right so the last column ends on the page's right edge. */}
-          <div className="flex flex-1 lg:ml-auto lg:flex-none lg:pl-12">
-            <div className="grid flex-1 grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 lg:grid-cols-[repeat(5,max-content)] lg:gap-x-14">
-            {[0, 1].map((row) => (
-              <div key={row} className="contents">
-                {columns.map((groups) => {
-                  const g = groups[row];
-                  if (!g) return null;
-                  return (
-                    <div key={g.label}>
-                      <h3 className="text-[14px] font-medium text-foreground">{g.label}</h3>
-                      <ul className="mt-4 space-y-2.5">
-                        {g.links.map((l) => (
-                          <li key={`${l.href ?? l.to}:${l.label}`}>
-                            {l.href ? (
-                              <a href={l.href} target="_blank" rel="noopener noreferrer" className={linkCls}>{l.label}</a>
-                            ) : (
-                              <Link to={l.to} className={linkCls}>{l.label}</Link>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  );
-                })}
-              </div>
-            ))}
+          {columns.map((group) => (
+            <div key={group.label}>
+              <h3 className="text-sm font-medium text-foreground">{group.label}</h3>
+              <ul className="mt-3 space-y-1.5">
+                {group.links.map((link) => (
+                  <li key={`${link.href ?? link.to}:${link.label}`}>
+                    {link.href ? (
+                      <a href={link.href} target="_blank" rel="noopener noreferrer" className={linkCls}>{link.label}</a>
+                    ) : (
+                      <Link to={link.to} className={linkCls}>{link.label}</Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
             </div>
+          ))}
+        </div>
+
+        <div className="relative flex flex-col gap-5 border-t py-5 before:absolute before:left-0 before:top-0 before:h-px before:w-2 before:bg-signal lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px]">
+            <span className="font-medium text-foreground">© {year} Jenvu. All rights reserved.</span>
+            {legalLinks.map((link) => <Link key={link.to} to={link.to} className="text-muted-foreground transition-colors hover:text-foreground">{link.label}</Link>)}
+          </div>
+          <div className="flex flex-wrap items-center gap-4 text-[13px] text-muted-foreground">
+            <a className="hover:text-foreground" href={SOCIAL.x} target="_blank" rel="noopener noreferrer">@itsjenvu</a>
+            <a className="hover:text-foreground" href={SOCIAL.facebook} target="_blank" rel="noopener noreferrer">Facebook</a>
+            <a className="hover:text-foreground" href={SOCIAL.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
           </div>
         </div>
       </div>

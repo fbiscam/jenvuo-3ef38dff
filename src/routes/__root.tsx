@@ -14,6 +14,7 @@ import { AskJenvuWidget } from "@/components/AskJenvuWidget";
 import { PwaTabBar } from "@/components/PwaTabBar";
 
 import appCss from "../styles.css?url";
+import xvfFont from "@/assets/fonts/xvf-variable.woff2.asset.json";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { installIntlGuard } from "../lib/intl-guard";
 import { installDomGuard } from "../lib/dom-guard";
@@ -250,6 +251,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         rel: "preload",
         href: "/fonts/gsf/gsf-latin.woff2",
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        href: xvfFont.url,
         as: "font",
         type: "font/woff2",
         crossOrigin: "anonymous",

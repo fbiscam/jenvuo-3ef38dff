@@ -62,7 +62,7 @@ function HelpCenterPage() {
   const faqs = [
     { q: "What do the paid plans cost?", a: "Pro $29, Elite $49, Ultra $79 monthly. Each includes included API credit ($10.00, $20.00, $35.00) and 10, 18 or 24 daily Terminal hours. News covers Gold on Pro, Gold + Bitcoin on Elite, all three pairs on Ultra." },
     { q: "How do I cancel my plan?", a: "Open Dashboard → Billing and choose Cancel plan. You keep access until the end of the period you already paid for. See the Cancellation policy for details." },
-    { q: "How do I get a Jenvu account?", a: "Jenvu is invite-only. Existing members sign in at auth.jenvu.com/sign-in; new applicants apply through the Founding Program at jenvu.com/founding. One person may hold only one account, and each email belongs to one account. Every new account starts on the Free plan: $35 API credit every month, 1 API key and 2 hours a day of the Terminal's paid indicators." },
+    { q: "How do I get a Jenvu account?", a: "Jenvu is invite-only. Existing members sign in at auth.jenvu.com/sign-in; new Founding Program applications are currently closed at jenvu.com/founding. One person may hold only one account, and each email belongs to one account. Every new account starts on the Free plan: $35 API credit every month, 1 API key and 2 hours a day of the Terminal's paid indicators." },
     { q: "Who can use the Terminal?", a: "Every signed-in account can open the Terminal. Its paid indicators (Fresh sweep, price action, Zone + FVG) run a set time each UTC day: Free 2 hours, Pro 10, Elite 18 and Ultra 24 hours, then indicators and the chart AI desk lock until 00:00 UTC. Credit never extends daily Terminal hours." },
     { q: "How many API keys do I get?", a: "Free 1, Pro 5, Elite 7 and Ultra 9. Create and revoke them on Dashboard → API Keys." },
     { q: "How do I contact Jenvu support?", a: "Email support@jenvu.com or use the Contact page. We reply within one business day, Monday to Friday." },
@@ -80,8 +80,8 @@ function HelpCenterPage() {
             <p className="mt-5 max-w-[830px] text-[18px] leading-relaxed text-gc-ink-muted">
               Check our self-serve guides or learn more about getting help with your account, billing and the Terminal. Choose the topic that's right for you.
             </p>
-            <a href="https://jenvu.com/founding" className="mt-7 inline-block rounded-full bg-home-accent px-6 py-3 text-[16px] font-medium text-home-accent-foreground hover:opacity-90">
-              Apply now
+            <a href="https://auth.jenvu.com/sign-in" className="mt-7 inline-block rounded-none bg-home-accent px-6 py-3 text-[16px] font-medium text-home-accent-foreground hover:opacity-90">
+              Sign in
             </a>
           </div>
           <div className="rounded-lg bg-gc-canvas p-6">

@@ -21,6 +21,14 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
+@font-face {
+  font-family: "XVF";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/__l5e/assets-v1/63b52f68-18c6-48bf-843c-ba18d40cf7cc/xvf-variable.woff2") format("woff2");
+}
+
 @utility price-font {
   font-family: var(--font-sans);
   font-weight: 700;
@@ -187,6 +195,14 @@
   --color-ent-ide-blue: var(--ent-ide-blue);
   --color-ent-orange: var(--ent-orange);
   --color-ent-excel: var(--ent-excel);
+  --color-accent-blue: var(--accent-blue);
+  --color-accent-blue-foreground: var(--accent-blue-foreground);
+  --color-feature: var(--feature);
+  --color-feature-foreground: var(--feature-foreground);
+  --color-signal: var(--signal);
+  --color-dot-blue: var(--dot-blue);
+  --color-dot-red: var(--dot-red);
+  --color-dot-neutral: var(--dot-neutral);
 }
 
 :root {
@@ -283,6 +299,14 @@
   --gc-on-night-muted: #9fb0cf;
   --auth-action: #000000;
   --auth-action-foreground: oklch(1 0 0);
+  --accent-blue: oklch(0 0 0);
+  --accent-blue-foreground: oklch(1 0 0);
+  --feature: oklch(0.09 0 0);
+  --feature-foreground: oklch(1 0 0);
+  --signal: oklch(0.59 0.25 27);
+  --dot-blue: oklch(0.5 0.25 264);
+  --dot-red: oklch(0.6 0.24 27);
+  --dot-neutral: oklch(0.7 0 0);
 }
 
 /* Black theme (xAI look): pitch-black canvas, near-black cards, faint white borders. */
@@ -355,6 +379,14 @@
   --gc-green-soft: rgba(52, 168, 83, 0.16);
   --auth-action: #ffffff;
   --auth-action-foreground: #000000;
+  --accent-blue: oklch(1 0 0);
+  --accent-blue-foreground: oklch(0 0 0);
+  --feature: oklch(0.09 0 0);
+  --feature-foreground: oklch(1 0 0);
+  --signal: oklch(0.66 0.22 27);
+  --dot-blue: oklch(0.55 0.25 264);
+  --dot-red: oklch(0.65 0.24 27);
+  --dot-neutral: oklch(0.45 0 0);
   color-scheme: dark;
 }
 
@@ -1698,6 +1730,55 @@ pre, pre *, code, kbd, samp {
   font-family: "JetBrains Mono", ui-monospace, monospace;
 }
 
+/* Source-inspired public presentation. Scoped to pages using SiteHeader so
+   dashboard, Terminal and sign-in keep their established typography. */
+@media (min-width: 1024px) { .jenvu-home-header { zoom: 1; } }
+body:has(.jenvu-home-header) main :is(h1, h2) { letter-spacing: -.045em; }
+.public-cloudflare main [class*="rounded-"],
+.products-page .product-demo,
+.products-page .products-step,
+.products-page .products-developer,
+.products-page .product-motion { border-radius: 0; }
+.public-cloudflare main :is(button, a)[class*="rounded-"],
+.products-page :is(button, a)[class*="rounded-"] { border-radius: 0; }
+.site-public,
+body:has(.jenvu-home-header) {
+  --font-sans: "XVF", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "XVF", "Helvetica Neue", Arial, sans-serif;
+  --font-stat-heading: "XVF", "Helvetica Neue", Arial, sans-serif;
+  --radius: 0rem;
+}
+.site-public { font-family: "XVF", "Helvetica Neue", Arial, sans-serif; }
+
+@keyframes dot-flow { to { stroke-dashoffset: -100; } }
+@keyframes graphic-breathe {
+  0%, 100% { opacity: .72; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.025); }
+}
+@keyframes graphic-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+.graphic-float { animation: graphic-float 7s ease-in-out infinite; }
+.graphic-float-late { animation-delay: -3.5s; }
+.dot-flow { animation: dot-flow 11s linear infinite; will-change: stroke-dashoffset; }
+.dot-flow-fast { animation-duration: 12s; }
+.dot-flow-slow { animation-duration: 16s; }
+.dot-flow-reverse { animation-duration: 20s; animation-direction: reverse; }
+.partner-artwork, .biosecurity-artwork { transform-origin: 72% 68%; animation: graphic-breathe 9s ease-in-out infinite; }
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 700ms cubic-bezier(.22,1,.36,1), transform 700ms cubic-bezier(.22,1,.36,1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .reveal[data-visible="true"] { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dot-flow, .graphic-float, .partner-artwork, .biosecurity-artwork { animation: none; will-change: auto; }
+}
+
 /* ====== Dashboard: Platform look (blue pill actions, soft cards, bolder titles) ====== */
 .jenvu-zoom-dashboard main button.rounded-full,
 .jenvu-zoom-dashboard main a.rounded-full,
@@ -2764,7 +2845,7 @@ body:has(.terminal-dark) .ask-jenvu-pair, body:has(.terminal-dark) .ask-jenvu-pa
 /* Header/footer edges line up with page sections on every public page.
    Header, content and footer use different zoom levels, so the shared
    edge width is scaled by (content zoom ÷ own zoom). */
-.site-edge { margin-inline: auto; width: 100%; max-width: calc(82.5rem * var(--edge-k, 1)); padding-inline: calc(1.25rem * var(--edge-k, 1)); }
+.site-edge { margin-inline: auto; width: 100%; max-width: calc(77rem * var(--edge-k, 1)); padding-inline: calc(1.5rem * var(--edge-k, 1)); }
 :root { --content-k: 1; --hz: 1; }
 .jenvu-site-footer .site-edge { --edge-k: var(--content-k); }
 .jenvu-home-header .site-edge { --edge-k: calc(var(--content-k) / var(--hz)); }

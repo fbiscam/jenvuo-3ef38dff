@@ -278,11 +278,11 @@ function PricingPage() {
         </button>
       );
     }
-    // Visitors apply through Founding; signed-in purchase actions stay unchanged.
+    // Visitors sign in before purchasing; signed-in purchase actions stay unchanged.
     if (signedOut) {
       return (
-        <Link to="/founding" className={btnStyle(solid)}>
-          Apply now
+        <Link to="/auth" className={btnStyle(solid)}>
+          Sign in
         </Link>
       );
     }
@@ -324,7 +324,7 @@ function PricingPage() {
           ))}
         </div>
         <h1 className="mt-4 text-[2.8rem] font-medium leading-[1.05] tracking-tight sm:text-[4rem]">Pricing</h1>
-        <p className="mx-auto mt-4 max-w-[600px] text-[17px] leading-[1.6] text-gc-ink-muted">Invite-only access. Apply through the Founding Program.</p>
+        <p className="mx-auto mt-4 max-w-[600px] text-[17px] leading-[1.6] text-gc-ink-muted">Invite-only access. Existing members can sign in.</p>
         <p className="mt-3 text-[13px] text-gc-ink-muted">Monthly payments only. Analysis tools, not automated trade execution.</p>
       </section>
 

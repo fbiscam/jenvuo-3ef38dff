@@ -1,5 +1,11 @@
 # Roadmap
 
+## SpaceXsi public design transfer — Dec 19
+- [x] Rebuilt the homepage with uploaded XVF typography, dotted graphics, bordered sections, real Jenvu products/models and pinned articles; no external market feed or source-company claims.
+- [x] Combined Enterprise/Government-inspired sections into About and rebuilt /platform with supported model IDs, the real endpoint, key controls, usage and support facts.
+- [x] Applied shared source-inspired header, footer, typography and section styling across public pages, including the Products hero and plain legal layout. Dashboard, Terminal, auth and payment logic unchanged; signed-out public actions now sign in rather than open closed Founding applications.
+- [x] Desktop/phone light/dark, reduced motion, navigation, metadata, canvas pixels and overflow checks pass across Home, About, Platform, Models, Products, Pricing, Help and Privacy. 22 routing/model/Terminal regressions pass; latest build OK.
+
 ## Clean Terminal defaults — Dec 19
 - [x] Default new/reset charts to 30M with zero technical indicators and only High/Low, BOS/CHoCH, Price Action and Fresh sweep; hide default swing FVG boxes while retaining legacy saved setups.
 - [x] Shorten the PA/Sweep hint on desktop and phones; preserve Entry, Candle-2 SL, TP and confirmation logic. Delay settings writes until saved preferences hydrate.

@@ -61,22 +61,23 @@ export default function SiteHeader() {
   }, []);
   return (
     <>
-      <header className={`jenvu-home-header sticky top-0 z-50 border-0 bg-background/75 backdrop-blur-md backdrop-saturate-150`}>
-        <div className="site-edge relative flex h-[60px] items-center gap-3 lg:gap-8">
+      <header className={`jenvu-home-header sticky top-0 z-50 border-b bg-background/95 backdrop-blur-sm`}>
+        <div className="site-edge relative flex h-[66px] items-center gap-3 lg:gap-8">
           {/* Divider limited to the content edges so it lines up with the page sections. */}
           <span
             aria-hidden
             className={`pointer-events-none absolute bottom-0 inset-x-[calc(1.25rem*var(--edge-k,1))] h-px bg-border transition-opacity duration-200 ${scrolled ? "opacity-100" : "opacity-0"}`}
           />
-          <Link to="/" aria-label="Jenvu home" className="flex shrink-0 items-center">
+          <Link to="/" aria-label="Jenvu home" className="flex shrink-0 items-center gap-2.5">
             <JenvuMark className="h-7 w-7 shrink-0 text-foreground" />
+            <span className="text-[17px] font-semibold tracking-[-0.03em]">Jenvu</span>
           </Link>
 
           {searchOpen ? (
             <div className="hidden min-w-0 flex-1 md:flex lg:max-w-[520px]"><HeaderSearch onClose={closeSearch} /></div>
           ) : (
-          <nav className="hidden min-w-0 items-center justify-start gap-0.5 whitespace-nowrap text-[14px] text-muted-foreground lg:flex [&>a]:rounded-full [&>a]:px-3 [&>a]:py-2 [&>a:hover]:bg-muted [&>a:hover]:text-foreground">
-            <Link to="/about" activeProps={ACTIVE}>Why Jenvu</Link>
+          <nav className="hidden min-w-0 items-center justify-start gap-0.5 whitespace-nowrap text-[14px] text-muted-foreground lg:flex [&>a]:rounded-none [&>a]:px-3 [&>a]:py-2 [&>a:hover]:bg-muted [&>a:hover]:text-foreground">
+            <Link to="/about" activeProps={ACTIVE}>About</Link>
             <Link to="/docs" activeProps={ACTIVE}>Docs</Link>
             <Link to="/status" activeProps={ACTIVE}>Status</Link>
             <div className="relative" onMouseLeave={() => setResOpen(false)}>
@@ -86,15 +87,15 @@ export default function SiteHeader() {
                 aria-haspopup="menu"
                 onClick={() => setResOpen((v) => !v)}
                 onMouseEnter={() => setResOpen(true)}
-                className={`inline-flex items-center gap-1 rounded-full px-3 py-2 hover:bg-muted hover:text-foreground ${resOpen ? "bg-muted text-foreground" : ""}`}
+                className={`inline-flex items-center gap-1 rounded-none px-3 py-2 hover:bg-muted hover:text-foreground ${resOpen ? "bg-muted text-foreground" : ""}`}
               >
                 Resources <ChevronDown className={`h-3.5 w-3.5 transition-transform ${resOpen ? "rotate-180" : ""}`} />
               </button>
               {resOpen && (
                 <div role="menu" className="absolute left-0 top-full z-50 pt-2">
-                  <div className="w-52 rounded-2xl border border-border bg-background p-2 text-[14px] shadow-lg">
+                  <div className="w-52 rounded-none border border-border bg-background p-2 text-[14px] shadow-lg">
                     {RESOURCES.map((it) => (
-                      <Link key={it.label} to={it.to} role="menuitem" onClick={() => setResOpen(false)} className="flex items-center rounded-lg px-3 py-2.5 text-foreground hover:bg-muted">
+                      <Link key={it.label} to={it.to} role="menuitem" onClick={() => setResOpen(false)} className="flex items-center rounded-none px-3 py-2.5 text-foreground hover:bg-muted">
                         {it.label}
                       </Link>
                     ))}
@@ -108,7 +109,7 @@ export default function SiteHeader() {
           )}
 
           <div className="ml-auto flex shrink-0 items-center gap-1.5">
-            <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search" tabIndex={searchOpen ? -1 : 0} aria-hidden={searchOpen} className={`hidden h-10 w-10 items-center justify-center rounded-full text-foreground hover:bg-muted md:inline-flex ${searchOpen ? "invisible" : ""}`}>
+            <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search" tabIndex={searchOpen ? -1 : 0} aria-hidden={searchOpen} className={`hidden h-10 w-10 items-center justify-center rounded-none text-foreground hover:bg-muted md:inline-flex ${searchOpen ? "invisible" : ""}`}>
               <Search className="h-5 w-5" />
             </button>
             {isAuthed ? (
@@ -135,14 +136,14 @@ export default function SiteHeader() {
             <button
               type="button"
               onClick={() => openAskJenvu("sales")}
-              className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-full bg-gc-pill px-4 text-[14px] font-medium text-foreground hover:brightness-95"
+              className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-none bg-gc-pill px-4 text-[14px] font-medium text-foreground hover:brightness-95"
             >
               Contact Sales
             </button>
             <div className="relative hidden sm:block" onMouseLeave={() => setTryOpen(false)}>
               {/* Split button: signed out the left part is "Sign in";
                   signed in it reads "Try Jenvu" and opens the menu. The arrow always opens the menu. */}
-              <div className="inline-flex h-10 items-stretch overflow-hidden rounded-full bg-foreground text-[14px] font-medium text-background">
+              <div className="inline-flex h-10 items-stretch overflow-hidden rounded-none bg-foreground text-[14px] font-medium text-background">
                 {isAuthed ? (
                   <button
                     type="button"
@@ -177,7 +178,7 @@ export default function SiteHeader() {
               </div>
               {tryOpen && (
                 <div role="menu" className="absolute right-0 top-full z-50 pt-2">
-                  <div className="w-56 rounded-2xl border border-border bg-background p-2 text-[14px] shadow-lg">
+                  <div className="w-56 rounded-none border border-border bg-background p-2 text-[14px] shadow-lg">
                     {[
                       { to: isAuthed ? "/dashboard" : "/auth", label: "Dashboard" },
                       { to: "/dashboard/terminal", label: "Jenvu Terminal" },
@@ -185,7 +186,7 @@ export default function SiteHeader() {
                       { to: "/platform", label: "API Platform" },
                       { to: "/download", label: "Download app" },
                     ].map((it) => (
-                      <Link key={it.label} to={it.to} role="menuitem" onClick={() => setTryOpen(false)} className="flex items-center justify-between rounded-lg px-3 py-2.5 text-foreground hover:bg-muted">
+                      <Link key={it.label} to={it.to} role="menuitem" onClick={() => setTryOpen(false)} className="flex items-center justify-between rounded-none px-3 py-2.5 text-foreground hover:bg-muted">
                         {it.label} <span className="text-[11px] text-muted-foreground">↗</span>
                       </Link>
                     ))}
@@ -194,7 +195,7 @@ export default function SiteHeader() {
                         type="button"
                         role="menuitem"
                         onClick={() => { setTryOpen(false); void signOutAndRedirect("/"); }}
-                        className="mt-1 flex w-full items-center rounded-lg border-t border-border px-3 py-2.5 text-left text-foreground hover:bg-muted"
+                        className="mt-1 flex w-full items-center rounded-none border-t border-border px-3 py-2.5 text-left text-foreground hover:bg-muted"
                       >
                         Sign out
                       </button>
@@ -208,7 +209,7 @@ export default function SiteHeader() {
               aria-label="Open menu"
               aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen(true)}
-              className="ml-1 inline-flex h-10 w-10 items-center justify-center rounded-full text-foreground hover:bg-muted lg:hidden"
+              className="ml-1 inline-flex h-10 w-10 items-center justify-center rounded-none text-foreground hover:bg-muted lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -221,21 +222,22 @@ export default function SiteHeader() {
           <div className="absolute inset-0 bg-foreground/40" onClick={() => setMobileMenuOpen(false)} />
           <div className="absolute inset-x-0 top-0 bg-background border-b border-border shadow-lg">
             <div className="flex items-center justify-between px-5 py-3">
-              <Link to="/" onClick={() => setMobileMenuOpen(false)} aria-label="Jenvu home" className="flex items-center">
+              <Link to="/" onClick={() => setMobileMenuOpen(false)} aria-label="Jenvu home" className="flex items-center gap-2.5">
                 <JenvuMark className="h-7 w-7 text-foreground" />
+                <span className="text-[17px] font-semibold tracking-[-0.03em]">Jenvu</span>
               </Link>
               <button
                 type="button"
                 aria-label="Close menu"
                 onClick={() => setMobileMenuOpen(false)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background text-foreground hover:bg-muted"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-none border border-border bg-background text-foreground hover:bg-muted"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <nav className="flex flex-col px-3 pb-4 pt-1 text-[15px] text-foreground">
               {[
-                { to: "/about", label: "Why Jenvu" },
+                { to: "/about", label: "About" },
                 { to: "/docs", label: "Docs" },
                 { to: "/status", label: "Status" },
                 { to: "/platform", label: "Platform" },
@@ -248,7 +250,7 @@ export default function SiteHeader() {
                   to={it.to}
                   activeProps={ACTIVE}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-lg px-3 py-3 hover:bg-muted"
+                  className="rounded-none px-3 py-3 hover:bg-muted"
                 >
                   {it.label}
                 </Link>
@@ -257,7 +259,7 @@ export default function SiteHeader() {
                 <Link
                   to="/dashboard"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="mx-3 mt-3 inline-flex items-center justify-center rounded-lg border border-border bg-background px-3 py-2.5 text-sm font-medium text-foreground hover:bg-muted"
+                  className="mx-3 mt-3 inline-flex items-center justify-center rounded-none border border-border bg-background px-3 py-2.5 text-sm font-medium text-foreground hover:bg-muted"
                 >
                   Dashboard
                   <span className={`${MONO} text-[10px] opacity-70 ml-1.5`}>↗</span>
@@ -267,7 +269,7 @@ export default function SiteHeader() {
                 <button
                   type="button"
                   onClick={() => { setMobileMenuOpen(false); void signOutAndRedirect("/"); }}
-                  className="mx-3 mt-2 inline-flex items-center justify-center rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-muted"
+                  className="mx-3 mt-2 inline-flex items-center justify-center rounded-none px-3 py-2.5 text-sm font-medium text-foreground hover:bg-muted"
                 >
                   Sign out
                 </button>
@@ -276,16 +278,16 @@ export default function SiteHeader() {
                   <Link
                     to="/auth"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="inline-flex items-center justify-center rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground hover:bg-muted"
+                    className="inline-flex items-center justify-center rounded-none border border-border bg-background px-3 py-2 text-sm text-foreground hover:bg-muted"
                   >
                     Sign In
                   </Link>
                   <Link
-                    to="/founding"
+                    to="/pricing"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="inline-flex items-center justify-center rounded-lg bg-foreground px-3 py-2 text-sm font-medium text-background hover:opacity-90"
+                    className="inline-flex items-center justify-center rounded-none bg-foreground px-3 py-2 text-sm font-medium text-background hover:opacity-90"
                   >
-                    Apply now
+                    View pricing
                   </Link>
                 </div>
               )}

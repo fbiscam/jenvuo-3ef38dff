@@ -1,122 +1,314 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { ArrowRight, CandlestickChart, Code2, Layers, MessageSquare, Newspaper, ShieldCheck, Users } from 'lucide-react'
-import SiteHeader from '@/components/SiteHeader'
-import SiteFooter from '@/components/SiteFooter'
-import { Button } from '@/components/ui/button'
-import PublicFaqs from '@/components/PublicFaqs'
-import { useAuthUser } from '@/hooks/useAuthUser'
-import { PLAN_API_KEYS, TERMINAL_DAILY_HOURS } from '@/lib/free-plan'
-import { WhyProductPreview, WhyWorkspaceScene } from '@/components/WhyWorkspaceScene'
-import { NewsLogo, PlatformLogo, TerminalLogo } from '@/components/brand/ProductLogos'
+import { createFileRoute } from "@tanstack/react-router";
+import {
+  BookOpenCheck,
+  BrainCircuit,
+  Building2,
+  CandlestickChart,
+  Code2,
+  FileSearch,
+  Globe2,
+  KeyRound,
+  Layers,
+  MessageSquare,
+  Network,
+  Newspaper,
+  ScanSearch,
+  ShieldCheck,
+  Waypoints,
+} from "lucide-react";
 
-function ShieldMark({ className = '' }: { className?: string }) {
-  return <ShieldCheck className={className} strokeWidth={1.5} aria-hidden="true" />
-}
-import { ReviewPlatformMark, type ReviewPlatform } from '@/components/brand/ReviewPlatformMark'
-import portrait1 from '@/assets/why-profile-hd-1.jpg'
-import portrait2 from '@/assets/why-profile-hd-2.jpg'
-import portrait3 from '@/assets/why-profile-hd-3.jpg'
-import portrait4 from '@/assets/why-profile-hd-4.jpg'
-import portrait6 from '@/assets/why-profile-hd-6.jpg'
-import portrait7 from '@/assets/why-profile-hd-7.jpg'
-import portrait8 from '@/assets/why-profile-hd-8.jpg'
-import portrait9 from '@/assets/why-profile-hd-9.jpg'
+import { InternalActionLink, type PublicRoute } from "@/components/site/action-link";
+import {
+  BiosecurityArtwork,
+  FieldWave,
+  FunnelArtwork,
+  LoopArtwork,
+  OrbitArtwork,
+  StreamWave,
+  TunnelArtwork,
+} from "@/components/site/dotted-graphics";
+import { CheckList, NOTCH, SectionLabel, SitePage, WaveHero } from "@/components/site/page-primitives";
+import { Reveal } from "@/components/site/reveal";
+import { useAuthUser } from "@/hooks/useAuthUser";
 
-export const Route = createFileRoute('/about')({
+export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: 'Why Jenvu — Your AI Trading Workspace' },
-      { name: 'description', content: 'Explore Jenvu: Gold chart analysis, conversational AI, model APIs and paid News Trading in one workspace.' },
-      { property: 'og:title', content: 'Why Jenvu — Your AI Trading Workspace' },
-      { property: 'og:description', content: 'A chart-first Terminal, conversational AI and API access. Apply through Founding and choose monthly tiers matching your desk.' },
-      { property: 'og:type', content: 'website' },
-      { name: 'twitter:card', content: 'summary_large_image' },
+      { title: "About Jenvu — Your AI Trading Workspace" },
+      { name: "description", content: "Explore Jenvu: Gold chart analysis, conversational AI, model APIs and free News Trading in one workspace." },
+      { property: "og:title", content: "About Jenvu — Your AI Trading Workspace" },
+      { property: "og:description", content: "A chart-first Terminal, conversational AI and API access in one connected trading workspace." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: 'canonical', href: 'https://jenvu.com/about' }],
+    links: [{ rel: "canonical", href: "https://jenvu.com/about" }],
   }),
   component: AboutPage,
-})
+});
 
-const products = [
-  { title: 'Read Gold with the Terminal', text: 'Structure, liquidity and chart-first ICT/SMC analysis, together in one workspace.', href: 'https://dash.jenvu.com/terminal', link: 'Open the Terminal', icon: CandlestickChart, type: 'terminal' },
-  { title: 'Stay ahead with News Trading', text: 'Follow US high-impact releases and explore historical Gold reactions. Pairs follow your plan.', href: 'https://dash.jenvu.com/news', link: 'Explore News Trading', icon: Newspaper, type: 'chat' },
-  { title: 'Analyse with chart AI', text: 'A chart AI for Gold, Bitcoin and EUR/USD with technical context, liquidity analysis and clear daily usage limits.', href: 'https://dash.jenvu.com/terminal', link: 'Explore chart AI', icon: CandlestickChart, type: 'terminal' },
-  { title: 'Build on the Jenvu API', text: 'Bring reasoning, coding and conversational models into your own tools and products.', href: 'https://jenvu.com/platform', link: 'Explore the API', icon: Code2, type: 'api' },
-]
-const workspaceMarks = [['Terminal', TerminalLogo], ['News Trading', NewsLogo], ['Chart AI', PlatformLogo], ['Platform', PlatformLogo]] as const
-const benefits = [
-  { icon: Layers, title: 'One connected workspace', text: 'Terminal, chart AI, News and API, with your account and plan in one place with top models.' },
-  { icon: ShieldCheck, title: 'Limits you can see', text: 'Clear plan allowances for API keys, daily tokens and Terminal indicator hours with daily limits.' },
-  { icon: Users, title: 'A team in your corner', text: 'Account help, product guides and a Founding Program for one time 30 day Pro or Elite plan.' },
-  { icon: Newspaper, title: 'News Trading, plan based', text: 'Follow the next US high-impact release, with countdowns and beat-or-miss context by plan.' },
-]
-const faqs = [
-  ['What’s in the workspace?', 'Terminal, News Trading and Platform share your Jenvu account. Use chart analysis, follow US economic releases, build with model APIs without separate product accounts. Each product keeps its own plan allowances.'],
-  ['Can I start on the Free plan?', 'Apply through Founding. Approved accounts retain Free allowances before verification; verified members receive their selected plan. Public sign-up remains closed.'],
-  ['How many Terminal hours?', `Free includes ${TERMINAL_DAILY_HOURS.free} hours per UTC day, Pro ${TERMINAL_DAILY_HOURS.pro}, Elite ${TERMINAL_DAILY_HOURS.elite}, and Ultra ${TERMINAL_DAILY_HOURS.ultra}. When the allowance runs out, paid indicators lock until the next UTC day. The Terminal remains accessible.`],
-  ['How many API keys?', `API keys: Free ${PLAN_API_KEYS.free}, Pro ${PLAN_API_KEYS.pro}, Elite ${PLAN_API_KEYS.elite}, Ultra ${PLAN_API_KEYS.ultra}.`],
-  ['How does Founding work?', 'Apply for Pro or Elite. If approved, complete ID verification to start a one-time 30-day plan grant with that plan’s API credit. After the month ends, continue on Free or purchase a plan.'],
-  ['Can I have multiple accounts?', 'No. One person may hold only one Jenvu account. Each email address belongs to one account. Jenvu is invite-only; existing members sign in and new applicants apply through the Founding Program.'],
-  ['Is chart AI included?', `Yes, on paid tiers. Pro offers 10 hours, Elite 18 hours, Ultra 24 hours per UTC day. Terminal AI reads chart context using included credit. Exhausted hours disable indicators and AI until reset. Analysis cannot guarantee perfect accuracy or trading profits.`],
-  ['What if API credit runs out?', 'API usage stops when there is insufficient credit. Plans are available from Payments; separate credit top-ups are not offered.'],
-]
-const samples = [
-  { name: 'Arjun', role: 'CFD trader', image: portrait1, quote: 'Trading CFDs with FORAX has been smooth for me. The platform is easy to navigate, execution is quick, and the account setup was straightforward. I still do my own research before every trade, but having a reliable broker makes a real difference.' },
-  { name: 'Daniel', role: 'Day trader', image: portrait3, quote: 'One workspace for the chart, the news calendar and the questions I want to research. That is the kind of trading desk I would want to build.' },
-  { name: 'Maya', role: 'Crypto trader', image: portrait8, quote: 'Knowing exactly what each plan includes matters. The API keys, daily tokens and Terminal hours are visible before choosing anything. I would rather work with clear limits than find out halfway through a session that the tool I need has a different subscription.' },
-  { name: 'Lina', role: 'Algorithmic trader', image: portrait2, quote: 'The API side is what interests me most. A familiar request format, different models to explore and a place to check usage. I could keep a small research tool beside the Terminal instead of piecing together a completely separate account for every part of the workflow.' },
-  { name: 'Alex', role: 'News trader', image: portrait7, quote: 'The news countdown belongs next to the chart. Historical reactions can add context without pretending to predict what Gold will do at the next release. Keeping News Trading together makes that information much easier to explore.' },
-  { name: 'Amara', role: 'Price action trader', image: portrait4, quote: 'My ideal workflow starts with a question, not a trade. What is the range? Where is the liquidity? What would change the idea? A chart-first workspace with conversational AI gives those questions a natural place to live. The final decision still belongs to the person using it.' },
-  { name: 'Sophie', role: 'Swing trader', image: portrait6, quote: 'Starting on Free gives me room to understand the workspace before choosing a plan. I can look at the Terminal, explore News Trading and try the API with the monthly credit. Then compare the actual allowances rather than buying a collection of unrelated tools. For me, the useful part is the connection between them: research, chart context and account controls together, while chart analysis stays separate from the API tools. That distinction makes the whole desk easier to understand.' },
-  { name: 'Marcus', role: 'Scalper', image: portrait9, quote: 'Less switching between tools, more attention on the question in front of me. A simple workspace with clear product boundaries is a good starting point.' },
-]
-const reviewPlatforms: ReviewPlatform[] = ['mt5', 'tradingview', 'binance', 'etoro', 'webull', 'trading212', 'coinbase', 'robinhood', 'kucoin']
+const capabilities = [
+  { icon: CandlestickChart, label: "Live Terminal" },
+  { icon: BrainCircuit, label: "Conversational AI" },
+  { icon: Newspaper, label: "News Trading" },
+  { icon: Network, label: "Developer API" },
+];
 
-function Actions() {
-  const { user } = useAuthUser()
-  return <div className="flex flex-nowrap gap-2 sm:flex-wrap sm:gap-3">
-    <Button asChild className="h-9 whitespace-nowrap rounded-full bg-foreground px-3.5 text-[12px] text-background shadow-none hover:bg-foreground/90 sm:h-11 sm:px-6 sm:text-sm [&_svg]:size-3.5 sm:[&_svg]:size-4"><a href={user ? 'https://dash.jenvu.com/overview' : 'https://jenvu.com/founding'}>{user ? 'Open dashboard' : 'Apply now'}<ArrowRight /></a></Button>
-    <Button asChild variant="secondary" className="h-9 whitespace-nowrap rounded-full bg-gc-pill px-3.5 text-[12px] text-gc-ink shadow-none sm:h-11 sm:px-6 sm:text-sm"><a href="https://jenvu.com/contact">Talk to the Jenvu team</a></Button>
-  </div>
-}
+const principles = [
+  {
+    title: "One connected workspace",
+    label: "WORKSPACE",
+    text: "Terminal, chart AI, News and API, with your account and plan in one place with top models.",
+    icon: Layers,
+  },
+  {
+    title: "Limits you can see",
+    label: "CLARITY",
+    text: "Clear plan allowances for API keys, daily tokens and Terminal indicator hours with daily limits.",
+    icon: ShieldCheck,
+  },
+];
+
+const products: Array<{
+  title: string;
+  category: string;
+  text: string;
+  to: PublicRoute;
+  link: string;
+  icon: typeof CandlestickChart;
+}> = [
+  {
+    title: "Read Gold with the Terminal",
+    category: "Charts",
+    text: "Structure, liquidity and chart-first ICT/SMC analysis, together in one workspace.",
+    to: "/dashboard/terminal",
+    link: "Open the Terminal",
+    icon: CandlestickChart,
+  },
+  {
+    title: "Stay ahead with News Trading",
+    category: "Calendar",
+    text: "Follow US high-impact releases and explore historical Gold reactions. Pairs follow your plan.",
+    to: "/dashboard/news",
+    link: "Explore News Trading",
+    icon: Newspaper,
+  },
+  {
+    title: "Analyse with chart AI",
+    category: "Research",
+    text: "A chart AI for Gold, Bitcoin and EUR/USD with technical context, liquidity analysis and clear daily usage limits.",
+    to: "/dashboard/terminal",
+    link: "Explore chart AI",
+    icon: MessageSquare,
+  },
+  {
+    title: "Build on the Jenvu API",
+    category: "Developers",
+    text: "Bring reasoning, coding and conversational models into your own tools and products.",
+    to: "/platform",
+    link: "Explore the API",
+    icon: Code2,
+  },
+];
+
+const securityColumns = [
+  {
+    title: "Access",
+    icon: KeyRound,
+    items: ["Google and email sign-in", "Optional two-factor authentication", "Trusted-device and session controls"],
+  },
+  {
+    title: "Oversight",
+    icon: ShieldCheck,
+    items: ["Usage and spend per key", "Clear administrative controls", "Revocable secret API keys"],
+  },
+  {
+    title: "Assurance",
+    icon: Building2,
+    items: ["Encrypted traffic with HTTPS/TLS", "Service errors hide provider setup", "Your trading decisions stay yours"],
+  },
+];
+
+const researchSteps = [
+  "Live charts and structured market context",
+  "Rule-based analysis with fixed, repeatable rules",
+  "Historical reactions presented as context, not promises",
+  "The final judgment stays with the trader",
+];
+
+const useCases = [
+  { title: "Market structure", icon: BrainCircuit, description: "Read swings, liquidity and technical context on one chart.", to: "/dashboard/terminal" as PublicRoute },
+  { title: "Economic research", icon: Waypoints, description: "Follow releases and compare historical Gold reactions.", to: "/dashboard/news" as PublicRoute },
+  { title: "Trading scripts", icon: Code2, description: "Draft, review and refactor strategy code with supported models.", to: "/platform" as PublicRoute },
+  { title: "Chart screenshots", icon: FileSearch, description: "Ask vision-enabled models about charts and documents.", to: "/models" as PublicRoute },
+  { title: "Scam investigation", icon: ScanSearch, description: "Review public sources before trusting a website or company.", to: "/scam-check" as PublicRoute },
+  { title: "Developer integration", icon: BookOpenCheck, description: "Connect your own software through an OpenAI-compatible API.", to: "/docs" as PublicRoute },
+];
+
 function AboutPage() {
-  return <div className="public-cloudflare why-page min-h-dvh bg-background font-sans text-gc-ink">
-    <SiteHeader />
-    <main>
-      <section className="why-hero why-wrap">
-        <div className="why-hero-copy">
-          <h1>Everything you<br />need for your<br />trading workspace</h1>
-          <p className="mb-9 mt-7 max-w-[550px] text-[17px] leading-7 text-gc-ink-muted">Analysis and support across Terminal, chart AI, News Trading and the Jenvu API, all in one place with different strategies.</p>
-          <Actions />
-        </div>
-        <WhyWorkspaceScene />
-      </section>
-      <section className="why-wrap why-logo-strip text-center">
-        <p className="text-sm text-gc-ink-muted">One workspace. Every part of your desk.</p>
-        <div className="why-marks">{workspaceMarks.map(([title, Mark]) => <span key={title} role="img" aria-label={title}><Mark className="size-10" /></span>)}</div>
-      </section>
-      <section className="why-wrap why-section">
-        <h2 className="why-heading">How we can help</h2>
-        <div className="mt-10 grid gap-6 md:grid-cols-2">{products.map((p, i) => <article key={p.title} className="why-product">
-          <div className="mb-5">{(() => { const mark = workspaceMarks[i]; if (!mark) return null; const Mark = mark[1]; return <Mark className="size-6" /> })()}</div>
-          <h3 className="text-[18px] font-medium">{p.title}</h3><p className="mt-2 max-w-[490px] text-[16px] leading-6 text-gc-ink-muted">{p.text}</p>
-          <Button asChild variant="link" className="mt-4 h-auto justify-start p-0 text-sm font-normal text-gc-ink-muted"><a href={p.href}>{p.link}<ArrowRight /></a></Button>
-          <div className="why-product-demo"><WhyProductPreview type={p.type} /></div>
-        </article>)}</div>
-      </section>
-      <section className="why-wrap why-section">
-        <h2 className="why-heading">About the workspace</h2>
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{benefits.map(b => <article key={b.title} className="why-benefit"><b.icon className="mb-7 size-5 text-gc-ink-muted" /><h3 className="text-[17px] font-normal">{b.title}</h3><p className="mt-3 text-[15px] leading-6 text-gc-ink-muted">{b.text}</p></article>)}</div>
-      </section>
-      <section className="why-wrap why-section">
-        <h2 className="why-heading">Community voices</h2>
-        <div className="why-review-columns mt-9">{samples.map((q,i) => <article key={q.name} className="why-review"><p className="text-[15px] leading-[26px]">“{q.quote}”</p><div className="mt-6 flex items-center gap-2 text-xs"><img src={q.image} width={28} height={28} loading="lazy" className="why-review-avatar" alt={`${q.name}, illustrative profile`} /><div>{q.name}<span className="block text-[10px] text-gc-ink-muted">{q.role}</span></div><ReviewPlatformMark platform={reviewPlatforms[i] ?? 'tradingview'} /></div></article>)}</div>
-      </section>
-      <div className="jx-mobile-content">
-        <PublicFaqs faqs={faqs.map(([q, a]) => ({ q: q ?? '', a: a ?? '' }))} />
-      </div>
-      <section className="why-wrap py-20 text-center sm:py-28"><h2 className="why-heading">Get started</h2><p className="mx-auto mb-7 mt-5 max-w-[520px] text-[16px] leading-6">Start Free with Jenvu, or choose the plan that fits your trading desk.</p><div className="flex justify-center"><Actions /></div></section>
-    </main>
-    <SiteFooter />
-  </div>
+  const { user } = useAuthUser();
+  return (
+    <SitePage>
+      <WaveHero
+        actions={
+          <>
+            <InternalActionLink to={user ? "/dashboard" : "/auth"} variant="primary">{user ? "Open dashboard" : "Sign in"}</InternalActionLink>
+            <InternalActionLink to="/platform" showArrow={false}>Explore the API</InternalActionLink>
+          </>
+        }
+        artwork={<StreamWave />}
+        description="Analysis and support across Terminal, chart AI, News Trading and the Jenvu API, all in one place with different strategies."
+        label="About Jenvu"
+        title={["Everything you need for", "your trading workspace."]}
+      >
+        <ul aria-label="Workspace capabilities" className="relative mt-24 grid grid-cols-2 gap-y-3 bg-card px-2 py-2.5 sm:flex sm:flex-wrap sm:gap-y-2">
+          {capabilities.map((capability) => {
+            const Icon = capability.icon;
+            return (
+              <li className="flex items-center gap-2 px-3 text-sm font-medium sm:border-l sm:first:border-l-0 sm:first:pl-1" data-testid="workspace-capability" key={capability.label}>
+                <span className="inline-flex size-4 shrink-0 items-center justify-center bg-secondary text-secondary-foreground"><Icon aria-hidden="true" className="size-2.5" strokeWidth={1.6} /></span>
+                {capability.label}
+              </li>
+            );
+          })}
+        </ul>
+      </WaveHero>
+
+      <Reveal>
+        <section className="mx-auto mt-24 max-w-[1232px] px-6 sm:mt-28" aria-label="Our approach">
+          <SectionLabel icon={<Layers className="size-2.5" />}>Our approach</SectionLabel>
+          <div className={`relative mt-4 grid border-t bg-card md:grid-cols-2 ${NOTCH}`}>
+            {principles.map((principle) => {
+              const Icon = principle.icon;
+              return (
+                <article className="flex min-h-[300px] flex-col border-b p-7 sm:p-10 md:border-b-0 md:border-r md:last:border-r-0" key={principle.title}>
+                  <div className="flex items-center gap-3"><Icon className="size-5" strokeWidth={1.4} /><p className="text-xs font-semibold tracking-[0.18em]">{principle.label}</p></div>
+                  <h2 className="mt-8 max-w-md text-[28px] font-normal leading-tight tracking-[-0.045em]">{principle.title}</h2>
+                  <p className="mt-5 max-w-md text-lg leading-8 tracking-[-0.025em] text-muted-foreground">{principle.text}</p>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      </Reveal>
+
+      <Reveal>
+        <section className="mx-auto mt-24 max-w-[1232px] px-6 sm:mt-32" aria-labelledby="workspace-products-title">
+          <SectionLabel icon={<Globe2 className="size-2.5" />}>One platform</SectionLabel>
+          <h2 className="mt-2 text-[28px] font-normal tracking-[-0.045em] sm:text-[32px]" id="workspace-products-title">How we can help.</h2>
+          <div className={`relative mt-5 grid border-t bg-card sm:grid-cols-2 lg:grid-cols-4 ${NOTCH}`}>
+            {products.map((product) => {
+              const Icon = product.icon;
+              return (
+                <article className="group relative flex min-h-[270px] flex-col border-b border-r p-6 transition-colors duration-300 hover:bg-secondary/45" key={product.title}>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="inline-flex size-4 items-center justify-center bg-primary text-primary-foreground"><Icon className="size-3" /></span>
+                    <span className="border-l pl-3 text-sm text-muted-foreground">{product.category}</span>
+                  </div>
+                  <h3 className="mt-5 text-lg font-medium leading-7 tracking-[-0.025em]">{product.title}</h3>
+                  <p className="mt-4 text-sm leading-6 text-muted-foreground">{product.text}</p>
+                  <InternalActionLink className="mt-auto self-start" to={product.to}>{product.link}</InternalActionLink>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      </Reveal>
+
+      <Reveal>
+        <section className="mx-auto mt-24 max-w-[1232px] px-6 sm:mt-32" aria-labelledby="security-title">
+          <SectionLabel icon={<ShieldCheck className="size-2.5" />}>Security &amp; control</SectionLabel>
+          <h2 className="mt-2 text-[28px] font-normal tracking-[-0.045em] sm:text-[32px]" id="security-title">Clear controls without hidden complexity.</h2>
+          <p className="mt-4 max-w-[690px] text-base leading-7 text-muted-foreground">Manage your account, keys and usage from one dashboard while keeping every trading decision under your own control.</p>
+          <div className="mt-6 grid border-y md:grid-cols-3">
+            {securityColumns.map((column) => {
+              const Icon = column.icon;
+              return (
+                <article className="border-b p-6 last:border-b-0 md:border-b-0 md:border-r" key={column.title}>
+                  <Icon aria-hidden="true" className="size-5" strokeWidth={1.4} />
+                  <h3 className="mb-5 mt-4 text-xl font-medium tracking-[-0.025em]">{column.title}</h3>
+                  <CheckList items={column.items} />
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      </Reveal>
+
+      <Reveal>
+        <section className="mx-auto mt-24 max-w-[1232px] px-6 sm:mt-32" aria-labelledby="research-title">
+          <SectionLabel icon={<FileSearch className="size-2.5" />}>Market research</SectionLabel>
+          <div className="mt-4 grid border-t lg:grid-cols-2">
+            <div className="py-7 lg:pr-12">
+              <h2 className="max-w-lg text-[30px] font-normal leading-tight tracking-[-0.045em]" id="research-title">From a live chart to a structured assessment.</h2>
+              <p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground">Jenvu brings charts, technical context, economic releases and conversational models together so you can research a market question without losing the underlying evidence.</p>
+              <div className="mt-7"><CheckList items={researchSteps} /></div>
+            </div>
+            <div className="relative min-h-[300px] overflow-hidden border-r bg-card lg:min-h-[390px]"><BiosecurityArtwork className="pointer-events-none absolute inset-0 size-full" /></div>
+          </div>
+        </section>
+      </Reveal>
+
+      <Reveal>
+        <section className="mx-auto mt-24 max-w-[1232px] px-6 sm:mt-32" aria-labelledby="controls-title">
+          <div className={`relative border-t bg-card ${NOTCH}`}>
+            <div className="relative flex min-h-[230px] flex-col justify-end overflow-hidden border-b p-6 sm:p-8">
+              <FunnelArtwork />
+              <div className="relative z-10">
+                <SectionLabel icon={<ShieldCheck className="size-2.5" />}>Responsible use</SectionLabel>
+                <h2 className="mt-2 text-[28px] font-normal leading-[1.25] tracking-[-0.045em] sm:text-[32px]" id="controls-title">The controls your<br />research requires.</h2>
+              </div>
+            </div>
+            <div className="grid md:grid-cols-2">
+              <p className="border-b p-6 text-lg leading-8 tracking-[-0.025em] sm:p-8 sm:text-xl md:min-h-[230px] md:border-b-0 md:border-r">Charts and model responses support research; they do not guarantee accuracy, execution or trading profits. Review the evidence and manage your own risk.</p>
+              <div className="p-6 sm:p-8"><CheckList items={["Visible plan allowances", "Usage and key controls", "Historical context, not predictions", "No guaranteed returns"]} /></div>
+            </div>
+          </div>
+        </section>
+      </Reveal>
+
+      <Reveal>
+        <section className="mx-auto mt-24 max-w-[1232px] px-6 sm:mt-32" aria-labelledby="use-cases-title">
+          <SectionLabel icon={<Building2 className="size-2.5" />}>Use cases</SectionLabel>
+          <h2 className="mt-2 text-[28px] font-normal tracking-[-0.045em] sm:text-[32px]" id="use-cases-title">From the first question to the final review.</h2>
+          <div className={`relative mt-5 grid gap-px border-t bg-border sm:grid-cols-2 lg:grid-cols-4 ${NOTCH}`}>
+            {useCases.map((useCase, index) => (
+              <article className={`group relative flex min-h-[230px] flex-col overflow-hidden bg-card p-6 transition-colors duration-300 hover:bg-secondary/60 ${index < 2 ? "lg:col-span-2" : ""}`} data-testid="use-case" key={useCase.title}>
+                {index === 0 ? <TunnelArtwork /> : null}
+                {index === 1 ? <LoopArtwork /> : null}
+                <div className="relative z-10 flex flex-1 flex-col items-start">
+                  <useCase.icon className="mb-4 size-5" strokeWidth={1.4} />
+                  <h3 className="text-[15px] font-medium tracking-[-0.02em]">{useCase.title}</h3>
+                  <p className="mt-4 max-w-[260px] text-sm leading-6 text-muted-foreground">{useCase.description}</p>
+                  <InternalActionLink aria-label={`Learn more about ${useCase.title.toLowerCase()}`} className="mt-auto" to={useCase.to}>Learn more</InternalActionLink>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      </Reveal>
+
+      <Reveal>
+        <section className="mx-auto my-24 max-w-[1232px] px-6 sm:my-32" aria-labelledby="next-title">
+          <div className={`relative border-t bg-card ${NOTCH}`}>
+            <OrbitArtwork />
+            <div className="relative z-10 p-6 sm:p-8">
+              <h2 className="max-w-2xl text-[28px] font-normal leading-tight tracking-[-0.045em]" id="next-title">Ready to explore your Jenvu workspace?</h2>
+              <div className="mt-8 grid md:grid-cols-2">
+                <article className="border-b border-r p-6">
+                  <h3 className="text-xl font-medium">Existing members</h3>
+                  <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">Sign in to open your Terminal, models, usage and account controls.</p>
+                  <InternalActionLink className="mt-6" to={user ? "/dashboard" : "/auth"} variant="primary">{user ? "Open dashboard" : "Sign in"}</InternalActionLink>
+                </article>
+                <article className="border-b border-r p-6">
+                  <h3 className="text-xl font-medium">Plans &amp; access</h3>
+                  <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">New Founding applications are closed; current monthly plans remain available to review.</p>
+                  <InternalActionLink className="mt-6" to="/pricing">View pricing</InternalActionLink>
+                </article>
+              </div>
+            </div>
+          </div>
+        </section>
+      </Reveal>
+    </SitePage>
+  );
 }
