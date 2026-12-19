@@ -30,7 +30,7 @@ const BIO = [
 ];
 
 const IDEAS = [
-  "Analyze Gold, BTC/USD and EUR/USD through deeply specialized, rule-based engines",
+  "Analyze Gold, BTC/USD and EUR/USD through deeply specialized, rule engines",
   "Explain the setup in plain language so traders can check it",
   "Only highlight setups when bias, structure, liquidity and timing align",
   "Say so clearly when the market offers\u00a0",
