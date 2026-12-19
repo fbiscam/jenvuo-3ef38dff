@@ -68,8 +68,8 @@ export default function SiteHeader() {
             aria-hidden
             className={`pointer-events-none absolute bottom-0 inset-x-[calc(1.25rem*var(--edge-k,1))] h-px bg-border transition-opacity duration-200 ${scrolled ? "opacity-100" : "opacity-0"}`}
           />
-          <Link to="/" aria-label="Jenvu home" className="flex shrink-0 items-center gap-2">
-            <JenvuMark className="h-7 w-7 shrink-0 text-foreground" /><span className="text-[22px] font-medium tracking-tight text-foreground">Jenvu</span>
+          <Link to="/" aria-label="Jenvu home" className="flex shrink-0 items-center">
+            <JenvuMark className="h-7 w-7 shrink-0 text-foreground" />
           </Link>
 
           {searchOpen ? (

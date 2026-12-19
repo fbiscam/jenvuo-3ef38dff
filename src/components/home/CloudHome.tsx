@@ -40,7 +40,7 @@ import claudeLogo from "@/assets/model-logos/claude-color.svg";
 import geminiLogo from "@/assets/model-logos/gemini-color.svg";
 import deepseekLogo from "@/assets/model-logos/deepseek-color.svg";
 import grokLogo from "@/assets/model-logos/grok.svg";
-import originalLogo from "@/assets/jenvu-original-logo.png.asset.json";
+import { HeroVideoFan } from "@/components/home/HeroVideoFan";
 
 type Tone = "blue" | "red" | "yellow" | "green";
 
@@ -161,22 +161,27 @@ function HeroMockup({ price, delta }: { price: string; delta: string }) {
 export function CloudHero({ price: _price, delta: _delta }: { price: string; delta: string }) {
   return (
     <section className="overflow-hidden bg-background">
-      <div className="mx-auto max-w-[1296px] px-5 pb-14 pt-12 text-center sm:px-8 md:pt-14">
-        <img src={originalLogo.url} alt="Jenvu" width={512} height={512} fetchPriority="high" className="jenvu-logo-intro mx-auto h-16 w-16 object-contain" />
-        <h1 className="mx-auto mt-7 max-w-[900px] text-[40px] font-medium leading-[1.1] tracking-tight text-gc-ink sm:text-[56px] md:text-[60px]">The new way to trade your markets</h1>
-        <p className="mx-auto mt-5 max-w-[820px] text-[16px] leading-[1.6] text-gc-ink-muted sm:text-[17px]">Read Gold, Bitcoin and EUR/USD with AI. Explore price action, liquidity sweeps and market structure in one Terminal.</p>
-        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Link to="/pricing" className="inline-flex h-12 items-center justify-center rounded-full bg-gc-ink px-6 text-[16px] font-medium text-background transition hover:opacity-90">Explore plans</Link>
-          <button type="button" onClick={() => openAskJenvu("sales")} className="inline-flex h-12 items-center justify-center rounded-full border border-gc-line bg-background px-6 text-[16px] font-medium text-gc-ink transition hover:bg-gc-surface">Contact sales</button>
-        </div>
-      </div>
-      <div className="mx-auto grid max-w-[1296px] gap-5 px-5 pb-14 sm:grid-cols-3 sm:px-8">
-        {[{ image: tradeDesk, title: "Your market workspace" }, { image: tradeChart, title: "Read the chart with AI" }, { image: tradeGold, title: "Explore Gold and beyond" }].map((card) => (
-          <div key={card.title} className="relative overflow-hidden rounded-3xl bg-gc-surface">
-            <img src={card.image} alt="" width={1024} height={640} loading="lazy" className="aspect-[8/5] w-full object-cover" />
-            <p className="px-6 py-5 text-[20px] font-medium text-gc-ink">{card.title}</p>
+      <div className="bg-gradient-to-b from-gc-blue-soft/40 to-background pb-0 pt-14 text-center sm:pt-20">
+        <div className="mx-auto max-w-[1296px] px-5 sm:px-8">
+          <h1 className="jenvu-rise mx-auto text-[40px] font-normal leading-[1.1] tracking-tight text-gc-ink sm:text-[60px] md:text-[68px]">
+            <span className="inline-block rounded-xl border border-gc-line bg-background px-4 pb-1 text-gc-blue shadow-sm sm:px-5">
+              Frontier intelligence
+            </span>
+            <br />
+            everywhere you trade
+          </h1>
+          <div className="jenvu-rise [animation-delay:100ms] mt-8 flex flex-wrap items-center justify-center gap-6">
+            <SignUpCta className="inline-flex h-11 items-center gap-1.5 rounded-full bg-gc-ink px-5 text-[15px] font-medium text-background transition hover:opacity-90" />
+            <button
+              type="button"
+              onClick={() => openAskJenvu("sales")}
+              className="inline-flex items-center gap-1 text-[15px] font-medium text-gc-ink hover:opacity-70"
+            >
+              Contact sales <ChevronRight className="h-4 w-4" />
+            </button>
           </div>
-        ))}
+        </div>
+        <HeroVideoFan />
       </div>
     </section>
   );
@@ -224,7 +229,7 @@ const AUDIENCES: Array<{ key: string; label: string; cards: AudienceCard[] }> = 
     key: "traders",
     label: "Traders",
     cards: [
-      { tag: "NEW TRADERS", text: "Explore the Jenvu Terminal and choose the plan that fits your trading", to: "/founding", img: tradeNeonStart },
+      { tag: "NEW TRADERS", text: "Apply through the invite-only Founding Program for access to Jenvu", to: "/founding", img: tradeNeonStart },
       { tag: "CHART AI", text: "Read charts with technical indicators and AI within your daily plan allowance", to: "/pricing", img: tradeNeonPractice },
       { tag: "LEARN", text: "Read daily Gold insights and guides on sweeps, zones and order blocks", to: "/insights", img: tradeNeonLearn },
     ],
@@ -242,7 +247,7 @@ const AUDIENCES: Array<{ key: string; label: string; cards: AudienceCard[] }> = 
     key: "programs",
     label: "Special programs",
     cards: [
-      { tag: "FOUNDING PROGRAM", text: "Founding applications are closed. Existing approved members keep their access", to: "/founding", img: progFounding },
+      { tag: "FOUNDING PROGRAM", text: "Apply to the invite-only Founding Program for 1 month of Pro or Elite with API credit", to: "/founding", img: progFounding },
       { tag: "PLANS", text: "Pro $29, Elite $49 or Ultra $79, chart AI included in every paid plan", to: "/pricing", img: progPlans },
       { tag: "SUPPORT", text: "Questions about plans, billing or Chart AI? Ask our support team", to: "/contact", img: progSupport },
     ],
@@ -251,7 +256,7 @@ const AUDIENCES: Array<{ key: string; label: string; cards: AudienceCard[] }> = 
 
 const AUDIENCE_TITLE: Record<string, string> = {
   "NEW TRADERS": "Free plan",
-  "CHART AI": "Terminal chart AI",
+  "CHART AI": "Chart AI for MT5",
   LEARN: "Learn Gold trading",
   "TOP-TIER MODELS": "Top-tier models",
   "API & EXTENSION": "API & extension",
@@ -261,7 +266,7 @@ const AUDIENCE_TITLE: Record<string, string> = {
   SUPPORT: "Support",
 };
 const AUDIENCE_LINK: Record<string, string> = {
-  "/founding": "Program status",
+  "/founding": "Apply now",
   "/pricing": "View pricing",
   "/insights": "Read insights",
   "/products": "View models",
@@ -318,9 +323,9 @@ const BUILD_ITEMS: Array<{ key: string; title: string; points: BuildPart[][] }> 
     key: "terminal",
     title: "Jenvu Terminal and chart analysis",
     points: [
-      ["Read live Gold, Bitcoin and EUR/USD candles with HH, HL, LH and LL labels on our ", { link: "Jenvu Terminal", hash: "gold-terminal" }, ", plus BOS and CHoCH structure breaks"],
+      ["Read live Gold, Bitcoin and EUR/USD candles with HH, HL, LH and LL labels on our ", { link: "non-repainting Jenvu Terminal", hash: "gold-terminal" }, ", plus BOS and CHoCH breaks that fixed once a candle closes"],
       ["Spot supply and demand zones paired with ", { link: "fair value gaps", hash: "fair-value-gaps" }, ", drawn only when they score strong and kept until a clear invalidation"],
-      ["Check strict price action and liquidity sweeps on 30M, 45M, 1H and 4H with ", { link: "fakeout filters", hash: "fakeout-filters" }, " that flag weak pokes and re-accepted levels"],
+      ["Check fresh liquidity sweeps on 5M, 15M, 1H, 2H and 4H with ", { link: "fakeout filters", hash: "fakeout-filters" }, " that flag weak pokes and re-accepted levels"],
     ],
   },
   {
@@ -359,7 +364,7 @@ const BUILD_ITEMS: Array<{ key: string; title: string; points: BuildPart[][] }> 
 ];
 
 export function CloudBuildWith() {
-  const [open, setOpen] = React.useState<string[]>([]);
+  const [open, setOpen] = React.useState<string[]>([BUILD_ITEMS[0].key]);
   const toggle = (key: string) =>
     setOpen((cur) => (cur.includes(key) ? cur.filter((k) => k !== key) : [...cur, key]));
   return (
@@ -372,10 +377,10 @@ export function CloudBuildWith() {
             <span className="whitespace-nowrap text-gc-blue-deep">designed for traders and AI</span>
           </h2>
           <p className="mt-4 max-w-[540px] text-[14px] leading-[1.55] text-gc-ink-muted sm:mt-5 sm:text-[16px] sm:leading-[1.6]">
-            Explore the Jenvu Terminal and choose the plan that fits your trading. Chart AI comes with every paid plan.
+            Apply through the invite-only Founding Program for access to Jenvu. Chart AI comes with every paid plan.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-7">
-            <Link to="/pricing" className="inline-flex h-12 items-center justify-center rounded-full bg-gc-blue px-6 text-[15px] font-medium text-gc-on-blue transition hover:bg-gc-blue-hover">Explore plans</Link>
+            <SignUpCta className="inline-flex h-12 items-center justify-center rounded-full bg-gc-blue px-6 text-[15px] font-medium text-gc-on-blue transition hover:bg-gc-blue-hover" />
             <Link to="/pricing" className="text-[15px] font-medium text-gc-blue-deep hover:underline">
               See all plans and tools
             </Link>

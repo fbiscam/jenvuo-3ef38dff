@@ -1,5 +1,3 @@
-import originalLogo from "@/assets/jenvu-original-logo.png.asset.json";
-
 const MARK_POLYGONS = [
   "9.2,1.5 22.6,1.5 21.4,4.9 8,4.9", // top bar
   "15.5,4.9 19.5,4.9 13.6,22.5 2.6,22.5 3.9,18.9 10.9,18.9", // stem with foot
@@ -11,7 +9,13 @@ export const JENVU_MARK_URL = `data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#000">${MARK_POLYGONS.map((p) => `<polygon points="${p}"/>`).join("")}</svg>`,
 )}`;
 
-/** Original overlapping colorful Jenvu mark, restored from the original brand asset. */
+/** Geometric Jenvu "J" mark. Uses the current text colour: black on the white theme, white on the black theme. */
 export default function JenvuMark({ className = "h-6 w-6" }: { className?: string }) {
-  return <img src={originalLogo.url} alt="" aria-hidden="true" width={512} height={512} className={`${className} object-contain`} />;
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      {MARK_POLYGONS.map((p) => (
+        <polygon key={p} points={p} />
+      ))}
+    </svg>
+  );
 }

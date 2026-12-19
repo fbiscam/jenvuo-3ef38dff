@@ -3355,27 +3355,3 @@ body:has(.terminal-dark) .jenvu-terminal-shell {
   .frontier-market-scene { right: -15px; gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .frontier-shipping * { animation: none !important; } }
-
-/* Restored console chrome; dashboard page interiors and Terminal stay unchanged. */
-.jenvu-zoom-dashboard .dashboard-topbar {
-  border-bottom: 1px solid var(--console-line);
-  background: var(--background);
-}
-.jenvu-zoom-dashboard .dashboard-topbar form {
-  border-radius: 8px;
-  background: var(--gc-surface);
-}
-.jenvu-zoom-dashboard .console-sidebar .sidebar-hover-scroll { padding-left: 0; padding-right: 12px; }
-.jenvu-zoom-dashboard .console-sidebar .dashboard-sidebar-link {
-  border-radius: 0 24px 24px 0;
-  padding-left: 24px;
-  min-height: 40px;
-}
-.jenvu-zoom-dashboard .console-sidebar .dashboard-sidebar-link[aria-current="page"] {
-  background: var(--gc-surface) !important;
-  color: var(--gc-ink) !important;
-}
-.jenvu-zoom-dashboard .console-sidebar .sidebar-group-label { padding-left: 24px; }
-@media (max-width: 639px) {
-  .jenvu-zoom-dashboard .dashboard-topbar { gap: 4px; }
-}

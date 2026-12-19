@@ -22,7 +22,6 @@ import {
   CloudAudiences,
   CloudBuildWith,
   CloudHero,
-  CloudModelStrip,
 
 } from "@/components/home/CloudHome";
 import { EntHero, EntShowcase, EntLatestNews } from "@/components/home/EnterpriseHome";
@@ -405,14 +404,12 @@ function HomePage() {
 
       <div className="jenvu-home-content">
         <main>
-          <CloudHero price={xau?.[1] ?? "—"} delta={xau?.[2] ?? "—"} />
-          <CloudModelStrip />
-          <CloudAudiences />
-          <CloudBuildWith />
-          <CloudSolutions />
+          <EntHero />
+          <EntShowcase />
           <DevApiSection />
+          <EcosystemGridSection />
           <EntLatestNews articles={homeArticles} />
-          <CloudStartBanner />
+          <GetStartedSection />
         </main>
       </div>
 
