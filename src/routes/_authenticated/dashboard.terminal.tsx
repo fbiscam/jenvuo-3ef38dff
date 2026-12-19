@@ -1,4 +1,5 @@
 import { useStrategyAccess } from "@/components/terminal/useStrategyAccess";
+import { DEFAULT_TERMINAL_TIMEFRAME } from "@/components/terminal/terminal-defaults";
 import JenvuMark from "@/components/JenvuMark";
 import { AskJenvuComposer } from "@/components/AskJenvuComposer";
 import { clampDeskOffset } from "@/components/terminal/desk-position";
@@ -288,7 +289,7 @@ async function blobToDataUrl(blob: Blob): Promise<string> {
 }
 
 function TerminalPage() {
-  const [tf, setTf] = useState(TIMEFRAMES[3]);
+  const [tf, setTf] = useState(TIMEFRAMES.find((timeframe) => timeframe.key === DEFAULT_TERMINAL_TIMEFRAME) ?? TIMEFRAMES[0]!);
   const [{ asset, infoAsset }, selectMarket] = useReducer(selectTerminalMarket, { asset: "XAUUSD", infoAsset: "XAUUSD" });
   // Daily terminal access fee ($0.30 per UTC day, charged once server-side).
   useEffect(() => {

@@ -92,6 +92,7 @@ import { candleChange } from "@/lib/chart/presentation";
 import { stabilizeGoldBars } from "@/lib/chart/stable-gold-bars";
 import { lockClosedBars } from "@/lib/chart/closed-bar-lock";
 import { SWING_STRATEGY_TIMEFRAMES, STRICT_SWING_CONFIRMATION_SECONDS, CONFIRMATION_ENTRY_TIMEFRAMES, CONFIRMATION_ENTRY_HINT, withoutSwingTrade } from "@/lib/chart/swing-strategy-policy";
+import { DEFAULT_TERMINAL_INDICATORS } from "./terminal-defaults";
 import { sessionBucketMs } from "@/lib/chart/session-buckets";
 import { useLivePriceStream } from "@/hooks/useLivePriceStream";
 import { isMarketClosed } from "@/lib/signals/qualification";
@@ -268,7 +269,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   // Phones only: drawing tools stay hidden until opened from the top bar.
   const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
   const [indicatorLibraryOpen, setIndicatorLibraryOpen] = useState(false);
-  const [indicators, setIndicators] = useState<IndicatorId[]>(["volume", "rvol", "ema20", "ema50"]);
+  const [indicators, setIndicators] = useState<IndicatorId[]>([...DEFAULT_TERMINAL_INDICATORS]);
   const [smcToggles, setSmcToggles] = useState<SmcToggles>(DEFAULT_SMC);
   const [drawings, setDrawings] = useState<Drawing[]>([]);
   const [drawingsVisible, setDrawingsVisible] = useState(true);
@@ -869,7 +870,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
           active: Boolean(chartSmcToggles[item.key]),
         }))}
         onOverlayToggle={(key) => setSmcToggles((cur) => ({ ...cur, [key]: !(cur[key] ?? DEFAULT_SMC[key]), ...(key === "swingBreak" ? { structure: !(cur[key] ?? DEFAULT_SMC[key]) } : {}) }))}
-        onDefaults={() => { setIndicators(["volume", "rvol", "ema20", "ema50"]); setSmcToggles({ ...DEFAULT_SMC }); }}
+        onDefaults={() => { setIndicators([...DEFAULT_TERMINAL_INDICATORS]); setSmcToggles({ ...DEFAULT_SMC }); }}
       />
       {!fullscreen && (toolbarHost ? (
         createPortal(rail, toolbarHost)
@@ -1060,7 +1061,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
             />
 
             {wantsSwingBreak && strategiesUnlocked && (
-              <div data-testid="confirmation-entry-hint" className="pointer-events-none absolute bottom-8 left-2 z-[3] max-w-[calc(100%-100px)] bg-background/90 px-2 py-1 text-[11px] text-muted-foreground">
+              <div data-testid="confirmation-entry-hint" className="pointer-events-none absolute bottom-8 left-2 z-[3] max-w-[calc(100%-100px)] bg-background/90 px-1.5 py-0.5 text-[10px] leading-4 text-muted-foreground">
                 {CONFIRMATION_ENTRY_HINT}
               </div>
             )}
