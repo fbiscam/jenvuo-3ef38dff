@@ -56,7 +56,7 @@ const PRODUCTS: Array<{
     name: "JENVU TERMINAL",
     category: "Charts",
     icon: CandlestickChart,
-    description: "See the market clearly. Live candles, rule-based analysis and conversational AI on one trading desk.",
+    description: "See the market clearly. Live candles, rule-based analysis and conversation AI on one trading desk with Expos.",
     to: "/dashboard/terminal",
   },
   {
