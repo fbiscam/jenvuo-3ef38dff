@@ -1,9 +1,9 @@
 # Roadmap
 
 ## Google Cloud presentation — Dec 19
-- [ ] Restore full Google-style homepage and original colorful logo with current product facts.
-- [ ] Restore dashboard header/sidebar only; retain page interiors and Terminal logic.
-- [ ] Verify desktop/phone themes, navigation and newest code check.
+- [x] Restore full Google-style homepage and original colorful logo with current product facts.
+- [x] Restore dashboard header/sidebar only; retain page interiors and Terminal logic.
+- [x] Desktop/phone homepage tabs, accordion, solutions, closed Founding copy, loaded logo and both themes verified. Temporary-account dashboard search/account and phone sidebar pass; newest build OK.
 
 ## Clean Terminal defaults — Dec 19
 - [x] Default new/reset charts to 30M with zero technical indicators and only High/Low, BOS/CHoCH, Price Action and Fresh sweep; hide default swing FVG boxes while retaining legacy saved setups.

@@ -166,7 +166,7 @@ export function CloudHero({ price: _price, delta: _delta }: { price: string; del
         <h1 className="mx-auto mt-7 max-w-[900px] text-[40px] font-medium leading-[1.1] tracking-tight text-gc-ink sm:text-[56px] md:text-[60px]">The new way to trade your markets</h1>
         <p className="mx-auto mt-5 max-w-[820px] text-[16px] leading-[1.6] text-gc-ink-muted sm:text-[17px]">Read Gold, Bitcoin and EUR/USD with AI. Explore price action, liquidity sweeps and market structure in one Terminal.</p>
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <SignUpCta className="inline-flex h-12 items-center justify-center rounded-full bg-gc-ink px-6 text-[16px] font-medium text-background transition hover:opacity-90" />
+          <Link to="/pricing" className="inline-flex h-12 items-center justify-center rounded-full bg-gc-ink px-6 text-[16px] font-medium text-background transition hover:opacity-90">Explore plans</Link>
           <button type="button" onClick={() => openAskJenvu("sales")} className="inline-flex h-12 items-center justify-center rounded-full border border-gc-line bg-background px-6 text-[16px] font-medium text-gc-ink transition hover:bg-gc-surface">Contact sales</button>
         </div>
       </div>
@@ -375,7 +375,7 @@ export function CloudBuildWith() {
             Explore the Jenvu Terminal and choose the plan that fits your trading. Chart AI comes with every paid plan.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-7">
-            <SignUpCta className="inline-flex h-12 items-center justify-center rounded-full bg-gc-blue px-6 text-[15px] font-medium text-gc-on-blue transition hover:bg-gc-blue-hover" />
+            <Link to="/pricing" className="inline-flex h-12 items-center justify-center rounded-full bg-gc-blue px-6 text-[15px] font-medium text-gc-on-blue transition hover:bg-gc-blue-hover">Explore plans</Link>
             <Link to="/pricing" className="text-[15px] font-medium text-gc-blue-deep hover:underline">
               See all plans and tools
             </Link>

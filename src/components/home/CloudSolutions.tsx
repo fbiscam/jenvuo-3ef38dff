@@ -62,7 +62,7 @@ export function CloudSolutions() {
               <span className="hidden sm:inline">the way you trade Gold, Bitcoin and EUR/USD.</span>
               <span className="sm:hidden">how you trade.</span>
             </p>
-            <SignUpCta label="Explore Jenvu" className="mt-5 inline-flex rounded-full bg-gc-blue-deep px-5 py-2.5 text-sm font-medium text-gc-on-blue hover:bg-gc-navy" />
+            <Link to="/pricing" className="mt-5 inline-flex rounded-full bg-gc-blue-deep px-5 py-2.5 text-sm font-medium text-gc-on-blue hover:bg-gc-navy">Explore plans</Link>
           </div>
         </div>
 
@@ -181,7 +181,7 @@ export function CloudStartBanner() {
               <span className="text-gc-blue-deep">Let's start trading</span> your markets, today
             </h2>
             <div className="mt-8 flex flex-wrap gap-3">
-              <SignUpCta className="inline-flex rounded-full bg-gc-blue-deep px-6 py-3 text-sm font-medium text-gc-on-blue hover:bg-gc-navy" />
+              <Link to="/pricing" className="inline-flex rounded-full bg-gc-blue-deep px-6 py-3 text-sm font-medium text-gc-on-blue hover:bg-gc-navy">Explore plans</Link>
               <button
                 type="button"
                 onClick={() => openAskJenvu("sales")}
