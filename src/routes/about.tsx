@@ -79,7 +79,7 @@ const products: Array<{
   {
     title: "Read Gold with the Terminal",
     category: "Charts",
-    text: "Structure, liquidity and chart-first ICT/SMC analysis, together in one workspace.",
+    text: "Structure, liquidity and chart-first ICT/SMC analysis, together in one workspace with best strategies.",
     to: "/dashboard/terminal",
     link: "Open the Terminal",
     icon: CandlestickChart,
