@@ -4,6 +4,7 @@
  * so what the user sees on the chart is what the AI verifies.
  */
 import { FRACTAL_RADIUS, computeLivePivots, extendLiveZigzag, SHOW_LIVE_SWINGS, visibleLiveSwings, type LivePivot } from "./live-swings";
+import { swingDisplayHistory } from "./swing-display-history";
 export { FRACTAL_RADIUS, computeLivePivots, extendLiveZigzag, SHOW_LIVE_SWINGS, EARLY_SWING_ATR, type LivePivot } from "./live-swings";
 import {
   detectMarketStructureEvidence,
@@ -934,14 +935,36 @@ export function computeSmcOverlay(
     livePivots.push({ ...exitTurn, label, onFormingCandle: false, barsAfter, confirmIn: Math.max(0, R - barsAfter) });
   }
   const estimatedTp1 = confirmation ? null : estimatedSwingTarget(swingBreak, displayed.confirmed, fractalBars);
+  // Retain actual previously displayed turns/tags only AFTER risk calculation.
+  // Historical labels and a moving newest wick cannot create entries or exits.
+  const history = swingDisplayHistory(fractalBars, forming ? toCandle(forming) : null, opts.strict30m === true, R);
+  const drawPivots = [...pivotsLabelled];
+  for (const p of history.pivots) {
+    if (drawPivots.some(q => q.t === p.t && q.kind === p.kind)) continue;
+    const index = closedIdx.get(p.t);
+    if (index == null || p.label.length !== 2) continue;
+    drawPivots.push({ ...p, index, confirmedIndex: Math.min(fractalBars.length - 1, index + R) });
+  }
+  drawPivots.sort((a, b) => a.t - b.t);
+  const drawLive = history.live.filter(p => !drawPivots.some(q => q.t === p.t && q.kind === p.kind));
+  if (exitTurn && ![...drawPivots, ...drawLive].some(p => p.t === exitTurn.t && p.kind === exitTurn.kind)) {
+    const p = livePivots.find(q => q.t === exitTurn.t && q.kind === exitTurn.kind);
+    if (p) drawLive.push(p);
+  }
+  const drawPa = { ...paShown }, drawSweeps = { ...sweepShown };
+  for (const a of history.evidence.anchors) {
+    const pa = history.evidence.priceAction[a.t], sw = history.evidence.swingSweeps[a.t];
+    if (pa) drawPa[a.t] = pa;
+    if (sw) drawSweeps[a.t] = sw;
+  }
   return {
     earlyEntry,
     swingPlan,
     swingBreak,
     swingWatches,
     estimatedTp1,
-    swingSweeps: confirmation?.swingSweeps ?? swingSweeps,
-    priceAction: confirmation?.priceAction ?? priceAction,
+    swingSweeps: drawSweeps,
+    priceAction: drawPa,
     ...(confirmation ? { confirmationAnchors: confirmation.anchors } : {}),
     freshFvgs,
     swingFvgs,
@@ -951,8 +974,8 @@ export function computeSmcOverlay(
     sdStrategyZones,
     sdHistoryZones,
     liquidityMap,
-    pivots: pivotsLabelled,
-    livePivots,
+    pivots: drawPivots,
+    livePivots: drawLive,
     breaks: breaks.slice(-8),
     fvgs: selectedPois.fvgs,
     orderBlocks: selectedPois.orderBlocks,
