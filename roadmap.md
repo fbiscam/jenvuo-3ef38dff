@@ -1,10 +1,10 @@
 # Roadmap
 
 ## Current — Dec 19
-- [ ] Check reported utils type error.
-- [ ] Keep confirmed PA/Sweep signals visible through historical merges and reload; move provisional extremes without changing Entry/SL or firing exits.
-- [ ] Restore approved white/black particle homepage and animated Shipping the frontier cards, retaining width, font and rounded controls.
-- [ ] Run chart regressions, desktop/phone light/dark and controlled Terminal checks; save changes.
+- [x] Reported utils type error is absent in current code; newest build OK.
+- [x] Retain confirmed PA/Sweep signals through historical merges and cold reconstruction; follow provisional wick endpoints without modifying Entry/Candle-2 SL or causing exits.
+- [x] Approved white/black particle homepage and animated Shipping the frontier product cards; preserved width, Google Sans Flex and rounded controls. Uses real product descriptions instead of an invented Jenvu 4.7 release.
+- [x] 293 chart tests pass. Homepage desktop/phone light/dark, pause controls and reduced motion pass. Temporary-account Terminal 30M opens; controlled SELL Entry 3697.50 / SL 3700.50, closed reversal exit, hidden old levels and moving LL to 3688 pass. Independent review clean. Natural market performance and email delivery not tested.
 
 ## One-candle fast exit — Dec 18
 - [x] Add closed one-candle opposite-turn exit, provisional turn label and automatic level hiding; retain entry/SL and new-swing confirmation.
