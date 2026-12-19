@@ -8,7 +8,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import type { Tables } from "@/integrations/supabase/types";
 import SiteFooter from "@/components/SiteFooter";
-import { BlogHeroArt, BlogTile } from "@/components/insights/BlogArt";
+import { WaveHero, NOTCH } from "@/components/site/page-primitives";
+import { StreamWave, RibbonArtwork, PartnerArtwork, BiosecurityArtwork } from "@/components/site/dotted-graphics";
+import { InternalActionLink } from "@/components/site/action-link";
 
 type Insight = Tables<"insights">;
 
@@ -84,7 +86,7 @@ export const Route = createFileRoute("/insights/")({
   ),
 });
 
-const SANS = "font-['Google_Sans_Flex','Google_Sans','Product_Sans','Poppins',system-ui,sans-serif]";
+const SANS = "font-sans";
 
 const LIST_STEP = 10;
 
@@ -98,16 +100,17 @@ function InsightsPage() {
   const visible = rest.slice(0, shown);
 
   return (
-    <div className={`min-h-dvh w-full bg-background text-gc-ink ${SANS} antialiased`}>
+    <div className={`site-public public-cloudflare insights-page min-h-dvh w-full bg-background text-gc-ink ${SANS} antialiased`}>
       <SiteHeader />
 
+      <WaveHero label="Jenvu insights" title={["From the", "Jenvu desk."]} description="Daily Gold, BTC/USD and EUR/USD analysis, ICT and SMC briefings, and institutional market updates from the Jenvu desk." artwork={<StreamWave />} actions={<><InternalActionLink to="/platform" variant="outline">Explore the platform</InternalActionLink><InternalActionLink to="/help">Get support</InternalActionLink></>} />
       <div className="jenvu-blog-content">
-        <main className="site-edge pb-16 pt-12 sm:pt-20">
+        <main className="mx-auto max-w-[1232px] px-6 pb-16 pt-16">
           <h1 className="sr-only">Jenvu news and Gold market insights</h1>
 
           {/* TOP STORY */}
           {top && (
-            <section className="grid items-center gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
+            <section className={`relative grid items-center gap-8 border bg-card p-6 sm:p-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14 ${NOTCH}`}>
               <div className="order-2 lg:order-1">
                 <div className="text-[14px] text-gc-ink-muted">{fmtDate(top.published_at)}</div>
                 <h2 className="mt-4 text-[34px] font-normal leading-[1.1] tracking-[-0.8px] text-gc-ink sm:text-[46px]">
@@ -119,23 +122,23 @@ function InsightsPage() {
                 <Link
                   to="/insights/$slug"
                   params={{ slug: top.slug }}
-                  className="mt-8 inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-5 text-[14px] font-medium text-background transition hover:opacity-90"
+                  className="mt-8 inline-flex h-11 items-center gap-2 rounded-none bg-foreground px-5 text-[14px] font-medium text-background transition hover:opacity-90"
                 >
                   Read More <ChevronRight className="h-4 w-4" />
                 </Link>
               </div>
               <Link to="/insights/$slug" params={{ slug: top.slug }} className="order-1 block lg:order-2" aria-label={top.title}>
-                <BlogHeroArt title={top.title} className="aspect-[16/9] w-full lg:aspect-[16/8.4]" />
+                <div className="relative aspect-[16/9] w-full overflow-hidden border bg-card lg:aspect-[16/8.4]"><RibbonArtwork /></div>
               </Link>
             </section>
           )}
 
           {/* FEATURED */}
           {featured.length > 0 && (
-            <section className="mt-16 grid gap-x-6 gap-y-10 sm:mt-20 sm:grid-cols-2 lg:grid-cols-4">
-              {featured.map((item) => (
-                <Link key={item.id} to="/insights/$slug" params={{ slug: item.slug }} className="group block min-w-0">
-                  <BlogTile title={item.title} category={item.category} className="aspect-[1.9/1] w-full transition group-hover:opacity-90" />
+            <section className="relative mt-16 grid border-l border-t sm:mt-20 sm:grid-cols-2 lg:grid-cols-4">
+              {featured.map((item, index) => (
+                <Link key={item.id} to="/insights/$slug" params={{ slug: item.slug }} className="public-invert-card group block min-w-0 border-b border-r p-5 transition-colors">
+                  <div className="relative aspect-[1.9/1] w-full overflow-hidden border bg-card">{index % 2 === 0 ? <PartnerArtwork /> : <BiosecurityArtwork />}</div>
                   <div className="mt-4 flex items-center gap-2 text-[12px] text-gc-ink">
                     <span>{item.category}</span>
                     <span className="text-gc-ink-muted">·</span>
@@ -160,7 +163,7 @@ function InsightsPage() {
                     <Link
                       to="/insights/$slug"
                       params={{ slug: item.slug }}
-                      className="group flex flex-col gap-2 py-6 sm:flex-row sm:items-center sm:justify-between sm:gap-10"
+                      className="public-invert-card group flex flex-col gap-2 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:gap-10"
                     >
                       <div className="min-w-0">
                         <div className="text-[18px] font-medium text-gc-ink group-hover:underline group-hover:underline-offset-4">{item.title}</div>
@@ -178,7 +181,7 @@ function InsightsPage() {
                   <button
                     type="button"
                     onClick={() => setShown((n) => n + LIST_STEP)}
-                    className="h-11 rounded-full bg-gc-pill px-6 text-[14px] font-medium text-foreground hover:brightness-95"
+                    className="h-11 rounded-none bg-gc-pill px-6 text-[14px] font-medium text-foreground hover:brightness-95"
                   >
                     Show more posts
                   </button>
@@ -192,9 +195,9 @@ function InsightsPage() {
           )}
 
           {/* NEWSLETTER */}
-          <section id="subscribe" className="mt-24 scroll-mt-24 border-t border-gc-line pt-14 text-center">
+          <section id="subscribe" className={`relative mt-24 scroll-mt-24 border bg-card px-6 py-12 text-left ${NOTCH}`}>
             <h2 className="text-[24px] font-normal leading-[1.25] text-gc-ink sm:text-[28px]">Get new posts by email</h2>
-            <p className="mx-auto mb-8 mt-3 max-w-xl text-[15px] leading-[1.6] text-gc-ink-muted">
+            <p className="mb-8 mt-3 max-w-xl text-[15px] leading-[1.6] text-gc-ink-muted">
               One short email when a new Gold briefing goes live. Unsubscribe any time.
             </p>
             <SubscribeForm />
@@ -252,14 +255,14 @@ function SubscribeForm() {
 
   if (done) {
     return (
-      <div className="mx-auto max-w-md rounded-md border border-gc-line bg-background px-5 py-4 text-[14px] text-gc-ink">
+      <div className="mx-auto max-w-md rounded-none border border-gc-line bg-background px-5 py-4 text-[14px] text-gc-ink">
         ✓ You're on the list. Next briefing lands directly in your inbox.
       </div>
     );
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+    <form onSubmit={onSubmit} className="flex flex-col sm:flex-row gap-3 max-w-md">
       <input
         type="email"
         value={email}
@@ -267,12 +270,12 @@ function SubscribeForm() {
         required
         maxLength={255}
         placeholder="Enter email for daily briefings"
-        className="h-12 flex-1 rounded-full border border-gc-line bg-background px-5 text-[15px] text-gc-ink outline-none transition placeholder:text-gc-ink-muted focus:border-gc-blue"
+        className="h-12 flex-1 rounded-none border border-gc-line bg-background px-5 text-[15px] text-gc-ink outline-none transition placeholder:text-gc-ink-muted focus:border-gc-blue"
       />
       <button
         type="submit"
         disabled={busy}
-        className="h-12 whitespace-nowrap rounded-full bg-foreground px-6 text-[15px] font-medium text-background transition hover:opacity-90 disabled:opacity-60"
+        className="h-12 whitespace-nowrap rounded-none bg-foreground px-6 text-[15px] font-medium text-background transition hover:opacity-90 disabled:opacity-60"
       >
         {busy ? "…" : "Subscribe"}
       </button>

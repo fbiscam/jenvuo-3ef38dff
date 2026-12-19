@@ -109,7 +109,7 @@ export default function SiteHeader() {
           )}
 
           <div className="site-header-actions ml-auto flex shrink-0 items-center gap-1.5">
-            <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search" tabIndex={searchOpen ? -1 : 0} aria-hidden={searchOpen} className={`order-3 inline-flex h-10 w-10 items-center justify-center rounded-none text-foreground hover:bg-muted ${searchOpen ? "invisible" : ""}`}>
+            <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search" tabIndex={searchOpen ? -1 : 0} aria-hidden={searchOpen} className={`order-1 inline-flex h-10 w-10 items-center justify-center rounded-none text-foreground hover:bg-muted ${searchOpen ? "invisible" : ""}`}>
               <Search className="h-5 w-5" />
             </button>
             <div className={`h-10 w-10 shrink-0 items-center justify-center ${isAuthed ? "order-4 flex" : "order-0 hidden sm:flex"}`} data-testid="header-account-slot">
@@ -138,11 +138,11 @@ export default function SiteHeader() {
             <button
               type="button"
               onClick={() => openAskJenvu("sales")}
-              className="order-1 inline-flex h-10 items-center justify-center whitespace-nowrap rounded-none bg-gc-pill px-4 text-[14px] font-medium text-foreground hover:brightness-95"
+              className="order-2 inline-flex h-10 items-center justify-center whitespace-nowrap rounded-none bg-gc-pill px-4 text-[14px] font-medium text-foreground hover:brightness-95"
             >
               Contact Sales
             </button>
-            <div className="relative order-2 hidden sm:block" onMouseLeave={() => setTryOpen(false)}>
+            <div className="relative order-3 hidden sm:block" onMouseLeave={() => setTryOpen(false)}>
               {/* Split button: signed out the left part is "Sign in";
                   signed in it reads "Try Jenvu" and opens the menu. The arrow always opens the menu. */}
               <div className="inline-flex h-10 w-[126px] items-stretch overflow-hidden rounded-none bg-foreground text-[14px] font-medium text-background">

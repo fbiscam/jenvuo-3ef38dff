@@ -1,3 +1,9 @@
+## Dec 19 — Public page consistency
+- [ ] Fix inverted-action and hovered-card text contrast across public pages, including Pricing.
+- [ ] Keep Contact dropdown layout stable and move Search left of Contact Sales.
+- [ ] Redesign Support, Blog, Status, Models, Killzones and Docs with shared framed sections and decorative motion; preserve existing functionality.
+- [ ] Verify desktop/phone themes, dropdown interaction, page controls and latest code checks.
+
 ## Dec 19 — Section frames and form finish
 - [x] Close homepage and About/Platform/Pricing grid frames; leave Start your desk open.
 - [x] Align public header, position Search/profile and fit mobile headline/subtitle into two lines.

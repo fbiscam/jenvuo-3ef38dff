@@ -3,7 +3,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Search, Menu, X, Copy, Check, MessageSquare, ChevronDown, ListTree } from "lucide-react";
 import SiteFooter from "@/components/SiteFooter";
 import JenvuMark from "@/components/JenvuMark";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import SiteHeader from "@/components/SiteHeader";
+import { TunnelArtwork } from "@/components/site/dotted-graphics";
+import { NOTCH, SectionLabel } from "@/components/site/page-primitives";
 import { DOC_GROUPS, type DocSection } from "@/components/docs/doc-content";
 import { DocsOverview, OVERVIEW_TOC } from "@/components/docs/DocsOverview";
 
@@ -30,7 +32,7 @@ export const Route = createFileRoute("/docs")({
   component: DocsPage,
 });
 
-const SANS = "font-['Google_Sans_Flex','Google_Sans','Product_Sans','Poppins',system-ui,sans-serif]";
+const SANS = "font-sans";
 
 type NavGroup = { title: string; sections: { id: string; title: string; keywords?: string }[] };
 
@@ -139,7 +141,7 @@ function DocsPage() {
                 <a
                   href={`#${s.id}`}
                   onClick={() => setNavOpen(false)}
-                  className={`block rounded-lg px-2 py-[7px] text-[14px] leading-snug transition ${
+                  className={`block rounded-none px-2 py-[7px] text-[14px] leading-snug transition ${
                     active === s.id ? "bg-gc-surface font-medium text-gc-ink" : "text-gc-ink-muted hover:text-gc-ink"
                   }`}
                 >
@@ -162,27 +164,28 @@ function DocsPage() {
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Search"
         aria-label="Search documentation"
-        className="h-10 w-full rounded-full border border-gc-line bg-background pl-10 pr-16 text-[14px] text-gc-ink outline-none placeholder:text-gc-ink-muted focus:border-gc-ink"
+        className="h-10 w-full rounded-none border border-gc-line bg-background pl-10 pr-16 text-[14px] text-gc-ink outline-none placeholder:text-gc-ink-muted focus:border-gc-ink"
       />
       <kbd className="pointer-events-none absolute right-3.5 top-1/2 hidden -translate-y-1/2 text-[12px] tracking-wide text-gc-ink-muted sm:block">Ctrl+K</kbd>
     </div>
   );
 
   return (
-    <div className={`min-h-dvh w-full bg-background text-gc-ink ${SANS} antialiased`}>
-      {/* Docs top bar */}
-      <header className="sticky top-0 z-40 border-b border-gc-line bg-background/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-[1600px] items-center gap-3 px-4 sm:px-6">
+    <div className={`site-public public-cloudflare docs-page min-h-dvh w-full bg-background text-gc-ink ${SANS} antialiased`}>
+      <SiteHeader />
+      {/* Docs tools remain separate from the shared site menu. */}
+      <header className="docs-tools sticky top-[60px] z-40 border-b border-gc-line bg-background/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-[1232px] items-center gap-3 px-6">
           <button
             type="button"
             onClick={() => setNavOpen(true)}
-            className="-ml-1 inline-flex h-9 w-9 items-center justify-center rounded-full text-gc-ink hover:bg-gc-surface lg:hidden"
+            className="-ml-1 inline-flex h-9 w-9 items-center justify-center rounded-none text-gc-ink hover:bg-gc-surface lg:hidden"
             aria-label="Open docs menu"
           >
             <Menu className="h-5 w-5" />
           </button>
           <Link to="/" className="flex items-center gap-2" aria-label="Jenvu home">
-            <JenvuMark className="h-7 w-7 text-gc-ink" />
+            <JenvuMark className="hidden" />
             <span className="text-[17px] font-medium text-gc-ink">Docs</span>
           </Link>
           <nav className="mx-auto hidden items-center gap-7 lg:flex" aria-label="Docs sections">
@@ -195,11 +198,10 @@ function DocsPage() {
             )}
           </nav>
           <div className="ml-auto flex items-center gap-2 lg:ml-0">
-            <ThemeToggle />
             <div className="hidden w-[210px] xl:block">{searchBox(searchRef)}</div>
             <Link
               to="/dashboard/api"
-              className="inline-flex h-10 items-center rounded-full bg-foreground px-4 text-[14px] font-medium text-background transition hover:opacity-90"
+              className="inline-flex h-10 items-center rounded-none bg-foreground px-4 text-[14px] font-medium text-background transition hover:opacity-90"
             >
               <span className="hidden sm:inline">API Console</span>
               <span className="sm:hidden">Console</span>
@@ -209,7 +211,7 @@ function DocsPage() {
       </header>
 
       {/* Phone: current topic + "On this page" */}
-      <div className="sticky top-16 z-30 border-b border-gc-line bg-background px-4 py-2 lg:hidden">
+      <div className="sticky top-[124px] z-30 border-b border-gc-line bg-background px-4 py-2 lg:hidden">
         <button type="button" onClick={() => setTocOpen((v) => !v)} aria-expanded={tocOpen} className="flex w-full items-center gap-2 py-1 text-left text-[14px] text-gc-ink">
           <ListTree className="h-4 w-4 text-gc-ink-muted" />
           <span className="min-w-0 flex-1 truncate">{activeTitle}</span>
@@ -233,7 +235,7 @@ function DocsPage() {
           <div className="absolute inset-y-0 left-0 flex w-[86%] max-w-[340px] flex-col bg-background shadow-xl">
             <div className="flex h-16 items-center justify-between border-b border-gc-line px-4">
               <span className="flex items-center gap-2"><JenvuMark className="h-6 w-6 text-gc-ink" /><span className="text-[16px] font-medium">Docs</span></span>
-              <button type="button" onClick={() => setNavOpen(false)} className="inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-gc-surface" aria-label="Close menu">
+              <button type="button" onClick={() => setNavOpen(false)} className="inline-flex h-9 w-9 items-center justify-center rounded-none hover:bg-gc-surface" aria-label="Close menu">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -241,9 +243,9 @@ function DocsPage() {
             <div className="flex flex-wrap gap-2 border-b border-gc-line px-4 py-3">
               {TOP_LINKS.map((l) =>
                 l.href.startsWith("#") ? (
-                  <a key={l.label} href={l.href} onClick={() => setNavOpen(false)} className="rounded-full border border-gc-line px-3 py-1 text-[13px] text-gc-ink">{l.label}</a>
+                  <a key={l.label} href={l.href} onClick={() => setNavOpen(false)} className="rounded-none border border-gc-line px-3 py-1 text-[13px] text-gc-ink">{l.label}</a>
                 ) : (
-                  <Link key={l.label} to={l.href} className="rounded-full border border-gc-line px-3 py-1 text-[13px] text-gc-ink">{l.label}</Link>
+                  <Link key={l.label} to={l.href} className="rounded-none border border-gc-line px-3 py-1 text-[13px] text-gc-ink">{l.label}</Link>
                 ),
               )}
             </div>
@@ -252,15 +254,19 @@ function DocsPage() {
         </div>
       )}
 
-      <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-[250px_minmax(0,1fr)] xl:grid-cols-[250px_minmax(0,1fr)_230px] xl:gap-10">
+      <div className="mx-auto grid max-w-[1232px] grid-cols-1 gap-6 px-6 lg:grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[200px_minmax(0,1fr)_170px]">
         <aside className="hidden lg:block">
-          <div className="sticky top-16 max-h-[calc(100dvh-4rem)] overflow-y-auto py-8 pr-2">
+          <div className="sticky top-[124px] max-h-[calc(100dvh-124px)] overflow-y-auto py-8 pr-2">
             <div className="mb-6 xl:hidden">{searchBox()}</div>
             {nav}
           </div>
         </aside>
 
         <main id="docs-main" className="min-w-0 py-6 sm:py-8 lg:py-10">
+          <section className={`relative mb-10 overflow-hidden border bg-card p-6 ${NOTCH}`} aria-label="Documentation introduction">
+            <TunnelArtwork />
+            <div className="relative z-10"><SectionLabel icon={<ListTree className="size-2.5" />}>Developer documentation</SectionLabel><p className="mt-5 max-w-sm text-[28px] leading-tight tracking-[-0.045em]">One API.<br />Your next idea.</p><p className="mt-6 max-w-sm text-sm leading-6"><span className="box-decoration-clone bg-background py-1">Quickstart, models and code samples, plus every Jenvu guide in one place.</span></p></div>
+          </section>
           <DocsOverview />
 
           <div className="mt-20 max-w-[860px] space-y-14">
@@ -268,7 +274,7 @@ function DocsPage() {
               <div key={g.title} className="space-y-10">
                 <p className="text-[14px] text-gc-ink-muted">{g.title}</p>
                 {g.sections.map((s) => (
-                  <article key={s.id} id={s.id} className="scroll-mt-28 border-b border-gc-line pb-10 last:border-0">
+                  <article key={s.id} id={s.id} className="relative scroll-mt-36 border border-gc-line bg-card p-5 sm:p-6">
                     <h2 className="text-[28px] font-medium leading-tight tracking-[-0.3px] text-gc-ink sm:text-[32px]">{s.title}</h2>
                     <div className="doc-body mt-4 space-y-4 break-words text-[16px] leading-[1.7] text-gc-ink [&_a]:underline [&_a]:underline-offset-4 [&_h3]:pt-3 [&_h3]:text-[20px] [&_h3]:font-medium [&_h3]:text-gc-ink [&_li]:pl-1 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-5 [&_strong]:font-medium [&_strong]:text-gc-ink [&_table]:block [&_table]:overflow-x-auto [&_pre]:overflow-x-auto [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
                       {s.body}
@@ -284,7 +290,7 @@ function DocsPage() {
         </main>
 
         <aside className="hidden xl:block">
-          <div className="sticky top-16 flex max-h-[calc(100dvh-4rem)] flex-col py-8">
+          <div className="sticky top-[124px] flex max-h-[calc(100dvh-124px)] flex-col py-8">
             <p className="text-[14px] font-medium text-gc-ink">On this page</p>
             <ul className="mt-3 flex-1 space-y-0.5 overflow-y-auto">
               {toc.map((t) => (

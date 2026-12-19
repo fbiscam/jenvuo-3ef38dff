@@ -3,6 +3,9 @@ import SiteHeader from "@/components/SiteHeader";
 import { createFileRoute, Link, useNavigate, useLocation } from "@tanstack/react-router";
 import { Search, ArrowRight, ChevronDown, Send } from "lucide-react";
 import SiteFooter from "@/components/SiteFooter";
+import { WaveHero, NOTCH } from "@/components/site/page-primitives";
+import { InternalActionLink } from "@/components/site/action-link";
+import { PartnerArtwork } from "@/components/site/dotted-graphics";
 import PublicFaqs from "@/components/PublicFaqs";
 
 import { collections, allArticles } from "@/lib/help-content";
@@ -27,7 +30,7 @@ export const Route = createFileRoute("/help/")({
   component: HelpCenterPage,
 });
 
-const SANS = "font-['Google_Sans_Flex','Google_Sans','Product_Sans','Poppins',system-ui,sans-serif]";
+const SANS = "font-sans";
 
 
 function HelpCenterPage() {
@@ -69,37 +72,23 @@ function HelpCenterPage() {
   ];
 
   return (
-    <div className={`public-cloudflare min-h-dvh bg-background text-gc-ink ${SANS} antialiased`}>
+    <div className={`site-public public-cloudflare support-page min-h-dvh bg-background text-gc-ink ${SANS} antialiased`}>
       <SiteHeader />
 
-      <div className="mx-auto max-w-[1300px] px-5 sm:px-8">
-        {/* HERO */}
-        <section className="grid gap-8 py-12 sm:py-16 lg:grid-cols-[1fr_416px] lg:items-start">
-          <div>
-            <h1 className="text-[36px] leading-tight tracking-tight sm:text-[46px]">Jenvu Customer Care</h1>
-            <p className="mt-5 max-w-[830px] text-[18px] leading-relaxed text-gc-ink-muted">
-              Check our self-serve guides or learn more about getting help with your account, billing and the Terminal. Choose the topic that's right for you.
-            </p>
-            <a href="https://auth.jenvu.com/sign-in" className="mt-7 inline-block rounded-none bg-home-accent px-6 py-3 text-[16px] font-medium text-home-accent-foreground hover:opacity-90">
-              Sign in
-            </a>
-          </div>
-          <div className="rounded-lg bg-gc-canvas p-6">
-            <p className="text-[15px] text-gc-ink-muted">Looking for something else?</p>
-            <p className="mt-6 text-[15px] leading-relaxed">
-              Talk directly with our team about partnerships, press or anything else on the{" "}
-              <Link to="/contact" className="text-gc-blue-deep underline">Contact page</Link>.
-            </p>
-          </div>
+      <WaveHero label="Jenvu support" title={["Jenvu", "Customer Care"]} description="Check our self-serve guides or learn more about getting help with your account, billing and the Terminal. Choose the topic that's right for you." artwork={<PartnerArtwork />} actions={<><InternalActionLink to="/auth" variant="primary">Sign in</InternalActionLink><InternalActionLink to="/contact" variant="outline">Contact the team</InternalActionLink></>} />
+      <div className="mx-auto max-w-[1232px] px-6">
+        <section className={`relative mt-16 border bg-card p-6 sm:p-8 ${NOTCH}`}>
+          <p className="text-sm">Looking for something else?</p>
+          <p className="mt-4 max-w-2xl text-base leading-7">Talk directly with our team about partnerships, press or anything else on the <Link to="/contact" className="underline">Contact page</Link>.</p>
         </section>
 
         {/* PLATFORM GUIDES — homepage links jump to these by #id */}
-        <section className="border-t border-gc-line py-14">
+        <section className={`relative border-t border-gc-line py-14 ${NOTCH}`}>
           <h2 className="text-[34px] tracking-tight">Platform guides</h2>
           <p className="mt-4 line-clamp-3 max-w-[830px] text-[16px] text-gc-ink-muted">Quick answers on the main Jenvu tools.</p>
-          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="mt-8 grid grid-cols-1 border-l border-t sm:grid-cols-2 xl:grid-cols-3">
             {SUPPORT_GUIDES.map((g) => (
-              <div key={g.id} id={g.id} className={`scroll-mt-28 rounded-lg border p-6 transition ${hash === g.id ? "border-gc-blue-deep bg-gc-sky" : "border-gc-line"}`}>
+              <div key={g.id} id={g.id} className={`scroll-mt-28 border-b border-r p-6 transition ${hash === g.id ? "border-gc-blue-deep bg-gc-sky" : "border-gc-line"}`}>
                 <h3 className="line-clamp-2 text-[20px] leading-snug">{g.title}</h3>
                 <p className="mt-3 line-clamp-3 text-[16px] leading-relaxed text-gc-ink-muted">{g.text}</p>
               </div>
@@ -109,7 +98,7 @@ function HelpCenterPage() {
 
         {/* FILTER + CONTENT */}
         <section className="grid gap-6 pb-16 lg:grid-cols-[307px_1fr]">
-          <aside className="h-fit rounded-lg border border-gc-line bg-background shadow-sm lg:sticky lg:top-24">
+          <aside className="h-fit border border-gc-line bg-background shadow-sm lg:sticky lg:top-24">
             <div className="border-b border-gc-line px-6 py-6 text-[13px] uppercase tracking-wide text-gc-ink-muted">Filter by</div>
             <button type="button" onClick={() => setFiltersOpen((o) => !o)} className="flex w-full items-center justify-between px-6 py-6 text-[15px]">
               Filters <ChevronDown className={`h-5 w-5 transition ${filtersOpen ? "rotate-180" : ""}`} />
@@ -139,11 +128,11 @@ function HelpCenterPage() {
                 }}
                 placeholder="Search"
                 aria-label="Search help articles"
-                className="w-full rounded-[4px] border border-gc-ink-muted/60 bg-background py-4 pl-12 pr-12 text-[16px] outline-none focus:border-gc-blue-deep"
+                className="w-full rounded-none border border-gc-ink-muted/60 bg-background py-4 pl-12 pr-12 text-[16px] outline-none focus:border-gc-blue-deep"
               />
               <Send className="absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gc-ink-muted" />
               {q.trim() && (
-                <div className="absolute z-20 mt-2 w-full overflow-hidden rounded-lg border border-gc-line bg-background shadow-lg">
+                <div className="absolute z-20 mt-2 w-full overflow-hidden border border-gc-line bg-background shadow-lg">
                   {results.length === 0 ? (
                     <div className="px-4 py-6 text-sm text-gc-ink-muted">No articles match "{q}".</div>
                   ) : (
@@ -168,9 +157,9 @@ function HelpCenterPage() {
                   {c.description}{" "}
                   <Link to="/help/$collection" params={{ collection: c.slug }} className="text-gc-blue-deep underline">See all {c.articles.length} articles</Link>.
                 </p>
-                <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                <div className="mt-8 grid grid-cols-1 border-l border-t sm:grid-cols-2 xl:grid-cols-3">
                   {c.articles.slice(0, 6).map((a) => (
-                    <Link key={a.slug} to="/help/$collection/$slug" params={{ collection: c.slug, slug: a.slug }} className="rounded-lg border border-gc-line p-6 transition hover:shadow-md">
+                    <Link key={a.slug} to="/help/$collection/$slug" params={{ collection: c.slug, slug: a.slug }} className="public-invert-card border-b border-r border-gc-line p-6 transition-colors">
                       <div className="line-clamp-2 text-[20px] leading-snug">{a.title}</div>
                       <div className="mt-3 text-[16px] leading-relaxed text-gc-ink-muted line-clamp-3">{a.summary}</div>
                     </Link>

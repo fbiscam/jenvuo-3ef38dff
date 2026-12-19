@@ -8,8 +8,8 @@ import {
   ArrowRight, Braces, Brain, Check, Copy, Eye, Info, Radio, Search, Wrench, X,
 } from "lucide-react";
 import { toast } from "sonner";
-import starsNebula from "@/assets/platform/stars-nebula.webp";
-import starsPlain from "@/assets/platform/stars-plain.webp";
+import { RibbonArtwork, PartnerArtwork, OrbitArtwork, TunnelArtwork } from "@/components/site/dotted-graphics";
+import { NOTCH } from "@/components/site/page-primitives";
 import {
   MIXED_DISPLAY_CATALOG as MIXED_CATALOG, DISPLAY_MODEL_CATALOG as MODEL_CATALOG, PRICE_PER_MILLION, PROVIDERS, formatContext, mixByProvider,
   type Capability, type CatalogModel, type ProviderKey,
@@ -325,7 +325,7 @@ export default function ModelsExplorer({ apiHref = "/dashboard/api", inShell = f
   }
 
   return (
-    <div className={cn("mx-auto w-full max-w-[1250px] space-y-14 px-4 font-sans text-gc-ink sm:px-6", inShell ? "pb-10 pt-0" : "py-8 sm:py-10")}>
+    <div className={cn("models-public mx-auto w-full space-y-16 font-sans text-gc-ink", inShell ? "pb-10 pt-0" : "py-8 sm:py-10")}>
       {/* Discover — same look as the Platform page hero */}
       <header className={cn("pb-4 text-center", inShell ? "pt-0" : "pt-12 sm:pt-20")}>
         {!inShell && (
@@ -346,7 +346,7 @@ export default function ModelsExplorer({ apiHref = "/dashboard/api", inShell = f
             API docs <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
-        <dl className={cn("mx-auto grid max-w-xl grid-cols-3 divide-x divide-gc-line", inShell ? "mt-0" : "mt-14")}>
+        <dl className={cn("relative grid grid-cols-3 divide-x divide-gc-line border border-gc-line bg-card py-6", inShell ? "mt-0" : "mt-14")}>
           {[
             [String(MODEL_CATALOG.length), "Models"],
             [String(new Set(MODEL_CATALOG.map((m) => m.provider)).size), "Labs"],
@@ -361,13 +361,12 @@ export default function ModelsExplorer({ apiHref = "/dashboard/api", inShell = f
       </header>
 
       {/* Frontier cards — starfield style from the Platform page */}
-      <section className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <section className={`relative grid border-l border-t sm:grid-cols-2 lg:grid-cols-4 ${NOTCH}`}>
         {byIds(["claude-opus-5.5", "gpt-5.5-pro", "gemini-3.1-pro", "claude-fable-5.1"]).map((m, i) => (
           <button key={m.id} type="button" onClick={() => pick(m.id)}
-            className="relative flex aspect-[5/4] flex-col justify-end overflow-hidden rounded-md bg-gc-night px-7 pb-10 text-left text-gc-on-night sm:aspect-[5/7]">
-            <img src={i === 0 ? starsNebula : starsPlain} alt="" width={768} height={1056} loading="lazy"
-              className="absolute inset-0 h-full w-full object-cover"
-              style={{ transform: ["none", "none", "rotate(180deg)", "scaleX(-1)"][i] }} />
+            className="public-invert-card relative flex min-h-[340px] flex-col justify-end overflow-hidden border-b border-r bg-card p-6 text-left text-card-foreground">
+            {[<RibbonArtwork key="ribbon" />, <PartnerArtwork key="partner" />, <OrbitArtwork key="orbit" />, <TunnelArtwork key="tunnel" />][i]}
+            <span className="absolute inset-0 bg-linear-to-t from-background via-background/75 to-transparent" aria-hidden />
             <span className="relative block">
               <span className="block text-[1.6rem] font-medium leading-tight tracking-tight">{m.name}</span>
               <span className="mt-3 block text-sm font-medium">{PROVIDERS[m.provider].label}</span>

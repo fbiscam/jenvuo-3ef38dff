@@ -3,6 +3,9 @@ import { queryOptions, useMutation, useQueryClient, useSuspenseQuery } from '@ta
 import { useServerFn } from '@tanstack/react-start';
 import { Check, CircleHelp, CircleAlert, RefreshCw } from 'lucide-react';
 import SiteHeader from './SiteHeader';
+import { WaveHero } from './site/page-primitives';
+import { FieldWave } from './site/dotted-graphics';
+import { InternalActionLink } from './site/action-link';
 import SiteFooter from './SiteFooter';
 import { Button } from './ui/button';
 import { getServiceStatus } from '@/lib/service-status.functions';
@@ -25,10 +28,11 @@ export default function ServiceStatusPage() {
     setUpdated(format.format(new Date(data.checkedAt)));
   }, [data.checkedAt]);
   const overall = aggregateState(data.checks.map(c => c.state));
-  return <div className="status-page">
+  return <div className="site-public public-cloudflare status-page">
     <SiteHeader />
+    <WaveHero label="Jenvu availability" title={["Service", "Status"]} description="Current availability checks and genuine recorded observations. Explore each service and its history below." artwork={<FieldWave />} actions={<><InternalActionLink to="/help" variant="outline">Get support</InternalActionLink><InternalActionLink to="/platform">Explore the platform</InternalActionLink></>} />
     <main className="status-main">
-      <div className="status-heading"><div><h1>Service Status</h1><p>Updated {updated}</p></div><Button variant="outline" size="icon" className="rounded-full" aria-label="Refresh status" title="Refresh status" disabled={refreshing} onClick={() => refresh.mutate()}><RefreshCw className={refreshing ? 'animate-spin' : ''} /></Button></div>
+      <div className="status-heading"><div><h2>Current availability</h2><p>Updated {updated}</p></div><Button variant="outline" size="icon" className="rounded-full" aria-label="Refresh status" title="Refresh status" disabled={refreshing} onClick={() => refresh.mutate()}><RefreshCw className={refreshing ? 'animate-spin' : ''} /></Button></div>
       {isRefetchError || refresh.isError ? <p role="alert">Latest check could not be completed. Showing the last recorded result.</p> : null}
       <div className={`status-summary status-${overall}`} role="status"><Indicator state={overall} /><div><h2>{overall === 'operational' ? 'All monitored services operational' : overall === 'unknown' ? 'Some checks could not be verified' : 'Service disruption detected'}</h2><p>{overall === 'operational' ? 'Current availability checks are passing.' : 'See individual services below for the latest availability.'}</p></div></div>
       {STATUS_GROUPS.map(group => {

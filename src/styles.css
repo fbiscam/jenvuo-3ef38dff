@@ -2095,10 +2095,7 @@ h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.025em; }
 
 /* Black theme: all text pure white (public pages + dashboard). Terminal keeps its own theme. */
 .dark:not(.terminal-dark) { --foreground: #ffffff; --muted-foreground: #ffffff; --card-foreground: #ffffff; --popover-foreground: #ffffff; }
-html.dark body :is(h1,h2,h3,h4,h5,h6,p,span,li,a,label,small,dt,dd,td,th,figcaption,blockquote):not(.terminal-dark *):not(.auth-scene *):not([class*="bg-white"] *):not([class*="bg-zinc-900"] *):not(.bg-primary *):not(.bg-foreground *):not(.bg-foreground):not(.bg-primary):not([class*="bg-white"]):not(.bg-gc-ink):not(.console-pill-solid):not(.console-pill-white):not(.ask-jenvu-launcher):not(.ask-jenvu-launcher *):not(.dev-code-card *):not(.code-box *):not(.docs-code *):not(.pl-up):not(.pl-down):not(.pl-up *):not(.pl-down *),
-.dash-dark :is(h1,h2,h3,h4,h5,h6,p,span,li,a,label,small,dt,dd,td,th,figcaption,blockquote):not(.bg-gc-blue-deep):not(.bg-gc-blue-deep *):not(.bg-gc-navy):not(.bg-gc-navy *):not(.bg-zinc-900 *):not(.bg-primary *):not(.bg-foreground *):not(.bg-white *):not(.bg-foreground):not(.bg-primary):not([class*="bg-white"]):not(.bg-gc-ink):not(.console-pill-solid):not(.console-pill-white):not(.ask-jenvu-launcher):not(.ask-jenvu-launcher *):not(.code-box *):not(.docs-code *):not(.jx-ide *):not(.dev-code-card *):not(.pl-up):not(.pl-down):not(.pl-up *):not(.pl-down *) {
-  color: #ffffff !important;
-}
+
 
 /* Dashboard tints: light blue (#F0F5FE-like) -> #F4F4F4 on white, white-tint on black; icons white on black */
 .jenvu-zoom-dashboard :is(.bg-blue-50,.bg-sky-50,.bg-indigo-50) { background-color: #F4F4F4 !important; }
@@ -3445,7 +3442,7 @@ body :is([class*="Google_Sans"], [style*="Google Sans"]) { font-family: var(--fo
   --gc-ink: oklch(1 0 0); --gc-ink-muted: oklch(1 0 0); --ink-strong: oklch(1 0 0);
 }
 .dark .jenvu-home-header :is(nav, nav a, nav button) { color: var(--foreground); }
-.dark .site-public main :is(p, h1, h2, h3, h4, h5, h6), .dark .jenvu-site-footer { color: var(--foreground); }
+.dark .jenvu-site-footer { color: var(--foreground); }
 /* Inverted actions must remain legible, including nested labels. */
 html.dark body :is(.bg-primary, .bg-foreground, .console-pill-solid, .pricing-buy),
 html.dark body :is(.bg-primary, .bg-foreground, .console-pill-solid, .pricing-buy) :is(span, p, a),
@@ -3510,3 +3507,48 @@ html.dark body a.pricing-buy, html.dark body button.pricing-buy { color: var(--f
 .auth-scene-photo { --feature-foreground: #000; background: #f4f8fa; }
 .auth-scene-photo .auth-scene-caption { padding-top: 84px; }
 .auth-scene-photo .auth-scene-brand { border-top: 0; }
+
+/* Keep the document gutter when Radix locks scroll; do not compensate twice. */
+html { scrollbar-gutter: stable; }
+body[data-scroll-locked] { margin-right: 0 !important; padding-right: 0 !important; }
+
+/* Inverted controls own their ink; page-level text rules cannot override it. */
+body :is(a, button, [role="button"]).bg-primary { color: var(--primary-foreground) !important; }
+body :is(a, button, [role="button"]).bg-foreground { color: var(--background) !important; }
+body :is(a, button, [role="button"]).bg-home-accent { color: var(--home-accent-foreground) !important; }
+body :is(a, button, [role="button"]).bg-gc-blue { color: var(--gc-on-blue) !important; }
+body :is(a, button, [role="button"]).bg-gc-ink { color: var(--background) !important; }
+body :is(a, button, [role="button"]).bg-white { color: #000 !important; }
+body :is(a, button, [role="button"]):is(.bg-primary, .bg-foreground, .bg-home-accent, .bg-gc-blue, .bg-gc-ink, .bg-white) :is(span, p, svg) { color: inherit !important; }
+
+/* A light card always has black ink, including explicitly styled child labels. */
+:root { --public-hover-surface: #fff; --public-hover-ink: #000; }
+.public-invert-card:is(:hover, :focus-visible) { background-color: var(--public-hover-surface) !important; color: var(--public-hover-ink) !important; }
+body .public-invert-card:is(:hover, :focus-visible) :is(h2, h3, h4, p, span, div, svg) { color: var(--public-hover-ink) !important; }
+.public-invert-card:focus-visible { outline: 2px solid var(--foreground); outline-offset: 3px; }
+
+/* Public utility pages share the About/Platform framed, notched vocabulary. */
+:is(.support-page, .insights-page, .docs-page, .killzones-page, .models-public) { --radius: 0; }
+.support-page h2, .models-public h2 { font-weight: 400; letter-spacing: -.045em; }
+.support-page h3 { font-weight: 400; letter-spacing: -.025em; }
+.models-public :is(section, button, dl, label, div)[class*="rounded-"] { border-radius: 0; }
+.models-public > section:not(:first-of-type), .models-public > div.grid { position: relative; border-top: 1px solid var(--border); padding-top: 28px; }
+.models-public > section:not(:first-of-type)::before, .models-public > div.grid::before { content: ""; position: absolute; top: -1px; left: 0; width: 8px; height: 1px; background: var(--signal); }
+.models-public :is(section, button).border { box-shadow: none; }
+.models-public [aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); }
+.models-public [aria-pressed="true"] :is(span, svg) { color: inherit; }
+.docs-page .docs-code, .docs-page .docs-code :is(button, div), .docs-page #docs-main [class*="rounded-"] { border-radius: 0; }
+.docs-page #docs-main > div > div > article::before { content: ""; position: absolute; top: -1px; left: 0; width: 8px; height: 1px; background: var(--signal); }
+.docs-page #docs-main h2 { font-weight: 400; letter-spacing: -.045em; }
+.docs-page aside { border-left: 1px solid var(--border); padding-left: 14px; }
+.status-main { max-width: 1232px; padding: 64px 24px; }
+.status-heading h2 { font-size: 28px; font-weight: 400; letter-spacing: -.045em; }
+.status-summary, .status-group { position: relative; border: 1px solid var(--border); border-radius: 0; background: var(--card); padding: 28px; }
+.status-summary::before, .status-group::before { content: ""; position: absolute; top: -1px; left: 0; width: 8px; height: 1px; background: var(--signal); }
+.status-group-heading h2 { font-weight: 400; letter-spacing: -.025em; }
+.status-service { border: 1px solid var(--border); }
+.dark .status-page { --status-muted: #fff; }
+.killzones-page section[aria-label="Live clocks"] { background: var(--card); }
+.killzones-page h2 { font-weight: 400; letter-spacing: -.035em; }
+@media(max-width: 600px) { .status-main { padding: 48px 24px; } .status-summary, .status-group { padding: 18px; } }
+@media(prefers-reduced-motion: reduce) { .public-invert-card { transition: none; } }

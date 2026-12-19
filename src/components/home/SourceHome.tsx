@@ -201,7 +201,7 @@ function LatestNews({ articles }: { articles: HomeArticle[] }) {
               key={article.id}
               to="/insights/$slug"
               params={{ slug: article.slug }}
-              className={`group relative min-h-[232px] overflow-hidden border-b border-r transition-colors duration-300 hover:bg-secondary/35 ${index === 0 ? "bg-feature text-feature-foreground md:col-span-2" : "bg-card"}`}
+              className={`public-invert-card group relative min-h-[232px] overflow-hidden border-b border-r transition-colors duration-300 ${index === 0 ? "bg-feature text-feature-foreground md:col-span-2" : "bg-card"}`}
             >
               {articleArtwork[index % articleArtwork.length]}
               <div className="relative z-10 flex min-h-[232px] flex-col p-6">

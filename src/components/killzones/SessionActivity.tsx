@@ -14,7 +14,7 @@ export function SessionActivity({ market, hour }: { market: MarketSchedule; hour
     return `${20 + time / 24 * 680},${126 - strength * 88}`;
   });
   const line = `M ${points.join(" L ")}`;
-  return <section aria-label="Session activity profile" className="mt-6 rounded-xl border border-gc-line bg-gc-surface p-4 sm:p-5">
+  return <section aria-label="Session activity profile" className="mt-6 rounded-none border border-gc-line bg-gc-surface p-4 sm:p-5">
     <div className="flex flex-wrap justify-between gap-2"><h3 className="text-sm font-medium">The daily rhythm</h3><span className="text-xs text-gc-ink-muted">{market.clock.replaceAll("_", " ")}</span></div>
     <svg role="img" aria-label={`${market.name} illustrative session activity, not price growth`} viewBox="0 0 720 166" className="mt-4 block w-full text-foreground">
       <defs><linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="currentColor" stopOpacity=".16" /><stop offset="100%" stopColor="currentColor" stopOpacity="0" /></linearGradient></defs>
