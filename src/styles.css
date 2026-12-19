@@ -3326,3 +3326,32 @@ body:has(.terminal-dark) .jenvu-terminal-shell {
   --gc-blue-soft: #333333;
   --gc-line: #333333;
 }
+
+/* Approved homepage art; scoped so dashboard and public controls stay unchanged. */
+.frontier-hero { --frontier-wave-blue: #315fe8; --frontier-wave-red: #f65d6b; }
+.frontier-hero > canvas { left: 32%; width: 68%; height: 100%; }
+.frontier-motion-control { position: absolute; right: 1.25rem; bottom: 1.25rem; z-index: 20; display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid currentColor; border-radius: 50%; opacity: .6; color: inherit; background: transparent; }
+.frontier-motion-control:hover { opacity: 1; }
+.frontier-motion-control:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.frontier-feature { background: #080808; color: #fff; --frontier-wave-blue: #6489ff; --frontier-wave-red: #ff648a; }
+.frontier-feature > canvas { top: 22%; height: 78%; }
+.frontier-mini { background: #F9F8F6; border: 1px solid var(--border); }
+.dark .frontier-hero { --frontier-wave-blue: #83a2ff; --frontier-wave-red: #ff7797; }
+.dark .frontier-mini { background: #111; }
+.dark .frontier-feature { background: #0d0d0d; border: 1px solid #292929; }
+.frontier-code-scene { position: absolute; right: -10px; top: 36px; width: 170px; padding: 22px; border: 1px solid var(--border); border-radius: 12px; transform: rotate(-8deg); font: 12px/2 monospace; color: var(--muted-foreground); background: var(--background); }
+.frontier-code-scene span { display: block; }
+.frontier-code-line { animation: frontier-code-glow 4s ease-in-out infinite; }
+.frontier-code-line:nth-child(3) { animation-delay: -2s; }
+.frontier-market-scene { position: absolute; right: 10px; bottom: 35px; display: flex; align-items: flex-end; gap: 9px; height: 100px; transform: rotate(-8deg); opacity: .4; }
+.frontier-market-scene i { position: relative; width: 9px; background: currentColor; animation: frontier-market-rise 4s ease-in-out infinite; transform-origin: bottom; }
+.frontier-market-scene i::before { position: absolute; content: ""; left: 4px; top: -9px; height: calc(100% + 18px); width: 1px; background: currentColor; }
+.frontier-mini-grid[data-playing="false"] * { animation-play-state: paused; }
+@keyframes frontier-code-glow { 50% { opacity: .35; transform: translateX(3px); } }
+@keyframes frontier-market-rise { 50% { transform: scaleY(.7); } }
+@media (max-width: 639px) {
+  .frontier-hero > canvas { left: 0; top: 55%; width: 100%; height: 45%; }
+  .frontier-code-scene { right: -32px; width: 140px; font-size: 10px; }
+  .frontier-market-scene { right: -15px; gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .frontier-shipping * { animation: none !important; } }

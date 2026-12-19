@@ -50,7 +50,7 @@ describe("smc overlay fractal labels", () => {
     expect(next?.entry).toBe(103);
     expect(next?.sl).toBe(82);
   });
-  it("the full overlay keeps a confirmed LH when a live low separates it from the next HH", () => {
+  it("the full overlay preserves confirmed structure without adding continuing-wick endpoints", () => {
     const bars = Array.from({ length: 58 }, (_, i) => bar(i, 100));
     bars[10] = bar(10, 85);
     bars[22] = bar(22, 110);
