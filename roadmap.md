@@ -1,3 +1,10 @@
+## Dec 19 — Unified finish and single plan
+- [ ] Logo-only stable public menu; white dark-theme text and XVF throughout.
+- [ ] Three fixed homepage posts and source-matched Jenvu footer.
+- [ ] Animated rocket login, themed forms and dashboard sections.
+- [ ] One $199 plan, $47 API credit, 24/7 indicators; aligned checkout and safe legacy approval.
+- [ ] Tests, desktop/phone signed-in checks, independent review and commit.
+
 # Roadmap
 
 ## SpaceXsi public design transfer — Dec 19

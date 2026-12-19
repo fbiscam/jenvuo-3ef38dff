@@ -58,3 +58,8 @@ describe("site theme", () => {
     expect(result.classes).toContain("dark");
   });
 });
+
+it("new visitors get the dark theme without changing saved white themes", () => {
+  expect(runBoot("/pricing", null).classes).toContain("dark");
+  expect(runBoot("/pricing", "light").classes.includes("dark")).toBe(false);
+});

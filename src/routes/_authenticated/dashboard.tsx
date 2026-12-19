@@ -703,7 +703,7 @@ function DashboardLayout() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   // Dashboard page theme (white by default, same choice as the public site). Terminal keeps its own look.
-  const [dashTheme, setDashTheme] = useState<"light" | "dark">("light");
+  const [dashTheme, setDashTheme] = useState<"light" | "dark">("dark");
   useLayoutEffect(() => {
     // Same choice as the public site's Sun/Moon switch. Apply it before paint
     // so a refresh never shows the default white dashboard first.
@@ -1201,7 +1201,7 @@ function DashboardLayout() {
 
   return (
     <div
-      className={`flex ${pathname === "/dashboard/terminal" ? "h-dvh overflow-hidden jenvu-terminal-shell bg-background" : "min-h-screen jenvu-zoom-dashboard bg-gc-canvas"} ${embedMode ? "ops-embed" : ""} ${dashDark ? "dark dash-dark" : ""} text-zinc-900 font-['Google_Sans_Flex','Google_Sans','Product_Sans','Poppins',system-ui,sans-serif] antialiased`}
+      className={`flex ${pathname === "/dashboard/terminal" ? "h-dvh overflow-hidden jenvu-terminal-shell bg-background" : "min-h-screen jenvu-zoom-dashboard bg-gc-canvas"} ${embedMode ? "ops-embed" : ""} ${dashDark ? "dark dash-dark" : ""} text-foreground font-sans antialiased`}
     >
       {/* Menu overlay */}
       {mobileNavOpen && !embedMode && (

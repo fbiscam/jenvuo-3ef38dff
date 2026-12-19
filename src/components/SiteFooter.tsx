@@ -1,58 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { Globe } from "lucide-react";
-import { useState } from "react";
-import { toast } from "sonner";
 
 import JenvuMark from "@/components/JenvuMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { FooterWave } from "@/components/site/dotted-graphics";
-import { supabase } from "@/integrations/supabase/client";
-
-function NewsletterSubscribe() {
-  const [email, setEmail] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [done, setDone] = useState(false);
-
-  const onSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const target = email.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(target)) {
-      toast.error("Please enter a valid email.");
-      return;
-    }
-    setLoading(true);
-    const { error } = await supabase.from("newsletter_subscribers").insert({ email: target });
-    setLoading(false);
-    if (error && !/duplicate|unique/i.test(error.message)) {
-      toast.error("Could not subscribe. Try again.");
-      return;
-    }
-    setDone(true);
-    setEmail("");
-    toast.success("Subscribed — thank you!");
-  };
-
-  return (
-    <form onSubmit={onSubmit} className="mt-6 flex w-full max-w-[280px] flex-col gap-2.5">
-      <label htmlFor="footer-email" className="text-[13px] text-muted-foreground">Get Jenvu updates by email</label>
-      <div className="flex items-stretch">
-        <input
-          id="footer-email"
-          type="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="you@example.com"
-          maxLength={255}
-          className="h-9 min-w-0 flex-1 border border-r-0 bg-background px-3 text-[13px] text-foreground outline-hidden placeholder:text-muted-foreground focus:border-foreground"
-        />
-        <button type="submit" disabled={loading || done} className="h-9 shrink-0 bg-primary px-3 text-[13px] font-medium text-primary-foreground hover:opacity-85 disabled:opacity-60">
-          {done ? "Subscribed" : loading ? "…" : "Subscribe"}
-        </button>
-      </div>
-    </form>
-  );
-}
 
 const SOCIAL = {
   x: "https://x.com/itsjenvu",
@@ -76,11 +26,11 @@ const columns: FooterGroup[] = [
     ],
   },
   {
-    label: "Explore",
+    label: "Workspace",
     links: [
       { to: "/killzones", label: "Killzones" },
       { to: "/development", label: "Development" },
-      { to: "/founding", label: "Founding Program" },
+      { to: "/about", label: "About Jenvu" },
       { to: "/insights", label: "Blog" },
       { to: "/scam-check", label: "Scam Check" },
       { to: "/help", label: "Support" },
@@ -109,7 +59,7 @@ const columns: FooterGroup[] = [
     ],
   },
   {
-    label: "Legal & Trust",
+    label: "Trust",
     links: [
       { to: "/terms", label: "Terms of Use" },
       { to: "/privacy", label: "Privacy Policy" },
@@ -137,23 +87,17 @@ export default function SiteFooter({ className, plain = false }: { className?: s
     <footer className={`jenvu-site-footer hide-in-pwa relative mt-8 bg-background ${className || ""}`}>
       {!plain && <FooterWave />}
       <div className="site-edge">
-        <div className="relative grid grid-cols-2 gap-10 border-t py-7 before:absolute before:left-0 before:top-0 before:h-px before:w-2 before:bg-signal md:grid-cols-3 md:gap-8 lg:grid-cols-[2.2fr_repeat(5,1fr)] lg:gap-6">
+        <div className="relative grid grid-cols-2 gap-10 border-t py-6 before:absolute before:left-0 before:top-0 before:h-px before:w-2 before:bg-signal md:grid-cols-3 md:gap-8 lg:grid-cols-[2.4fr_repeat(5,1fr)] lg:gap-6">
           <div className="col-span-2 md:col-span-3 lg:col-span-1">
             <Link to="/" className="inline-flex items-center gap-2.5 text-[22px] font-medium leading-none tracking-[-0.035em] text-foreground">
               <JenvuMark className="h-7 w-7 shrink-0" />Jenvu
             </Link>
-            <p className="mt-3 max-w-[250px] text-sm leading-6 text-muted-foreground">One connected workspace for market intelligence, trading research and AI models.</p>
-            <NewsletterSubscribe />
-            <div className="mt-6 flex flex-wrap items-center gap-2">
-              <ThemeToggle />
-              <Link to="/platform" className="inline-flex items-center whitespace-nowrap border px-3 py-1.5 text-[13px] font-medium text-foreground transition-colors hover:bg-muted">Built with Jenvu</Link>
-              <span className="inline-flex items-center gap-1.5 whitespace-nowrap border px-3 py-1.5 text-[13px] text-muted-foreground"><Globe className="h-3.5 w-3.5" aria-hidden /> English</span>
-            </div>
+            <p className="mt-2 max-w-[250px] text-sm leading-6 text-muted-foreground">One connected workspace for market intelligence, trading research and AI models.</p>
           </div>
           {columns.map((group) => (
             <div key={group.label}>
               <h3 className="text-sm font-medium text-foreground">{group.label}</h3>
-              <ul className="mt-3 space-y-1.5">
+              <ul className="mt-2 space-y-1.5">
                 {group.links.map((link) => (
                   <li key={`${link.href ?? link.to}:${link.label}`}>
                     {link.href ? (
@@ -177,6 +121,7 @@ export default function SiteFooter({ className, plain = false }: { className?: s
             <a className="hover:text-foreground" href={SOCIAL.x} target="_blank" rel="noopener noreferrer">@itsjenvu</a>
             <a className="hover:text-foreground" href={SOCIAL.facebook} target="_blank" rel="noopener noreferrer">Facebook</a>
             <a className="hover:text-foreground" href={SOCIAL.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
+            <ThemeToggle />
           </div>
         </div>
       </div>

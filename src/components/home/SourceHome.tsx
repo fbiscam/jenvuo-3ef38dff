@@ -196,7 +196,7 @@ function LatestNews({ articles }: { articles: HomeArticle[] }) {
           <InternalActionLink to="/insights" showArrow={false} variant="outline">All posts ›</InternalActionLink>
         </div>
         <div className={`relative mt-4 grid border-t md:grid-cols-2 ${NOTCH}`}>
-          {articles.map((article, index) => (
+          {articles.slice(0, 3).map((article, index) => (
             <Link
               key={article.id}
               to="/insights/$slug"

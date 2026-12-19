@@ -29,9 +29,9 @@ describe("Terminal paid indicators: hours per day by plan", () => {
     expect(evaluateStrategyAccess({ allowed: true, reason: "paid" }, "elite", 18 * H).allowed).toBe(false);
   });
 
-  test("Ultra gets exactly 24 hours; admins remain unlimited", () => {
-    expect(evaluateStrategyAccess({ allowed: true, reason: "paid" }, "ultra", 23 * H)).toEqual({ allowed: true, reason: "paid", tier: "ultra", secondsLeft: H });
-    expect(evaluateStrategyAccess({ allowed: true, reason: "paid" }, "ultra", 24 * H).allowed).toBe(false);
+  test("Ultra has 24/7 access with no daily cap; admins remain unlimited", () => {
+    expect(evaluateStrategyAccess({ allowed: true, reason: "paid" }, "ultra", 23 * H)).toEqual({ allowed: true, reason: "paid", tier: "ultra", secondsLeft: null });
+    expect(evaluateStrategyAccess({ allowed: true, reason: "paid" }, "ultra", 240 * H).allowed).toBe(true);
     expect(evaluateStrategyAccess({ allowed: true, reason: "admin" }, "free", 30 * H).allowed).toBe(true);
   });
 

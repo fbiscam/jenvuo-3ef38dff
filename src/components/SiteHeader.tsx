@@ -62,7 +62,7 @@ export default function SiteHeader() {
   return (
     <>
       <header className={`jenvu-home-header sticky top-0 z-50 border-b bg-background/95 backdrop-blur-sm`}>
-        <div className="site-edge relative flex h-[66px] items-center gap-3 lg:gap-8">
+        <div className="site-edge relative flex h-[66px] items-center gap-3 lg:gap-6">
           {/* Divider limited to the content edges so it lines up with the page sections. */}
           <span
             aria-hidden
@@ -70,13 +70,13 @@ export default function SiteHeader() {
           />
           <Link to="/" aria-label="Jenvu home" className="flex shrink-0 items-center gap-2.5">
             <JenvuMark className="h-7 w-7 shrink-0 text-foreground" />
-            <span className="text-[17px] font-semibold tracking-[-0.03em]">Jenvu</span>
+            
           </Link>
 
           {searchOpen ? (
             <div className="hidden min-w-0 flex-1 md:flex lg:max-w-[520px]"><HeaderSearch onClose={closeSearch} /></div>
           ) : (
-          <nav className="hidden min-w-0 items-center justify-start gap-0.5 whitespace-nowrap text-[14px] text-muted-foreground lg:flex [&>a]:rounded-none [&>a]:px-3 [&>a]:py-2 [&>a:hover]:bg-muted [&>a:hover]:text-foreground">
+          <nav className="hidden min-w-0 items-center justify-start gap-0.5 whitespace-nowrap text-[14px] text-foreground lg:flex [&>a]:rounded-none [&>a]:px-3 [&>a]:py-2 [&>a:hover]:bg-muted [&>a:hover]:text-foreground">
             <Link to="/about" activeProps={ACTIVE}>About</Link>
             <Link to="/docs" activeProps={ACTIVE}>Docs</Link>
             <Link to="/status" activeProps={ACTIVE}>Status</Link>
@@ -108,10 +108,11 @@ export default function SiteHeader() {
           </nav>
           )}
 
-          <div className="ml-auto flex shrink-0 items-center gap-1.5">
+          <div className="site-header-actions ml-auto flex shrink-0 items-center gap-1.5">
             <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search" tabIndex={searchOpen ? -1 : 0} aria-hidden={searchOpen} className={`hidden h-10 w-10 items-center justify-center rounded-none text-foreground hover:bg-muted md:inline-flex ${searchOpen ? "invisible" : ""}`}>
               <Search className="h-5 w-5" />
             </button>
+            <div className="hidden h-10 w-10 shrink-0 sm:flex items-center justify-center" data-testid="header-account-slot">
             {isAuthed ? (
               <Link
                 to="/dashboard/profile"
@@ -133,6 +134,7 @@ export default function SiteHeader() {
                 )}
               </Link>
             ) : null}
+            </div>
             <button
               type="button"
               onClick={() => openAskJenvu("sales")}
@@ -143,7 +145,7 @@ export default function SiteHeader() {
             <div className="relative hidden sm:block" onMouseLeave={() => setTryOpen(false)}>
               {/* Split button: signed out the left part is "Sign in";
                   signed in it reads "Try Jenvu" and opens the menu. The arrow always opens the menu. */}
-              <div className="inline-flex h-10 items-stretch overflow-hidden rounded-none bg-foreground text-[14px] font-medium text-background">
+              <div className="inline-flex h-10 w-[126px] items-stretch overflow-hidden rounded-none bg-foreground text-[14px] font-medium text-background">
                 {isAuthed ? (
                   <button
                     type="button"
@@ -151,7 +153,7 @@ export default function SiteHeader() {
                     aria-haspopup="menu"
                     onClick={() => setTryOpen((v) => !v)}
                     onMouseEnter={() => setTryOpen(true)}
-                    className="flex items-center pl-4 pr-3 hover:opacity-90"
+                    className="flex flex-1 items-center justify-center whitespace-nowrap pl-3 pr-2 hover:opacity-90"
                   >
                     Try Jenvu
                   </button>
@@ -159,7 +161,7 @@ export default function SiteHeader() {
                   <Link
                     to="/auth"
                     onClick={() => setTryOpen(false)}
-                    className="flex items-center pl-4 pr-3 hover:opacity-90"
+                    className="flex flex-1 items-center justify-center whitespace-nowrap pl-3 pr-2 hover:opacity-90"
                   >
                     Sign in
                   </Link>
@@ -224,7 +226,7 @@ export default function SiteHeader() {
             <div className="flex items-center justify-between px-5 py-3">
               <Link to="/" onClick={() => setMobileMenuOpen(false)} aria-label="Jenvu home" className="flex items-center gap-2.5">
                 <JenvuMark className="h-7 w-7 text-foreground" />
-                <span className="text-[17px] font-semibold tracking-[-0.03em]">Jenvu</span>
+                
               </Link>
               <button
                 type="button"

@@ -1,4 +1,4 @@
-import { isPaidPlanId, PLAN_API_CREDIT, planPrice } from "./plan-pricing";
+import { isPurchasablePlanId, PLAN_API_CREDIT, planPrice } from "./plan-pricing";
 import type { Quote } from "./payments/shared";
 
 export const PURCHASE_OFFERS = [
@@ -14,9 +14,9 @@ export type PurchasePromo = { code: string; discount_pct: number; first_purchase
 
 /** Uses the canonical retail price, never a browser-supplied amount. Discounts do not reduce plan credit. */
 export function purchasePromoQuote(args: { planId: string; code?: string | null; promo: PurchasePromo | null; hasPaidPurchase: boolean; alreadyClaimed: boolean; now?: number }): Quote {
-  const price = isPaidPlanId(args.planId) ? planPrice(args.planId) : 0;
-  const quote: Quote = { amountUsd: price, payUsd: price, creditUsd: isPaidPlanId(args.planId) ? PLAN_API_CREDIT[args.planId] : 0, bonusUsd: 0, promoCode: null, promoType: null, promoNote: null, error: null };
-  if (!isPaidPlanId(args.planId)) return { ...quote, error: "Pick a plan to continue." };
+  const price = isPurchasablePlanId(args.planId) ? planPrice(args.planId) : 0;
+  const quote: Quote = { amountUsd: price, payUsd: price, creditUsd: isPurchasablePlanId(args.planId) ? PLAN_API_CREDIT[args.planId] : 0, bonusUsd: 0, promoCode: null, promoType: null, promoNote: null, error: null };
+  if (!isPurchasablePlanId(args.planId)) return { ...quote, error: "Pick a plan to continue." };
   const code = args.code?.trim().toUpperCase() ?? "";
   if (!code) return quote;
   const p = args.promo;

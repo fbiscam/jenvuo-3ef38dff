@@ -6,10 +6,10 @@ import { applyHtmlTheme, readSiteTheme, saveSiteTheme, SITE_THEME_EVENT, type Si
 /** Sun / Moon switch: flips the whole site between the white and black look. */
 export function ThemeToggle({ className = "" }: { className?: string }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const [theme, setTheme] = useState<SiteTheme>("light");
+  const [theme, setTheme] = useState<SiteTheme>("dark");
 
   useEffect(() => {
-    setTheme(readSiteTheme() ?? "light");
+    setTheme(readSiteTheme() ?? "dark");
     const on = (e: Event) => setTheme((e as CustomEvent<SiteTheme>).detail);
     window.addEventListener(SITE_THEME_EVENT, on);
     return () => window.removeEventListener(SITE_THEME_EVENT, on);

@@ -14,6 +14,8 @@ export type PublicRoute =
   | "/dashboard/models"
   | "/dashboard/news"
   | "/dashboard/terminal"
+  | "/disclaimer"
+  | "/refund"
   | "/docs"
   | "/download"
   | "/founder"

@@ -4,7 +4,7 @@ import { planPrice, planCoveredBy, orderCreditToAdd, PLAN_API_CREDIT, planOrderC
 
 describe("plan pricing", () => {
   const tiers = [
-    ["pro", 29, 10], ["elite", 49, 20], ["ultra", 79, 35],
+    ["pro", 29, 10], ["elite", 49, 20], ["ultra", 199, 47],
   ] as const;
   for (const [id, price, credit] of tiers) {
     it(`${id} charges $${price} monthly and grants only $${credit} API credit`, () => {
@@ -16,7 +16,7 @@ describe("plan pricing", () => {
     it(`${id} refuses underpayment`, () => {
       expect(planOrderCovers({ planId: id, payUsd: price - 1 })).toBe(false);
       expect(planOrderCovers({ planId: id, payUsd: price })).toBe(true);
-      expect(planCoveredBy(price)).toBe(id);
+      expect(planCoveredBy(price)).toBe(id === "ultra" ? id : null);
     });
   }
   it("Founding uses the corresponding fixed API allocation", () => {
@@ -62,4 +62,14 @@ describe("current plan basis", () => {
     expect(currentPlanBasis(null)).toBe("both");
     expect(currentPlanBasis(undefined)).toBe("both");
   });
+});
+
+import { PAID_PLAN_IDS, isPurchasablePlanId } from "./plan-pricing";
+it("only the $199 Ultra plan is available for new purchases", () => {
+  expect(PAID_PLAN_IDS).toEqual(["ultra"]);
+  expect(isPurchasablePlanId("ultra")).toBe(true);
+  for (const id of ["pro", "elite", "premium", "vip", "free"]) expect(isPurchasablePlanId(id)).toBe(false);
+  expect(planOrderCovers({planId: "ultra", payUsd: 198})).toBe(false);
+  expect(planOrderCovers({planId: "ultra", payUsd: 199})).toBe(true);
+  expect(orderCreditToAdd({planId: "ultra", topupCreditUsd: 199})).toBe(47);
 });

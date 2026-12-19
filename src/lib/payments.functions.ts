@@ -59,15 +59,15 @@ export const createTopupOrder = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     // Plan orders are always priced on the server: the browser's amount is ignored.
-    const { isPaidPlanId, PLAN_API_CREDIT, planPrice } = await import("@/lib/plan-pricing");
-    if (data.planId && !isPaidPlanId(data.planId)) return { ok: false as const, error: "Pick a plan to continue." };
+    const { isPurchasablePlanId, PLAN_API_CREDIT, planPrice } = await import("@/lib/plan-pricing");
+    if (data.planId && !isPurchasablePlanId(data.planId)) return { ok: false as const, error: "Pick a plan to continue." };
     // Every paid plan comes with JX Bot (no seat limit).
     const withBot = false;
-    const amountUsd = isPaidPlanId(data.planId) ? planPrice(data.planId) : data.amountUsd;
+    const amountUsd = isPurchasablePlanId(data.planId) ? planPrice(data.planId) : data.amountUsd;
     // Plan discounts are separate from Billing's email-locked gifts/credit codes.
     const { promoCodeForOrder } = await import("@/lib/promo-rules");
     const { quotePlanPurchase } = await import("@/lib/purchase-promos.server");
-    const quote = isPaidPlanId(data.planId)
+    const quote = isPurchasablePlanId(data.planId)
       ? await quotePlanPurchase(userId, data.planId, data.code)
       : await evaluatePromo({ userId, amountUsd, code: promoCodeForOrder(data.code) });
     if (quote.error) return { ok: false as const, error: quote.error };
@@ -82,7 +82,7 @@ export const createTopupOrder = createServerFn({ method: "POST" })
     const payAmount = Math.round((quote.payUsd + suffix) * 100) / 100;
 
     // A plan payment adds only that plan's API credit, so the order records that amount.
-    if (isPaidPlanId(data.planId)) {
+    if (isPurchasablePlanId(data.planId)) {
       quote.creditUsd = PLAN_API_CREDIT[data.planId];
       // bonusUsd records the discount for payment coverage, not extra wallet credit.
     }

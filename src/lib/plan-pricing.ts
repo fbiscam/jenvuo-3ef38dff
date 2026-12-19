@@ -1,4 +1,4 @@
-import { TERMINAL_PLANS, FUNDED_CREDITS } from "./funded-tiers";
+import { TERMINAL_PLANS, FUNDED_CREDITS, FUNDED_TIERS } from "./funded-tiers";
 import type { PaidPlanId } from "@/lib/plan-features";
 import { PLAN_PRICE_NO_BOT, PLAN_PRICE_WITH_BOT } from "@/lib/bot-seats";
 
@@ -12,6 +12,11 @@ export const TERMINAL_API_PRICE_NO_BOT: Record<PaidPlanId, number> = PLAN_PRICE_
 export const PAID_PLAN_IDS: PaidPlanId[] = TERMINAL_PLANS.map(t => t.id);
 
 export function isPaidPlanId(id: unknown): id is PaidPlanId {
+  return typeof id === "string" && FUNDED_TIERS.some(t => t.id === id);
+}
+
+/** Only the current single plan may be newly quoted or purchased. */
+export function isPurchasablePlanId(id: unknown): id is PaidPlanId {
   return typeof id === "string" && PAID_PLAN_IDS.includes(id as PaidPlanId);
 }
 
@@ -84,7 +89,7 @@ export function paidPeriodEnd(args: { samePlan: boolean; currentEnd: string | nu
  */
 export function currentPlanBasis(planId: string | null | undefined): "monthly" | "annual" | "both" {
   if (!planId || planId === "free") return "both";
-  return isPaidPlanId(planId) ? "monthly" : "both";
+  return typeof planId === "string" && ["pro", "elite", "ultra", "premium", "vip"].includes(planId) ? "monthly" : "both";
 }
 
 /** Public and payment flows offer monthly billing only. */

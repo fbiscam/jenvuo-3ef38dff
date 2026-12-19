@@ -7,9 +7,9 @@ const promo = (code: string): PurchasePromo => {
   const p = PURCHASE_OFFERS.find(p => p.code === code)!;
   return { code, discount_pct: p.percent, first_purchase_only: p.firstPurchaseOnly, starts_at: p.startsAt, ends_at: p.endsAt, active: true };
 };
-const quote = (code = "FIRST30", extra = {}) => purchasePromoQuote({ planId: "pro", code, promo: promo(code), hasPaidPurchase: false, alreadyClaimed: false, now, ...extra });
+const quote = (code = "FIRST30", extra = {}) => purchasePromoQuote({ planId: "ultra", code, promo: promo(code), hasPaidPurchase: false, alreadyClaimed: false, now, ...extra });
 describe("paid plan purchase offers", () => {
-  for (const [code, expected] of [["FIRST30", [20.30,34.30,55.30]], ["CYBERMONDAY20", [23.20,39.20,63.20]]] as const) {
+  for (const [code, expected] of [["FIRST30", [139.30]], ["CYBERMONDAY20", [159.20]]] as const) {
     PAID_PLAN_IDS.forEach((id, i) => it(`${code} discounts ${id} and preserves its full API credit`, () => {
       const q = quote(code, { planId: id });
       assert.equal(q.payUsd, expected[i]);
@@ -33,10 +33,10 @@ describe("paid plan purchase offers", () => {
     assert.match(quote(p.code, { now: Date.parse(p.ends_at!) }).error!, /not active/);
   });
   it("does not stack codes or redeem gifts against a purchase", () => {
-    for (const code of ["FIRST30 CYBERMONDAY20", "JNV-PRO-1M-GIFT", "CREDIT35"]) assert.match(purchasePromoQuote({ planId: "pro", code, promo: null, hasPaidPurchase: false, alreadyClaimed: false, now }).error!, /Invalid/);
+    for (const code of ["FIRST30 CYBERMONDAY20", "JNV-PRO-1M-GIFT", "CREDIT35"]) assert.match(purchasePromoQuote({ planId: "ultra", code, promo: null, hasPaidPurchase: false, alreadyClaimed: false, now }).error!, /Invalid/);
   });
   it("normalizes code whitespace without accepting an invalid tier", () => {
-    assert.equal(quote("FIRST30", { code: " first30 " }).payUsd, 20.3);
+    assert.equal(quote("FIRST30", { code: " first30 " }).payUsd, 139.3);
     assert.match(quote("FIRST30", { planId: "free" }).error!, /Pick a plan/);
   });
   it("inactive offers and tampered percentages fail closed", () => {
@@ -44,3 +44,5 @@ describe("paid plan purchase offers", () => {
     assert.match(quote("FIRST30", { promo: { ...promo("FIRST30"), discount_pct: 100 } }).error!, /Invalid/);
   });
 });
+
+it("legacy tiers cannot be newly quoted", () => { for (const planId of ["pro", "elite", "premium", "vip"]) assert.match(purchasePromoQuote({ planId, promo: null, hasPaidPurchase: false, alreadyClaimed: false }).error!, /Pick a plan/); });

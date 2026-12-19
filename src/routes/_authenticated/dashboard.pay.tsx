@@ -20,7 +20,7 @@ import {
   type PaymentOrder,
   type Quote,
 } from "@/lib/payments/shared";
-import { planPrice, isPaidPlanId, PLAN_API_CREDIT, PAID_PLAN_IDS } from "@/lib/plan-pricing";
+import { planPrice, isPaidPlanId, isPurchasablePlanId, PLAN_API_CREDIT, PAID_PLAN_IDS } from "@/lib/plan-pricing";
 import { planFeatures } from "@/lib/plan-features";
 import { getFoundingMembership } from "@/lib/mt5-licenses.functions";
 import { purchaseGate, PURCHASE_BLOCK_MESSAGE, isTrialPlanLocked } from "@/lib/founding-bot";
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/pay")({
   head: () => ({
     meta: [
       { title: "Add Funds · Crypto Top-Up · Jenvu" },
-      { name: "description", content: "Buy a Jenvu plan (Pro, Elite or Ultra) with USDT on Tron, BNB Smart Chain or Ethereum. Instant on-chain verification." },
+      { name: "description", content: "Buy the $199 Jenvu Ultra plan with USDT on Tron, BNB Smart Chain or Ethereum. Instant on-chain verification." },
       { property: "og:title", content: "Add Funds · Crypto Top-Up · Jenvu" },
       { property: "og:description", content: "Buy a Jenvu plan with USDT. Instant on-chain verification." },
       { property: "og:type", content: "website" },
@@ -45,13 +45,13 @@ export const Route = createFileRoute("/_authenticated/dashboard/pay")({
     const amount = Number.isFinite(raw) && raw > 0
       ? Math.min(10000, Math.round(raw * 100) / 100)
       : undefined;
-    const renew = isPaidPlanId(search['renew']) ? String(search['renew']) : undefined;
+    const renew = isPurchasablePlanId(search['renew']) ? String(search['renew']) : undefined;
     return { amount, purchase, renew };
   },
   component: PayPage,
 });
 
-const SANS = { fontFamily: '"Google Sans Flex", "Google Sans", "Product Sans", "Roboto", system-ui, sans-serif', fontWeight: 400 } as const;
+const SANS = { fontFamily: '"XVF", "Helvetica Neue", Arial, sans-serif', fontWeight: 400 } as const;
 
 function useCountdown(iso: string | null | undefined) {
   const [left, setLeft] = useState(0);
@@ -78,7 +78,7 @@ function PayPage() {
   const trial = useTrial();
   // Plans only: credit top-ups are no longer sold.
   const mode: string = "upgrade";
-  const [selectedPlanId, setSelectedPlanId] = useState<string | null>(renew ?? null);
+  const [selectedPlanId, setSelectedPlanId] = useState<string | null>(renew ?? "ultra");
 
 
   const [amount, setAmount] = useState<number>(
