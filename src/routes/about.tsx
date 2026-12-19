@@ -95,7 +95,7 @@ const products: Array<{
   {
     title: "Analyse with chart AI",
     category: "Research",
-    text: "A chart AI for Gold, Bitcoin and EUR/USD with technical context, liquidity analysis and clear daily usage limits.",
+    text: "A chart AI for Gold, Bitcoin and EUR/USD with technical context, liquidity analysis and clear daily limits.",
     to: "/dashboard/terminal",
     link: "Explore chart AI",
     icon: MessageSquare,
