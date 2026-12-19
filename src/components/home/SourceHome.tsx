@@ -70,7 +70,7 @@ const PRODUCTS: Array<{
     name: "SCAM CHECK",
     category: "Research",
     icon: ShieldCheck,
-    description: "Investigate websites and companies with live public sources, AI review and clear next steps—not a false promise of safety.",
+    description: "Investigate websites and companies with live public sources, AI review and clear next steps not a false promise.",
     to: "/scam-check",
   },
   {
