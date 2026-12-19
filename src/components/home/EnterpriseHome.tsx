@@ -15,7 +15,6 @@ import { shortTitle, type HomeArticle } from "@/lib/home-articles";
 import { insightCoverUrl } from "@/lib/insight-cover";
 import starsNebula from "@/assets/platform/stars-nebula.webp";
 import starsPlain from "@/assets/platform/stars-plain.webp";
-import { FrontierParticleWave } from "./FrontierParticleWave";
 
 /* Same section as the Platform page's "Powered by frontier models". */
 const FRONTIER = [
@@ -88,19 +87,30 @@ function RotatingWord() {
 /* 1 — Hero (xAI style): badge, headline, two pills */
 export function EntHero() {
   return (
-    <section className="frontier-hero relative isolate overflow-hidden bg-background" aria-label="Frontier AI models">
-      <FrontierParticleWave />
-      <div className="relative z-10 mx-auto max-w-7xl px-5 pb-60 pt-20 sm:pb-44 sm:pt-24 lg:pb-32 lg:pt-28">
-        <p className="text-sm font-medium text-muted-foreground">Scale faster</p>
-        <h1 className="mt-6 max-w-[800px] text-[42px] font-medium leading-[1.08] tracking-tight text-foreground sm:text-[64px] lg:text-[76px]">
-          Frontier AI models<br />for everything<br className="hidden sm:block" /> you build.
-        </h1>
-        <p className="mt-6 max-w-[480px] text-[18px] leading-relaxed text-muted-foreground">Reason, write code and explore market intelligence. Leading AI models, one Jenvu workspace.</p>
-        <div className="mt-8 flex flex-wrap items-center gap-3">
-          <Link to="/platform" className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-6 py-3 text-[15px] font-medium text-background transition hover:opacity-85">Get API Access <ChevronRight className="h-4 w-4" /></Link>
-          <Link to="/docs" className="inline-flex items-center rounded-full bg-gc-pill px-6 py-3 text-[15px] font-medium text-foreground transition hover:brightness-95">View Documentation</Link>
-        </div>
-        <div className="mt-12 flex flex-wrap gap-x-7 gap-y-3 text-[14px] font-medium text-muted-foreground" aria-label="AI model families"><span>Claude</span><span>GPT</span><span>Gemini</span><span>DeepSeek</span></div>
+    <section className="bg-[image:var(--ent-hero-wash)] px-5 pb-20 pt-24 text-center sm:pb-24 sm:pt-28">
+      <Link to="/models" className="inline-flex items-center gap-2 rounded-full border border-foreground/[0.07] bg-background py-1.5 pl-1.5 pr-2 text-[13px] transition hover:bg-muted/40">
+        <span className="rounded-full bg-ent-orange/10 px-2 py-0.5 text-[11px] font-medium text-ent-orange">New</span>
+        <span className="font-medium text-foreground">Meet Jenvu AI</span>
+        <span className="text-muted-foreground">Our new models</span>
+        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-muted"><ArrowUpRight className="h-3 w-3" /></span>
+      </Link>
+      <h1 className="mx-auto mt-8 max-w-4xl text-[42px] font-medium leading-[1.08] tracking-tight text-foreground sm:text-[68px]">
+        <RevealWords>
+          Frontier AI models
+          <br />
+          for everything you <RotatingWord />
+        </RevealWords>
+      </h1>
+      <p className="mx-auto mt-6 max-w-2xl text-balance px-2 text-[18px] text-foreground sm:text-[19px] lg:max-w-none lg:whitespace-nowrap lg:px-0 lg:text-[21px]">
+        Reasoning, code, signals, execution, and risk. Tuned for precision market intelligence.
+      </p>
+      <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+        <Link to="/platform" className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-6 py-3 text-[15px] font-medium text-background transition hover:opacity-85">
+          Get API Access <ChevronRight className="h-4 w-4" />
+        </Link>
+        <Link to="/docs" className="inline-flex items-center rounded-full bg-gc-pill px-6 py-3 text-[15px] font-medium text-foreground transition hover:brightness-95">
+          View Documentation
+        </Link>
       </div>
     </section>
   );

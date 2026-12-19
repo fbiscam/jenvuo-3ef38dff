@@ -1,5 +1,9 @@
 # Roadmap
 
+## Homepage restore — Dec 19
+- [x] Restore previous centered homepage and Latest news only; preserve Terminal and every other page.
+- [x] Desktop/phone browser checks pass: centered heading, Latest news, pause/play controls and no horizontal overflow. Latest build OK; reported utils error absent from current code.
+
 ## Current — Dec 19
 - [x] Reported utils type error is absent in current code; newest build OK.
 - [x] Retain confirmed PA/Sweep signals through historical merges and cold reconstruction; follow provisional wick endpoints without modifying Entry/Candle-2 SL or causing exits.
