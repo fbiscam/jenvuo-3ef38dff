@@ -77,7 +77,7 @@ const PRODUCTS: Array<{
     name: "API PLATFORM",
     category: "Developers",
     icon: Code2,
-    description: "Bring reasoning, coding and conversational models into your own tools and products through one Jenvu API key.",
+    description: "Bring reasoning, coding and conversational models into your own tools and products through Jenvu API.",
     to: "/platform",
   },
 ];
