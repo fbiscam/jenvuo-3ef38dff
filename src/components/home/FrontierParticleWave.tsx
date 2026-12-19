@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 
 /** Decorative perspective ribbon. All browser work stays inside the effect. */
-export function FrontierParticleWave() {
+export function FrontierParticleWave({ compact = false }: { compact?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [playing, setPlaying] = useState(true);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => { setPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -26,8 +27,8 @@ export function FrontierParticleWave() {
     };
     const draw = () => {
       ctx.clearRect(0, 0, width, height);
-      const columns = width < 600 ? 140 : 260;
-      const rows = width < 600 ? 34 : 54;
+      const columns = width < 600 ? 100 : 220;
+      const rows = width < 600 ? 28 : 46;
       for (let row = 0; row < rows; row++) {
         const depth = row / rows;
         ctx.fillStyle = colors[row % 5 === 0 || (row > rows * 0.42 && row % 2 === 0) ? 1 : 0] ?? "currentColor";
@@ -95,8 +96,8 @@ export function FrontierParticleWave() {
 
   return (
     <>
-      <canvas ref={canvasRef} data-testid="frontier-wave" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />
-      <button type="button" className="frontier-motion-control" onClick={() => setPlaying((value) => !value)} aria-label={playing ? "Pause background animation" : "Play background animation"}>
+      <canvas ref={canvasRef} data-testid={compact ? "frontier-card-wave" : "frontier-wave"} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />
+      <button type="button" className="frontier-motion-control" onClick={() => setPlaying((value) => !value)} aria-label={playing ? (compact ? "Pause card ribbon" : "Pause background animation") : (compact ? "Play card ribbon" : "Play background animation")}>
         {playing ? <Pause size={14} /> : <Play size={14} />}
       </button>
     </>

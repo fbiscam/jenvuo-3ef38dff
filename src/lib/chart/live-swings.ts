@@ -15,6 +15,8 @@ export type LivePivot = {
   confirmIn: number;
   /** Locked early because the opposite swing already formed after it. */
   confirmedByOpposite?: boolean;
+  /** Display-only moving endpoint; never evidence or an exit trigger. */
+  tracking?: boolean;
   /** A candle CLOSE beyond this level (above for a low, below for a high) locks the swing early. */
   earlyLevel?: number;
   /** 0–100 likelihood the swing holds until confirmation. */
@@ -248,13 +250,13 @@ export function visibleLiveSwings(closed: Candle[], forming: Candle | null, radi
   // Local lower highs / higher lows need not take the ten-bar extreme for
   // PA. Three left bars locate the candidate; only strict closed evidence
   // can bypass the five-bar noise boundary. Sweep still must take liquidity.
-  const evidenceStart = Math.max(10, closed.length - SWING_EVIDENCE_WINDOW);
+  const evidenceStart = 10;
   const local = [...confirmed.map(p => ({ t: p.t, price: p.price, kind: p.kind }))];
   for (let i = evidenceStart; i + 1 < closed.length; i++) {
     const c = closed[i]!;
     for (const kind of ["high", "low"] as const) {
       const left = closed.slice(i - 3, i);
-      const after = closed.slice(i + 1, Math.min(closed.length, i + 3));
+      const after = closed.slice(i + 1, i + 2);
       if (!left.every(q => kind === "high" ? q.h <= c.h : q.l >= c.l) ||
           !after.every(q => kind === "high" ? q.h < c.h : q.l > c.l)) continue;
       if (!local.some(p => p.t === c.t && p.kind === kind)) local.push({ t: c.t, price: kind === "high" ? c.h : c.l, kind });
@@ -289,5 +291,43 @@ export function visibleLiveSwings(closed: Candle[], forming: Candle | null, radi
       if (p.kind === "high" ? p.price >= lastLive.price : p.price <= lastLive.price) live[live.length - 1] = p;
     } else live.push(p);
   }
-  return { ...extendLiveZigzag(confirmed, live), evidence };
+  const displayed = extendLiveZigzag(confirmed, live);
+  // Confirmed evidence belongs to its original candle, even after ZigZag
+  // alternation absorbs a local LH/HL. Reconstruct from closed history, so a
+  // reload does not require browser storage or a previous observation.
+  for (const a of evidence.anchors) {
+    if ([...displayed.confirmed, ...displayed.live].some(p => p.t === a.t && p.kind === a.kind)) continue;
+    const index = closed.findIndex(c => c.t === a.t);
+    if (index < 0) continue;
+    const previous = [...displayed.confirmed, ...displayed.live].filter(p => p.kind === a.kind && p.t < a.t).sort((a,b) => b.t-a.t)[0];
+    displayed.live.push({ t: a.t, price: a.price, kind: a.kind, label: swingLabel(a.kind, a.price, previous),
+      onFormingCandle: false, barsAfter: closed.length-1-index, confirmIn: Math.max(0,radius-(closed.length-1-index)) });
+  }
+  displayed.live.sort((a,b) => a.t-b.t);
+  return { ...displayed, evidence };
+}
+
+
+/** Follow an already displayed endpoint through a continuing leg. Applied only
+ * after trade/evidence computation: a fresh lower wick is not a reversal exit. */
+export function followLiveEndpoint(closed: Candle[], forming: Candle | null, confirmed: StructurePivot[], live: LivePivot[], evidence: { t: number; kind: "high" | "low" }[]): LivePivot[] {
+  const ordered = [...confirmed, ...live].sort((a,b) => a.t-b.t);
+  const endpoint = ordered.at(-1);
+  if (!endpoint) return live;
+  const all = forming ? [...closed, forming] : closed;
+  let pick = all.find(c => c.t === endpoint.t);
+  if (!pick) return live;
+  for (const c of all) {
+    if (c.t <= pick.t) continue;
+    if (endpoint.kind === "high" ? c.h > pick.h : c.l < pick.l) pick = c;
+  }
+  if (pick.t === endpoint.t) return live;
+  const fixed = evidence.some(a => a.t === endpoint.t && a.kind === endpoint.kind) || confirmed.some(p => p.t === endpoint.t && p.kind === endpoint.kind);
+  const remaining = fixed ? live : live.filter(p => p !== endpoint);
+  const previous = ordered.filter(p => p.kind === endpoint.kind && p.t < pick.t && (fixed || p !== endpoint)).at(-1);
+  const index = all.findIndex(c => c.t === pick.t);
+  const price = endpoint.kind === "high" ? pick.h : pick.l;
+  return [...remaining, { t: pick.t, price, kind: endpoint.kind, label: swingLabel(endpoint.kind, price, previous),
+    onFormingCandle: forming?.t === pick.t, barsAfter: all.length-1-index,
+    confirmIn: Math.max(0,FRACTAL_RADIUS-(closed.length-1-index)), tracking: true }].sort((a,b) => a.t-b.t);
 }

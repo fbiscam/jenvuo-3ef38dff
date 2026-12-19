@@ -3,7 +3,7 @@
  * engines and the same 400-closed-candle structure window as the Terminal AI evidence,
  * so what the user sees on the chart is what the AI verifies.
  */
-import { FRACTAL_RADIUS, computeLivePivots, extendLiveZigzag, SHOW_LIVE_SWINGS, visibleLiveSwings, type LivePivot } from "./live-swings";
+import { FRACTAL_RADIUS, computeLivePivots, extendLiveZigzag, SHOW_LIVE_SWINGS, visibleLiveSwings, followLiveEndpoint, type LivePivot } from "./live-swings";
 export { FRACTAL_RADIUS, computeLivePivots, extendLiveZigzag, SHOW_LIVE_SWINGS, EARLY_SWING_ATR, type LivePivot } from "./live-swings";
 import {
   detectMarketStructureEvidence,
@@ -511,7 +511,7 @@ export function computeSmcOverlay(
   // Final-once: a confirmed swing keeps the first label it received on its own
   // candle forever — later window shifts can never rename or move it.
   const lockLabel = <T extends { t: number; kind: string; price: number; label: string }>(p: T): T => {
-    const key = `${p.kind}:${p.t}:${p.price}`;
+    const key = `${opts.seriesKey ?? "default"}:${R}:${p.kind}:${p.t}`;
     const locked = lockedLabels.get(key);
     if (locked) return { ...p, label: locked };
     lockedLabels.set(key, p.label);
@@ -933,6 +933,10 @@ export function computeSmcOverlay(
     const barsAfter = fractalBars.filter(c => c.t > exitTurn.t).length;
     livePivots.push({ ...exitTurn, label, onFormingCandle: false, barsAfter, confirmIn: Math.max(0, R - barsAfter) });
   }
+  // Moving wick labels are presentation only. Keep them outside confirmation
+  // and causal exit inputs so a continuing SELL/BUY leg cannot exit itself.
+  const trackedPivots = followLiveEndpoint(fractalBars, forming ? toCandle(forming) : null,
+    displayed.confirmed, livePivots, displayed.evidence.anchors);
   const estimatedTp1 = confirmation ? null : estimatedSwingTarget(swingBreak, displayed.confirmed, fractalBars);
   return {
     earlyEntry,
@@ -952,7 +956,7 @@ export function computeSmcOverlay(
     sdHistoryZones,
     liquidityMap,
     pivots: pivotsLabelled,
-    livePivots,
+    livePivots: trackedPivots,
     breaks: breaks.slice(-8),
     fvgs: selectedPois.fvgs,
     orderBlocks: selectedPois.orderBlocks,

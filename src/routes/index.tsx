@@ -24,7 +24,8 @@ import {
   CloudHero,
 
 } from "@/components/home/CloudHome";
-import { EntHero, EntShowcase, EntLatestNews } from "@/components/home/EnterpriseHome";
+import { EntHero, EntShowcase } from "@/components/home/EnterpriseHome";
+import { FrontierShipping } from "@/components/home/FrontierShipping";
 import { DevApiSection } from "@/components/home/DevApiSection";
 import { homeArticlesQueryOptions, type HomeArticle } from "@/lib/home-articles";
 import { GetStartedSection } from "@/components/platform/GetStartedSection";
@@ -408,7 +409,7 @@ function HomePage() {
           <EntShowcase />
           <DevApiSection />
           <EcosystemGridSection />
-          <EntLatestNews articles={homeArticles} />
+          <FrontierShipping />
           <GetStartedSection />
         </main>
       </div>
