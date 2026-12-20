@@ -75,7 +75,7 @@ function HelpCenterPage() {
     <div className={`site-public public-cloudflare support-page min-h-dvh bg-background text-gc-ink ${SANS} antialiased`}>
       <SiteHeader />
 
-      <WaveHero label="Jenvu support" title={["Jenvu", "Customer Care"]} description="Check our self-serve guides or learn more about getting help with your account, billing and the Terminal. Choose the topic that's right for you." artwork={<PartnerArtwork />} actions={<><InternalActionLink to="/auth" variant="primary">Sign in</InternalActionLink><InternalActionLink to="/contact" variant="outline">Contact the team</InternalActionLink></>} />
+      <WaveHero label="Jenvu support" title={["Jenvu", "Customer Care"]} description="Check our self-serve guides or learn more about getting help with your account, billing and the Terminal. Choose the topic that's right." artwork={<PartnerArtwork />} actions={<><InternalActionLink to="/auth" variant="primary">Sign in</InternalActionLink><InternalActionLink to="/contact" variant="outline">Contact the team</InternalActionLink></>} />
       <div className="mx-auto max-w-[1232px] px-6">
         <section className={`relative mt-16 border bg-card p-6 sm:p-8 ${NOTCH}`}>
           <p className="text-sm">Looking for something else?</p>
