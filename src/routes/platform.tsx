@@ -255,7 +255,7 @@ function PlatformPage() {
               <div className="mt-8 grid md:grid-cols-2">
                 <article className="border-b border-r p-6">
                   <h3 className="text-xl font-medium">Build on your own</h3>
-                  <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">Start with the documentation, create a key and follow your usage in the dashboard.</p>
+                  <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">Start with the documentation, create a key and follow your usage in the dashboard page to see limits.</p>
                   <div className="mt-6"><CheckList items={["Flat token pricing", "Revocable API keys", "OpenAI-compatible requests"]} /></div>
                   <InternalActionLink className="mt-6" to={user ? "/dashboard/api" : "/auth"} variant="primary">{user ? "Get API access" : "Sign in"}</InternalActionLink>
                 </article>
