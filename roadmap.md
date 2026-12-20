@@ -1,3 +1,8 @@
+## Dec 20 — Login and dashboard presentation
+- [x] Restore borderless login sections and original rounded controls; retain rocket photo and homepage font.
+- [x] Match dashboard sidebar font to homepage and restore shaded dashboard-only panels.
+- [x] Browser confirms borderless login, restored rounded controls, matching dashboard/sidebar font and shaded dashboard panels; latest code check passes. Sign-in submission unchanged and not exercised.
+
 ## Dec 20 — Dropdown and mobile heading
 - [x] Restore a prominent 30–32px mobile heading and 16px two-line description, preserving desktop text.
 - [x] Keep the Contact Request Type dropdown non-modal without changing form submission.

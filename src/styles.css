@@ -2223,9 +2223,9 @@ html.dark body .ask-jenvu-launcher, html.dark body .ask-jenvu-launcher *,
 /* Console sections: warm #F9F8F6 panels, no borders (light); dark keeps #141414 */
 .jenvu-zoom-dashboard { --console-card: #f9f8f6; }
 .jenvu-zoom-dashboard.dash-dark { --console-card: #141414; }
-/* Overview account summaries retain the original white, square console frames. */
+/* Overview account summaries retain square frames with shaded console surfaces. */
 html body .jenvu-zoom-dashboard main .overview-summary > .console-card {
-  background-color: var(--background) !important;
+  background-color: var(--console-card) !important;
   border: 1px solid var(--console-line) !important;
   border-radius: 0 !important;
 }
@@ -3452,10 +3452,10 @@ html body .jenvu-zoom-dashboard main :is(.console-card, .bg-gc-surface, .bg-card
   border-radius: 0 !important; border-color: var(--console-line) !important; box-shadow: none !important;
 }
 html body .jenvu-zoom-dashboard main :is(button:not([role="checkbox"]):not([role="radio"]), a[role="button"]) { border-radius: 0 !important; }
-.jenvu-zoom-dashboard { --radius: 0; --console-card: var(--card); }
-.jenvu-zoom-dashboard.dash-dark { --console-card: oklch(.14 0 0); --console-line: oklch(.26 0 0); }
-.auth-split { background: var(--background); color: var(--foreground); gap: 16px; padding: 16px; }
-.auth-scene { top: 16px; height: calc(100dvh - 32px); border-radius: 0; background: var(--feature); color: var(--feature-foreground); border: 1px solid var(--border); }
+.jenvu-zoom-dashboard { --radius: 0; --console-card: #f9f8f6; font-family: var(--font-sans); }
+.jenvu-zoom-dashboard.dash-dark { --console-card: #141414; --console-line: #262626; }
+.auth-split { background: var(--background); color: var(--foreground); gap: 12px; padding: 12px; }
+.auth-scene { top: 12px; height: calc(100dvh - 24px); border-radius: 24px; background: var(--feature); color: var(--feature-foreground); border: 0; }
 .auth-launch-art { position: absolute; inset: 0; width: 100%; height: 100%; }
 .auth-scene-caption { position: relative; z-index: 1; padding: 72px 36px 0; text-align: center; }
 .auth-scene-eyebrow { font-size: 11px; letter-spacing: .18em; color: var(--feature-foreground); }
@@ -3463,12 +3463,11 @@ html body .jenvu-zoom-dashboard main :is(button:not([role="checkbox"]):not([role
 .auth-scene-brand { left: 28px; right: 28px; bottom: 28px; padding-top: 22px; border-top: 1px solid color-mix(in oklab, var(--feature-foreground) 20%, transparent); font-size: 22px; font-weight: 400; color: var(--feature-foreground); }
 .auth-scene-status { margin-left: auto; max-width: 180px; font-size: 11px; letter-spacing: .015em; }
 html.dark body .auth-split .auth-scene :is(p, span, svg) { color: var(--feature-foreground) !important; }
-.auth-right { border: 1px solid var(--border); background: var(--card); }
-.auth-header { border-bottom: 1px solid var(--border); }
-.auth-main > div { border-top: 1px solid var(--border); padding-top: 28px; }
-.auth-main :is(input:not([type="checkbox"]), button:not([role="checkbox"])) { border-radius: 0; }
+.auth-right { border: 0; background: var(--background); }
+.auth-header { border-bottom: 0; }
+.auth-main > div { border-top: 0; }
 .auth-main input:not([type="checkbox"]) { background: var(--background); }
-.auth-main h1 { text-align: left; font-size: 28px; }
+.auth-main h1 { text-align: center; }
 .auth-google-button { font-family: var(--font-sans); }
 .pricing-plan-section .space-y-3 { margin-top: 24px; }
 @keyframes launch-rise { 0%,100% { transform: translateY(7px); } 50% { transform: translateY(-9px); } }

@@ -1229,11 +1229,11 @@ function DashboardLayout() {
           } flex min-h-0 shrink-0 flex-col overflow-hidden bg-white transition-[width,transform] duration-200 ease-out`}
           aria-hidden={drawerMode && !pinned && !mobileNavOpen && !onTerminal ? true : undefined}
           style={{
-            fontFamily: '"Google Sans Flex", "Google Sans", "Product Sans", "Roboto", system-ui, sans-serif',
+            fontFamily: 'var(--font-sans)',
             fontWeight: 400,
           }}
         >
-          <style>{`.dashboard-sidebar-root, .dashboard-sidebar-root *:not(img):not(svg):not(.material-symbols-rounded) { font-family: "Google Sans Flex", "Google Sans", "Product Sans", "Roboto", system-ui, sans-serif !important; text-transform: none !important; letter-spacing: normal !important; } .dashboard-sidebar-root .material-symbols-rounded { font-family: "Material Symbols Rounded" !important; font-weight: normal !important; font-style: normal !important; text-transform: none !important; letter-spacing: normal !important; white-space: nowrap; word-wrap: normal; direction: ltr; -webkit-font-feature-settings: "liga"; -webkit-font-smoothing: antialiased; }`}</style>
+          <style>{`.dashboard-sidebar-root, .dashboard-sidebar-root *:not(img):not(svg):not(.material-symbols-rounded) { font-family: var(--font-sans) !important; text-transform: none !important; letter-spacing: normal !important; } .dashboard-sidebar-root .material-symbols-rounded { font-family: "Material Symbols Rounded" !important; font-weight: normal !important; font-style: normal !important; text-transform: none !important; letter-spacing: normal !important; white-space: nowrap; word-wrap: normal; direction: ltr; -webkit-font-feature-settings: "liga"; -webkit-font-smoothing: antialiased; }`}</style>
           {/* Brand */}
           <div className={`flex shrink-0 items-center ${terminalRail ? "h-14 justify-center" : compactTerminalMenu ? "h-11 gap-2 pl-4 pr-2" : "h-14 gap-2 pl-[21px] pr-2"}`}>
             <a href="https://jenvu.com" title={terminalRail ? "Jenvu" : undefined} className="flex min-w-0 items-center gap-[9px]">
