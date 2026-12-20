@@ -1,3 +1,8 @@
+## Dec 20 — Latest login and dashboard correction
+- [x] Restore sharp login buttons and visible field corners, with shaded email fields and visible borders; preserve borderless outer sections and sign-in behavior.
+- [x] Extend square dashboard section styling to welcome panels; preserve shaded backgrounds and homepage font.
+- [x] Login email/password steps pass at 390px/1280px in light/dark: square controls, visible field borders, shaded email and borderless outer layout. Signed-in Home/API/Billing pass square sections, shaded backgrounds and matching XVF menu/page font; prior summary-panel change verified. Latest build OK. Actual sign-in submission remains unchanged and untested.
+
 ## Dec 20 — Login and dashboard presentation
 - [x] Restore borderless login sections and original rounded controls; retain rocket photo and homepage font.
 - [x] Match dashboard sidebar font to homepage and restore shaded dashboard-only panels.

@@ -3448,7 +3448,7 @@ html.dark body :is(.bg-primary, .bg-foreground, .console-pill-solid, .pricing-bu
 html.dark body :is(.bg-primary, .bg-foreground, .console-pill-solid, .pricing-buy) :is(span, p, a),
 .dash-dark :is(.bg-primary, .bg-foreground, .console-pill-solid),
 .dash-dark :is(.bg-primary, .bg-foreground, .console-pill-solid) :is(span, p, a) { color: var(--background) !important; }
-html body .jenvu-zoom-dashboard main :is(.console-card, .bg-gc-surface, .bg-card) {
+html body .jenvu-zoom-dashboard main :is(.console-card, .bg-gc-surface, .bg-card, .dash-hero-card, .dash-glass) {
   border-radius: 0 !important; border-color: var(--console-line) !important; box-shadow: none !important;
 }
 html body .jenvu-zoom-dashboard main :is(button:not([role="checkbox"]):not([role="radio"]), a[role="button"]) { border-radius: 0 !important; }
@@ -3466,7 +3466,9 @@ html.dark body .auth-split .auth-scene :is(p, span, svg) { color: var(--feature-
 .auth-right { border: 0; background: var(--background); }
 .auth-header { border-bottom: 0; }
 .auth-main > div { border-top: 0; }
-.auth-main input:not([type="checkbox"]) { background: var(--background); }
+html body .auth-main :is(input:not([type="checkbox"]):not(.opacity-0), button:not([role="checkbox"])) { border-radius: 0; }
+html body .auth-main input:not([type="checkbox"]):not(.opacity-0) { background: var(--muted); border: 1px solid var(--border); }
+html body .auth-main input:not([type="checkbox"]):not(.opacity-0):focus { border-color: var(--foreground); }
 .auth-main h1 { text-align: center; }
 .auth-google-button { font-family: var(--font-sans); }
 .pricing-plan-section .space-y-3 { margin-top: 24px; }
