@@ -3560,3 +3560,21 @@ body .public-invert-card:is(:hover, :focus-visible) :is(h2, h3, h4, p, span, div
 .killzones-page h2 { font-weight: 400; letter-spacing: -.035em; }
 @media(max-width: 600px) { .status-main { padding: 48px 24px; } .status-summary, .status-group { padding: 18px; } }
 @media(prefers-reduced-motion: reduce) { .public-invert-card { transition: none; } }
+
+/* Public Platform uses the same editor palette with dark on html, not a console wrapper. */
+html.dark body [data-testid="platform-code-example"].code-box.vsc-studio {
+  background: #1e1e1e !important; color: #e6e6e6 !important; border-color: #2b2b2b;
+}
+html.dark body [data-testid="platform-code-example"].vsc-studio > div:first-child {
+  background: #252526; border-color: #2b2b2b !important;
+}
+html.dark body [data-testid="platform-code-example"] :is([role="tab"], .code-box-copy) { color: #ffffff !important; }
+html.dark body [data-testid="platform-code-example"].vsc-studio .tok-comment { color: #7fd36b !important; }
+html.dark body [data-testid="platform-code-example"].vsc-studio .tok-string { color: #ffa47a !important; }
+html.dark body [data-testid="platform-code-example"].vsc-studio .tok-env { color: #5cd2ff !important; }
+html.dark body [data-testid="platform-code-example"].vsc-studio .tok-keyword { color: #e28cff !important; }
+html.dark body [data-testid="platform-code-example"].vsc-studio .tok-const { color: #6cb6ff !important; }
+html.dark body [data-testid="platform-code-example"].vsc-studio .tok-number { color: #c8f0a8 !important; }
+html.dark body [data-testid="platform-code-example"].vsc-studio .tok-func { color: #fff08a !important; }
+html.dark body [data-testid="platform-code-example"].vsc-studio .tok-type { color: #4fe8c8 !important; }
+html.dark body [data-testid="platform-code-example"].vsc-studio .tok-var { color: #a8dcff !important; }

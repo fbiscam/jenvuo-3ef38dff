@@ -353,3 +353,7 @@
 - [x] Run regressions, signed-in Terminal checks and latest typecheck.
 
 - Verified 265 tests and temporary-account browser controls on five timeframes. Controlled 30M SELL Entry 101.50 / SL 107.00 / Estimated TP1 80.00 stays open after two right candles; third closed pullback shows HL and hides all exited levels. Original screenshot OHLC, natural live exit and email delivery were not exercised.
+
+## Platform request tabs — Dec 20
+- [x] Add dashboard-style code editor and cURL, Python, Node.js, OpenAI SDK tabs with existing logos.
+- [x] Verified all four language tabs, loaded logos, keyboard switching and exact selected-code clipboard copy at 390px/1280px in both themes; latest build OK. Examples were not sent to the live API.

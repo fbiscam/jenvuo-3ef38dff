@@ -26,6 +26,12 @@ import {
 } from "@/components/site/dotted-graphics";
 import { CheckList, NOTCH, SectionLabel, SitePage, WaveHero } from "@/components/site/page-primitives";
 import { Reveal } from "@/components/site/reveal";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { highlight } from "@/components/dashboard/CodeHighlight";
+import curlLogo from "@/assets/platform-logos/curl.svg";
+import pythonLogo from "@/assets/platform-logos/python.svg";
+import nodeLogo from "@/assets/platform-logos/nodejs.svg";
+import openaiLogo from "@/assets/platform-logos/openai.svg";
 import { useAuthUser } from "@/hooks/useAuthUser";
 import { DISPLAY_MODEL_CATALOG, PRICE_PER_MILLION, type CatalogModel } from "@/lib/model-catalog";
 
@@ -100,11 +106,59 @@ const CODE = `curl https://jenvu.com/api/public/v1/chat/completions \\
     "messages": [{"role": "user", "content": "Explain gold liquidity"}]
   }'`;
 
+const CODE_EXAMPLES = [
+  { id: "curl", label: "cURL", logo: curlLogo, mono: true, file: "request.sh", code: CODE },
+  { id: "python", label: "Python", logo: pythonLogo, mono: false, file: "request.py", code: `import os
+import requests
+
+response = requests.post(
+    "https://jenvu.com/api/public/v1/chat/completions",
+    headers={"Authorization": f"Bearer {os.environ['JENVU_API_KEY']}"},
+    json={
+        "model": "gpt-5.5",
+        "messages": [{"role": "user", "content": "Explain gold liquidity"}]
+    }
+)
+response.raise_for_status()
+print(response.json()["choices"][0]["message"]["content"])` },
+  { id: "node", label: "Node.js", logo: nodeLogo, mono: false, file: "request.mjs", code: `const response = await fetch(
+  "https://jenvu.com/api/public/v1/chat/completions",
+  {
+    method: "POST",
+    headers: {
+      Authorization: \`Bearer \${process.env.JENVU_API_KEY}\`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: "gpt-5.5",
+      messages: [{ role: "user", content: "Explain gold liquidity" }],
+    }),
+  }
+);
+if (!response.ok) throw new Error(\`HTTP \${response.status}\`);
+const data = await response.json();
+console.log(data.choices[0].message.content);` },
+  { id: "openai", label: "OpenAI SDK", logo: openaiLogo, mono: true, file: "request.py", code: `import os
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://jenvu.com/api/public/v1",
+    api_key=os.environ["JENVU_API_KEY"]
+)
+chat = client.chat.completions.create(
+    model="gpt-5.5",
+    messages=[{"role": "user", "content": "Explain gold liquidity"}]
+)
+print(chat.choices[0].message.content)` },
+] as const;
+
 function CodeExample() {
+  const [tab, setTab] = React.useState("curl");
   const [copied, setCopied] = React.useState(false);
+  const active = CODE_EXAMPLES.find((example) => example.id === tab) ?? CODE_EXAMPLES[0];
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(CODE);
+      await navigator.clipboard.writeText(active.code);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1500);
     } catch {
@@ -112,16 +166,28 @@ function CodeExample() {
     }
   };
   return (
-    <div className="relative min-w-0 overflow-hidden border bg-feature text-feature-foreground">
-      <div className="flex items-center justify-between border-b border-feature-foreground/15 px-4 py-3">
-        <span className="text-xs font-medium tracking-[0.08em]">CURL</span>
-        <button type="button" onClick={copy} className="inline-flex items-center gap-1.5 text-xs text-feature-foreground" aria-label="Copy code">
+    <Tabs value={tab} onValueChange={(value) => { setTab(value); setCopied(false); }} className="code-box vsc-studio relative min-w-0 overflow-hidden" data-testid="platform-code-example">
+      <TabsList aria-label="Request languages" className="flex h-auto w-full flex-wrap justify-start gap-1 rounded-none border-b border-border bg-transparent p-2">
+        {CODE_EXAMPLES.map((example) => (
+          <TabsTrigger key={example.id} value={example.id} className="gap-1.5 rounded-none px-2 py-2 text-[11px] data-[state=active]:bg-secondary data-[state=active]:shadow-none">
+            <img src={example.logo} alt="" width={16} height={16} loading="lazy" className={`size-4 shrink-0 object-contain ${example.mono ? "dark:invert" : ""}`} />
+            {example.label}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      <div className="flex items-center justify-between gap-3 px-4 py-3">
+        <span className="font-code text-xs text-muted-foreground">{active.file}</span>
+        <button type="button" onClick={copy} className="code-box-copy inline-flex items-center gap-1.5 text-xs" aria-label="Copy code">
           {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
           {copied ? "Copied" : "Copy"}
         </button>
       </div>
-      <pre className="min-h-[286px] overflow-x-auto p-5 font-code text-[12px] leading-6"><code>{CODE}</code></pre>
-    </div>
+      {CODE_EXAMPLES.map((example) => (
+        <TabsContent key={example.id} value={example.id} className="mt-0">
+          <pre className="h-[340px] overflow-auto px-4 pb-5 font-code text-[12px] leading-6"><code>{highlight(example.code)}</code></pre>
+        </TabsContent>
+      ))}
+    </Tabs>
   );
 }
 
@@ -189,7 +255,7 @@ function PlatformPage() {
               <div className="mt-7"><CheckList items={["OpenAI-compatible chat completions", "Real public model IDs", "Streaming responses", "No full-app hosting or workflow builder"]} /></div>
               <div className="mt-7 flex flex-wrap gap-3"><InternalActionLink to="/docs" variant="primary">Open API docs</InternalActionLink><InternalActionLink to={user ? "/dashboard/api" : "/auth"}>{user ? "Manage keys" : "Sign in"}</InternalActionLink></div>
             </div>
-            <div className="border-t p-7 lg:border-l lg:border-t-0 lg:pl-12"><CodeExample /></div>
+            <div className="min-w-0 border-t p-4 sm:p-7 lg:border-l lg:border-t-0 lg:pl-12"><CodeExample /></div>
           </div>
           <div className="grid grid-cols-3 border-x border-b">
             {[
