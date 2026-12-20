@@ -137,7 +137,7 @@ function PlatformPage() {
           </>
         }
         artwork={<FieldWave />}
-        description="Access supported AI models with one Jenvu API key for trading scripts, bot code, chart research, images and documents in your own software."
+        description="Access supported AI models with one Jenvu API key for trading scripts, bot code, chart research, images and documents in software."
         label="Jenvu API Platform"
         title={["Build leading AI products", "on Jenvu’s platform."]}
       >
