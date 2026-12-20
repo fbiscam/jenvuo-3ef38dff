@@ -357,3 +357,8 @@
 ## Platform request tabs — Dec 20
 - [x] Add dashboard-style code editor and cURL, Python, Node.js, OpenAI SDK tabs with existing logos.
 - [x] Verified all four language tabs, loaded logos, keyboard switching and exact selected-code clipboard copy at 390px/1280px in both themes; latest build OK. Examples were not sent to the live API.
+
+## Dashboard font and original colors — Dec 20
+- [x] Restore themed login actions and shaded fields; restore dashboard light/dark section surfaces.
+- [x] Match dashboard inner pages, sidebar and Terminal chart labels to homepage XVF.
+- [x] Verified original Google/Next backgrounds, shaded email/password fields, square corners, dashboard Home/API/Billing surfaces and XVF interface/sidebar on 390px/1280px in both themes; Terminal interface and canvas mount checked, live candle loading/trades and actual login submission not exercised.

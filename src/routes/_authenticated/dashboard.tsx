@@ -1328,7 +1328,7 @@ function DashboardLayout() {
                               paddingLeft: 6,
                               paddingRight: 6,
                               fontSize: 9,
-                              fontFamily: "'Inter', system-ui, sans-serif",
+                              fontFamily: "var(--font-sans)",
                               fontWeight: 700,
                               letterSpacing: 0.3,
                             }}
@@ -2303,7 +2303,7 @@ function ReferralSnapshot() {
     <div
       className="flex flex-1 flex-col gap-3 px-5 py-5"
       style={{
-        fontFamily: '"Google Sans Flex", "Google Sans", "Product Sans", "Roboto", system-ui, sans-serif',
+        fontFamily: "var(--font-sans)",
         fontWeight: 400,
       }}
     >

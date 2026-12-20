@@ -2271,9 +2271,9 @@ html body .dash-dark .console-home .console-feature-description { color: #ffffff
 /* Auth forms: existing sizing, reduced by 5% on phones only. */
 .auth-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 12px; gap: 12px; background: #fff; color: #000; }
 .dark .auth-split { background: #000; color: #fff; --background: #000; --foreground: #fff; --muted-foreground: #fff; --border: #353535; --muted: #171717; }
-html.dark body .auth-split .auth-right button.bg-background { background-color: #e1e1df !important; color: #000000 !important; }
-html.dark body .auth-split .auth-right button.bg-background span { color: #000000 !important; }
-html.dark body .auth-split .auth-right button.auth-google-button { background-color: #e1e1df !important; color: #000000 !important; }
+html.dark body .auth-split .auth-right button.bg-background { background-color: #000000 !important; color: #ffffff !important; }
+html.dark body .auth-split .auth-right button.bg-background span { color: #ffffff !important; }
+html.dark body .auth-split .auth-right button.auth-google-button { background-color: #131314 !important; color: #e3e3e3 !important; }
 html.dark body .auth-split .auth-header button { color: #ffffff !important; }
 html.dark body .auth-split .auth-header button svg { color: inherit !important; }
 .auth-split:not(.dark *) { --background: #fff; --foreground: #000; }
@@ -3452,8 +3452,8 @@ html body .jenvu-zoom-dashboard main :is(.console-card, .bg-gc-surface, .bg-card
   border-radius: 0 !important; border-color: var(--console-line) !important; box-shadow: none !important;
 }
 html body .jenvu-zoom-dashboard main :is(button:not([role="checkbox"]):not([role="radio"]), a[role="button"]) { border-radius: 0 !important; }
-.jenvu-zoom-dashboard { --radius: 0; --console-card: #e1e1df; --gc-surface: #e1e1df; --card: #e1e1df; font-family: var(--font-sans); }
-.jenvu-zoom-dashboard.dash-dark { --console-card: #141414; --card: #141414; --console-line: #262626; }
+.jenvu-zoom-dashboard { --radius: 0; --console-card: #f9f8f6; --gc-surface: #f9f8f6; --card: #f9f8f6; font-family: var(--font-sans); }
+.jenvu-zoom-dashboard.dash-dark { --console-card: #141414; --gc-surface: #141414; --card: #141414; --console-line: #262626; }
 .auth-split { background: var(--background); color: var(--foreground); gap: 12px; padding: 12px; }
 .auth-scene { top: 12px; height: calc(100dvh - 24px); border-radius: 24px; background: var(--feature); color: var(--feature-foreground); border: 0; }
 .auth-launch-art { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -3485,11 +3485,7 @@ html body .auth-main input:not([type="checkbox"]):not(.opacity-0):focus { border
   .auth-main { padding-left: 24px; padding-right: 24px; }
 }
 
-html body .auth-main button:is(.w-full, .auth-google-button) {
-  background-color: #e1e1df;
-  color: #000000 !important;
-}
-html body .auth-main button:is(.w-full, .auth-google-button) span { color: inherit !important; }
+html.dark body .auth-split .auth-right .auth-google-button span { color: #e3e3e3 !important; }
 
 html.dark body a.pricing-buy, html.dark body button.pricing-buy { color: var(--feature) !important; }
 

@@ -229,7 +229,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
         attributionLogo: false,
         background: { type: ColorType.Solid, color: themeColors.bg },
         textColor: themeColors.text,
-        fontFamily: "'Google Sans Flex','Google Sans', 'Poppins', system-ui, sans-serif",
+        fontFamily: "'XVF', 'Helvetica Neue', Arial, sans-serif",
         fontSize: 12,
         panes: { separatorColor: themeColors.border, enableResize: true },
       },
@@ -836,7 +836,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
       // when a caller omits the flag.
       if (p.smc) renderSmcOverlay(ctx, p.smc, p.smcToggles, pr, p.showSmcPressure ?? false);
       ctx.save();
-      ctx.font = "600 10px 'DM Sans', system-ui, sans-serif";
+      ctx.font = "600 10px 'XVF', 'Helvetica Neue', Arial, sans-serif";
       ctx.textAlign = "center";
       ctx.restore();
       const list = visibleDrawings();
