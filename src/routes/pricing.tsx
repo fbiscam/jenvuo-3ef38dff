@@ -42,7 +42,7 @@ export const Route = createFileRoute("/pricing")({
 });
 
 const tools = [
-  { Icon: CandlestickChart, title: "The complete Terminal", text: "Live Gold, Bitcoin and EUR/USD candles. Every timeframe, clear structure and the chart-aware AI desk.", items: ["24/7 access while your plan is active", "High/Low, BOS and CHoCH", "Strict Price Action and Liquidity Sweep"] },
+  { Icon: CandlestickChart, title: "The complete Terminal", text: "Live Gold, Bitcoin and EUR/USD candles. Every timeframe, clear structure and the chart-aware AI.", items: ["24/7 access while your plan is active", "High/Low, BOS and CHoCH", "Strict Price Action and Liquidity Sweep"] },
   { Icon: Layers3, title: "Every indicator. Your choice.", text: "Start with a clean 30M chart. Add the technical tools that fit your own research—not a wall of overlays.", items: ["EMA, SMA, RSI and MACD", "ATR, Bollinger, volume and more", "Supply/demand zones and FVG"] },
   { Icon: Code2, title: "AI built into your workflow", text: "Use supported models in Chat or connect your own tools through the Jenvu API. One wallet, clear usage.", items: ["$47 included monthly API credit", "Revocable API keys and usage visibility", "Reasoning, coding and research models"] },
 ];
