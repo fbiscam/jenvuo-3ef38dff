@@ -237,7 +237,7 @@ function WorkspaceFacts() {
           <ColossusArtwork />
           <article className="relative z-10 col-span-3 flex min-h-[232px] flex-col border-b border-r p-6 lg:col-span-1">
             <h3 className="text-sm font-semibold tracking-[0.04em]">CLAUDE OPUS 5.5</h3>
-            <p className="mt-5 max-w-[400px] text-sm leading-6 text-muted-foreground">Anthropic's best model and the Chat default, built for the analysis and reasoning for better results.</p>
+            <p className="mt-5 max-w-[400px] text-sm leading-6 text-muted-foreground">Anthropic's best model and the Chat default, built for the analysis and{"\u00a0"}<br />reasoning for better results.</p>
             <InternalActionLink className="mt-auto self-start" to="/platform" variant="primary">Build with Jenvu</InternalActionLink>
           </article>
           {stats.map((stat) => (
