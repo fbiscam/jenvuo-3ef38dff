@@ -87,7 +87,7 @@ const useCases: Array<{
   to: PublicRoute;
 }> = [
   { title: "Trading scripts", icon: Code2, description: "Draft, explain and refactor strategy or bot code in your own tools.", to: "/docs" },
-  { title: "Chart research", icon: LineChart, description: "Use vision-enabled models to inspect charts, screenshots and market context.", to: "/models" },
+  { title: "Chart research", icon: LineChart, description: "Use vision-enabled models to inspect charts, screenshots and market.", to: "/models" },
   { title: "Documents & images", icon: FileText, description: "Summarize documents and generate creative assets where supported.", to: "/models" },
   { title: "Structured responses", icon: Braces, description: "Return consistent model output for your own research software.", to: "/docs" },
 ];
