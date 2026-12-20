@@ -222,7 +222,7 @@ function LatestNews({ articles }: { articles: HomeArticle[] }) {
 function WorkspaceFacts() {
   const stats = [
     { value: String(DISPLAY_MODEL_CATALOG.length), label: "Models available on Jenvu" },
-    { value: `$${PRICE_PER_MILLION.toFixed(2)}`, label: "Per 1M input or output tokens" },
+    { value: `$${PRICE_PER_MILLION.toFixed(2)}`, label: "Per 1M input or output" },
     { value: "30M", label: "Default Terminal timeframe" },
   ];
   return (
