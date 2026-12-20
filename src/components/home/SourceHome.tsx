@@ -263,7 +263,7 @@ function Organization() {
             <OrbitArtwork />
             <div className="relative z-10 flex min-h-[184px] flex-col">
               <h3 className="text-xl font-medium">About Jenvu</h3>
-              <p className="mt-4 max-w-[340px] text-sm leading-6 text-muted-foreground">Terminal, chart AI, News and API, with your account and plan in one place with top models.</p>
+              <p className="mt-4 max-w-[340px] text-sm leading-6 text-muted-foreground">Terminal, chart AI, News and API, with your account and plan in one place.</p>
               <InternalActionLink className="mt-auto self-start" to="/about" showArrow={false}>Explore About</InternalActionLink>
             </div>
           </article>
