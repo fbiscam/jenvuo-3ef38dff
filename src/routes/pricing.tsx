@@ -51,7 +51,7 @@ function PricingPage() {
   const [open, setOpen] = useState<number | null>(null);
   return (
     <SitePage>
-      <WaveHero label="Jenvu pricing" title={["One plan.", "Your whole trading desk."]} description="All your market research tools. One straightforward monthly price. Spend less time comparing tiers and more time understanding the market." artwork={<StreamWave />} actions={<><Link to="/pricing" hash="plans" className="inline-flex items-center bg-primary px-3 py-2 text-[13px] font-medium text-primary-foreground">Explore the plan</Link><InternalActionLink to="/platform">Explore the API</InternalActionLink></>} />
+      <WaveHero label="Jenvu pricing" title={["One plan.", "Your whole trading desk."]} description="All your market research tools. One straight forward monthly price. Spend less time comparing tiers and more time for market research." artwork={<StreamWave />} actions={<><Link to="/pricing" hash="plans" className="inline-flex items-center bg-primary px-3 py-2 text-[13px] font-medium text-primary-foreground">Explore the plan</Link><InternalActionLink to="/platform">Explore the API</InternalActionLink></>} />
       <section id="plans" className="pricing-plan-section mx-auto mt-28 max-w-[1232px] scroll-mt-24 px-6" aria-labelledby="plan-heading">
         <SectionLabel icon={<Globe2 className="size-2.5" />}>Everything, connected</SectionLabel>
         <div className={`relative mt-4 grid overflow-hidden border-l border-t md:grid-cols-[1.15fr_1fr] ${NOTCH}`}>
