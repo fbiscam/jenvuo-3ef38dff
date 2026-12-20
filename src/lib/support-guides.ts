@@ -2,7 +2,7 @@
 export type SupportGuide = { id: string; title: string; text: string };
 
 export const SUPPORT_GUIDES: SupportGuide[] = [
-  { id: "gold-terminal", title: "Non-repainting gold Terminal", text: "Swing labels, BOS and CHoCH lock in once a candle closes, so the chart history you see never redraws." },
+  { id: "gold-terminal", title: "Non-repainting gold Terminal", text: "Swing labels, BOS and CHoCH lock in once a candle closes, so the chart history you see never redraws and drag drop." },
   { id: "fair-value-gaps", title: "Fair value gaps", text: "An FVG is a gap price leaves across three candles. Strong zones are paired with FVGs and kept until clearly broken." },
   { id: "fakeout-filters", title: "Sweep fakeout filters", text: "Tiny pokes are ignored. A sweep needs a reclaim and a reversal within two candles; late or failed sweeps are marked." },
   { id: "ai-desk", title: "Jenvu AI desk", text: "Ask about the chart in plain words. The AI answers only that question and says WAIT when the evidence is weak." },
