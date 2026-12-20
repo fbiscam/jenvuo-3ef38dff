@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
 import JenvuMark from "@/components/JenvuMark";
-import PakistanFlagMark from "@/components/PakistanFlagMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { FooterWave } from "@/components/site/dotted-graphics";
 
@@ -94,7 +93,6 @@ export default function SiteFooter({ className, plain = false }: { className?: s
               <JenvuMark className="h-7 w-7 shrink-0" />Jenvu
             </Link>
             <p className="mt-2 max-w-[250px] text-sm leading-6 text-muted-foreground">One connected workspace for market.</p>
-            <PakistanFlagMark className="mt-5 w-[220px] max-w-full text-foreground/[0.08]" />
           </div>
           {columns.map((group) => (
             <div key={group.label}>
