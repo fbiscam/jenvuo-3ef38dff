@@ -1,3 +1,8 @@
+## Dec 20 — Dropdown and mobile heading
+- [x] Restore a prominent 30–32px mobile heading and 16px two-line description, preserving desktop text.
+- [x] Keep the Contact Request Type dropdown non-modal without changing form submission.
+- [x] Browser checks pass at 320/360/390/430/639/1280px, with desktop/phone dropdown stability, selection, keyboard dismissal and focus restoration; latest build OK. Real form delivery remains untested and unchanged.
+
 ## Dec 19 — Public page consistency
 - [ ] Fix inverted-action and hovered-card text contrast across public pages, including Pricing.
 - [ ] Keep Contact dropdown layout stable and move Search left of Contact Sales.

@@ -104,7 +104,8 @@ function Hero() {
         <h1 className="home-frontier-title mt-3 max-w-xl font-normal leading-[1.22] tracking-[-0.045em] sm:text-[36px]" id="hero-title">
           <span className="whitespace-nowrap">Frontier AI models</span>
           <br />
-          <span className="whitespace-nowrap">for everything you trade.</span>
+          <span className="whitespace-nowrap sm:hidden">for all you trade.</span>
+          <span className="hidden whitespace-nowrap sm:inline">for everything you trade.</span>
         </h1>
         <div className={`relative mt-5 border-t ${NOTCH}`} data-testid="hero-divider">
           <HeroWave />
@@ -113,7 +114,8 @@ function Hero() {
               <div>
                 <p className="home-frontier-copy -ml-2 max-w-[508px] tracking-[-0.025em] sm:text-xl sm:leading-9">
                   <span className="box-decoration-clone bg-background px-2 py-1">
-                    <span className="home-copy-line">Reasoning, code, signals, execution, and risk.</span>{" "}<span className="home-copy-line">Tuned for precision market intelligence.</span>
+                    <span className="sm:hidden"><span className="home-copy-line">Reasoning, code, signals and risk.</span><span className="home-copy-line">Precision market intelligence.</span></span>
+                    <span className="hidden sm:inline"><span className="home-copy-line">Reasoning, code, signals, execution, and risk.</span>{" "}<span className="home-copy-line">Tuned for precision market intelligence.</span></span>
                   </span>
                 </p>
                 <div className="mt-4 flex flex-wrap gap-3">

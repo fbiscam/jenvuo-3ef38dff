@@ -8,7 +8,8 @@ import { isValidWhatsApp } from "@/lib/contact-phone";
 import SiteFooter from "@/components/SiteFooter";
 import { NOTCH } from "@/components/site/page-primitives";
 import { InternalActionLink } from "@/components/site/action-link";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ChevronDown } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
   ArrowUpRight,
   CALLOUT_BUTTON,
@@ -203,13 +204,22 @@ function ContactPage() {
                 <input id="c-company" type="text" autoComplete="organization" maxLength={80} value={form.company} onChange={onChange("company")} className={formInputClass(!!errors.company)} />
               </FormField>
               <FormField label="Request Type" htmlFor="c-request" required error={errors.requestType}>
-                <Select value={form.requestType} onValueChange={(value) => {
+                <DropdownMenu modal={false}>
+                  <DropdownMenuTrigger asChild>
+                    <button type="button" id="c-request" className="flex h-11 w-full items-center justify-between gap-2 rounded-none border border-gc-line bg-card px-3 text-sm shadow-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" aria-invalid={!!errors.requestType}>
+                      <span className={form.requestType ? "" : "text-muted-foreground"}>{form.requestType || "Select request type"}</span>
+                      <ChevronDown className="h-4 w-4 shrink-0 opacity-50" aria-hidden="true" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="w-[var(--radix-dropdown-menu-trigger-width)] rounded-none">
+                    <DropdownMenuRadioGroup value={form.requestType} onValueChange={(value) => {
                   const option = REQUEST_TYPES.find((item) => item.id === value);
                   if (option) set("requestType", option.id);
                 }}>
-                  <SelectTrigger id="c-request" className="h-11 rounded-none border-gc-line bg-card px-3 shadow-none"><SelectValue placeholder="Select request type" /></SelectTrigger>
-                  <SelectContent className="rounded-none">{REQUEST_TYPES.map((option) => <SelectItem key={option.id} value={option.id} className="rounded-none">{option.label}</SelectItem>)}</SelectContent>
-                </Select>
+                      {REQUEST_TYPES.map((option) => <DropdownMenuRadioItem key={option.id} value={option.id} className="rounded-none">{option.label}</DropdownMenuRadioItem>)}
+                    </DropdownMenuRadioGroup>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </FormField>
               <div className="sm:col-span-2"><FormField label="Message" htmlFor="c-message" required error={errors.message}>
                 <textarea id="c-message" rows={4} maxLength={2000} value={form.message} onChange={onChange("message")} className={`${formInputClass(!!errors.message)} min-h-[106px] resize-y`} placeholder="How can we help?" />
