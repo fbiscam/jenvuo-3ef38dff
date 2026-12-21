@@ -25,7 +25,7 @@ import RenewalNotice from "@/components/billing/RenewalNotice";
 import DashboardTopBar from "@/components/dashboard/DashboardTopBar";
 import NotificationStrip from "@/components/dashboard/NotificationStrip";
 import SiteAnnouncementBar from "@/components/dashboard/SiteAnnouncementBar";
-import RevivalWelcome from "@/components/dashboard/RevivalWelcome";
+import ChatPlayground from "@/components/dashboard/RevivalChatPlayground";
 import RevivalAccountMenu from "@/components/dashboard/RevivalAccountMenu";
 import RevivalShell from "@/components/dashboard/RevivalShell";
 import JenvuMark from "@/components/JenvuMark";
@@ -1179,14 +1179,14 @@ function DashboardLayout() {
     return () => { delete document.documentElement.dataset.dashTheme; };
   }, [dashDark]);
 
-  if (!embedMode) return (
+  if (!embedMode && !onTerminal) return (
     <RevivalShell pathname={pathname} name={fullName} email={email} avatar={avatarUrl || getDefaultAvatar(email || authUser?.id)} userId={authUser?.id || ""} dark={dashDark} onSignOut={() => void signOut()} notices={<>
       {!onTerminal && <RenewalNotice />}
       {pathname === "/dashboard" && <><StartTrialBanner /><TwoFactorReminder /><IdVerificationDeadlineNotice access={terminalAccess} />{!showsIdDeadline(terminalAccess) && <VerificationBanner isAdmin={isAdminUser} />}</>}
       {!onTerminal && <><NotificationStrip /><SiteAnnouncementBar /></>}
     </>}>
-      <main className={`dash-page ${pathname === "/dashboard" ? "welcome-page" : onTerminal ? "terminal-page" : isSettingsPath(pathname) ? "settings-page" : pathname === "/dashboard/chat" ? "chat-page" : "settings-page wide"}`}>
-        {pathname === "/dashboard" ? <RevivalWelcome name={fullName} /> : viewOnly && !onTerminal ? <IdViewOnly onVerify={() => void navigateTo({ to: "/dashboard/documents" })}><Outlet /></IdViewOnly> : <Outlet />}
+      <main className={`dash-page ${pathname === "/dashboard" ? "welcome-page" : onTerminal ? "terminal-page" : isSettingsPath(pathname) ? "settings-page" : ["/dashboard/chat", "/dashboard/images", "/dashboard/students"].includes(pathname) ? "chat-page" : "settings-page wide"}`}>
+        {pathname === "/dashboard" ? <ChatPlayground /> : viewOnly && !onTerminal ? <IdViewOnly onVerify={() => void navigateTo({ to: "/dashboard/documents" })}><Outlet /></IdViewOnly> : <Outlet />}
       </main>
     </RevivalShell>
   );
@@ -1398,7 +1398,7 @@ function DashboardLayout() {
           style={pathname === "/dashboard/terminal" ? undefined : { zoom: 0.9 }}
         >
           {pathname === "/dashboard" ? (
-            <RevivalWelcome name={fullName} />
+            <ChatPlayground />
           ) : viewOnly && pathname !== "/dashboard/terminal" ? (
             <IdViewOnly onVerify={() => void navigateTo({ to: "/dashboard/documents" })}>
               <Outlet />

@@ -374,3 +374,11 @@
 - [x] Verify desktop/mobile, both themes, navigation and existing account pages; check the reported utils error.
 
 - Verified reference shell without legacy navigation, DM Sans, 36px/28px welcome composer, 18px Usage group, rounded Settings cards, all account-page navigation and Chat draft handoff at 1280px/390px in both themes. Terminal shares the shell with a viewport-contained canvas; live candle loading was not exercised. Temporary account used; numeric utils test and latest build pass. AI replies, payments and account changes not submitted.
+
+## Revival Images, Students and Chat — Dec 21
+- [ ] Restore original Terminal shell without changing chart behavior.
+- [ ] Copy Images gallery/assets and sidebar icons; add Students learning screen.
+- [ ] Copy grouped Settings popup and slim collapsed rail.
+- [ ] Replace old Chat presentation, preserve model/code/document functions, verify attachments and temporary mode.
+- [ ] Check desktop/phone, both themes and current type errors.
+- [ ] Get app download destination: waiting for owner link.

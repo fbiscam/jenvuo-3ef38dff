@@ -1,4 +1,6 @@
 // Browser-only helpers for the Chat page: turn picked files into data the model can read.
+import { readZipText } from "@/lib/chat-zip";
+
 // Images are shrunk to JPEG data URLs; documents become plain text (PDF text via unpdf).
 
 export type ChatAttachment =
@@ -10,7 +12,7 @@ const IMAGE_MAX_SIDE = 1568;
 
 export const IMAGE_ACCEPT = "image/png,image/jpeg,image/webp,image/gif";
 export const DOC_ACCEPT =
-  ".pdf,.txt,.md,.csv,.json,.xml,.html,.css,.js,.jsx,.ts,.tsx,.py,.java,.c,.cpp,.cs,.go,.rs,.rb,.php,.sql,.yaml,.yml,.log,.mq4,.mq5,.mqh";
+  ".zip,.pdf,.txt,.md,.csv,.json,.xml,.html,.css,.js,.jsx,.ts,.tsx,.py,.java,.c,.cpp,.cs,.go,.rs,.rb,.php,.sql,.yaml,.yml,.log,.mq4,.mq5,.mqh";
 
 function readAsDataUrl(file: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -42,6 +44,7 @@ async function shrinkImage(file: File): Promise<string> {
 }
 
 async function readDocText(file: File): Promise<string> {
+  if (/\.zip$/i.test(file.name)) return readZipText(new Uint8Array(await file.arrayBuffer()));
   if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
     const { extractText, getDocumentProxy } = await import("unpdf");
     const pdf = await getDocumentProxy(new Uint8Array(await file.arrayBuffer()));

@@ -89,6 +89,7 @@ import { Route as AuthenticatedDashboardCoderRouteImport } from './routes/_authe
 import { Route as AuthenticatedDashboardCourseRouteImport } from './routes/_authenticated/dashboard.course'
 import { Route as AuthenticatedDashboardDocumentsRouteImport } from './routes/_authenticated/dashboard.documents'
 import { Route as AuthenticatedDashboardExtensionRouteImport } from './routes/_authenticated/dashboard.extension'
+import { Route as AuthenticatedDashboardImagesRouteImport } from './routes/_authenticated/dashboard.images'
 import { Route as AuthenticatedDashboardJournalRouteImport } from './routes/_authenticated/dashboard.journal'
 import { Route as AuthenticatedDashboardJxBotRouteImport } from './routes/_authenticated/dashboard.jx-bot'
 import { Route as AuthenticatedDashboardModelsRouteImport } from './routes/_authenticated/dashboard.models'
@@ -101,6 +102,7 @@ import { Route as AuthenticatedDashboardReferralsRouteImport } from './routes/_a
 import { Route as AuthenticatedDashboardRiskRouteImport } from './routes/_authenticated/dashboard.risk'
 import { Route as AuthenticatedDashboardSecurityRouteImport } from './routes/_authenticated/dashboard.security'
 import { Route as AuthenticatedDashboardSettingsRouteImport } from './routes/_authenticated/dashboard.settings'
+import { Route as AuthenticatedDashboardStudentsRouteImport } from './routes/_authenticated/dashboard.students'
 import { Route as AuthenticatedDashboardTerminalRouteImport } from './routes/_authenticated/dashboard.terminal'
 import { Route as AuthenticatedDashboardUsageRouteImport } from './routes/_authenticated/dashboard.usage'
 import { Route as AuthenticatedDashboardWorkspaceRouteImport } from './routes/_authenticated/dashboard.workspace'
@@ -557,6 +559,12 @@ const AuthenticatedDashboardExtensionRoute =
     path: '/extension',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
+const AuthenticatedDashboardImagesRoute =
+  AuthenticatedDashboardImagesRouteImport.update({
+    id: '/images',
+    path: '/images',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
 const AuthenticatedDashboardJournalRoute =
   AuthenticatedDashboardJournalRouteImport.update({
     id: '/journal',
@@ -627,6 +635,12 @@ const AuthenticatedDashboardSettingsRoute =
   AuthenticatedDashboardSettingsRouteImport.update({
     id: '/settings',
     path: '/settings',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardStudentsRoute =
+  AuthenticatedDashboardStudentsRouteImport.update({
+    id: '/students',
+    path: '/students',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
 const AuthenticatedDashboardTerminalRoute =
@@ -946,6 +960,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/course': typeof AuthenticatedDashboardCourseRoute
   '/dashboard/documents': typeof AuthenticatedDashboardDocumentsRoute
   '/dashboard/extension': typeof AuthenticatedDashboardExtensionRoute
+  '/dashboard/images': typeof AuthenticatedDashboardImagesRoute
   '/dashboard/journal': typeof AuthenticatedDashboardJournalRoute
   '/dashboard/jx-bot': typeof AuthenticatedDashboardJxBotRoute
   '/dashboard/models': typeof AuthenticatedDashboardModelsRoute
@@ -958,6 +973,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/risk': typeof AuthenticatedDashboardRiskRoute
   '/dashboard/security': typeof AuthenticatedDashboardSecurityRoute
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
+  '/dashboard/students': typeof AuthenticatedDashboardStudentsRoute
   '/dashboard/terminal': typeof AuthenticatedDashboardTerminalRoute
   '/dashboard/usage': typeof AuthenticatedDashboardUsageRoute
   '/dashboard/workspace': typeof AuthenticatedDashboardWorkspaceRoute
@@ -1076,6 +1092,7 @@ export interface FileRoutesByTo {
   '/dashboard/course': typeof AuthenticatedDashboardCourseRoute
   '/dashboard/documents': typeof AuthenticatedDashboardDocumentsRoute
   '/dashboard/extension': typeof AuthenticatedDashboardExtensionRoute
+  '/dashboard/images': typeof AuthenticatedDashboardImagesRoute
   '/dashboard/journal': typeof AuthenticatedDashboardJournalRoute
   '/dashboard/jx-bot': typeof AuthenticatedDashboardJxBotRoute
   '/dashboard/models': typeof AuthenticatedDashboardModelsRoute
@@ -1088,6 +1105,7 @@ export interface FileRoutesByTo {
   '/dashboard/risk': typeof AuthenticatedDashboardRiskRoute
   '/dashboard/security': typeof AuthenticatedDashboardSecurityRoute
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
+  '/dashboard/students': typeof AuthenticatedDashboardStudentsRoute
   '/dashboard/terminal': typeof AuthenticatedDashboardTerminalRoute
   '/dashboard/usage': typeof AuthenticatedDashboardUsageRoute
   '/dashboard/workspace': typeof AuthenticatedDashboardWorkspaceRoute
@@ -1212,6 +1230,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/course': typeof AuthenticatedDashboardCourseRoute
   '/_authenticated/dashboard/documents': typeof AuthenticatedDashboardDocumentsRoute
   '/_authenticated/dashboard/extension': typeof AuthenticatedDashboardExtensionRoute
+  '/_authenticated/dashboard/images': typeof AuthenticatedDashboardImagesRoute
   '/_authenticated/dashboard/journal': typeof AuthenticatedDashboardJournalRoute
   '/_authenticated/dashboard/jx-bot': typeof AuthenticatedDashboardJxBotRoute
   '/_authenticated/dashboard/models': typeof AuthenticatedDashboardModelsRoute
@@ -1224,6 +1243,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/risk': typeof AuthenticatedDashboardRiskRoute
   '/_authenticated/dashboard/security': typeof AuthenticatedDashboardSecurityRoute
   '/_authenticated/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
+  '/_authenticated/dashboard/students': typeof AuthenticatedDashboardStudentsRoute
   '/_authenticated/dashboard/terminal': typeof AuthenticatedDashboardTerminalRoute
   '/_authenticated/dashboard/usage': typeof AuthenticatedDashboardUsageRoute
   '/_authenticated/dashboard/workspace': typeof AuthenticatedDashboardWorkspaceRoute
@@ -1348,6 +1368,7 @@ export interface FileRouteTypes {
     | '/dashboard/course'
     | '/dashboard/documents'
     | '/dashboard/extension'
+    | '/dashboard/images'
     | '/dashboard/journal'
     | '/dashboard/jx-bot'
     | '/dashboard/models'
@@ -1360,6 +1381,7 @@ export interface FileRouteTypes {
     | '/dashboard/risk'
     | '/dashboard/security'
     | '/dashboard/settings'
+    | '/dashboard/students'
     | '/dashboard/terminal'
     | '/dashboard/usage'
     | '/dashboard/workspace'
@@ -1478,6 +1500,7 @@ export interface FileRouteTypes {
     | '/dashboard/course'
     | '/dashboard/documents'
     | '/dashboard/extension'
+    | '/dashboard/images'
     | '/dashboard/journal'
     | '/dashboard/jx-bot'
     | '/dashboard/models'
@@ -1490,6 +1513,7 @@ export interface FileRouteTypes {
     | '/dashboard/risk'
     | '/dashboard/security'
     | '/dashboard/settings'
+    | '/dashboard/students'
     | '/dashboard/terminal'
     | '/dashboard/usage'
     | '/dashboard/workspace'
@@ -1613,6 +1637,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/course'
     | '/_authenticated/dashboard/documents'
     | '/_authenticated/dashboard/extension'
+    | '/_authenticated/dashboard/images'
     | '/_authenticated/dashboard/journal'
     | '/_authenticated/dashboard/jx-bot'
     | '/_authenticated/dashboard/models'
@@ -1625,6 +1650,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/risk'
     | '/_authenticated/dashboard/security'
     | '/_authenticated/dashboard/settings'
+    | '/_authenticated/dashboard/students'
     | '/_authenticated/dashboard/terminal'
     | '/_authenticated/dashboard/usage'
     | '/_authenticated/dashboard/workspace'
@@ -2304,6 +2330,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardExtensionRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
+    '/_authenticated/dashboard/images': {
+      id: '/_authenticated/dashboard/images'
+      path: '/images'
+      fullPath: '/dashboard/images'
+      preLoaderRoute: typeof AuthenticatedDashboardImagesRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
     '/_authenticated/dashboard/journal': {
       id: '/_authenticated/dashboard/journal'
       path: '/journal'
@@ -2386,6 +2419,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/dashboard/settings'
       preLoaderRoute: typeof AuthenticatedDashboardSettingsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/students': {
+      id: '/_authenticated/dashboard/students'
+      path: '/students'
+      fullPath: '/dashboard/students'
+      preLoaderRoute: typeof AuthenticatedDashboardStudentsRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
     '/_authenticated/dashboard/terminal': {
@@ -2690,6 +2730,7 @@ interface AuthenticatedDashboardRouteChildren {
   AuthenticatedDashboardCourseRoute: typeof AuthenticatedDashboardCourseRoute
   AuthenticatedDashboardDocumentsRoute: typeof AuthenticatedDashboardDocumentsRoute
   AuthenticatedDashboardExtensionRoute: typeof AuthenticatedDashboardExtensionRoute
+  AuthenticatedDashboardImagesRoute: typeof AuthenticatedDashboardImagesRoute
   AuthenticatedDashboardJournalRoute: typeof AuthenticatedDashboardJournalRoute
   AuthenticatedDashboardJxBotRoute: typeof AuthenticatedDashboardJxBotRoute
   AuthenticatedDashboardModelsRoute: typeof AuthenticatedDashboardModelsRoute
@@ -2702,6 +2743,7 @@ interface AuthenticatedDashboardRouteChildren {
   AuthenticatedDashboardRiskRoute: typeof AuthenticatedDashboardRiskRoute
   AuthenticatedDashboardSecurityRoute: typeof AuthenticatedDashboardSecurityRoute
   AuthenticatedDashboardSettingsRoute: typeof AuthenticatedDashboardSettingsRoute
+  AuthenticatedDashboardStudentsRoute: typeof AuthenticatedDashboardStudentsRoute
   AuthenticatedDashboardTerminalRoute: typeof AuthenticatedDashboardTerminalRoute
   AuthenticatedDashboardUsageRoute: typeof AuthenticatedDashboardUsageRoute
   AuthenticatedDashboardWorkspaceRoute: typeof AuthenticatedDashboardWorkspaceRoute
@@ -2733,6 +2775,7 @@ const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
     AuthenticatedDashboardCourseRoute: AuthenticatedDashboardCourseRoute,
     AuthenticatedDashboardDocumentsRoute: AuthenticatedDashboardDocumentsRoute,
     AuthenticatedDashboardExtensionRoute: AuthenticatedDashboardExtensionRoute,
+    AuthenticatedDashboardImagesRoute: AuthenticatedDashboardImagesRoute,
     AuthenticatedDashboardJournalRoute: AuthenticatedDashboardJournalRoute,
     AuthenticatedDashboardJxBotRoute: AuthenticatedDashboardJxBotRoute,
     AuthenticatedDashboardModelsRoute: AuthenticatedDashboardModelsRoute,
@@ -2746,6 +2789,7 @@ const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
     AuthenticatedDashboardRiskRoute: AuthenticatedDashboardRiskRoute,
     AuthenticatedDashboardSecurityRoute: AuthenticatedDashboardSecurityRoute,
     AuthenticatedDashboardSettingsRoute: AuthenticatedDashboardSettingsRoute,
+    AuthenticatedDashboardStudentsRoute: AuthenticatedDashboardStudentsRoute,
     AuthenticatedDashboardTerminalRoute: AuthenticatedDashboardTerminalRoute,
     AuthenticatedDashboardUsageRoute: AuthenticatedDashboardUsageRoute,
     AuthenticatedDashboardWorkspaceRoute: AuthenticatedDashboardWorkspaceRoute,
