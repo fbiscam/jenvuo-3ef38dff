@@ -75,13 +75,16 @@ import { Route as OpsX9k27m4nScanAuditRouteImport } from './routes/ops-x9k2-7m4n
 import { Route as OpsX9k27m4nSubscribersRouteImport } from './routes/ops-x9k2-7m4n.subscribers'
 import { Route as OpsX9k27m4nTuningRouteImport } from './routes/ops-x9k2-7m4n.tuning'
 import { Route as OpsX9k27m4nTvMismatchRouteImport } from './routes/ops-x9k2-7m4n.tv-mismatch'
+import { Route as ShareIdRouteImport } from './routes/share.$id'
 import { Route as StrategiesIctGoldTradingRouteImport } from './routes/strategies.ict-gold-trading'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard.index'
 import { Route as AuthenticatedDashboardAnalyticsRouteImport } from './routes/_authenticated/dashboard.analytics'
 import { Route as AuthenticatedDashboardApiRouteImport } from './routes/_authenticated/dashboard.api'
+import { Route as AuthenticatedDashboardAssistantHelpRouteImport } from './routes/_authenticated/dashboard.assistant-help'
 import { Route as AuthenticatedDashboardBillingRouteImport } from './routes/_authenticated/dashboard.billing'
 import { Route as AuthenticatedDashboardBotUsageRouteImport } from './routes/_authenticated/dashboard.bot-usage'
+import { Route as AuthenticatedDashboardBrowserRouteImport } from './routes/_authenticated/dashboard.browser'
 import { Route as AuthenticatedDashboardCalendarRouteImport } from './routes/_authenticated/dashboard.calendar'
 import { Route as AuthenticatedDashboardChatRouteImport } from './routes/_authenticated/dashboard.chat'
 import { Route as AuthenticatedDashboardCodeRouteImport } from './routes/_authenticated/dashboard.code'
@@ -97,12 +100,15 @@ import { Route as AuthenticatedDashboardNewsRouteImport } from './routes/_authen
 import { Route as AuthenticatedDashboardNotificationsRouteImport } from './routes/_authenticated/dashboard.notifications'
 import { Route as AuthenticatedDashboardPayRouteImport } from './routes/_authenticated/dashboard.pay'
 import { Route as AuthenticatedDashboardPaymentRouteImport } from './routes/_authenticated/dashboard.payment'
+import { Route as AuthenticatedDashboardPersonalIntelligenceRouteImport } from './routes/_authenticated/dashboard.personal-intelligence'
 import { Route as AuthenticatedDashboardProfileRouteImport } from './routes/_authenticated/dashboard.profile'
+import { Route as AuthenticatedDashboardPublicLinksRouteImport } from './routes/_authenticated/dashboard.public-links'
 import { Route as AuthenticatedDashboardReferralsRouteImport } from './routes/_authenticated/dashboard.referrals'
 import { Route as AuthenticatedDashboardRiskRouteImport } from './routes/_authenticated/dashboard.risk'
 import { Route as AuthenticatedDashboardSecurityRouteImport } from './routes/_authenticated/dashboard.security'
 import { Route as AuthenticatedDashboardSettingsRouteImport } from './routes/_authenticated/dashboard.settings'
 import { Route as AuthenticatedDashboardStudentsRouteImport } from './routes/_authenticated/dashboard.students'
+import { Route as AuthenticatedDashboardTaskSettingsRouteImport } from './routes/_authenticated/dashboard.task-settings'
 import { Route as AuthenticatedDashboardTerminalRouteImport } from './routes/_authenticated/dashboard.terminal'
 import { Route as AuthenticatedDashboardUsageRouteImport } from './routes/_authenticated/dashboard.usage'
 import { Route as AuthenticatedDashboardWorkspaceRouteImport } from './routes/_authenticated/dashboard.workspace'
@@ -476,6 +482,11 @@ const OpsX9k27m4nTvMismatchRoute = OpsX9k27m4nTvMismatchRouteImport.update({
   path: '/tv-mismatch',
   getParentRoute: () => OpsX9k27m4nRoute,
 } as any)
+const ShareIdRoute = ShareIdRouteImport.update({
+  id: '/share/$id',
+  path: '/share/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StrategiesIctGoldTradingRoute =
   StrategiesIctGoldTradingRouteImport.update({
     id: '/strategies/ict-gold-trading',
@@ -505,6 +516,12 @@ const AuthenticatedDashboardApiRoute =
     path: '/api',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
+const AuthenticatedDashboardAssistantHelpRoute =
+  AuthenticatedDashboardAssistantHelpRouteImport.update({
+    id: '/assistant-help',
+    path: '/assistant-help',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
 const AuthenticatedDashboardBillingRoute =
   AuthenticatedDashboardBillingRouteImport.update({
     id: '/billing',
@@ -515,6 +532,12 @@ const AuthenticatedDashboardBotUsageRoute =
   AuthenticatedDashboardBotUsageRouteImport.update({
     id: '/bot-usage',
     path: '/bot-usage',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardBrowserRoute =
+  AuthenticatedDashboardBrowserRouteImport.update({
+    id: '/browser',
+    path: '/browser',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
 const AuthenticatedDashboardCalendarRoute =
@@ -607,10 +630,22 @@ const AuthenticatedDashboardPaymentRoute =
     path: '/payment',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
+const AuthenticatedDashboardPersonalIntelligenceRoute =
+  AuthenticatedDashboardPersonalIntelligenceRouteImport.update({
+    id: '/personal-intelligence',
+    path: '/personal-intelligence',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
 const AuthenticatedDashboardProfileRoute =
   AuthenticatedDashboardProfileRouteImport.update({
     id: '/profile',
     path: '/profile',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardPublicLinksRoute =
+  AuthenticatedDashboardPublicLinksRouteImport.update({
+    id: '/public-links',
+    path: '/public-links',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
 const AuthenticatedDashboardReferralsRoute =
@@ -641,6 +676,12 @@ const AuthenticatedDashboardStudentsRoute =
   AuthenticatedDashboardStudentsRouteImport.update({
     id: '/students',
     path: '/students',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardTaskSettingsRoute =
+  AuthenticatedDashboardTaskSettingsRouteImport.update({
+    id: '/task-settings',
+    path: '/task-settings',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
 const AuthenticatedDashboardTerminalRoute =
@@ -943,6 +984,7 @@ export interface FileRoutesByFullPath {
   '/ops-x9k2-7m4n/subscribers': typeof OpsX9k27m4nSubscribersRoute
   '/ops-x9k2-7m4n/tuning': typeof OpsX9k27m4nTuningRoute
   '/ops-x9k2-7m4n/tv-mismatch': typeof OpsX9k27m4nTvMismatchRoute
+  '/share/$id': typeof ShareIdRoute
   '/strategies/ict-gold-trading': typeof StrategiesIctGoldTradingRoute
   '/help/': typeof HelpIndexRoute
   '/insights/': typeof InsightsIndexRoute
@@ -951,8 +993,10 @@ export interface FileRoutesByFullPath {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/dashboard/analytics': typeof AuthenticatedDashboardAnalyticsRoute
   '/dashboard/api': typeof AuthenticatedDashboardApiRoute
+  '/dashboard/assistant-help': typeof AuthenticatedDashboardAssistantHelpRoute
   '/dashboard/billing': typeof AuthenticatedDashboardBillingRoute
   '/dashboard/bot-usage': typeof AuthenticatedDashboardBotUsageRoute
+  '/dashboard/browser': typeof AuthenticatedDashboardBrowserRoute
   '/dashboard/calendar': typeof AuthenticatedDashboardCalendarRoute
   '/dashboard/chat': typeof AuthenticatedDashboardChatRoute
   '/dashboard/code': typeof AuthenticatedDashboardCodeRoute
@@ -968,12 +1012,15 @@ export interface FileRoutesByFullPath {
   '/dashboard/notifications': typeof AuthenticatedDashboardNotificationsRoute
   '/dashboard/pay': typeof AuthenticatedDashboardPayRoute
   '/dashboard/payment': typeof AuthenticatedDashboardPaymentRoute
+  '/dashboard/personal-intelligence': typeof AuthenticatedDashboardPersonalIntelligenceRoute
   '/dashboard/profile': typeof AuthenticatedDashboardProfileRoute
+  '/dashboard/public-links': typeof AuthenticatedDashboardPublicLinksRoute
   '/dashboard/referrals': typeof AuthenticatedDashboardReferralsRoute
   '/dashboard/risk': typeof AuthenticatedDashboardRiskRoute
   '/dashboard/security': typeof AuthenticatedDashboardSecurityRoute
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/students': typeof AuthenticatedDashboardStudentsRoute
+  '/dashboard/task-settings': typeof AuthenticatedDashboardTaskSettingsRoute
   '/dashboard/terminal': typeof AuthenticatedDashboardTerminalRoute
   '/dashboard/usage': typeof AuthenticatedDashboardUsageRoute
   '/dashboard/workspace': typeof AuthenticatedDashboardWorkspaceRoute
@@ -1075,6 +1122,7 @@ export interface FileRoutesByTo {
   '/ops-x9k2-7m4n/subscribers': typeof OpsX9k27m4nSubscribersRoute
   '/ops-x9k2-7m4n/tuning': typeof OpsX9k27m4nTuningRoute
   '/ops-x9k2-7m4n/tv-mismatch': typeof OpsX9k27m4nTvMismatchRoute
+  '/share/$id': typeof ShareIdRoute
   '/strategies/ict-gold-trading': typeof StrategiesIctGoldTradingRoute
   '/help': typeof HelpIndexRoute
   '/insights': typeof InsightsIndexRoute
@@ -1083,8 +1131,10 @@ export interface FileRoutesByTo {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/dashboard/analytics': typeof AuthenticatedDashboardAnalyticsRoute
   '/dashboard/api': typeof AuthenticatedDashboardApiRoute
+  '/dashboard/assistant-help': typeof AuthenticatedDashboardAssistantHelpRoute
   '/dashboard/billing': typeof AuthenticatedDashboardBillingRoute
   '/dashboard/bot-usage': typeof AuthenticatedDashboardBotUsageRoute
+  '/dashboard/browser': typeof AuthenticatedDashboardBrowserRoute
   '/dashboard/calendar': typeof AuthenticatedDashboardCalendarRoute
   '/dashboard/chat': typeof AuthenticatedDashboardChatRoute
   '/dashboard/code': typeof AuthenticatedDashboardCodeRoute
@@ -1100,12 +1150,15 @@ export interface FileRoutesByTo {
   '/dashboard/notifications': typeof AuthenticatedDashboardNotificationsRoute
   '/dashboard/pay': typeof AuthenticatedDashboardPayRoute
   '/dashboard/payment': typeof AuthenticatedDashboardPaymentRoute
+  '/dashboard/personal-intelligence': typeof AuthenticatedDashboardPersonalIntelligenceRoute
   '/dashboard/profile': typeof AuthenticatedDashboardProfileRoute
+  '/dashboard/public-links': typeof AuthenticatedDashboardPublicLinksRoute
   '/dashboard/referrals': typeof AuthenticatedDashboardReferralsRoute
   '/dashboard/risk': typeof AuthenticatedDashboardRiskRoute
   '/dashboard/security': typeof AuthenticatedDashboardSecurityRoute
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/students': typeof AuthenticatedDashboardStudentsRoute
+  '/dashboard/task-settings': typeof AuthenticatedDashboardTaskSettingsRoute
   '/dashboard/terminal': typeof AuthenticatedDashboardTerminalRoute
   '/dashboard/usage': typeof AuthenticatedDashboardUsageRoute
   '/dashboard/workspace': typeof AuthenticatedDashboardWorkspaceRoute
@@ -1213,6 +1266,7 @@ export interface FileRoutesById {
   '/ops-x9k2-7m4n/subscribers': typeof OpsX9k27m4nSubscribersRoute
   '/ops-x9k2-7m4n/tuning': typeof OpsX9k27m4nTuningRoute
   '/ops-x9k2-7m4n/tv-mismatch': typeof OpsX9k27m4nTvMismatchRoute
+  '/share/$id': typeof ShareIdRoute
   '/strategies/ict-gold-trading': typeof StrategiesIctGoldTradingRoute
   '/help/': typeof HelpIndexRoute
   '/insights/': typeof InsightsIndexRoute
@@ -1221,8 +1275,10 @@ export interface FileRoutesById {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/_authenticated/dashboard/analytics': typeof AuthenticatedDashboardAnalyticsRoute
   '/_authenticated/dashboard/api': typeof AuthenticatedDashboardApiRoute
+  '/_authenticated/dashboard/assistant-help': typeof AuthenticatedDashboardAssistantHelpRoute
   '/_authenticated/dashboard/billing': typeof AuthenticatedDashboardBillingRoute
   '/_authenticated/dashboard/bot-usage': typeof AuthenticatedDashboardBotUsageRoute
+  '/_authenticated/dashboard/browser': typeof AuthenticatedDashboardBrowserRoute
   '/_authenticated/dashboard/calendar': typeof AuthenticatedDashboardCalendarRoute
   '/_authenticated/dashboard/chat': typeof AuthenticatedDashboardChatRoute
   '/_authenticated/dashboard/code': typeof AuthenticatedDashboardCodeRoute
@@ -1238,12 +1294,15 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/notifications': typeof AuthenticatedDashboardNotificationsRoute
   '/_authenticated/dashboard/pay': typeof AuthenticatedDashboardPayRoute
   '/_authenticated/dashboard/payment': typeof AuthenticatedDashboardPaymentRoute
+  '/_authenticated/dashboard/personal-intelligence': typeof AuthenticatedDashboardPersonalIntelligenceRoute
   '/_authenticated/dashboard/profile': typeof AuthenticatedDashboardProfileRoute
+  '/_authenticated/dashboard/public-links': typeof AuthenticatedDashboardPublicLinksRoute
   '/_authenticated/dashboard/referrals': typeof AuthenticatedDashboardReferralsRoute
   '/_authenticated/dashboard/risk': typeof AuthenticatedDashboardRiskRoute
   '/_authenticated/dashboard/security': typeof AuthenticatedDashboardSecurityRoute
   '/_authenticated/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/_authenticated/dashboard/students': typeof AuthenticatedDashboardStudentsRoute
+  '/_authenticated/dashboard/task-settings': typeof AuthenticatedDashboardTaskSettingsRoute
   '/_authenticated/dashboard/terminal': typeof AuthenticatedDashboardTerminalRoute
   '/_authenticated/dashboard/usage': typeof AuthenticatedDashboardUsageRoute
   '/_authenticated/dashboard/workspace': typeof AuthenticatedDashboardWorkspaceRoute
@@ -1351,6 +1410,7 @@ export interface FileRouteTypes {
     | '/ops-x9k2-7m4n/subscribers'
     | '/ops-x9k2-7m4n/tuning'
     | '/ops-x9k2-7m4n/tv-mismatch'
+    | '/share/$id'
     | '/strategies/ict-gold-trading'
     | '/help/'
     | '/insights/'
@@ -1359,8 +1419,10 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/dashboard/analytics'
     | '/dashboard/api'
+    | '/dashboard/assistant-help'
     | '/dashboard/billing'
     | '/dashboard/bot-usage'
+    | '/dashboard/browser'
     | '/dashboard/calendar'
     | '/dashboard/chat'
     | '/dashboard/code'
@@ -1376,12 +1438,15 @@ export interface FileRouteTypes {
     | '/dashboard/notifications'
     | '/dashboard/pay'
     | '/dashboard/payment'
+    | '/dashboard/personal-intelligence'
     | '/dashboard/profile'
+    | '/dashboard/public-links'
     | '/dashboard/referrals'
     | '/dashboard/risk'
     | '/dashboard/security'
     | '/dashboard/settings'
     | '/dashboard/students'
+    | '/dashboard/task-settings'
     | '/dashboard/terminal'
     | '/dashboard/usage'
     | '/dashboard/workspace'
@@ -1483,6 +1548,7 @@ export interface FileRouteTypes {
     | '/ops-x9k2-7m4n/subscribers'
     | '/ops-x9k2-7m4n/tuning'
     | '/ops-x9k2-7m4n/tv-mismatch'
+    | '/share/$id'
     | '/strategies/ict-gold-trading'
     | '/help'
     | '/insights'
@@ -1491,8 +1557,10 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/dashboard/analytics'
     | '/dashboard/api'
+    | '/dashboard/assistant-help'
     | '/dashboard/billing'
     | '/dashboard/bot-usage'
+    | '/dashboard/browser'
     | '/dashboard/calendar'
     | '/dashboard/chat'
     | '/dashboard/code'
@@ -1508,12 +1576,15 @@ export interface FileRouteTypes {
     | '/dashboard/notifications'
     | '/dashboard/pay'
     | '/dashboard/payment'
+    | '/dashboard/personal-intelligence'
     | '/dashboard/profile'
+    | '/dashboard/public-links'
     | '/dashboard/referrals'
     | '/dashboard/risk'
     | '/dashboard/security'
     | '/dashboard/settings'
     | '/dashboard/students'
+    | '/dashboard/task-settings'
     | '/dashboard/terminal'
     | '/dashboard/usage'
     | '/dashboard/workspace'
@@ -1620,6 +1691,7 @@ export interface FileRouteTypes {
     | '/ops-x9k2-7m4n/subscribers'
     | '/ops-x9k2-7m4n/tuning'
     | '/ops-x9k2-7m4n/tv-mismatch'
+    | '/share/$id'
     | '/strategies/ict-gold-trading'
     | '/help/'
     | '/insights/'
@@ -1628,8 +1700,10 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/_authenticated/dashboard/analytics'
     | '/_authenticated/dashboard/api'
+    | '/_authenticated/dashboard/assistant-help'
     | '/_authenticated/dashboard/billing'
     | '/_authenticated/dashboard/bot-usage'
+    | '/_authenticated/dashboard/browser'
     | '/_authenticated/dashboard/calendar'
     | '/_authenticated/dashboard/chat'
     | '/_authenticated/dashboard/code'
@@ -1645,12 +1719,15 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/notifications'
     | '/_authenticated/dashboard/pay'
     | '/_authenticated/dashboard/payment'
+    | '/_authenticated/dashboard/personal-intelligence'
     | '/_authenticated/dashboard/profile'
+    | '/_authenticated/dashboard/public-links'
     | '/_authenticated/dashboard/referrals'
     | '/_authenticated/dashboard/risk'
     | '/_authenticated/dashboard/security'
     | '/_authenticated/dashboard/settings'
     | '/_authenticated/dashboard/students'
+    | '/_authenticated/dashboard/task-settings'
     | '/_authenticated/dashboard/terminal'
     | '/_authenticated/dashboard/usage'
     | '/_authenticated/dashboard/workspace'
@@ -1737,6 +1814,7 @@ export interface RootRouteChildren {
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   ApiChatImageRoute: typeof ApiChatImageRoute
   ApiCommunityMediaRoute: typeof ApiCommunityMediaRoute
+  ShareIdRoute: typeof ShareIdRoute
   StrategiesIctGoldTradingRoute: typeof StrategiesIctGoldTradingRoute
   HelpIndexRoute: typeof HelpIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
@@ -2232,6 +2310,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OpsX9k27m4nTvMismatchRouteImport
       parentRoute: typeof OpsX9k27m4nRoute
     }
+    '/share/$id': {
+      id: '/share/$id'
+      path: '/share/$id'
+      fullPath: '/share/$id'
+      preLoaderRoute: typeof ShareIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/strategies/ict-gold-trading': {
       id: '/strategies/ict-gold-trading'
       path: '/strategies/ict-gold-trading'
@@ -2267,6 +2352,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardApiRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
+    '/_authenticated/dashboard/assistant-help': {
+      id: '/_authenticated/dashboard/assistant-help'
+      path: '/assistant-help'
+      fullPath: '/dashboard/assistant-help'
+      preLoaderRoute: typeof AuthenticatedDashboardAssistantHelpRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
     '/_authenticated/dashboard/billing': {
       id: '/_authenticated/dashboard/billing'
       path: '/billing'
@@ -2279,6 +2371,13 @@ declare module '@tanstack/react-router' {
       path: '/bot-usage'
       fullPath: '/dashboard/bot-usage'
       preLoaderRoute: typeof AuthenticatedDashboardBotUsageRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/browser': {
+      id: '/_authenticated/dashboard/browser'
+      path: '/browser'
+      fullPath: '/dashboard/browser'
+      preLoaderRoute: typeof AuthenticatedDashboardBrowserRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
     '/_authenticated/dashboard/calendar': {
@@ -2386,11 +2485,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardPaymentRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
+    '/_authenticated/dashboard/personal-intelligence': {
+      id: '/_authenticated/dashboard/personal-intelligence'
+      path: '/personal-intelligence'
+      fullPath: '/dashboard/personal-intelligence'
+      preLoaderRoute: typeof AuthenticatedDashboardPersonalIntelligenceRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
     '/_authenticated/dashboard/profile': {
       id: '/_authenticated/dashboard/profile'
       path: '/profile'
       fullPath: '/dashboard/profile'
       preLoaderRoute: typeof AuthenticatedDashboardProfileRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/public-links': {
+      id: '/_authenticated/dashboard/public-links'
+      path: '/public-links'
+      fullPath: '/dashboard/public-links'
+      preLoaderRoute: typeof AuthenticatedDashboardPublicLinksRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
     '/_authenticated/dashboard/referrals': {
@@ -2426,6 +2539,13 @@ declare module '@tanstack/react-router' {
       path: '/students'
       fullPath: '/dashboard/students'
       preLoaderRoute: typeof AuthenticatedDashboardStudentsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/task-settings': {
+      id: '/_authenticated/dashboard/task-settings'
+      path: '/task-settings'
+      fullPath: '/dashboard/task-settings'
+      preLoaderRoute: typeof AuthenticatedDashboardTaskSettingsRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
     '/_authenticated/dashboard/terminal': {
@@ -2721,8 +2841,10 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedDashboardRouteChildren {
   AuthenticatedDashboardAnalyticsRoute: typeof AuthenticatedDashboardAnalyticsRoute
   AuthenticatedDashboardApiRoute: typeof AuthenticatedDashboardApiRoute
+  AuthenticatedDashboardAssistantHelpRoute: typeof AuthenticatedDashboardAssistantHelpRoute
   AuthenticatedDashboardBillingRoute: typeof AuthenticatedDashboardBillingRoute
   AuthenticatedDashboardBotUsageRoute: typeof AuthenticatedDashboardBotUsageRoute
+  AuthenticatedDashboardBrowserRoute: typeof AuthenticatedDashboardBrowserRoute
   AuthenticatedDashboardCalendarRoute: typeof AuthenticatedDashboardCalendarRoute
   AuthenticatedDashboardChatRoute: typeof AuthenticatedDashboardChatRoute
   AuthenticatedDashboardCodeRoute: typeof AuthenticatedDashboardCodeRoute
@@ -2738,12 +2860,15 @@ interface AuthenticatedDashboardRouteChildren {
   AuthenticatedDashboardNotificationsRoute: typeof AuthenticatedDashboardNotificationsRoute
   AuthenticatedDashboardPayRoute: typeof AuthenticatedDashboardPayRoute
   AuthenticatedDashboardPaymentRoute: typeof AuthenticatedDashboardPaymentRoute
+  AuthenticatedDashboardPersonalIntelligenceRoute: typeof AuthenticatedDashboardPersonalIntelligenceRoute
   AuthenticatedDashboardProfileRoute: typeof AuthenticatedDashboardProfileRoute
+  AuthenticatedDashboardPublicLinksRoute: typeof AuthenticatedDashboardPublicLinksRoute
   AuthenticatedDashboardReferralsRoute: typeof AuthenticatedDashboardReferralsRoute
   AuthenticatedDashboardRiskRoute: typeof AuthenticatedDashboardRiskRoute
   AuthenticatedDashboardSecurityRoute: typeof AuthenticatedDashboardSecurityRoute
   AuthenticatedDashboardSettingsRoute: typeof AuthenticatedDashboardSettingsRoute
   AuthenticatedDashboardStudentsRoute: typeof AuthenticatedDashboardStudentsRoute
+  AuthenticatedDashboardTaskSettingsRoute: typeof AuthenticatedDashboardTaskSettingsRoute
   AuthenticatedDashboardTerminalRoute: typeof AuthenticatedDashboardTerminalRoute
   AuthenticatedDashboardUsageRoute: typeof AuthenticatedDashboardUsageRoute
   AuthenticatedDashboardWorkspaceRoute: typeof AuthenticatedDashboardWorkspaceRoute
@@ -2766,8 +2891,11 @@ const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
   {
     AuthenticatedDashboardAnalyticsRoute: AuthenticatedDashboardAnalyticsRoute,
     AuthenticatedDashboardApiRoute: AuthenticatedDashboardApiRoute,
+    AuthenticatedDashboardAssistantHelpRoute:
+      AuthenticatedDashboardAssistantHelpRoute,
     AuthenticatedDashboardBillingRoute: AuthenticatedDashboardBillingRoute,
     AuthenticatedDashboardBotUsageRoute: AuthenticatedDashboardBotUsageRoute,
+    AuthenticatedDashboardBrowserRoute: AuthenticatedDashboardBrowserRoute,
     AuthenticatedDashboardCalendarRoute: AuthenticatedDashboardCalendarRoute,
     AuthenticatedDashboardChatRoute: AuthenticatedDashboardChatRoute,
     AuthenticatedDashboardCodeRoute: AuthenticatedDashboardCodeRoute,
@@ -2784,12 +2912,18 @@ const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
       AuthenticatedDashboardNotificationsRoute,
     AuthenticatedDashboardPayRoute: AuthenticatedDashboardPayRoute,
     AuthenticatedDashboardPaymentRoute: AuthenticatedDashboardPaymentRoute,
+    AuthenticatedDashboardPersonalIntelligenceRoute:
+      AuthenticatedDashboardPersonalIntelligenceRoute,
     AuthenticatedDashboardProfileRoute: AuthenticatedDashboardProfileRoute,
+    AuthenticatedDashboardPublicLinksRoute:
+      AuthenticatedDashboardPublicLinksRoute,
     AuthenticatedDashboardReferralsRoute: AuthenticatedDashboardReferralsRoute,
     AuthenticatedDashboardRiskRoute: AuthenticatedDashboardRiskRoute,
     AuthenticatedDashboardSecurityRoute: AuthenticatedDashboardSecurityRoute,
     AuthenticatedDashboardSettingsRoute: AuthenticatedDashboardSettingsRoute,
     AuthenticatedDashboardStudentsRoute: AuthenticatedDashboardStudentsRoute,
+    AuthenticatedDashboardTaskSettingsRoute:
+      AuthenticatedDashboardTaskSettingsRoute,
     AuthenticatedDashboardTerminalRoute: AuthenticatedDashboardTerminalRoute,
     AuthenticatedDashboardUsageRoute: AuthenticatedDashboardUsageRoute,
     AuthenticatedDashboardWorkspaceRoute: AuthenticatedDashboardWorkspaceRoute,
@@ -2954,6 +3088,7 @@ const rootRouteChildren: RootRouteChildren = {
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   ApiChatImageRoute: ApiChatImageRoute,
   ApiCommunityMediaRoute: ApiCommunityMediaRoute,
+  ShareIdRoute: ShareIdRoute,
   StrategiesIctGoldTradingRoute: StrategiesIctGoldTradingRoute,
   HelpIndexRoute: HelpIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,

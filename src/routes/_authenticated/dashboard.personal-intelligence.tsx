@@ -1,0 +1,3 @@
+import {createFileRoute} from '@tanstack/react-router';
+import {AssistantSettings} from '@/components/settings/AssistantSettings';
+export const Route=createFileRoute('/_authenticated/dashboard/personal-intelligence')({head:()=>({meta:[{title:'Personal Intelligence — Jenvu'},{name:'description',content:'Personal settings and memory for your Jenvu assistant.'},{property:'og:title',content:'Personal Intelligence — Jenvu'},{property:'og:description',content:'Personal settings and memory for your Jenvu assistant.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'},{name:'robots',content:'noindex'}]}),component:()=><AssistantSettings page="personal"/>});

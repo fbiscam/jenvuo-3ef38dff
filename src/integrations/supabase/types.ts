@@ -233,6 +233,43 @@ export type Database = {
         }
         Relationships: []
       }
+      assistant_preferences: {
+        Row: {
+          browser_permission: string
+          instructions: string
+          memory_enabled: boolean
+          memory_summary: string
+          task_enabled: boolean
+          updated_at: string
+          user_id: string
+          voice_language: string
+          web_access: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          browser_permission?: string
+          instructions?: string
+          memory_enabled?: boolean
+          memory_summary?: string
+          task_enabled?: boolean
+          updated_at?: string
+          user_id: string
+          voice_language?: string
+          web_access?: boolean
+        }
+        Update: {
+          browser_permission?: string
+          instructions?: string
+          memory_enabled?: boolean
+          memory_summary?: string
+          task_enabled?: boolean
+          updated_at?: string
+          user_id?: string
+          voice_language?: string
+          web_access?: boolean
+        }
+        Relationships: []
+      }
       auto_scan_pool_ledger: {
         Row: {
           ai_cost_usd: number | null
@@ -3146,6 +3183,42 @@ export type Database = {
         }
         Relationships: []
       }
+      shared_chat_links: {
+        Row: {
+          conversation_id: string
+          created_at: string
+          id: string
+          title: string
+          turns: NonNullable<Json>
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          conversation_id: string
+          created_at?: string
+          id?: string
+          title: string
+          turns: NonNullable<Json>
+          user_id: string
+        }
+        Update: {
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          title?: string
+          turns?: NonNullable<Json>
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shared_chat_links_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "playground_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       signal_alert_subscribers: {
         Row: {
           created_at: string
@@ -4850,6 +4923,7 @@ export type Database = {
         Args: { _article: Json; _day: string; _lease: string }
         Returns: string
       }
+      read_shared_chat: { Args: { link_id: string }; Returns: Json }
       redeem_api_credit_promo: {
         Args: { _code: string; _user_id: string }
         Returns: Json

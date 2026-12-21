@@ -7,7 +7,7 @@ import { PLAYGROUND_DEFAULT_MODEL, buildPlaygroundMessages, clampMaxTokens, sani
 export const playgroundChat = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => {
-    const obj = (d ?? {}) as { model?: unknown; turns?: unknown; instructions?: unknown; maxTokens?: unknown; images?: unknown; jobId?: unknown };
+    const obj = (d ?? {}) as { model?: unknown; turns?: unknown; instructions?: unknown; maxTokens?: unknown; images?: unknown; jobId?: unknown; taskMode?:unknown; temporary?:unknown };
     const turns: PlaygroundTurn[] = Array.isArray(obj.turns)
       ? obj.turns
           .map((t) => t as { role?: unknown; content?: unknown })
@@ -15,6 +15,8 @@ export const playgroundChat = createServerFn({ method: "POST" })
           .map((t) => ({ role: t.role as PlaygroundTurn["role"], content: String(t.content) }))
       : [];
     return {
+      taskMode: obj.taskMode===true,
+      temporary: obj.temporary===true,
       model: typeof obj.model === "string" ? obj.model : "",
       turns,
       instructions: typeof obj.instructions === "string" ? obj.instructions : "",
@@ -27,11 +29,19 @@ export const playgroundChat = createServerFn({ method: "POST" })
     const { idActionBlock } = await import("@/lib/id-gate.server");
     const idBlocked = await idActionBlock(context.userId);
     if (idBlocked) return { ok: false as const, error: idBlocked };
-    if (!data.jobId) return runPlaygroundChat(data, context.userId, async () => true);
+    const {defaultAssistantPreferences,personalContext,taskInstructions}=await import('@/lib/assistant-preferences');
+    const {data:preferences,error:prefError}=await context.supabase.from('assistant_preferences').select('*').eq('user_id',context.userId).maybeSingle();
+    if(prefError)return {ok:false as const,error:'Could not load your preferences. Please try again.'};
+    const p=preferences??defaultAssistantPreferences;
+    if(data.taskMode&&!p.task_enabled)return {ok:false as const,error:'Task mode is turned off. Enable it in Task settings.'};
+    let recent:string[]=[];
+    if(p.memory_enabled&&!data.temporary){const {data:rows}=await context.supabase.from('playground_conversations').select('data').eq('user_id',context.userId).order('updated_at',{ascending:false}).order('id').limit(3);recent=(rows??[]).flatMap(row=>{const value=row.data as {turns?:{role:string;display?:string;content?:string}[]};return (value.turns??[]).filter(t=>t.role==='user').slice(-3).map(t=>(t.display??t.content??'').slice(0,300));});}
+    const request={...data,webAccess:p.web_access,instructions:[data.instructions,personalContext(p,data.temporary,recent),taskInstructions(data.taskMode&&p.task_enabled),!p.web_access?'Live web research is turned off. Do not claim to have visited websites or retrieved current facts.':''].filter(Boolean).join('\n\n')};
+    if (!data.jobId) return runPlaygroundChat(request, context.userId, async () => true);
     // The reply keeps being written (and saved) even if the user leaves the page or closes the site.
     const jobId = data.jobId;
     const { error } = await context.supabase.from("chat_jobs").insert({ id: jobId, user_id: context.userId, status: "running" });
-    if (error) return runPlaygroundChat(data, context.userId, async () => true);
+    if (error) return runPlaygroundChat(request, context.userId, async () => true);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const stillWanted = async () => {
       const { data: row } = await supabaseAdmin.from("chat_jobs").select("status").eq("id", jobId).maybeSingle();
@@ -40,7 +50,7 @@ export const playgroundChat = createServerFn({ method: "POST" })
     const { keepAlive } = await import("@/lib/keep-alive.server");
     return keepAlive(
       (async () => {
-        const res = await runPlaygroundChat(data, context.userId, stillWanted).catch(() => ({
+        const res = await runPlaygroundChat(request, context.userId, stillWanted).catch(() => ({
           ok: false as const,
           error: "The model couldn't answer. Please try again.",
         }));
@@ -80,7 +90,7 @@ export const stopChatJob = createServerFn({ method: "POST" })
 export type PlaygroundResult = Awaited<ReturnType<typeof runPlaygroundChat>>;
 
 async function runPlaygroundChat(
-  data: { model: string; turns: PlaygroundTurn[]; instructions: string; maxTokens: number; images: string[] },
+  data: { model: string; turns: PlaygroundTurn[]; instructions: string; maxTokens: number; images: string[]; webAccess?:boolean },
   userId: string,
   stillWanted: () => Promise<boolean>,
 ) {
@@ -102,7 +112,7 @@ async function runPlaygroundChat(
     // Leads, website/SEO and web questions get real data (Google Maps, Firecrawl) first.
     const userTurns = data.turns.filter((t) => t.role === "user");
     const { liveDataFor } = await import("@/lib/chat-live-data.server");
-    const live = await liveDataFor(userTurns[userTurns.length - 1]?.content ?? "", userTurns[userTurns.length - 2]?.content ?? "");
+    const live = data.webAccess===false ? null : await liveDataFor(userTurns[userTurns.length - 1]?.content ?? "", userTurns[userTurns.length - 2]?.content ?? "");
     if (live) messages.splice(messages.length - 1, 0, { role: "user", content: live.block });
 
     const { callChatCompletion, AiGatewayError } = await import("@/lib/ai-gateway");

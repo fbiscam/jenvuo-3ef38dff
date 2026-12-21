@@ -1,0 +1,3 @@
+import {createFileRoute} from '@tanstack/react-router';
+import {AssistantHelp} from '@/components/settings/AssistantSettings';
+export const Route=createFileRoute('/_authenticated/dashboard/assistant-help')({head:()=>({meta:[{title:'Help Center — Jenvu'},{name:'description',content:'Help with Jenvu Chat, voice, tasks and sharing.'},{property:'og:title',content:'Help Center — Jenvu'},{property:'og:description',content:'Help with Jenvu Chat, voice, tasks and sharing.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'},{name:'robots',content:'noindex'}]}),component:()=><AssistantHelp/>});

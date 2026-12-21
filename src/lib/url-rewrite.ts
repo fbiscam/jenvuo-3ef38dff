@@ -23,6 +23,14 @@ const SUBDOMAIN_SECTIONS: Record<string, string> = {
 
 // Legacy top-level dashboard children that redirect under /dashboard.
 const DASHBOARD_CHILDREN = new Set([
+  "personal-intelligence",
+  "task-settings",
+  "browser",
+  "public-links",
+  "assistant-help",
+  "images",
+  "students",
+  "code",
   "alerts",
   "analytics",
   "billing",
@@ -129,6 +137,7 @@ function isManagedHost(host: string): boolean {
 // Every top-level public page must be listed here, otherwise a section host
 // (e.g. support.jenvu.com/docs) prefixes it into that section and 404s.
 export const GLOBAL_PATHS = new Set([
+  "share",
   "about",
   "ai-engine",
   "products",

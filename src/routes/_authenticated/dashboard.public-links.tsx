@@ -1,0 +1,3 @@
+import {createFileRoute} from '@tanstack/react-router';
+import {PublicLinksSettings} from '@/components/settings/AssistantSettings';
+export const Route=createFileRoute('/_authenticated/dashboard/public-links')({head:()=>({meta:[{title:'Your public links — Jenvu'},{name:'description',content:'Manage your shared Jenvu conversations.'},{property:'og:title',content:'Your public links — Jenvu'},{property:'og:description',content:'Manage your shared Jenvu conversations.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'},{name:'robots',content:'noindex'}]}),component:()=><PublicLinksSettings/>});

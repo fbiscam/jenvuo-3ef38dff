@@ -398,3 +398,10 @@
 - [x] Verify desktop/phone themes, saved chat reload, account isolation and utils.
 
 - Verified live AI reply/thinking, two retained chats, refresh restore, pin/rename/delete, temporary isolation, search, light/dark desktop/phone, uploads, Students model/prompt handoff, More and original Terminal. Owner RLS blocked another-account read/insert; 18 focused tests and latest code check pass. Generated image binaries still use the existing non-persistent image flow; paid News, real payment and natural market candles not exercised.
+
+## Personal assistant experience — Dec 21
+- [ ] Restore white welcome/composer and image chip; add microphone query input.
+- [ ] Add private Personal Intelligence, editable instructions/memory, AI-only task settings and Browser permission controls.
+- [ ] Add explicit public chat sharing and owner link list, copy/delete/delete all.
+- [ ] Wire shortcut popup/actions, Help submenu and screenshot typography/spacing.
+- [ ] Test persisted settings, public-link revocation/privacy, chat/task behavior, phone/desktop and latest code check. Remote browser/code execution excluded by owner choice.

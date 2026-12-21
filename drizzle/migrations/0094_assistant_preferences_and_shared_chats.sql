@@ -1,0 +1,17 @@
+CREATE TABLE public.assistant_preferences (user_id uuid PRIMARY KEY, memory_enabled boolean NOT NULL DEFAULT false, instructions text NOT NULL DEFAULT '' CHECK (length(instructions)<=4000), memory_summary text NOT NULL DEFAULT '' CHECK (length(memory_summary)<=6000), task_enabled boolean NOT NULL DEFAULT true, web_access boolean NOT NULL DEFAULT true, browser_permission text NOT NULL DEFAULT 'ask' CHECK (browser_permission IN ('ask','allow')), voice_language text NOT NULL DEFAULT 'en-US' CHECK (voice_language IN ('en-US','ur-PK')), updated_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.assistant_preferences TO authenticated;
+GRANT ALL ON public.assistant_preferences TO service_role;
+ALTER TABLE public.assistant_preferences ENABLE ROW LEVEL SECURITY;
+CREATE POLICY assistant_preferences_owner ON public.assistant_preferences FOR ALL TO authenticated USING ((select auth.uid())=user_id) WITH CHECK ((select auth.uid())=user_id);
+CREATE TABLE public.shared_chat_links (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, conversation_id uuid NOT NULL REFERENCES public.playground_conversations(id) ON DELETE CASCADE, title text NOT NULL CHECK(length(title)<=128), turns jsonb NOT NULL CHECK(jsonb_typeof(turns)='array' AND jsonb_array_length(turns)<=1000), created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX shared_chat_links_owner ON public.shared_chat_links(user_id,created_at DESC,id);
+CREATE INDEX shared_chat_links_conversation ON public.shared_chat_links(conversation_id);
+GRANT SELECT,INSERT,DELETE ON public.shared_chat_links TO authenticated;
+GRANT ALL ON public.shared_chat_links TO service_role;
+ALTER TABLE public.shared_chat_links ENABLE ROW LEVEL SECURITY;
+CREATE POLICY shared_chat_links_read_owner ON public.shared_chat_links FOR SELECT TO authenticated USING ((select auth.uid())=user_id);
+CREATE POLICY shared_chat_links_insert_owner ON public.shared_chat_links FOR INSERT TO authenticated WITH CHECK ((select auth.uid())=user_id AND EXISTS(SELECT 1 FROM public.playground_conversations c WHERE c.id=conversation_id AND c.user_id=(select auth.uid())));
+CREATE POLICY shared_chat_links_delete_owner ON public.shared_chat_links FOR DELETE TO authenticated USING ((select auth.uid())=user_id);
+CREATE FUNCTION public.read_shared_chat(link_id uuid) RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$ SELECT jsonb_build_object('title',s.title,'turns',s.turns,'created_at',s.created_at) FROM public.shared_chat_links s WHERE s.id=link_id $$;
+REVOKE ALL ON FUNCTION public.read_shared_chat(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.read_shared_chat(uuid) TO anon,authenticated,service_role;

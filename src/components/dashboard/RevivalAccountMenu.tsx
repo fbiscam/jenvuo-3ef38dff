@@ -4,7 +4,7 @@ import { ArrowUpRight, CircleHelp, Code2, Gauge, Gem, Globe2, ImageIcon, Keyboar
 import { SETTINGS_PAGES } from "@/components/settings/SettingsNav";
 import { saveSiteTheme } from "@/lib/site-theme";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-export default function RevivalAccountMenu({ name, email, avatar, plan, dark, onSignOut, onNavigate }: { name: string; email: string; avatar: string; plan: string; dark: boolean; onSignOut: () => void; onNavigate: () => void }) {
+export default function RevivalAccountMenu({ name, email, avatar, plan, dark, onSignOut, onNavigate, onShortcuts = () => window.dispatchEvent(new Event("jenvu:shortcuts")) }: { name: string; email: string; avatar: string; plan: string; dark: boolean; onSignOut: () => void; onNavigate: () => void; onShortcuts?: () => void }) {
  const [compact,setCompact]=useState(false);
  useEffect(()=>{const media=window.matchMedia("(max-width:700px)");const update=()=>setCompact(media.matches);update();media.addEventListener("change",update);return()=>media.removeEventListener("change",update);},[]);
  const menuClass = `revival-account-menu revival-reference-menu ${dark ? "dark" : ""}`;
@@ -17,18 +17,19 @@ export default function RevivalAccountMenu({ name, email, avatar, plan, dark, on
  <DropdownMenuItem asChild><Link to="/dashboard/billing" onClick={onNavigate}><Settings2/>Manage subscription</Link></DropdownMenuItem>
  <DropdownMenuItem asChild><Link to="/dashboard/pay" onClick={onNavigate}><Sparkles/>Upgrade to Jenvu Pro</Link></DropdownMenuItem>
  <DropdownMenuLabel>Preferences</DropdownMenuLabel>
- <DropdownMenuItem asChild><Link to="/dashboard/profile" onClick={onNavigate}><UserRoundPen/>Personal Intelligence</Link></DropdownMenuItem>
+ <DropdownMenuItem asChild><Link to="/dashboard/personal-intelligence" onClick={onNavigate}><UserRoundPen/>Personal Intelligence</Link></DropdownMenuItem>
  <DropdownMenuItem asChild><Link to="/dashboard/profile" onClick={onNavigate}><Smile/>Avatar</Link></DropdownMenuItem>
  <DropdownMenuItem disabled title="Gems is not enabled"><Gem/>Gems</DropdownMenuItem>
  <DropdownMenuSub><DropdownMenuSubTrigger>{dark ? <Moon/> : <Sun/>}Theme</DropdownMenuSubTrigger><DropdownMenuSubContent className={menuClass}><DropdownMenuItem onSelect={() => saveSiteTheme("light")}><Sun/>Light</DropdownMenuItem><DropdownMenuItem onSelect={() => saveSiteTheme("dark")}><Moon/>Dark</DropdownMenuItem></DropdownMenuSubContent></DropdownMenuSub>
- <DropdownMenuItem disabled title="Scheduled tasks are not enabled"><Wand2/>Task settings</DropdownMenuItem>
- <DropdownMenuItem disabled title="Browser is not enabled"><Globe2/>Browser</DropdownMenuItem>
+ <DropdownMenuItem asChild><Link to="/dashboard/task-settings" onClick={onNavigate}><Wand2/>Task settings</Link></DropdownMenuItem>
+ <DropdownMenuItem asChild><Link to="/dashboard/browser" onClick={onNavigate}><Globe2/>Browser</Link></DropdownMenuItem>
  <DropdownMenuItem disabled title="Media watermark is not enabled"><ImageIcon/>Media watermark</DropdownMenuItem>
  <DropdownMenuSub><DropdownMenuSubTrigger><Code2/>Developer Mode</DropdownMenuSubTrigger><DropdownMenuSubContent className={menuClass}>{SETTINGS_PAGES.filter(p => ["API Keys", "Models", "Code"].includes(p.label)).map(({to,label,icon:Icon}) => <DropdownMenuItem key={to} asChild><Link to={to as "/dashboard"} onClick={onNavigate}><Icon/>{label}</Link></DropdownMenuItem>)}</DropdownMenuSubContent></DropdownMenuSub>
- <DropdownMenuItem disabled title="Keyboard shortcuts are not enabled"><Keyboard/>Keyboard shortcuts<span className="shortcut">Ctrl+/</span></DropdownMenuItem>
+ <DropdownMenuItem onSelect={onShortcuts}><Keyboard/>Keyboard shortcuts<span className="shortcut">Ctrl+/</span></DropdownMenuItem>
  <DropdownMenuLabel>Data &amp; privacy</DropdownMenuLabel>
  <DropdownMenuItem disabled title="Memory import is not enabled"><Upload/>Import memory to Jenvu</DropdownMenuItem>
- <DropdownMenuItem disabled title="Public sharing links are not enabled"><Link2/>Your public links</DropdownMenuItem>
+ <DropdownMenuItem asChild><Link to="/dashboard/public-links" onClick={onNavigate}><Link2/>Your public links</Link></DropdownMenuItem>
+ <DropdownMenuSub><DropdownMenuSubTrigger><CircleHelp/>Help</DropdownMenuSubTrigger><DropdownMenuSubContent className={menuClass}><DropdownMenuItem asChild><Link to="/dashboard/assistant-help" onClick={onNavigate}><CircleHelp/>Help Center</Link></DropdownMenuItem><DropdownMenuItem asChild><Link to="/privacy" onClick={onNavigate}><Settings2/>Privacy</Link></DropdownMenuItem></DropdownMenuSubContent></DropdownMenuSub>
  <DropdownMenuSub><DropdownMenuSubTrigger><Settings2/>All Jenvu settings</DropdownMenuSubTrigger><DropdownMenuSubContent className={menuClass}>{SETTINGS_PAGES.map(({to,label,icon:Icon}) => <DropdownMenuItem key={to} asChild><Link to={to as "/dashboard"} onClick={onNavigate}><Icon/>{label}</Link></DropdownMenuItem>)}<DropdownMenuItem asChild><Link to="/help" onClick={onNavigate}><CircleHelp/>Help<ArrowUpRight/></Link></DropdownMenuItem><DropdownMenuItem onSelect={onSignOut}><LogOut/>Sign out</DropdownMenuItem></DropdownMenuSubContent></DropdownMenuSub>
  </DropdownMenuContent></DropdownMenu></div></div>;
 }

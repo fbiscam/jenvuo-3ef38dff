@@ -1,0 +1,3 @@
+import {createFileRoute} from '@tanstack/react-router';
+import {AssistantSettings} from '@/components/settings/AssistantSettings';
+export const Route=createFileRoute('/_authenticated/dashboard/task-settings')({head:()=>({meta:[{title:'Task settings — Jenvu'},{name:'description',content:'Manage AI research and drafting preferences.'},{property:'og:title',content:'Task settings — Jenvu'},{property:'og:description',content:'Manage AI research and drafting preferences.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'},{name:'robots',content:'noindex'}]}),component:()=><AssistantSettings page="tasks"/>});

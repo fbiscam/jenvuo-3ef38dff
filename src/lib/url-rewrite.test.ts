@@ -68,3 +68,8 @@ describe("models page addresses", () => {
     expect(apexRedirectTarget(new URL("https://dash.jenvu.com/pricing"))).toBe("https://jenvu.com/pricing");
   });
 });
+
+describe('Personal assistant canonical paths',()=>{
+ it('public share links stay on the public host',()=>{expect(apexRedirectTarget(new URL('https://dash.jenvu.com/share/abc'))).toBe('https://jenvu.com/share/abc');expect(rewriteInput(new URL('https://jenvu.com/share/abc'))).toBe(undefined);});
+ it('personal assistant and new pages mount on dash without dashboard prefixes',()=>{for(const path of ['personal-intelligence','task-settings','browser','public-links','assistant-help','images','students','code']){expect(rewriteInput(new URL(`https://dash.jenvu.com/${path}`))?.pathname).toBe(`/dashboard/${path}`);}});
+});

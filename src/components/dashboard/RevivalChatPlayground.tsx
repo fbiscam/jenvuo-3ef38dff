@@ -1,3 +1,5 @@
+import { VoiceQueryButton } from "./VoiceQueryButton";
+import { useAssistantPreferences } from "./useAssistantPreferences";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -150,7 +152,7 @@ export default function ChatPlayground() {
 }
 
 function ChatPlaygroundSession() {
-  const { temporary, epoch, activeId, setActiveId, selectedModel, setSelectedModel, uploads, setUploads } = useRevivalChat();
+  const { taskMode, setTaskMode, temporary, epoch, activeId, setActiveId, selectedModel, setSelectedModel, uploads, setUploads } = useRevivalChat();
   const client=useQueryClient();
   const save=useMutation({mutationFn:(v:{uid:string;id:string;snapshot:import("@/lib/chat-session").ChatSession})=>saveConversation(v.uid,v.id,v.snapshot),onSuccess:(_r,v)=>{void client.invalidateQueries({queryKey:historyKey(v.uid)});},onError:e=>toast.error(e.message)});
   const savingQueue=useRef(Promise.resolve());
@@ -224,6 +226,7 @@ function ChatPlaygroundSession() {
   const imageInput = useRef<HTMLInputElement>(null);
   const docInput = useRef<HTMLInputElement>(null);
   const { user } = useAuthUser();
+  const {preferences:personal}=useAssistantPreferences(user?.id??"");
   const [restored, setRestored] = useState(false);
 
   useEffect(() => {
@@ -384,6 +387,8 @@ function ChatPlaygroundSession() {
       const res = await send({
         data: {
           model,
+          taskMode,
+          temporary,
           instructions: [JENVU_BRAIN, instructions.trim()].filter(Boolean).join("\n\n"),
           maxTokens,
           images,
@@ -539,7 +544,7 @@ function ChatPlaygroundSession() {
     const mentioned = findMentionedFile(typed, workspace.map((f) => f.name));
     const isImage = useImageTool(imageTool, files.length, looksLikeImageRequest(typed));
     const isDoc = looksLikeDocRequest(typed);
-    const siteAsk = !files.length ? siteInspectTarget(typed) : null;
+    const siteAsk = personal.web_access && !files.length ? siteInspectTarget(typed) : null;
     const codeAsk = !isDoc && codeRequestKind(`${typed} ${instructions === CODE_BUILDER ? "code bot" : ""}`) !== null;
     const frameAsk: FrameAsk = files.length
       ? "upload"
@@ -782,7 +787,7 @@ function ChatPlaygroundSession() {
   );
 
   return (
-    <section className={`chat-shell revival-chat ${turns.length === 0 && !studio ? "empty-chat" : "conversation-chat"} flex min-h-0 w-full flex-col`}>
+    <section onClickCapture={e=>{const a=(e.target as HTMLElement).closest?.("a[href]");const href=a?.getAttribute("href");if(!href||!/^https?:/i.test(href))return;const url=new URL(href,window.location.href);if(url.origin!==window.location.origin&&personal.browser_permission==="ask"&&!window.confirm(`Open this website?\n${url.hostname}`)){e.preventDefault();e.stopPropagation();}}} className={`chat-shell revival-chat ${turns.length === 0 && !studio ? "empty-chat" : "conversation-chat"} flex min-h-0 w-full flex-col`}>
       <h1 className="sr-only">Chat</h1>
 
       <div className={studio ? "flex min-h-0 flex-1 gap-6 pt-2" : "contents"}>
@@ -853,7 +858,7 @@ function ChatPlaygroundSession() {
           <div className="min-h-[40vh]" aria-busy="true" />
         ) : turns.length === 0 ? (
           <div className={`revival-chat-welcome ${temporary ? "temporary" : ""}`}>
-            {temporary ? <><MessageCircleDashed size={26}/><h2>Just stopping by?</h2><p>This chat won’t appear in your recent conversations. Normal service processing still applies.</p></> : <><h2>Happy holidays, {String(user?.user_metadata?.["full_name"] || user?.email?.split("@")[0] || "there").split(" ")[0]}!</h2></>}
+            {temporary ? <><MessageCircleDashed size={26}/><h2>Just stopping by?</h2><p>This chat won’t appear in your recent conversations. Normal service processing still applies.</p></> : <><h2>Happy holidays, {String(user?.user_metadata?.["full_name"] || user?.email?.split("@")[0] || "there").split(" ")[0]}!</h2><Link className="celebrate-chip" to="/dashboard/images">Celebrate with images</Link></>}
           </div>
         ) : (
           <div className="space-y-9 pb-6 pt-2">
@@ -1063,6 +1068,8 @@ function ChatPlaygroundSession() {
       </div>
 
       <div className="revival-conversation-composer w-full">
+      {taskMode&&personal.task_enabled&&<p className="task-mode-hint">Task mode · Research, plans and finished drafts</p>}
+
 
         {/* Composer */}
         <form
@@ -1196,7 +1203,7 @@ function ChatPlaygroundSession() {
                 >
                   <Square className="h-3.5 w-3.5 fill-current" />
                 </button>
-              ) : (
+              ) : !input.trim()&&!files.length ? <VoiceQueryButton language={personal.voice_language} onText={setInput} disabled={reading}/> : (
                 <button
                   type="submit"
                   disabled={(!input.trim() && !files.length) || reading}
@@ -1210,7 +1217,7 @@ function ChatPlaygroundSession() {
           </div>
         </form>
         {save.isError && <button type="button" onClick={()=>{if(user?.id&&activeId)save.mutate({uid:user.id,id:activeId,snapshot:fullConversation({turns,workspace,activeFile,doc,docOpen,model})});}}>Retry saving chat</button>}
-        {!turns.length && !temporary && <div className="chat-task-switch"><span className="active">Chat</span><button disabled title="Scheduled tasks are not enabled">Task</button></div>}
+        {!turns.length && !temporary && <div className="chat-task-switch"><button type="button" className={!taskMode?"active":""} onClick={()=>setTaskMode(false)}>Chat</button><button type="button" className={taskMode?"active":""} disabled={!personal.task_enabled} title={personal.task_enabled?"Research, plans and drafts":"Turn on task mode in Task settings"} onClick={()=>setTaskMode(true)}>Task</button></div>}
       </div>
       </div>
       </div>

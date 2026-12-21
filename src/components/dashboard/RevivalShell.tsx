@@ -1,6 +1,10 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { Code2, KeyRound, Download, Funnel, GraduationCap, Image, Menu, MessageCircleDashed, MoreHorizontal, MoreVertical, Pin, Pencil, Trash2, Newspaper, PanelLeftOpen, Plus, Search, Terminal, X } from "lucide-react";
+import { Code2, KeyRound, Download, Funnel, GraduationCap, Image, Menu, MessageCircleDashed, MoreHorizontal, MoreVertical, Share2, Pin, Pencil, Trash2, Newspaper, PanelLeftOpen, Plus, Search, Terminal, X } from "lucide-react";
+import { RevivalShortcuts } from "./RevivalShortcuts";
+import { shortcutAction } from "@/lib/assistant-preferences";
+import { saveSiteTheme } from "@/lib/site-theme";
+import { shareChat, sharedChatUrl, sharedLinksKey } from "@/lib/chat-sharing";
 import { RevivalChatContext } from "./RevivalChatContext";
 import { RevivalNewChatIcon } from "./RevivalNewChatIcon";
 import JenvuMark from "@/components/JenvuMark";
@@ -18,6 +22,10 @@ export default function RevivalShell({ pathname, name, email, avatar, userId, pl
   plan: string; dark: boolean; onSignOut: () => void; children: ReactNode; notices: ReactNode;
 }) {
   const navigate = useNavigate();
+  const [taskMode,setTaskMode]=useState(false);
+  const [shortcuts,setShortcuts]=useState(false);
+  const [sharing,setSharing]=useState<string|null>(null);
+  const [sharedUrl,setSharedUrl]=useState("");
   const [activeId,setActiveId]=useState<string|null>(null);
   const [selectedModel,setSelectedModel]=useState(PLAYGROUND_DEFAULT_MODEL);
   const client=useQueryClient();
@@ -32,6 +40,7 @@ export default function RevivalShell({ pathname, name, email, avatar, userId, pl
   const [searchOpen, setSearchOpen] = useState(false);
   const history=useInfiniteQuery({queryKey:[...historyKey(userId),search],initialPageParam:0,queryFn:({pageParam})=>listConversations(userId,pageParam,search),getNextPageParam:(last,pages)=>last.length===50?pages.flat().length:undefined,enabled:!!userId});
   const chats=history.data?.pages.flat()??[];
+  const share=useMutation({mutationFn:(id:string)=>shareChat(userId,id),onSuccess:id=>{setSharedUrl(sharedChatUrl(id));void client.invalidateQueries({queryKey:sharedLinksKey(userId)});},onError:e=>toast.error(e.message)});
   const edit=useMutation({mutationFn:(v:{id:string;action:'pin'|'rename'|'delete';value?:string|boolean})=>changeConversation(userId,v.id,v.action,v.value),onSuccess:(_r,v)=>{void client.invalidateQueries({queryKey:historyKey(userId)});setDialog(null);if(v.action==='delete'&&v.id===activeId)newChat();},onError:e=>toast.error(e.message)});
   const openChat=(id:string)=>{setActiveId(id);setTemporary(false);setEpoch(n=>n+1);closeMobile();if(pathname!=="/dashboard/chat")void navigate({to:"/dashboard/chat",state:prev=>({...prev,dashboardDraft:""})});};
   useEffect(() => { if (window.innerWidth <= 700) setSidebar(false); }, []);
@@ -39,12 +48,15 @@ export default function RevivalShell({ pathname, name, email, avatar, userId, pl
   useEffect(()=>{if(!userId||!activeId||temporary)return;try{localStorage.setItem(`jenvu.active-chat.${userId}`,activeId);}catch{}},[userId,activeId,temporary]);
   useEffect(() => {
     const open = () => setSidebar(true);
+    const showShortcuts=()=>setShortcuts(true);
+    window.addEventListener("jenvu:shortcuts",showShortcuts);
     window.addEventListener("jenvu:open-mobile-nav", open);
-    return () => window.removeEventListener("jenvu:open-mobile-nav", open);
+    return () => {window.removeEventListener("jenvu:open-mobile-nav", open);window.removeEventListener("jenvu:shortcuts",showShortcuts);};
   }, []);
   const closeMobile = () => { if (window.innerWidth <= 700) setSidebar(false); };
+  useEffect(()=>{const handle=(e:KeyboardEvent)=>{const action=shortcutAction(e);if(!action||e.repeat)return;e.preventDefault();if(action==='new')newChat();if(action==='search'){setSidebar(true);setSearchOpen(true);requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('[aria-label="Search conversations"]')?.focus());}if(action==='sidebar')setSidebar(v=>!v);if(action==='settings')void navigate({to:'/dashboard/personal-intelligence'});if(action==='theme')saveSiteTheme(dark?'light':'dark');if(action==='shortcuts')setShortcuts(v=>!v);if(action==='voice')document.querySelector<HTMLButtonElement>('.nova-main button[aria-label="Voice query"],.nova-main button[aria-label="Stop voice input"]')?.click();if(action==='attach')document.querySelector<HTMLButtonElement>('.nova-main button[aria-label="Attach files"],.nova-main button[aria-label="Attach study notes"],.nova-main button[aria-label="Add photo"]')?.click();};window.addEventListener('keydown',handle);return()=>window.removeEventListener('keydown',handle);},[pathname,dark]);
   const settings = !["/dashboard", "/dashboard/chat", "/dashboard/news", "/dashboard/images", "/dashboard/students"].includes(pathname);
-  return <RevivalChatContext.Provider value={{ activeId, setActiveId, selectedModel, setSelectedModel, temporary, epoch, uploads, setUploads, newChat }}><div className={`revival-dashboard nova-app ${pathname === "/dashboard/terminal" ? "revival-terminal" : ""} ${sidebar ? "" : "sidebar-collapsed"} ${dark ? "dark dash-dark" : ""}`}>
+  return <RevivalChatContext.Provider value={{ taskMode, setTaskMode, activeId, setActiveId, selectedModel, setSelectedModel, temporary, epoch, uploads, setUploads, newChat }}><div className={`revival-dashboard nova-app ${pathname === "/dashboard/terminal" ? "revival-terminal" : ""} ${sidebar ? "" : "sidebar-collapsed"} ${dark ? "dark dash-dark" : ""}`}>
     {sidebar && <button className="sidebar-scrim" aria-label="Close sidebar" onClick={() => setSidebar(false)} />}
     <aside className="nova-sidebar" aria-label="Workspace navigation">
       <div className="sidebar-brand">
@@ -68,18 +80,18 @@ export default function RevivalShell({ pathname, name, email, avatar, userId, pl
       <div className="notebook-section"><h2>Notebooks</h2><Link to="/dashboard/students" className="nav-item"><Plus size={20} /><span>New notebook</span></Link></div>
       <div className="history"><div className="history-label">All<button className="icon-button" aria-label="Filter chats" onClick={() => setSearchOpen(!searchOpen)}><Funnel size={17} /></button></div>
         {searchOpen && <input className="search-input" aria-label="Search conversations" placeholder="Search chats…" value={search} onChange={(e) => setSearch(e.target.value)} />}
-        {chats.map(c=><div key={c.id} className={`chat-row ${activeId===c.id?"active":""}`}><button className="chat-title" onClick={()=>openChat(c.id)}><span className="chat-title-text">{c.title}</span></button>{c.pinned&&<Pin size={14} aria-label="Pinned"/>}<DropdownMenu modal={false}><DropdownMenuTrigger asChild><button className="icon-button chat-more" aria-label={`Options for ${c.title}`}><MoreVertical size={17}/></button></DropdownMenuTrigger><DropdownMenuContent className={`revival-account-menu ${dark?'dark':''}`}><DropdownMenuItem onSelect={()=>edit.mutate({id:c.id,action:'pin',value:!c.pinned})}><Pin/>{c.pinned?'Unpin':'Pin'}</DropdownMenuItem><DropdownMenuItem onSelect={()=>{setDialog({id:c.id,action:'rename',title:c.title});setRename(c.title);}}><Pencil/>Rename</DropdownMenuItem><DropdownMenuItem onSelect={()=>setDialog({id:c.id,action:'delete',title:c.title})}><Trash2/>Delete</DropdownMenuItem></DropdownMenuContent></DropdownMenu></div>)}
+        {chats.map(c=><div key={c.id} className={`chat-row ${activeId===c.id?"active":""}`}><button className="chat-title" onClick={()=>openChat(c.id)}><span className="chat-title-text">{c.title}</span></button>{c.pinned&&<Pin size={14} aria-label="Pinned"/>}<DropdownMenu modal={false}><DropdownMenuTrigger asChild><button className="icon-button chat-more" aria-label={`Options for ${c.title}`}><MoreVertical size={17}/></button></DropdownMenuTrigger><DropdownMenuContent className={`revival-account-menu ${dark?'dark':''}`}><DropdownMenuItem onSelect={()=>edit.mutate({id:c.id,action:'pin',value:!c.pinned})}><Pin/>{c.pinned?'Unpin':'Pin'}</DropdownMenuItem><DropdownMenuItem onSelect={()=>{setDialog({id:c.id,action:'rename',title:c.title});setRename(c.title);}}><Pencil/>Rename</DropdownMenuItem><DropdownMenuItem onSelect={()=>{setSharing(c.id);setSharedUrl('');}}><Share2/>Share</DropdownMenuItem><DropdownMenuItem onSelect={()=>setDialog({id:c.id,action:'delete',title:c.title})}><Trash2/>Delete</DropdownMenuItem></DropdownMenuContent></DropdownMenu></div>)}
         {history.isError&&<button onClick={()=>void history.refetch()}>Try loading chats again</button>}
         {history.hasNextPage&&<button onClick={()=>void history.fetchNextPage()}>Load more chats</button>}
       </div>
-      <RevivalAccountMenu name={name} email={email} avatar={avatar} plan={plan} dark={dark} onSignOut={onSignOut} onNavigate={closeMobile} />
+      <RevivalAccountMenu name={name} email={email} avatar={avatar} plan={plan} dark={dark} onSignOut={onSignOut} onNavigate={closeMobile} onShortcuts={()=>setShortcuts(true)} />
     </aside>
     <div className="nova-main">
       {pathname !== "/dashboard/images" && <header className="topbar"><div className="topbar-left">{!sidebar && <button className="icon-button" aria-label="Open sidebar" onClick={() => setSidebar(true)}><Menu size={22} /></button>}<span>{pathname === "/dashboard/news" ? "News" : ["/dashboard","/dashboard/chat"].includes(pathname) ? chats.find(c=>c.id===activeId)?.title??"" : ""}</span></div>
-        {!settings && <div className="topbar-right"><Link to="/download" className="get-app"><Download size={16}/>Get app</Link>{["/dashboard", "/dashboard/chat"].includes(pathname) && <button className="icon-button" aria-label={temporary ? "Close temporary chat" : "Temporary chat"} title={temporary ? "Close temporary chat" : "Temporary chat"} onClick={() => { if (temporary) { setTemporary(false); setActiveId(crypto.randomUUID()); setEpoch(n=>n+1); if (pathname !== "/dashboard/chat") void navigate({ to: "/dashboard/chat", state: prev => ({ ...prev, dashboardDraft: "" }) }); } else newChat(true); }}>{temporary ? <X size={21}/> : <MessageCircleDashed size={21}/>}</button>}</div>}
+        {!settings && <div className="topbar-right">{!temporary&&chats.some(c=>c.id===activeId)&&["/dashboard","/dashboard/chat"].includes(pathname)&&<button className="get-app" aria-label="Share chat" onClick={()=>{setSharing(activeId);setSharedUrl("");}}><Share2 size={16}/>Share</button>}<Link to="/download" className="get-app"><Download size={16}/>Get app</Link>{["/dashboard", "/dashboard/chat"].includes(pathname) && <button className="icon-button" aria-label={temporary ? "Close temporary chat" : "Temporary chat"} title={temporary ? "Close temporary chat" : "Temporary chat"} onClick={() => { if (temporary) { setTemporary(false); setActiveId(crypto.randomUUID()); setEpoch(n=>n+1); if (pathname !== "/dashboard/chat") void navigate({ to: "/dashboard/chat", state: prev => ({ ...prev, dashboardDraft: "" }) }); } else newChat(true); }}>{temporary ? <X size={21}/> : <MessageCircleDashed size={21}/>}</button>}</div>}
       </header>}
       <div className="revival-notices">{notices}</div>
       {children}
     </div>
-  </div><Dialog open={!!dialog} onOpenChange={open=>{if(!open)setDialog(null);}}><DialogContent className={`revival-account-menu ${dark?'dark':''}`}><DialogTitle>{dialog?.action==='rename'?'Rename this chat':'Delete chat?'}</DialogTitle>{dialog?.action==='rename'?<form onSubmit={e=>{e.preventDefault();if(dialog)edit.mutate({id:dialog.id,action:'rename',value:rename});}}><input aria-label="Chat name" value={rename} maxLength={128} onChange={e=>setRename(e.target.value)}/><button disabled={!rename.trim()||edit.isPending}>Rename</button></form>:<><p>This permanently removes “{dialog?.title}” from your history.</p><button disabled={edit.isPending} onClick={()=>{if(dialog)edit.mutate({id:dialog.id,action:'delete'});}}>Delete</button></>}</DialogContent></Dialog></RevivalChatContext.Provider>;
+  </div><Dialog open={!!dialog} onOpenChange={open=>{if(!open)setDialog(null);}}><DialogContent className={`revival-account-menu ${dark?'dark':''}`}><DialogTitle>{dialog?.action==='rename'?'Rename this chat':'Delete chat?'}</DialogTitle>{dialog?.action==='rename'?<form onSubmit={e=>{e.preventDefault();if(dialog)edit.mutate({id:dialog.id,action:'rename',value:rename});}}><input aria-label="Chat name" value={rename} maxLength={128} onChange={e=>setRename(e.target.value)}/><button disabled={!rename.trim()||edit.isPending}>Rename</button></form>:<><p>This permanently removes “{dialog?.title}” from your history.</p><button disabled={edit.isPending} onClick={()=>{if(dialog)edit.mutate({id:dialog.id,action:'delete'});}}>Delete</button></>}</DialogContent></Dialog><RevivalShortcuts open={shortcuts} onOpenChange={setShortcuts} dark={dark}/><Dialog open={!!sharing} onOpenChange={v=>{if(!v)setSharing(null);}}><DialogContent className={`assistant-dialog ${dark?'dark':''}`}><DialogTitle>Share this chat?</DialogTitle><p>Anyone with the public link can read this text snapshot. Review your messages and AI replies for private information before sharing. Attachments are excluded, but replies may quote them.</p>{sharedUrl?<><input aria-label="Public chat link" readOnly value={sharedUrl}/><button className="assistant-pill primary" onClick={()=>void navigator.clipboard.writeText(sharedUrl).then(()=>toast.success('Link copied')).catch(()=>toast.error('Could not copy link'))}>Copy link</button><Link to="/dashboard/public-links" onClick={()=>setSharing(null)}>Manage public links</Link></>:<button className="assistant-pill primary" disabled={share.isPending} onClick={()=>{if(sharing)share.mutate(sharing);}}>Create public link</button>}</DialogContent></Dialog></RevivalChatContext.Provider>;
 }

@@ -1,0 +1,3 @@
+import {createFileRoute} from '@tanstack/react-router';
+import {AssistantSettings} from '@/components/settings/AssistantSettings';
+export const Route=createFileRoute('/_authenticated/dashboard/browser')({head:()=>({meta:[{title:'Browser — Jenvu'},{name:'description',content:'Manage external link permissions.'},{property:'og:title',content:'Browser — Jenvu'},{property:'og:description',content:'Manage external link permissions.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'},{name:'robots',content:'noindex'}]}),component:()=><AssistantSettings page="browser"/>});

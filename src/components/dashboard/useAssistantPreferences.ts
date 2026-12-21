@@ -1,0 +1,5 @@
+import { useMutation,useQuery,useQueryClient } from '@tanstack/react-query';
+import {supabase} from '@/integrations/supabase/client';
+import {defaultAssistantPreferences,type AssistantPreferences} from '@/lib/assistant-preferences';
+export const assistantPreferencesKey=(uid:string)=>['assistant-preferences',uid];
+export function useAssistantPreferences(uid:string){const client=useQueryClient();const query=useQuery({queryKey:assistantPreferencesKey(uid),enabled:!!uid,queryFn:async()=>{const {data,error}=await supabase.from('assistant_preferences').select('*').eq('user_id',uid).maybeSingle();if(error)throw new Error('Could not load your preferences.');return data??defaultAssistantPreferences;}});const mutation=useMutation({mutationFn:async(p:Partial<AssistantPreferences>)=>{const {error}=await supabase.from('assistant_preferences').upsert({...defaultAssistantPreferences,...query.data,...p,user_id:uid,updated_at:new Date().toISOString()});if(error)throw new Error('Could not save your preferences.');},onSuccess:()=>client.invalidateQueries({queryKey:assistantPreferencesKey(uid)})});return {preferences:query.data??defaultAssistantPreferences,query,mutation};}
