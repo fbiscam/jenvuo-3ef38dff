@@ -27,6 +27,7 @@ import NotificationStrip from "@/components/dashboard/NotificationStrip";
 import SiteAnnouncementBar from "@/components/dashboard/SiteAnnouncementBar";
 import RevivalWelcome from "@/components/dashboard/RevivalWelcome";
 import RevivalAccountMenu from "@/components/dashboard/RevivalAccountMenu";
+import RevivalShell from "@/components/dashboard/RevivalShell";
 import JenvuMark from "@/components/JenvuMark";
 import TwoFactorReminder from "@/components/dashboard/TwoFactorReminder";
 import { useLivePriceStream } from "@/hooks/useLivePriceStream";
@@ -1178,9 +1179,21 @@ function DashboardLayout() {
     return () => { delete document.documentElement.dataset.dashTheme; };
   }, [dashDark]);
 
+  if (!onTerminal && !embedMode) return (
+    <RevivalShell pathname={pathname} name={fullName} email={email} avatar={avatarUrl || getDefaultAvatar(email || authUser?.id)} userId={authUser?.id || ""} dark={dashDark} onSignOut={() => void signOut()} notices={<>
+      <RenewalNotice />
+      {pathname === "/dashboard" && <><StartTrialBanner /><TwoFactorReminder /><IdVerificationDeadlineNotice access={terminalAccess} />{!showsIdDeadline(terminalAccess) && <VerificationBanner isAdmin={isAdminUser} />}</>}
+      <NotificationStrip /><SiteAnnouncementBar />
+    </>}>
+      <main className={`dash-page ${pathname === "/dashboard" ? "welcome-page" : isSettingsPath(pathname) ? "settings-page" : pathname === "/dashboard/chat" ? "chat-page" : "settings-page wide"}`}>
+        {pathname === "/dashboard" ? <RevivalWelcome name={fullName} /> : viewOnly ? <IdViewOnly onVerify={() => void navigateTo({ to: "/dashboard/documents" })}><Outlet /></IdViewOnly> : <Outlet />}
+      </main>
+    </RevivalShell>
+  );
+
   return (
     <div
-      className={`revival-dashboard flex ${pathname === "/dashboard/terminal" ? "h-dvh overflow-hidden jenvu-terminal-shell bg-background" : "min-h-screen jenvu-zoom-dashboard bg-gc-canvas"} ${embedMode ? "ops-embed" : ""} ${dashDark ? "dark dash-dark" : ""} text-foreground font-sans antialiased`}
+      className={`flex ${pathname === "/dashboard/terminal" ? "h-dvh overflow-hidden jenvu-terminal-shell bg-background" : "min-h-screen jenvu-zoom-dashboard bg-gc-canvas"} ${embedMode ? "ops-embed" : ""} ${dashDark ? "dark dash-dark" : ""} text-foreground font-sans antialiased`}
     >
       {/* Menu overlay */}
       {mobileNavOpen && !embedMode && (

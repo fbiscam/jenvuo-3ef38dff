@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ChartNoAxesCombined, ChevronUp, LifeBuoy, LogOut, Moon, Settings, Sun } from "lucide-react";
+import { ChartNoAxesCombined, LifeBuoy, LogOut, Moon, Settings, Sun } from "lucide-react";
 import { SETTINGS_PAGES } from "@/components/settings/SettingsNav";
 import { saveSiteTheme } from "@/lib/site-theme";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -8,14 +8,12 @@ export default function RevivalAccountMenu({ name, email, avatar, dark, onSignOu
   name: string; email: string; avatar: string; dark: boolean; onSignOut: () => void; onNavigate: () => void;
 }) {
   return (
-    <div className="revival-sidebar-bottom">
+    <div className="sidebar-bottom">
+      <div className="profile-row">
+        <Link to="/dashboard/profile" className="profile-button" onClick={onNavigate}><img className="avatar" src={avatar} alt="" width={28} height={28} /><span><strong>{name || email.split("@")[0] || "Your account"}</strong><small>Jenvu</small></span></Link>
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
-          <button className="revival-profile" type="button" aria-label="Open account settings">
-            <img src={avatar} alt="" width={30} height={30} />
-            <span><strong>{name || email.split("@")[0] || "Account"}</strong><small>Settings</small></span>
-            <ChevronUp size={16} />
-          </button>
+          <button className="icon-button" type="button" aria-label="Open account settings"><Settings size={18} /></button>
         </DropdownMenuTrigger>
         <DropdownMenuContent side="top" align="start" sideOffset={10} className={`revival-account-menu ${dark ? "dark" : ""}`}>
           <DropdownMenuLabel>{email || "Your account"}</DropdownMenuLabel>
@@ -29,6 +27,7 @@ export default function RevivalAccountMenu({ name, email, avatar, dark, onSignOu
           <DropdownMenuItem onSelect={onSignOut}><LogOut />Sign out</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      </div>
     </div>
   );
 }

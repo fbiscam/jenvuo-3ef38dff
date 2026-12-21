@@ -367,3 +367,8 @@
 - [x] Replace dashboard shell, sidebar and Overview with Revival presentation and Jenvu links.
 - [x] Move Usage/API Keys/Models/Code into lower Settings menu; restyle all account pages with sharp reference cards.
 - [x] Verify 1280px/390px, both themes, Overview/menu, General/Personal/Security/Billing/API/Models/Code/Documents/Payments/News, Chat draft handoff and Terminal controls/canvas mount. Numeric cn regression passes; newest build OK. Checks used an approved temporary test account, not the owner. Live candles, AI submission, payments and account edits were not exercised.
+
+## Exact Project Revival correction — Dec 21
+- [ ] Replace the non-Terminal console shell with the actual reference sidebar/topbar and welcome layout.
+- [ ] Copy exact reference theme tokens, DM Sans, rounded sections and Settings/Usage spacing.
+- [ ] Verify desktop/mobile, both themes, navigation and existing account pages; check the reported utils error.
