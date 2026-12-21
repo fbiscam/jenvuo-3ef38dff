@@ -1179,12 +1179,13 @@ function DashboardLayout() {
     return () => { delete document.documentElement.dataset.dashTheme; };
   }, [dashDark]);
 
-  if (!embedMode && !onTerminal) return (
+  if (!embedMode) return (
     <RevivalShell pathname={pathname} name={fullName} email={email} avatar={avatarUrl || getDefaultAvatar(email || authUser?.id)} userId={authUser?.id || ""} plan={planTier.charAt(0)+planTier.slice(1).toLowerCase()} dark={dashDark} onSignOut={() => void signOut()} notices={<>
       {!onTerminal && <RenewalNotice />}
       {pathname === "/dashboard" && <><StartTrialBanner /><TwoFactorReminder /><IdVerificationDeadlineNotice access={terminalAccess} />{!showsIdDeadline(terminalAccess) && <VerificationBanner isAdmin={isAdminUser} />}</>}
       {!onTerminal && <><NotificationStrip /><SiteAnnouncementBar /></>}
     </>}>
+      {onTerminal && <div className="jenvu-zoom-chrome relative z-30 shrink-0"><DashboardTopBar links={TABS.map(t=>({to:t.to,label:t.label}))} onMenu={()=>window.dispatchEvent(new Event("jenvu:open-mobile-nav"))} avatarUrl={avatarUrl || getDefaultAvatar(email || authUser?.id)} name={fullName} email={email} onSignOut={()=>void signOut()} white pinned={false}/></div>}
       <main className={`dash-page ${pathname === "/dashboard" ? "welcome-page" : onTerminal ? "terminal-page" : isSettingsPath(pathname) ? "settings-page" : ["/dashboard/chat", "/dashboard/images", "/dashboard/students"].includes(pathname) ? "chat-page" : "settings-page wide"}`}>
         {viewOnly && pathname !== "/dashboard" && !onTerminal ? <IdViewOnly onVerify={() => void navigateTo({ to: "/dashboard/documents" })}><Outlet /></IdViewOnly> : <Outlet />}
       </main>

@@ -1,3 +1,4 @@
+import { useComposerHeight } from "./useComposerHeight";
 import { VoiceQueryButton } from "./VoiceQueryButton";
 import { useAssistantPreferences } from "./useAssistantPreferences";
 import { Link, useRouterState } from "@tanstack/react-router";
@@ -27,7 +28,6 @@ import {
   Paperclip,
   Plus,
   RotateCw,
-  SlidersHorizontal,
   SquarePen,
   Share2,
   Square,
@@ -228,7 +228,7 @@ function ChatPlaygroundSession() {
   const frameNow: FrameState = { codeFiles: workspace.length, image: !!imageView, doc: !!doc && docOpen, upload: !!uploaded, site: !!site };
   const [imaging, setImaging] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
-  const box = useRef<HTMLTextAreaElement>(null);
+  const box = useComposerHeight(input);
   const imageInput = useRef<HTMLInputElement>(null);
   const docInput = useRef<HTMLInputElement>(null);
   const fileInput=useRef<HTMLInputElement>(null);
@@ -874,9 +874,7 @@ function ChatPlaygroundSession() {
       <div className={studio ? "flex min-h-0 w-full flex-col lg:w-[480px] lg:shrink-0" : "contents"}>
       {/* Conversation / examples */}
       <div ref={scroller} className={`chat-no-scrollbar mt-1 min-h-0 overflow-y-auto ${turns.length === 0 && !studio ? "flex-1 lg:flex-none" : "flex-1"}`}>
-        {!restored && user?.id ? (
-          <div className="min-h-[40vh]" aria-busy="true" />
-        ) : turns.length === 0 ? (
+        {turns.length === 0 ? (
           <div className={`revival-chat-welcome ${temporary ? "temporary" : ""}`}>
             {temporary ? <><MessageCircleDashed size={26}/><h2>Just stopping by?</h2><p>This chat won’t appear in your recent conversations. Normal service processing still applies.</p></> : <><h2>Happy holidays, {String(user?.user_metadata?.["full_name"] || user?.email?.split("@")[0] || "there").split(" ")[0]}!</h2><Link className="celebrate-chip" to="/dashboard/images">Celebrate with images</Link></>}
           </div>
@@ -1172,18 +1170,7 @@ function ChatPlaygroundSession() {
                 </DropdownMenuContent>
               </DropdownMenu>
               {imageTool && <RevivalImageOptions value={imageOptions} onChange={setImageOptions} onClose={() => setImageTool(false)} dark={menuTheme.includes("dark")}/>}
-              {!imageTool && <Popover>
-                <PopoverTrigger asChild>
-                  <Button variant="ghost" size="sm" type="button" aria-label="Effort and settings" className="gap-1.5 rounded-full px-2.5 text-[13px] text-foreground hover:bg-background">
-                    <SlidersHorizontal className="h-4 w-4" />
-                    
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent align="start" side="top" sideOffset={10} className={`${menuTheme} w-[min(340px,90vw)] rounded-xl border-border bg-background p-5 text-foreground shadow-lg`}>
-                  <div className="mb-5 flex items-center gap-2.5 border-b border-border pb-4 text-[14px] font-medium text-foreground"><SlidersHorizontal className="h-4 w-4 text-muted-foreground" />System prompt &amp; parameters</div>
-                  {settings}
-                </PopoverContent>
-              </Popover>}
+
             </div>
             <div className="ml-auto flex min-w-0 items-center gap-1">
               <Popover open={modelOpen} onOpenChange={setModelOpen}>
