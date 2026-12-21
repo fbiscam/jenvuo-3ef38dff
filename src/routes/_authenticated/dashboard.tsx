@@ -1278,6 +1278,7 @@ function DashboardLayout() {
                       <Link
                         key={t.to}
                         to={t.to as "/dashboard"}
+                        activeOptions={{ exact: !!t.exact }}
                         resetScroll={false}
                         preload="intent"
                         onClick={() => {

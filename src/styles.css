@@ -3648,6 +3648,7 @@ html body .revival-account-menu {
   --popover: #fff; --popover-foreground: #292a2d; --muted-foreground: #737477; --accent: #f1f0f0; --accent-foreground: #292a2d;
   width: 300px; max-width: calc(100vw - 24px); max-height: min(720px, 85dvh); padding: 12px 8px; border: 1px solid #dedddd;
   border-radius: 0; font-family: 'DM Sans', 'Google Sans Flex', Arial, sans-serif;
+  animation: none; opacity: 1;
 }
 html body .revival-account-menu.dark { --popover: #242425; --popover-foreground: #e8e8eb; --muted-foreground: #aaa9ad; --accent: #303032; --accent-foreground: #e8e8eb; border-color: #353536; }
 html body .revival-account-menu [role=menuitem] { padding: 8px 12px; min-height: 36px; border-radius: 10px; font-size: 13px; color: var(--popover-foreground); }
