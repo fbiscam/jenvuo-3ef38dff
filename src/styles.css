@@ -3574,3 +3574,123 @@ html.dark body [data-testid="platform-code-example"].vsc-studio .tok-number { co
 html.dark body [data-testid="platform-code-example"].vsc-studio .tok-func { color: #fff08a !important; }
 html.dark body [data-testid="platform-code-example"].vsc-studio .tok-type { color: #4fe8c8 !important; }
 html.dark body [data-testid="platform-code-example"].vsc-studio .tok-var { color: #a8dcff !important; }
+
+/* Project Revival dashboard. Scoped so public pages and sign-in never change. */
+html body .revival-dashboard {
+  --font-sans: 'DM Sans', 'Google Sans Flex', Arial, sans-serif;
+  --font-display: var(--font-sans);
+  --background: #faf9f9; --foreground: #292a2d; --muted-foreground: #737477;
+  --card: #f1f0f0; --card-foreground: var(--foreground); --console-card: var(--card);
+  --console-line: #dedddd; --border: var(--console-line); --gc-line: var(--console-line);
+  --gc-ink: var(--foreground); --gc-ink-muted: var(--muted-foreground);
+  --gc-canvas: var(--background); --gc-surface: var(--card); --gc-panel: var(--card);
+  --gc-notice: #f1f0f0; --gc-nav-active: #f1f0f0;
+  --secondary: var(--card); --accent: var(--card); --accent-foreground: var(--foreground);
+  font-family: var(--font-sans); zoom: 1 !important;
+}
+html body .revival-dashboard.dash-dark {
+  --background: #181819; --foreground: #e8e8eb; --muted-foreground: #aaa9ad;
+  --card: #242425; --console-line: #353536; --gc-notice: #2c2c2e; --gc-nav-active: #2c2c2e;
+}
+html body .revival-dashboard:not(.jenvu-terminal-shell) .dashboard-sidebar-root {
+  width: 280px; zoom: 1 !important; padding: 0 8px; background: #fff !important;
+  --gc-ink: #292a2d; --gc-ink-muted: #737477; --gc-notice: #f1f0f0; --gc-nav-active: #f1f0f0;
+}
+html body .revival-dashboard.dash-dark:not(.jenvu-terminal-shell) .dashboard-sidebar-root {
+  background: #242425 !important; --gc-ink: #e8e8eb; --gc-ink-muted: #aaa9ad; --gc-notice: #2c2c2e; --gc-nav-active: #2c2c2e;
+}
+html body .revival-dashboard:not(.jenvu-terminal-shell) .dashboard-sidebar-root > div:first-of-type { height: 60px; padding-inline: 8px; }
+html body .revival-dashboard:not(.jenvu-terminal-shell) .dashboard-sidebar-root nav { padding: 4px 0; }
+html body .revival-dashboard:not(.jenvu-terminal-shell) .dashboard-sidebar-root nav > div { margin-top: 0; }
+html body .revival-dashboard:not(.jenvu-terminal-shell) .dashboard-sidebar-root nav > div > div { gap: 0; }
+html body .revival-dashboard:not(.jenvu-terminal-shell) .dashboard-sidebar-link {
+  min-height: 34px; padding: 7px 10px; gap: 14px; border-radius: 24px; font-size: 14px; font-weight: 400;
+}
+html body .revival-dashboard:not(.jenvu-terminal-shell) .dashboard-sidebar-link[aria-current='page'],
+html body .revival-dashboard:not(.jenvu-terminal-shell) .dashboard-sidebar-link[aria-current='page'] * {
+  background-color: var(--gc-nav-active) !important; color: var(--gc-ink) !important;
+}
+html body .revival-dashboard:not(.jenvu-terminal-shell) .dashboard-sidebar-brand { font-size: 20px; font-weight: 500; }
+html body .revival-dashboard:not(.jenvu-terminal-shell) .dashboard-topbar { display: flex; height: 60px; border: 0; background: var(--background); padding: 0 24px; }
+html body .revival-dashboard:not(.jenvu-terminal-shell) .dashboard-right-col { background: var(--background) !important; }
+html body .revival-dashboard:not(.jenvu-terminal-shell) .dashboard-right-col > div { background: var(--background) !important; }
+html body .revival-dashboard main.dash-page,
+html body .revival-dashboard main.dash-page.settings-page,
+html body .revival-dashboard main.dash-page.page-plus5,
+html body .revival-dashboard main.dash-page.chat-page {
+  zoom: 1 !important; width: 100%; max-width: 920px; margin-inline: auto; padding: 24px 28px 90px;
+  background: var(--background) !important;
+}
+html body .revival-dashboard main.dash-page.settings-page { max-width: 800px; }
+html body .revival-dashboard main.dash-page.chat-page { max-width: none; padding: 16px 24px 0; --chat-z: 1; }
+html body .revival-dashboard main.dash-page > :where(div,section,header) { max-width: none; }
+html body .revival-dashboard main.dash-page h1 { font-size: 30px; font-weight: 400; line-height: 1.25; letter-spacing: -.3px !important; }
+html body .revival-dashboard main.dash-page h2 { font-size: 19px !important; }
+html body .revival-dashboard main.dash-page :is(.console-card,.revival-setting-card,.bg-card,.bg-gc-surface,.dash-hero-card,.dash-glass) {
+  background: var(--card) !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+}
+html body .revival-dashboard main.dash-page .revival-setting-card { margin-top: 16px; padding: 20px; }
+html body .revival-dashboard main.dash-page .revival-setting-card > div { padding-left: 0; padding-right: 0; }
+html body .revival-dashboard main.dash-page .revival-setting-card > div:first-child { padding-top: 0; }
+html body .revival-dashboard main.dash-page .revival-setting-card > div:last-child { margin-top: 12px; border-top: 0; }
+html body .revival-dashboard main.dash-page .revival-setting-card [role=heading] { font-size: 19px; font-weight: 500; }
+html body .revival-dashboard main.dash-page.settings-page > div > :is(section, .border, .border-t) { background: var(--card); padding: 20px; border: 0; margin-top: 16px; }
+html body .revival-dashboard main.dash-page.settings-page .space-y-10 > section { margin-top: 16px; }
+html body .revival-dashboard main.dash-page :is(.text-muted-foreground,.text-gc-ink-muted) { color: var(--muted-foreground) !important; }
+.revival-sidebar-bottom { padding: 16px 6px 14px; flex-shrink: 0; }
+.revival-profile { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 8px; color: var(--gc-ink); border-radius: 24px; }
+.revival-profile:hover, .revival-profile[data-state=open] { background: var(--gc-notice); }
+.revival-profile > img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; }
+.revival-profile > span { min-width: 0; flex: 1; }
+.revival-profile strong, .revival-profile small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 400; }
+.revival-profile small { color: var(--gc-ink-muted); font-size: 12px; }
+html body .revival-account-menu {
+  --popover: #fff; --popover-foreground: #292a2d; --muted-foreground: #737477; --accent: #f1f0f0; --accent-foreground: #292a2d;
+  width: 300px; max-width: calc(100vw - 24px); max-height: min(720px, 85dvh); padding: 12px 8px; border: 1px solid #dedddd;
+  border-radius: 0; font-family: 'DM Sans', 'Google Sans Flex', Arial, sans-serif;
+}
+html body .revival-account-menu.dark { --popover: #242425; --popover-foreground: #e8e8eb; --muted-foreground: #aaa9ad; --accent: #303032; --accent-foreground: #e8e8eb; border-color: #353536; }
+html body .revival-account-menu [role=menuitem] { padding: 8px 12px; min-height: 36px; border-radius: 10px; font-size: 13px; color: var(--popover-foreground); }
+html body .revival-account-menu [data-slot=dropdown-menu-label] { font-size: 12px; font-weight: 400; color: var(--muted-foreground); }
+html body .revival-dashboard main.dash-page .revival-welcome { max-width: 760px; padding: clamp(80px, 17vh, 220px) 0 30px; text-align: center; }
+html body .revival-dashboard main.dash-page .revival-welcome h1 { font-size: clamp(30px, 3.5vw, 44px); font-weight: 400; letter-spacing: -1.1px !important; }
+.revival-celebrate { display: inline-flex; align-items: center; gap: 8px; margin-top: 20px; padding: 8px 12px; font-size: 14px; color: var(--muted-foreground); }
+.revival-celebrate:hover { background: var(--card); color: var(--foreground); }
+.revival-composer { margin-top: 36px; padding: 20px 18px 14px; border: 1px solid var(--console-line); background: var(--background); text-align: left; }
+.revival-composer:focus-within { border-color: var(--foreground); }
+.revival-composer textarea { width: 100%; min-height: 60px; border: 0; background: transparent; resize: vertical; outline: none; font-size: 16px; color: var(--foreground); }
+.revival-composer textarea::placeholder { color: var(--muted-foreground); }
+.revival-composer-tools { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 13px; color: var(--muted-foreground); }
+.revival-tool { display: inline-flex; align-items: center; gap: 8px; }
+.revival-composer-tools > span { margin-left: auto; }
+.revival-composer-tools > button { width: 34px; height: 34px; display: grid; place-items: center; background: var(--foreground); color: var(--background); }
+.revival-composer-tools > button:disabled { background: var(--card); color: var(--muted-foreground); }
+.revival-workspace-switch { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 18px; }
+.revival-workspace-switch a { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 8px 14px; color: var(--muted-foreground); }
+.revival-workspace-switch a:first-child { color: var(--foreground); background: var(--card); }
+.revival-credit-note { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px; color: var(--muted-foreground); font-size: 12px; }
+.revival-credit-note a { text-decoration: underline; text-underline-offset: 4px; }
+.revival-settings-lead { margin-top: 8px; font-size: 15px; line-height: 1.55; color: var(--muted-foreground); }
+.revival-usage-updated { margin-top: 16px; font-size: 15px; color: var(--muted-foreground); }
+.revival-usage-cards { display: grid; gap: 4px; margin-top: 26px; }
+.revival-usage-card { padding: 16px; background: var(--card); }
+.revival-usage-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 12px; }
+html body .revival-dashboard .revival-usage-card h2 { font-size: 16px !important; font-weight: 600 !important; padding: 0 !important; }
+.revival-usage-card p { margin-top: 4px; font-size: 14px; color: var(--muted-foreground); }
+.revival-usage-row strong { font-size: 15px; font-weight: 600; }
+.revival-usage-meter { height: 12px; background: var(--background); margin: 12px 0 10px; overflow: hidden; }
+.revival-usage-meter span { display: block; height: 100%; background: var(--foreground); }
+.revival-usage-made { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; margin-top: 12px; }
+.revival-usage-made dt { font-size: 13px; color: var(--muted-foreground); }
+.revival-usage-made dd { font-size: 22px; font-weight: 500; margin-top: 2px; }
+@media (min-width: 1024px) {
+  html body .revival-dashboard:not(.jenvu-terminal-shell) .dashboard-right-col { padding-left: 280px; }
+  html body .revival-dashboard:not(.jenvu-terminal-shell) .dashboard-topbar > button:first-child { display: none; }
+}
+@media (max-width: 700px) {
+  html body .revival-dashboard main.dash-page, html body .revival-dashboard main.dash-page.settings-page { padding: 12px 18px 70px; }
+  html body .revival-dashboard main.dash-page h1 { font-size: 25px; }
+  html body .revival-dashboard main.dash-page .revival-welcome { padding-top: 90px; }
+  html body .revival-dashboard main.dash-page .revival-welcome h1 { font-size: 30px; }
+  .revival-usage-made { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}

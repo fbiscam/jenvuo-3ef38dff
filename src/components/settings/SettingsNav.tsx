@@ -1,11 +1,14 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, BadgeDollarSign, FileCheck2, ShieldCheck, SlidersHorizontal, UserRound, Wallet, type LucideIcon } from "lucide-react";
+import { ArrowLeft, BadgeDollarSign, BrainCircuit, Code2, FileCheck2, KeyRound, ShieldCheck, SlidersHorizontal, UserRound, Wallet, type LucideIcon } from "lucide-react";
 
 /** Pages that live inside Settings; the dashboard sidebar swaps to this list on any of them. */
 export const SETTINGS_PAGES: { to: string; label: string; icon: LucideIcon }[] = [
   { to: "/dashboard/settings", label: "General", icon: SlidersHorizontal },
   { to: "/dashboard/profile", label: "Personal", icon: UserRound },
   { to: "/dashboard/security", label: "Security", icon: ShieldCheck },
+  { to: "/dashboard/api", label: "API Keys", icon: KeyRound },
+  { to: "/dashboard/models", label: "Models", icon: BrainCircuit },
+  { to: "/dashboard/code", label: "Code", icon: Code2 },
   { to: "/dashboard/billing", label: "Billing", icon: Wallet },
   { to: "/dashboard/pay", label: "Payments", icon: BadgeDollarSign },
   { to: "/dashboard/documents", label: "Documents", icon: FileCheck2 },

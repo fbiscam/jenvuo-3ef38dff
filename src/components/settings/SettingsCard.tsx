@@ -31,7 +31,7 @@ export function SettingsCard({
   const flat = useContext(FlatContext);
   if (flat) {
     return (
-      <section id={id} className="scroll-mt-24">
+      <section id={id} className="revival-setting-card scroll-mt-24">
         <div className="flex min-h-[52px] items-center justify-between gap-4 px-1 pb-3 sm:px-2">
           <div className="min-w-0">
             <p role="heading" aria-level={2} className="text-[17px] font-medium leading-tight text-gc-ink">{title}</p>
@@ -44,7 +44,7 @@ export function SettingsCard({
     );
   }
   return (
-    <section id={id} className="scroll-mt-24 rounded-md border border-gc-line bg-background">
+    <section id={id} className="revival-setting-card scroll-mt-24 rounded-md border border-gc-line bg-background">
       <div className="flex items-start justify-between gap-4 px-6 pt-6 sm:px-7">
         <div className="min-w-0">
           <p role="heading" aria-level={2} className={cn("text-[20px] font-medium leading-tight", tone === "danger" ? "text-destructive" : "text-gc-ink")}>{title}</p>

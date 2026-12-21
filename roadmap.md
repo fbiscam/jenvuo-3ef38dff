@@ -362,3 +362,8 @@
 - [x] Restore themed login actions and shaded fields; restore dashboard light/dark section surfaces.
 - [x] Match dashboard inner pages, sidebar and Terminal chart labels to homepage XVF.
 - [x] Verified original Google/Next backgrounds, shaded email/password fields, square corners, dashboard Home/API/Billing surfaces and XVF interface/sidebar on 390px/1280px in both themes; Terminal interface and canvas mount checked, live candle loading/trades and actual login submission not exercised.
+
+## Project Revival dashboard — Dec 21
+- [ ] Replace dashboard shell, sidebar and Overview with Revival presentation and Jenvu links.
+- [ ] Move Usage/API Keys/Models/Code into lower Settings menu; restyle all account pages with sharp reference cards.
+- [ ] Verify desktop/phone, both themes, navigation, Chat handoff and Terminal; check current reported error.

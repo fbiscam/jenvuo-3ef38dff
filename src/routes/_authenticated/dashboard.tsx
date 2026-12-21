@@ -1,5 +1,5 @@
 import { getAlertCutoff } from "@/lib/alert-cutoff";
-import { SettingsSidebarNav, isSettingsPath } from "@/components/settings/SettingsNav";
+import { SETTINGS_PAGES, isSettingsPath } from "@/components/settings/SettingsNav";
 import { readSiteTheme, SITE_THEME_EVENT } from "@/lib/site-theme";
 import { getIpGeo } from "@/lib/ip-geo";
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
@@ -25,7 +25,8 @@ import RenewalNotice from "@/components/billing/RenewalNotice";
 import DashboardTopBar from "@/components/dashboard/DashboardTopBar";
 import NotificationStrip from "@/components/dashboard/NotificationStrip";
 import SiteAnnouncementBar from "@/components/dashboard/SiteAnnouncementBar";
-import ConsoleWelcome from "@/components/dashboard/ConsoleWelcome";
+import RevivalWelcome from "@/components/dashboard/RevivalWelcome";
+import RevivalAccountMenu from "@/components/dashboard/RevivalAccountMenu";
 import JenvuMark from "@/components/JenvuMark";
 import TwoFactorReminder from "@/components/dashboard/TwoFactorReminder";
 import { useLivePriceStream } from "@/hooks/useLivePriceStream";
@@ -183,36 +184,14 @@ const NAV_GROUPS: Array<{ label: string; items: TabItem[] }> = [
         exact: true,
         countKey: "saved",
       },
-      { to: "/dashboard/terminal", label: "Terminal", icon: Terminal },
-      { to: "/dashboard/news", label: "News ", icon: Newspaper },
-    ],
-  },
-  {
-    label: "",
-    items: [
-      { to: "/dashboard/usage", label: "Usage", icon: ChartNoAxesCombined },
-    ],
-  },
-  {
-    label: "API",
-    items: [
-      { to: "/dashboard/api", label: "API Keys", icon: KeyRound },
-      { to: "/dashboard/models", label: "Models", icon: BrainCircuit },
       { to: "/dashboard/chat", label: "Chat", icon: MessageSquare },
-      { to: "/dashboard/code", label: "Code", icon: Code2 },
-    ],
-  },
-  {
-    label: "Account",
-    items: [
-      // Billing, Payments, Documents and profile pages live inside Settings (see SettingsNav).
-      { to: "/dashboard/settings", label: "Settings", icon: Settings2 },
-      { to: "/help", label: "Help Center", icon: LifeBuoy },
+      { to: "/dashboard/news", label: "News", icon: Newspaper },
+      { to: "/dashboard/terminal", label: "Terminal", icon: Terminal },
     ],
   },
 ];
 
-const TABS: TabItem[] = NAV_GROUPS.flatMap((g) => g.items);
+const TABS: TabItem[] = [...NAV_GROUPS.flatMap((g) => g.items), ...SETTINGS_PAGES, { to: "/dashboard/usage", label: "Usage", icon: ChartNoAxesCombined }];
 
 /* ---------- helpers ---------- */
 
@@ -1201,7 +1180,7 @@ function DashboardLayout() {
 
   return (
     <div
-      className={`flex ${pathname === "/dashboard/terminal" ? "h-dvh overflow-hidden jenvu-terminal-shell bg-background" : "min-h-screen jenvu-zoom-dashboard bg-gc-canvas"} ${embedMode ? "ops-embed" : ""} ${dashDark ? "dark dash-dark" : ""} text-foreground font-sans antialiased`}
+      className={`revival-dashboard flex ${pathname === "/dashboard/terminal" ? "h-dvh overflow-hidden jenvu-terminal-shell bg-background" : "min-h-screen jenvu-zoom-dashboard bg-gc-canvas"} ${embedMode ? "ops-embed" : ""} ${dashDark ? "dark dash-dark" : ""} text-foreground font-sans antialiased`}
     >
       {/* Menu overlay */}
       {mobileNavOpen && !embedMode && (
@@ -1254,9 +1233,7 @@ function DashboardLayout() {
           {/* Nav */}
 
           <nav className={`sidebar-hover-scroll flex-1 min-h-0 overflow-y-auto overflow-x-hidden py-1 ${navCollapsed ? "px-2" : "px-3"}`}>
-            {isSettingsPath(pathname) ? (
-              <SettingsSidebarNav pathname={pathname} collapsed={navCollapsed} onNavigate={() => setMobileNavOpen(false)} />
-            ) : [...NAV_GROUPS].map((group, gi) => (
+            {[...NAV_GROUPS].map((group, gi) => (
               <div key={group.label || `nav-group-${gi}`} className={gi > 0 ? (group.label ? (compactTerminalMenu ? "mt-2.5" : "mt-5") : "mt-1") : ""}>
                 {!navCollapsed && group.label && (
                   <div className="sidebar-group-label mb-1.5 px-3 text-[11px] font-normal text-gc-ink-muted">
@@ -1359,7 +1336,7 @@ function DashboardLayout() {
               </div>
             ))}
           </nav>
-
+          {!terminalRail && <RevivalAccountMenu name={fullName} email={email} avatar={avatarUrl || getDefaultAvatar(email || authUser?.id)} dark={dashDark} onSignOut={() => void signOut()} onNavigate={() => setMobileNavOpen(false)} />}
         </aside>
       )}
 
@@ -1407,7 +1384,7 @@ function DashboardLayout() {
           style={pathname === "/dashboard/terminal" ? undefined : { zoom: 0.9 }}
         >
           {pathname === "/dashboard" ? (
-            <ConsoleWelcome name={fullName} keysCount={extKeyCount} />
+            <RevivalWelcome name={fullName} />
           ) : viewOnly && pathname !== "/dashboard/terminal" ? (
             <IdViewOnly onVerify={() => void navigateTo({ to: "/dashboard/documents" })}>
               <Outlet />

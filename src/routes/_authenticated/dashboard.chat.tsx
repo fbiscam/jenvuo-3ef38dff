@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -253,6 +253,11 @@ function ChatPlayground() {
   const [modelOpen, setModelOpen] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState("");
+  const dashboardDraft = useRouterState({ select: (s) => {
+    const state = s.location.state;
+    return "dashboardDraft" in state && typeof state.dashboardDraft === "string" ? state.dashboardDraft : "";
+  } });
+  useEffect(() => { if (dashboardDraft) setInput(dashboardDraft); }, [dashboardDraft]);
   const [busy, setBusy] = useState(false);
   const [instructions, setInstructions] = useState("");
   const [maxTokens, setMaxTokens] = useState(1200);

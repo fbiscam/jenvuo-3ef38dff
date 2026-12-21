@@ -482,7 +482,27 @@ function UsagePage() {
   return (
     <div className="mx-auto min-w-0 w-full max-w-[1100px] pb-10 text-foreground">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-[30px] font-normal tracking-tight text-foreground sm:text-[34px]">Usage</h1>
+        <h1 className="text-[30px] font-normal tracking-tight text-foreground sm:text-[34px]">Usage limits</h1>
+      </div>
+
+      <p className="revival-settings-lead">See your available API credit and what you’ve used with Jenvu. Your detailed request history is below.</p>
+      <p className="revival-usage-updated" role="status">{isFetching ? "Updating…" : "Updated just now"}</p>
+      <div className="revival-usage-cards">
+        <section className="revival-usage-card">
+          <div className="revival-usage-row"><h2>API credit</h2><strong>{pct.toFixed(0)}% remaining</strong></div>
+          <div className="revival-usage-meter" role="progressbar" aria-label="API credit remaining" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><span style={{ width: `${pct}%` }} /></div>
+          <p>{fmtUsd(data.balance, 2)} available · {fmtUsd(data.allowance, 2)} plan allowance</p>
+        </section>
+        <section className="revival-usage-card">
+          <div className="revival-usage-row"><h2>Current usage</h2><strong>{fmtSpend(derived.spent)} spent</strong></div>
+          <p>{rangeLabel} · {derived.spendRows.length.toLocaleString()} requests</p>
+        </section>
+        <section className="revival-usage-card">
+          <h2>Made in this period</h2>
+          <dl className="revival-usage-made">
+            {[["Requests", derived.spendRows.length], ["Input tokens", derived.inputTokens], ["Output tokens", derived.outputTokens], ["Terminal scans", derived.terminalScans]].map(([title, value]) => <div key={title}><dt>{title}</dt><dd>{fmtInt(Number(value))}</dd></div>)}
+          </dl>
+        </section>
       </div>
 
       {/* Filter bar */}
