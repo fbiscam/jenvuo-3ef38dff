@@ -388,4 +388,5 @@
 ## Revival refinements — Dec 21
 - [x] Move News and Code into More; API Keys directly below Images.
 - [x] Add shared Images controls, centered scroll selection, compact News, rounded cards and one-line Students labels; remove the welcome image promotion.
-- [ ] Verify stable Settings, image controls, model selection, uploads, desktop/phone themes and original Terminal.
+- [x] Verify stable Settings, image controls, model selection, uploads, desktop/phone themes and original Terminal.
+- Temporary-account browser checks pass, including stationary desktop/phone Settings within the viewport, centered scroll zoom, image preference handoff, model picker, text attachment removal, rounded Profile and single-line Students. Nine focused tests and latest build pass. Paid News feed, live image generation/AI replies, payments and live candles were not exercised.

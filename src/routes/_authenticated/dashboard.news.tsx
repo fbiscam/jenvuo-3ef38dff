@@ -86,7 +86,7 @@ function NewsImpactPage() {
   const nextTracked = (data?.upcoming ?? []).find((u) => u.event_key !== "other" && isUpcomingHighImpact({ date: u.released_at, impact: "High", actual: u.actual }, now));
 
   if (access.isPending) return <p role="status" className="p-6">Checking News access…</p>;
-  if (!access.data?.length) return <div className="console-card mx-auto max-w-[800px] p-6"><h1 className="text-2xl">News Impact</h1><p className="mt-3">News requires an active Pro, Elite or Ultra plan. Pro includes Gold, Elite Gold + Bitcoin, Ultra all three pairs.</p></div>;
+  if (!access.data?.length) return <div className="revival-news console-card mx-auto max-w-[800px] p-6"><h1 className="text-2xl">News Impact</h1><p className="mt-3">News requires an active Pro, Elite or Ultra plan. Pro includes Gold, Elite Gold + Bitcoin, Ultra all three pairs.</p></div>;
 
   return (
     <div className="revival-news mx-auto w-full max-w-[800px] pb-10 text-foreground">

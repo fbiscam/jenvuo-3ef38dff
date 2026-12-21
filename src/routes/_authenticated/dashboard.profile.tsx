@@ -281,7 +281,7 @@ function Profile() {
         ))}
       </div>
 
-      <div className="mt-4 border-t border-gc-line py-1.5">
+      <div className="revival-profile-section mt-4 border-t border-gc-line py-1.5">
         <div className={row}>
           <span className={rowLabel}><UserRound className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} /> Full name</span>
           <div className="ml-auto flex min-w-0 items-center gap-2">
@@ -315,7 +315,7 @@ function Profile() {
         </div>
       </div>
 
-      <div className="border-t border-gc-line py-1.5">
+      <div className="revival-profile-section border-t border-gc-line py-1.5">
         <div className={row}>
           <span className={rowLabel}><UserSquare2 className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} /> User ID</span>
           <button type="button" onClick={() => void copyId()} disabled={!userId} className={cn(pill, "ml-auto")}>
@@ -324,7 +324,7 @@ function Profile() {
         </div>
       </div>
 
-      <div className="flex justify-end border-t border-gc-line py-6">
+      <div className="revival-profile-section flex justify-end border-t border-gc-line py-6">
         <button type="button" onClick={() => void logOut()} disabled={signingOut} className={pill}>
           <LogOut className="h-4 w-4" /> {signingOut ? "Logging out…" : "Log out"}
         </button>

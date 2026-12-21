@@ -1,14 +1,17 @@
 import { Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { ArrowUpRight, CircleHelp, Code2, Gauge, Gem, Globe2, ImageIcon, Keyboard, Link2, LogOut, Moon, Settings, Settings2, Smile, Sparkles, Sun, Upload, UserRoundPen, Wand2 } from "lucide-react";
 import { SETTINGS_PAGES } from "@/components/settings/SettingsNav";
 import { saveSiteTheme } from "@/lib/site-theme";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 export default function RevivalAccountMenu({ name, email, avatar, dark, onSignOut, onNavigate }: { name: string; email: string; avatar: string; dark: boolean; onSignOut: () => void; onNavigate: () => void }) {
+ const [compact,setCompact]=useState(false);
+ useEffect(()=>{const media=window.matchMedia("(max-width:700px)");const update=()=>setCompact(media.matches);update();media.addEventListener("change",update);return()=>media.removeEventListener("change",update);},[]);
  const menuClass = `revival-account-menu revival-reference-menu ${dark ? "dark" : ""}`;
  return <div className="sidebar-bottom"><div className="profile-row">
  <Link to="/dashboard/profile" className="profile-button" onClick={onNavigate} aria-label="Your profile"><img className="avatar" src={avatar} alt="" width={28} height={28}/><span><strong>{name || email.split("@")[0] || "Your account"}</strong><small>Jenvu</small></span></Link>
  <DropdownMenu modal={false}><DropdownMenuTrigger asChild><button className="icon-button" aria-label="Open account settings" title="Settings"><Settings size={18}/></button></DropdownMenuTrigger>
- <DropdownMenuContent side="right" align="end" sideOffset={12} avoidCollisions={false} className={menuClass}>
+ <DropdownMenuContent side={compact ? "top" : "right"} align="end" sideOffset={12} avoidCollisions={compact} className={menuClass}>
  <DropdownMenuLabel>Account</DropdownMenuLabel>
  <DropdownMenuItem asChild><Link to="/dashboard/usage" onClick={onNavigate}><Gauge/>Usage limits</Link></DropdownMenuItem>
  <DropdownMenuItem asChild><Link to="/dashboard/billing" onClick={onNavigate}><Settings2/>Manage subscription</Link></DropdownMenuItem>
