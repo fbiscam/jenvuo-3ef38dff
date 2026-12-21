@@ -3845,3 +3845,35 @@ html body .revival-dashboard .revival-chat:not(.empty-chat) { max-width:none; }
 html body .revival-dashboard .revival-chat:not(.empty-chat) .chat-no-scrollbar { padding-inline:max(0px,calc(50% - 375px)); }
 html body .revival-dashboard .revival-chat:has(.lg\:flex) .chat-no-scrollbar { padding-inline:0; }
 html body .revival-dashboard .notebook-section .nav-item { background:transparent; font-weight:400; }
+
+/* Reference refinements, scoped away from the original Terminal. */
+html body .revival-dashboard main :is(.console-card,.dash-glass,.dash-hero-card) { border-radius:28px !important; }
+html body .revival-dashboard .study-card span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding-inline:6px; font-size:13px; }
+html body .revival-dashboard .study-card { width:180px; flex-basis:180px; }
+html body .revival-dashboard .study-card-wide { width:300px; flex-basis:300px; }
+html body .revival-dashboard .revival-news { padding:12px 20px 30px; }
+html body .revival-dashboard .revival-news .console-card { border-radius:20px !important; }
+html body .revival-dashboard .style-carousel { scroll-snap-type:x mandatory; }
+html body .revival-dashboard .style-card { scroll-snap-align:center; }
+html body .revival-dashboard .image-gallery-page .style-card.selected { outline:none; }
+.revival-image-options { display:flex; align-items:center; gap:5px; flex-wrap:wrap; color:var(--foreground); }
+.image-tool-chip { display:inline-flex; align-items:center; gap:6px; border-radius:22px; padding:7px 10px; background:var(--secondary); color:var(--foreground); font-size:13px; }
+.image-options-summary { font-size:12px; color:var(--muted-foreground); white-space:nowrap; }
+.revival-image-settings { width:min(330px,calc(100vw - 24px)); border-radius:20px; font-family:'DM Sans',sans-serif; padding:20px; background:var(--popover); color:var(--popover-foreground); }
+.revival-image-settings h3 { font-size:16px; margin-bottom:16px; }
+.revival-image-settings fieldset { margin-top:14px; }
+.revival-image-settings legend { font-size:13px; margin-bottom:8px; }
+.image-option-row { display:flex; gap:6px; flex-wrap:wrap; }
+.image-option-row button { border:1px solid var(--border); border-radius:12px; padding:8px; font-size:12px; }
+.image-option-row button[aria-pressed=true] { background:var(--primary); color:var(--primary-foreground); }
+.revival-image-settings p { font-size:12px; line-height:1.5; margin-top:14px; color:var(--muted-foreground); }
+html body .revival-dashboard .empty-chat .chat-composer.image-tool-active:not(.has-attachments) { display:block; }
+html body .revival-dashboard .chat-composer.image-tool-active > div:last-child { flex-wrap:wrap; gap:8px; }
+html body .revival-dashboard .chat-composer.image-tool-active .image-options-summary { display:none; }
+@media(max-width:700px) {
+ html body .revival-reference-menu { position:relative; max-width:calc(100vw - 76px); }
+ html body .revival-dashboard .gallery-composer .composer-toolbar { flex-wrap:wrap; }
+ html body .revival-dashboard .gallery-composer .send-button { margin-left:auto; }
+ html body .revival-dashboard .image-options-summary { display:none; }
+ html body .revival-dashboard .revival-news { padding:10px 8px 25px; }
+}

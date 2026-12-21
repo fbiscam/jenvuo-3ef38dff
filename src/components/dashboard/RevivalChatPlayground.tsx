@@ -78,6 +78,8 @@ import {
 import { ChatCodeStudio, type StudioTab } from "@/components/dashboard/ChatCodeStudio";
 import { ChatDocView, exportDocumentPdf } from "@/components/dashboard/ChatDocView";
 import { useRevivalChat } from "./RevivalChatContext";
+import { RevivalImageOptions, defaultImageOptions } from "./RevivalImageOptions";
+import { imagePreferencePrompt, useImageTool } from "@/lib/chat-image-options";
 import { canPersistConversation, canRestoreConversation } from "@/lib/chat-temporary";
 import { useAuthUser } from "@/hooks/useAuthUser";
 import { chatSessionKey, chatPendingKey, parsePendingJob, parseSavedSession, toSavedSession } from "@/lib/chat-session";
@@ -161,6 +163,8 @@ function ChatPlaygroundSession() {
   }, []);
   const [model, setModel] = useState<string>(PLAYGROUND_DEFAULT_MODEL);
   const [modelOpen, setModelOpen] = useState(false);
+  const [imageTool, setImageTool] = useState(false);
+  const [imageOptions, setImageOptions] = useState(defaultImageOptions);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState("");
   const dashboardDraft = useRouterState({ select: (s) => {
@@ -573,7 +577,7 @@ function ChatPlaygroundSession() {
     if ((!typed && !files.length) || busy || reading) return;
     // Frame full (4 files, or 2 code files): say so and ask to remove one first, no AI call.
     const mentioned = findMentionedFile(typed, workspace.map((f) => f.name));
-    const isImage = !files.length && looksLikeImageRequest(typed);
+    const isImage = useImageTool(imageTool, files.length, looksLikeImageRequest(typed));
     const isDoc = looksLikeDocRequest(typed);
     const siteAsk = !files.length ? siteInspectTarget(typed) : null;
     const codeAsk = !isDoc && codeRequestKind(`${typed} ${instructions === CODE_BUILDER ? "code bot" : ""}`) !== null;
@@ -607,7 +611,7 @@ function ChatPlaygroundSession() {
     } else if (!isImage && imageView && /\b(image|picture|pic|photo|tasveer|tasvir)\b/i.test(typed)) setPane("image");
     else if (!isDoc && doc && docOpen && /\b(document|doc|pdf|report|proposal|leads?)\b/i.test(typed)) setPane("doc");
     if (isImage) {
-      await makeImage(typed);
+      await makeImage(imageTool ? imagePreferencePrompt(typed, imageOptions) : typed);
       return;
     }
     const kindAsked = looksLikeDocRequest(typed) ? null : codeRequestKind(`${typed} ${instructions === CODE_BUILDER ? "code bot" : ""}`);
@@ -889,7 +893,7 @@ function ChatPlaygroundSession() {
           <div className="min-h-[40vh]" aria-busy="true" />
         ) : turns.length === 0 ? (
           <div className={`revival-chat-welcome ${temporary ? "temporary" : ""}`}>
-            {temporary ? <><MessageCircleDashed size={26}/><h2>Just stopping by?</h2><p>This chat won’t appear in your recent conversations. Normal service processing still applies.</p></> : <><h2>Happy holidays, {String(user?.user_metadata?.["full_name"] || user?.email?.split("@")[0] || "there").split(" ")[0]}!</h2><Link to="/dashboard/images" className="celebrate-chip">Celebrate with images</Link></>}
+            {temporary ? <><MessageCircleDashed size={26}/><h2>Just stopping by?</h2><p>This chat won’t appear in your recent conversations. Normal service processing still applies.</p></> : <><h2>Happy holidays, {String(user?.user_metadata?.["full_name"] || user?.email?.split("@")[0] || "there").split(" ")[0]}!</h2></>}
           </div>
         ) : (
           <div className="space-y-9 pb-6 pt-2">
@@ -1122,7 +1126,7 @@ function ChatPlaygroundSession() {
             e.preventDefault();
             void submit();
           }}
-          className={`chat-composer ${files.length ? "has-attachments" : ""}`}
+          className={`chat-composer ${files.length ? "has-attachments" : ""} ${imageTool ? "image-tool-active" : ""}`}
         >
           {!!files.length && (
             <div className="mb-2 flex flex-wrap gap-2">
@@ -1187,9 +1191,11 @@ function ChatPlaygroundSession() {
                   <DropdownMenuItem className="cursor-pointer gap-3 rounded-lg px-3 py-3 text-[14px] focus:bg-muted focus:text-foreground" onSelect={() => docInput.current?.click()}>
                     <Paperclip className="h-4 w-4" /> Add documents & ZIP
                   </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => setImageTool(true)}><ImageIcon className="h-4 w-4"/>Images</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-              <Popover>
+              {imageTool && <RevivalImageOptions value={imageOptions} onChange={setImageOptions} onClose={() => setImageTool(false)} dark={menuTheme.includes("dark")}/>}
+              {!imageTool && <Popover>
                 <PopoverTrigger asChild>
                   <Button variant="ghost" size="sm" type="button" aria-label="Effort and settings" className="gap-1.5 rounded-full px-2.5 text-[13px] text-foreground hover:bg-background">
                     <SlidersHorizontal className="h-4 w-4" />
@@ -1200,7 +1206,7 @@ function ChatPlaygroundSession() {
                   <div className="mb-5 flex items-center gap-2.5 border-b border-border pb-4 text-[14px] font-medium text-foreground"><SlidersHorizontal className="h-4 w-4 text-muted-foreground" />System prompt &amp; parameters</div>
                   {settings}
                 </PopoverContent>
-              </Popover>
+              </Popover>}
             </div>
             <div className="ml-auto flex min-w-0 items-center gap-1">
               {turns.length > 0 && (

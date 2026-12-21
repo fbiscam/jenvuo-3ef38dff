@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { Download, Funnel, GraduationCap, Image, Menu, MessageCircleDashed, MoreHorizontal, Newspaper, PanelLeft, Plus, Search, Terminal, X } from "lucide-react";
+import { Code2, KeyRound, Download, Funnel, GraduationCap, Image, Menu, MessageCircleDashed, MoreHorizontal, Newspaper, PanelLeft, Plus, Search, Terminal, X } from "lucide-react";
 import { RevivalChatContext } from "./RevivalChatContext";
 import { RevivalNewChatIcon } from "./RevivalNewChatIcon";
 import JenvuMark from "@/components/JenvuMark";
@@ -48,12 +48,12 @@ export default function RevivalShell({ pathname, name, email, avatar, userId, da
       <nav className="sidebar-links" aria-label="Workspace pages">
         <button className="new-chat" aria-label="New chat" title="New chat" onClick={() => { newChat(); closeMobile(); }}><RevivalNewChatIcon /><span>New chat</span></button>
         <button className="nav-item rail-search" aria-label="Search chats" title="Search chats" onClick={() => { setSidebar(true); setSearchOpen(true); }}><Search size={20}/><span>Search</span></button>
-        <Link to="/dashboard/news" aria-label="News" title="News" className={`nav-item ${pathname === "/dashboard/news" ? "active" : ""}`} onClick={closeMobile}><Newspaper size={20} /><span>News</span></Link>
         <Link to="/dashboard/images" aria-label="Images" title="Images" className={`nav-item ${pathname === "/dashboard/images" ? "active" : ""}`} onClick={closeMobile}><Image size={20} /><span>Images</span></Link>
+        <Link to="/dashboard/api" aria-label="API Keys" title="API Keys" className={`nav-item ${pathname === "/dashboard/api" ? "active" : ""}`} onClick={closeMobile}><KeyRound size={20} /><span>API Keys</span></Link>
         <Link to="/dashboard/terminal" aria-label="Terminal" title="Terminal" className={`nav-item ${pathname === "/dashboard/terminal" ? "active" : ""}`} onClick={closeMobile}><Terminal size={20} /><span>Terminal</span></Link>
         <Link to="/dashboard/students" aria-label="Students" title="Students" className={`nav-item ${pathname === "/dashboard/students" ? "active" : ""}`} onClick={closeMobile}><GraduationCap size={20}/><span>Students</span></Link>
-        <DropdownMenu modal={false}><DropdownMenuTrigger asChild><button className="nav-item"><MoreHorizontal size={20} /><span>More</span></button></DropdownMenuTrigger>
-          <DropdownMenuContent className={`revival-account-menu ${dark ? "dark" : ""}`}><DropdownMenuItem asChild><Link to="/dashboard/settings" onClick={closeMobile}>Settings</Link></DropdownMenuItem><DropdownMenuItem asChild><Link to="/dashboard/billing" onClick={closeMobile}>Explore Jenvu Pro</Link></DropdownMenuItem></DropdownMenuContent>
+        <DropdownMenu modal={false}><DropdownMenuTrigger asChild><button className="nav-item" aria-label="More" title="More"><MoreHorizontal size={20} /><span>More</span></button></DropdownMenuTrigger>
+          <DropdownMenuContent className={`revival-account-menu ${dark ? "dark" : ""}`}><DropdownMenuItem asChild><Link to="/dashboard/news" onClick={closeMobile}><Newspaper size={18}/>News</Link></DropdownMenuItem><DropdownMenuItem asChild><Link to="/dashboard/code" onClick={closeMobile}><Code2 size={18}/>Code</Link></DropdownMenuItem></DropdownMenuContent>
         </DropdownMenu>
       </nav>
       <div className="notebook-section"><h2>Notebooks</h2><Link to="/dashboard/students" className="nav-item"><Plus size={20} /><span>New notebook</span></Link></div>

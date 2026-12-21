@@ -384,3 +384,8 @@
 - [x] Wire Get app to the existing site Download app page, as owner requested.
 
 - Verified temporary-account navigation, text/ZIP/photo attachment reading and removal, all four image categories with loaded original assets, Students prompts, Settings/developer links, 60px rail, original Terminal controls and Get app navigation. Desktop/phone both themes and no horizontal overflow checked; 57 focused tests pass. Latest code check OK. Live AI/image generation, notebook lesson/progress tracking, payments and live candles were not exercised.
+
+## Revival refinements — Dec 21
+- [x] Move News and Code into More; API Keys directly below Images.
+- [x] Add shared Images controls, centered scroll selection, compact News, rounded cards and one-line Students labels; remove the welcome image promotion.
+- [ ] Verify stable Settings, image controls, model selection, uploads, desktop/phone themes and original Terminal.

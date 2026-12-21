@@ -86,19 +86,19 @@ function NewsImpactPage() {
   const nextTracked = (data?.upcoming ?? []).find((u) => u.event_key !== "other" && isUpcomingHighImpact({ date: u.released_at, impact: "High", actual: u.actual }, now));
 
   if (access.isPending) return <p role="status" className="p-6">Checking News access…</p>;
-  if (!access.data?.length) return <div className="console-card mx-auto max-w-[900px] p-6"><h1 className="text-2xl">News Impact</h1><p className="mt-3">News requires an active Pro, Elite or Ultra plan. Pro includes Gold, Elite Gold + Bitcoin, Ultra all three pairs.</p></div>;
+  if (!access.data?.length) return <div className="console-card mx-auto max-w-[800px] p-6"><h1 className="text-2xl">News Impact</h1><p className="mt-3">News requires an active Pro, Elite or Ultra plan. Pro includes Gold, Elite Gold + Bitcoin, Ultra all three pairs.</p></div>;
 
   return (
-    <div className="mx-auto w-full max-w-[900px] pb-10 text-foreground">
+    <div className="revival-news mx-auto w-full max-w-[800px] pb-10 text-foreground">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-[30px] font-normal tracking-tight sm:text-[34px]">News Impact</h1>
+          <h1 className="text-[24px] font-normal tracking-tight sm:text-[26px]">News Impact</h1>
         </div>
         <Button type="button" variant="ghost" onClick={() => void refetch()} aria-label="Refresh news data" className="console-pill self-start sm:self-auto">
           <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} /> Refresh
         </Button>
       </div>
-      <p className="mt-1 text-[14px] text-muted-foreground sm:text-[16px]">Upcoming high-impact news and Gold outlook.</p>
+      <p className="mt-1 text-[13px] text-muted-foreground sm:text-[14px]">Upcoming high-impact news and Gold outlook.</p>
 
       {data?.feedError && (
         <div className="console-card mt-4 px-4 py-3 text-[14px] text-muted-foreground">The news feed did not answer this time; showing the last saved results.</div>
@@ -117,23 +117,23 @@ function OutlookCard({ title, outlook, big }: { title: string; outlook: Outlook;
   const word = dir === "up" ? "UP" : dir === "down" ? "DOWN" : dir === "mixed" ? "MIXED" : "NO DATA";
   return (
     <div
-      className="min-w-0 border border-border p-5"
+      className="min-w-0 rounded-2xl border border-border p-4"
       style={color ? { borderColor: tint(color, 40), background: tint(color, 7) } : undefined}
     >
-      <div className="text-[16px] text-muted-foreground">{title}</div>
+      <div className="text-[14px] text-muted-foreground">{title}</div>
       <div className={`mt-3 flex items-center gap-3 ${toneOf(dir)}`}>
         <span
-          className={`inline-flex shrink-0 items-center justify-center rounded-full ${big ? "h-16 w-16" : "h-14 w-14"}`}
+          className={`inline-flex shrink-0 items-center justify-center rounded-full ${big ? "h-11 w-11" : "h-10 w-10"}`}
           style={color ? { background: tint(color, 14) } : undefined}
         >
-          <Icon className={big ? "h-9 w-9" : "h-8 w-8"} strokeWidth={2.5} />
+          <Icon className={big ? "h-6 w-6" : "h-5 w-5"} strokeWidth={2.5} />
         </span>
         <div>
-          <div className={`font-semibold leading-none tracking-tight ${big ? "text-[42px]" : "text-[36px]"}`}>{word}</div>
-          {dir !== "none" && <div className="mt-1.5 text-[17px] font-medium tabular-nums">{confidence}% confidence</div>}
+          <div className={`font-semibold leading-none tracking-tight ${big ? "text-[28px]" : "text-[24px]"}`}>{word}</div>
+          {dir !== "none" && <div className="mt-1.5 text-[14px] font-medium tabular-nums">{confidence}% confidence</div>}
         </div>
       </div>
-      <div className="mt-4 text-[16px] text-muted-foreground tabular-nums">
+      <div className="mt-4 text-[14px] text-muted-foreground tabular-nums">
         {dir === "none"
           ? `Only ${n} past result${n === 1 ? "" : "s"} like this, not enough to read.`
           : `Avg Gold move ${usd(avgMove)} in 15 min · ${n} past releases`}
@@ -143,10 +143,10 @@ function OutlookCard({ title, outlook, big }: { title: string; outlook: Outlook;
 }
 
 function Hero({ next, releases, now, loading }: { next: UpcomingRelease | null; releases: UpcomingRelease[]; now: number; loading: boolean }) {
-  if (loading) return <section className="console-card mt-6 min-h-[260px] p-5 text-[16px] text-muted-foreground">Loading the next release…</section>;
+  if (loading) return <section className="console-card mt-6 min-h-[120px] p-5 text-[14px] text-muted-foreground">Loading the next release…</section>;
   if (!next) {
     return (
-      <section className="console-card mt-6 flex items-center gap-3 p-5 text-[16px] text-muted-foreground">
+      <section className="console-card mt-6 flex items-center gap-3 p-5 text-[14px] text-muted-foreground">
         <CalendarClock className="h-5 w-5" /> No tracked US high-impact release in the next 8 days.
       </section>
     );
@@ -162,10 +162,10 @@ function Hero({ next, releases, now, loading }: { next: UpcomingRelease | null; 
   const allStats = moveStats(all, "t15");
   const overall = outlookFrom(allStats);
   return (
-    <section className="console-card mt-6 p-5 sm:p-6">
+    <section className="console-card mt-4 p-4 sm:p-5">
       {preWindow && (
         <div
-          className="pl-down mb-5 flex items-center gap-2 border border-border px-4 py-3 text-[16px] font-medium"
+          className="pl-down mb-5 flex items-center gap-2 border border-border px-4 py-3 text-[14px] font-medium"
           style={{ borderColor: tint(DOWN, 40), background: tint(DOWN, 7) }}
           role="status"
         >
@@ -175,26 +175,26 @@ function Hero({ next, releases, now, loading }: { next: UpcomingRelease | null; 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-[15px] uppercase tracking-wider text-muted-foreground"><Newspaper className="h-4 w-4" /> Next high-impact USD news</div>
-          <div className="mt-2 text-[26px] font-medium sm:text-[30px]">{def.label}</div>
-          <div className="mt-1 text-[16px] text-muted-foreground">{fmtTime(next.released_at)}</div>
+          <div className="mt-2 text-[20px] font-medium sm:text-[22px]">{def.label}</div>
+          <div className="mt-1 text-[14px] text-muted-foreground">{fmtTime(next.released_at)}</div>
         </div>
         <div className="text-right">
           <div className="text-[15px] text-muted-foreground">Starts in</div>
-          <div className="mt-1 font-mono text-[30px] tabular-nums sm:text-[36px]">{countdown(t - now)}</div>
+          <div className="mt-1 font-mono text-[22px] tabular-nums sm:text-[24px]">{countdown(t - now)}</div>
         </div>
       </div>
-      <div className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-[16px] tabular-nums">
+      <div className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-[14px] tabular-nums">
         <span><span className="text-muted-foreground">Forecast </span><b className="font-medium">{fmtVal(next.forecast, next.unit, next.scale)}</b></span>
         <span><span className="text-muted-foreground">Previous </span><b className="font-medium">{fmtVal(next.previous, next.unit, next.scale)}</b></span>
         <span><span className="text-muted-foreground">Typical Gold move in 15 min </span><b className="font-medium">±${allStats.avgAbsT15.toFixed(2)}</b></span>
       </div>
 
-      <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <OutlookCard title="If the number beats forecast (USD stronger)" outlook={beat} />
         <OutlookCard title="If the number misses forecast (USD weaker)" outlook={miss} />
       </div>
 
-      <div className="mt-4 text-[16px] leading-relaxed">
+      <div className="mt-4 text-[14px] leading-relaxed">
         <div>
           Beat → Gold <b className={toneOf(beat.dir)}>{sideWord(beat)}</b>{beat.dir === "up" || beat.dir === "down" ? ` (${beat.confidence}%, avg ${usd(beat.avgMove)})` : ""} · Miss → Gold{" "}
           <b className={toneOf(miss.dir)}>{sideWord(miss)}</b>{miss.dir === "up" || miss.dir === "down" ? ` (${miss.confidence}%, avg ${usd(miss.avgMove)})` : ""}.
