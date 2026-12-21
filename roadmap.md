@@ -409,6 +409,7 @@
 - Verified temporary-account live AI Task response with saved instructions, persisted memory/instructions/task/web/browser settings, shortcut keyboard/menu actions, simulated speech transcript and unsupported-browser fallback, explicit public sharing/anonymous read/single and all-link revocation, owner isolation and chat-delete cascade. Desktop/phone light/dark and original Terminal checked; 46 focused tests pass and latest build OK. Real microphone audio, image generation, paid News, real payments and natural trading activity were not exercised. Task mode intentionally excludes remote browsers/code execution.
 
 ## Images and sidebar reference — Dec 21
-- [ ] Match Restyle/photo/style composer and larger scroll-focused gallery.
-- [ ] Widen sidebar and align icons; match Revival reply presentation without changing saved chat behavior.
-- [ ] Verify desktop/phone gallery, composer controls, conversations and latest code check.
+- [x] Match Restyle/photo/style composer and larger scroll-focused gallery.
+- [x] Widen sidebar and align icons; match Revival reply presentation without changing saved chat behavior.
+- [x] Verify desktop/phone gallery, composer controls, conversations and latest code check.
+- Temporary-account checks pass: 348×529 desktop active card, vertical/horizontal wheel, keyboard selection, actual phone touch swipe, style dropdown, photo upload/removal, aspect-ratio options and equal sidebar rows. Saved reply presentation/actions checked with a simulated fixture; the live AI attempt returned an interrupted response. 12 focused tests and latest build OK. Actual image generation and microphone audio not exercised; Terminal unchanged.
