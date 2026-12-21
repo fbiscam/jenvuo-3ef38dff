@@ -4098,7 +4098,6 @@ html body .revival-dashboard .chat-more { opacity:1; }
 
 /* Latest approved finish: stable welcome, screenshot dialogs and subtle dashboard corners. */
 html body .revival-dashboard:not(.revival-terminal) main :is(.console-card,.settings-card,.revival-usage-cards,.revival-usage-card,.study-notebook-card,.assistant-card,.assistant-section) { border-radius:6px!important; }
-html body .revival-dashboard:not(.revival-terminal) :is(.get-app,.settings-page button,.nav-item,.new-chat) { border-radius:6px!important; }
 html body .revival-dashboard .image-gallery-page .style-card { width:300px; height:448px; min-height:0; border-radius:33px; }
 html body .revival-dashboard .image-gallery-page .style-card.selected { transform:scale(1.16); }
 html body .revival-dashboard .style-carousel { padding-block:48px; }
@@ -4159,3 +4158,16 @@ html:not(.dark) .site-public .bg-feature.public-invert-card:is(:hover,:focus-vis
 html:not(.dark) .site-public :is(.bg-white,.bg-feature-foreground,.bg-primary-foreground) { color:#000!important; --foreground:#000; --muted-foreground:#000; }
 html:not(.dark) .site-public :is(.bg-white,.bg-feature-foreground,.bg-primary-foreground) :is(span,p,svg,h2,h3) { color:#000!important; }
 html:not(.dark) .site-public :is(h1,h2,h3,h4,h5,h6,p,li,small,span,label,dt,dd,td,th) { color:#000!important; }
+
+/* Buttons are pills on every page; sections keep their own corners. */
+html body .revival-dashboard:not(.revival-terminal) .get-app { border-radius:999px!important; }
+html body .revival-dashboard:not(.revival-terminal) .settings-page :is(button,a):is(.console-pill,.assistant-pill,[class*="rounded-full"],[class*="rounded-md"],[class*="inline-flex"]) { border-radius:999px!important; }
+html body :is(.site-public,.public-cloudflare) :is(a,button,[role="button"]):is([class*="inline-flex"],[class*="rounded-full"],[class*="bg-gc-pill"],.pricing-buy):is([class*="bg-"],[class*="border"]):not(.public-invert-card),
+html body :is(.site-public,.public-cloudflare) .site-pill,
+html body :is(.site-public,.public-cloudflare) > .jenvu-home-header nav > a { border-radius:999px!important; }
+/* A black surface must not turn its own background white, and light buttons inside black areas keep black text. */
+html:not(.dark) .site-public :is(.bg-foreground,.bg-gc-ink) { background-color:#000!important; }
+html:not(.dark) .site-public.site-public :is(.bg-black,.bg-primary,.bg-foreground,.bg-gc-ink,.bg-gc-blue,.bg-home-accent,.bg-feature) :is(.bg-secondary,.bg-gc-pill,.bg-white,.bg-background,.bg-feature-foreground,.bg-primary-foreground),
+html:not(.dark) .site-public.site-public :is(.bg-black,.bg-primary,.bg-foreground,.bg-gc-ink,.bg-gc-blue,.bg-home-accent,.bg-feature) :is(.bg-secondary,.bg-gc-pill,.bg-white,.bg-background,.bg-feature-foreground,.bg-primary-foreground) * { color:#000!important; }
+html body :is(.site-public,.public-cloudflare) :is(a,button):is(.bg-foreground,.bg-primary,.bg-gc-blue,.bg-secondary),
+html body .jenvu-home-header :is(.site-pill,.bg-gc-pill,nav > a,button[class*="inline-flex"]) { border-radius:999px!important; }

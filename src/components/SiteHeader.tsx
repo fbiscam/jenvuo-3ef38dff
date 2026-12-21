@@ -145,7 +145,7 @@ export default function SiteHeader() {
             <div className="relative order-3 hidden sm:block" onMouseLeave={() => setTryOpen(false)}>
               {/* Split button: signed out the left part is "Sign in";
                   signed in it reads "Try Jenvu" and opens the menu. The arrow always opens the menu. */}
-              <div className="inline-flex h-10 w-[126px] items-stretch overflow-hidden rounded-none bg-foreground text-[14px] font-medium text-background">
+              <div className="site-pill inline-flex h-10 w-[126px] items-stretch overflow-hidden rounded-none bg-foreground text-[14px] font-medium text-background">
                 {isAuthed ? (
                   <button
                     type="button"
