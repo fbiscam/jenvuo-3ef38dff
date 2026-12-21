@@ -392,7 +392,9 @@
 - Temporary-account browser checks pass, including stationary desktop/phone Settings within the viewport, centered scroll zoom, image preference handoff, model picker, text attachment removal, rounded Profile and single-line Students. Nine focused tests and latest build pass. Paid News feed, live image generation/AI replies, payments and live candles were not exercised.
 
 ## Revival conversation and history — Dec 21
-- [ ] Restore full Students titles, uniform pill composers and screenshot profile/rail.
-- [ ] Preserve multiple private conversations with search, pin, rename, delete and temporary isolation.
-- [ ] Copy reference thinking/messages/actions; remove extra composer controls.
-- [ ] Verify desktop/phone themes, saved chat reload, account isolation and utils.
+- [x] Restore full Students titles, uniform pill composers and screenshot profile/rail.
+- [x] Preserve multiple private conversations with search, pin, rename, delete and temporary isolation.
+- [x] Copy reference thinking/messages/actions; remove extra composer controls.
+- [x] Verify desktop/phone themes, saved chat reload, account isolation and utils.
+
+- Verified live AI reply/thinking, two retained chats, refresh restore, pin/rename/delete, temporary isolation, search, light/dark desktop/phone, uploads, Students model/prompt handoff, More and original Terminal. Owner RLS blocked another-account read/insert; 18 focused tests and latest code check pass. Generated image binaries still use the existing non-persistent image flow; paid News, real payment and natural market candles not exercised.

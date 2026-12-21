@@ -1,7 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { readConversation, saveConversation, historyKey, fullConversation } from "@/lib/chat-history";
+import { readConversation, listConversations, saveConversation, historyKey, fullConversation } from "@/lib/chat-history";
 import { RevivalThinking } from "./RevivalThinking";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -83,9 +83,9 @@ import { ChatDocView, exportDocumentPdf } from "@/components/dashboard/ChatDocVi
 import { useRevivalChat } from "./RevivalChatContext";
 import { RevivalImageOptions, defaultImageOptions } from "./RevivalImageOptions";
 import { imagePreferencePrompt, useImageTool } from "@/lib/chat-image-options";
-import { canPersistConversation, canRestoreConversation } from "@/lib/chat-temporary";
+import { canPersistConversation } from "@/lib/chat-temporary";
 import { useAuthUser } from "@/hooks/useAuthUser";
-import { chatSessionKey, chatPendingKey, parsePendingJob, parseSavedSession, toSavedSession } from "@/lib/chat-session";
+import { chatSessionKey, chatPendingKey, parsePendingJob, parseSavedSession } from "@/lib/chat-session";
 import { streamImage, ImageStreamError } from "@/lib/stream-image";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -229,9 +229,11 @@ function ChatPlaygroundSession() {
   useEffect(() => {
     if(!user?.id)return;
     if(temporary){setRestored(true);return;}
-    if(!activeId){setActiveId(crypto.randomUUID());return;}
+    if(!activeId)return;
     let cancelled=false;
-    void readConversation(user.id,activeId).then(saved=>{
+    void readConversation(user.id,activeId).then(async saved=>{
+      const legacy=parseSavedSession(localStorage.getItem(chatSessionKey(user.id)));
+      if(!saved && epoch===0 && legacy){const existing=await listConversations(user.id,0,"");if(!existing.length){await saveConversation(user.id,activeId,legacy);saved=legacy;void client.invalidateQueries({queryKey:historyKey(user.id)});}}
       if(cancelled)return;
       if(saved){setTurns(saved.turns as Turn[]);setWorkspace(saved.workspace);setActiveFile(saved.activeFile);setDoc(saved.doc);setDocOpen(saved.docOpen);if(saved.workspace.length)setCodePinned("generic");}
       setRestored(true);

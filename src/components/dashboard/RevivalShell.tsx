@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { Code2, KeyRound, Download, Funnel, GraduationCap, Image, Menu, MessageCircleDashed, MoreHorizontal, MoreVertical, Pin, Pencil, Trash2, Newspaper, PanelLeft, PanelLeftOpen, Plus, Search, Terminal, X } from "lucide-react";
+import { Code2, KeyRound, Download, Funnel, GraduationCap, Image, Menu, MessageCircleDashed, MoreHorizontal, MoreVertical, Pin, Pencil, Trash2, Newspaper, PanelLeftOpen, Plus, Search, Terminal, X } from "lucide-react";
 import { RevivalChatContext } from "./RevivalChatContext";
 import { RevivalNewChatIcon } from "./RevivalNewChatIcon";
 import JenvuMark from "@/components/JenvuMark";
@@ -35,6 +35,8 @@ export default function RevivalShell({ pathname, name, email, avatar, userId, pl
   const edit=useMutation({mutationFn:(v:{id:string;action:'pin'|'rename'|'delete';value?:string|boolean})=>changeConversation(userId,v.id,v.action,v.value),onSuccess:(_r,v)=>{void client.invalidateQueries({queryKey:historyKey(userId)});setDialog(null);if(v.action==='delete'&&v.id===activeId)newChat();},onError:e=>toast.error(e.message)});
   const openChat=(id:string)=>{setActiveId(id);setTemporary(false);setEpoch(n=>n+1);closeMobile();if(pathname!=="/dashboard/chat")void navigate({to:"/dashboard/chat",state:prev=>({...prev,dashboardDraft:""})});};
   useEffect(() => { if (window.innerWidth <= 700) setSidebar(false); }, []);
+  useEffect(()=>{if(!userId)return;let saved:string|null=null;try{saved=localStorage.getItem(`jenvu.active-chat.${userId}`);}catch{}setActiveId(saved&&/^[0-9a-f-]{36}$/i.test(saved)?saved:crypto.randomUUID());},[userId]);
+  useEffect(()=>{if(!userId||!activeId||temporary)return;try{localStorage.setItem(`jenvu.active-chat.${userId}`,activeId);}catch{}},[userId,activeId,temporary]);
   useEffect(() => {
     const open = () => setSidebar(true);
     window.addEventListener("jenvu:open-mobile-nav", open);
@@ -73,7 +75,7 @@ export default function RevivalShell({ pathname, name, email, avatar, userId, pl
       <RevivalAccountMenu name={name} email={email} avatar={avatar} plan={plan} dark={dark} onSignOut={onSignOut} onNavigate={closeMobile} />
     </aside>
     <div className="nova-main">
-      {pathname !== "/dashboard/images" && <header className="topbar"><div className="topbar-left">{!sidebar && <button className="icon-button" aria-label="Open sidebar" onClick={() => setSidebar(true)}><Menu size={22} /></button>}<span>{pathname === "/dashboard/news" ? "News" : ""}</span></div>
+      {pathname !== "/dashboard/images" && <header className="topbar"><div className="topbar-left">{!sidebar && <button className="icon-button" aria-label="Open sidebar" onClick={() => setSidebar(true)}><Menu size={22} /></button>}<span>{pathname === "/dashboard/news" ? "News" : ["/dashboard","/dashboard/chat"].includes(pathname) ? chats.find(c=>c.id===activeId)?.title??"" : ""}</span></div>
         {!settings && <div className="topbar-right"><Link to="/download" className="get-app"><Download size={16}/>Get app</Link>{["/dashboard", "/dashboard/chat"].includes(pathname) && <button className="icon-button" aria-label={temporary ? "Close temporary chat" : "Temporary chat"} title={temporary ? "Close temporary chat" : "Temporary chat"} onClick={() => { if (temporary) { setTemporary(false); setActiveId(crypto.randomUUID()); setEpoch(n=>n+1); if (pathname !== "/dashboard/chat") void navigate({ to: "/dashboard/chat", state: prev => ({ ...prev, dashboardDraft: "" }) }); } else newChat(true); }}>{temporary ? <X size={21}/> : <MessageCircleDashed size={21}/>}</button>}</div>}
       </header>}
       <div className="revival-notices">{notices}</div>
