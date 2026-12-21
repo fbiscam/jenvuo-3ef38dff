@@ -16,3 +16,9 @@ Checks: temporary test account; desktop and 390px phone interactions passed, 60 
 - [x] Check signed-in desktop/phone navigation and code checks.
 
 Follow-up checks: signed-in desktop and phone interactions passed; white/black Terminal colors passed; saved reply presentation checked with a simulated response, not a new live AI request.
+
+## Current typography and Terminal divider
+- [x] Apply homepage XVF to dashboard text and popup menus, retaining code fonts.
+- [x] Remove translated chat-message text animation; retain a simple fade.
+- [x] Restore Terminal-only sidebar right divider.
+- [ ] Check chat, settings and Terminal on desktop/phone and latest code checks.
