@@ -4159,17 +4159,11 @@ html:not(.dark) .site-public :is(.bg-white,.bg-feature-foreground,.bg-primary-fo
 html:not(.dark) .site-public :is(.bg-white,.bg-feature-foreground,.bg-primary-foreground) :is(span,p,svg,h2,h3) { color:#000!important; }
 html:not(.dark) .site-public :is(h1,h2,h3,h4,h5,h6,p,li,small,span,label,dt,dd,td,th) { color:#000!important; }
 
-/* Buttons are pills on every page; sections keep their own corners. */
+/* Dashboard buttons are pills; public pages keep their sharp buttons. */
 html body .revival-dashboard:not(.revival-terminal) .get-app { border-radius:999px!important; }
 html body .revival-dashboard:not(.revival-terminal) .settings-page :is(button,a):is(.console-pill,.assistant-pill,[class*="rounded-full"],[class*="rounded-md"],[class*="inline-flex"]) { border-radius:999px!important; }
-html body :is(.site-public,.public-cloudflare) :is(a,button,[role="button"]):is([class*="inline-flex"],[class*="rounded-full"],[class*="bg-gc-pill"],.pricing-buy):is([class*="bg-"],[class*="border"]):not(.public-invert-card),
-html body :is(.site-public,.public-cloudflare) .site-pill,
-html body :is(.site-public,.public-cloudflare) > .jenvu-home-header nav > a { border-radius:999px!important; }
 /* A black surface must not turn its own background white, and light buttons inside black areas keep black text. */
 html:not(.dark) .site-public :is(.bg-foreground,.bg-gc-ink) { background-color:#000!important; }
 html:not(.dark) .site-public.site-public :is(.bg-black,.bg-primary,.bg-foreground,.bg-gc-ink,.bg-gc-blue,.bg-home-accent,.bg-feature) :is(.bg-secondary,.bg-gc-pill,.bg-white,.bg-background,.bg-feature-foreground,.bg-primary-foreground),
 html:not(.dark) .site-public.site-public :is(.bg-black,.bg-primary,.bg-foreground,.bg-gc-ink,.bg-gc-blue,.bg-home-accent,.bg-feature) :is(.bg-secondary,.bg-gc-pill,.bg-white,.bg-background,.bg-feature-foreground,.bg-primary-foreground) * { color:#000!important; }
-html body :is(.site-public,.public-cloudflare) :is(a,button):is(.bg-foreground,.bg-primary,.bg-gc-blue,.bg-secondary),
-html body .jenvu-home-header :is(.site-pill,.bg-gc-pill,nav > a,button[class*="inline-flex"]) { border-radius:999px!important; }
-html body :is(.site-public,.public-cloudflare) :is(a,button)[class*="border"][class*="px-3"][class*="py-1.5"],
 html body .revival-dashboard:not(.revival-terminal) .settings-page button[class*="rounded-lg"][class*="px-4"][class*="py-2"] { border-radius:999px!important; }
