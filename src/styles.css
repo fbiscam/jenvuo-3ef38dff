@@ -4096,7 +4096,9 @@ html body .revival-dashboard .chat-more { opacity:1; }
  html body .revival-dashboard .gallery-composer .composer { padding:18px 12px 12px; }
 }
 
-/* Latest approved finish: stable welcome and screenshot dialogs. */
+/* Latest approved finish: stable welcome, screenshot dialogs and subtle dashboard corners. */
+html body .revival-dashboard:not(.revival-terminal) main :is(.console-card,.settings-card,.revival-usage-cards,.revival-usage-card,.study-notebook-card,.assistant-card,.assistant-section) { border-radius:6px!important; }
+html body .revival-dashboard:not(.revival-terminal) :is(.get-app,.settings-page button,.nav-item,.new-chat) { border-radius:6px!important; }
 html body .revival-dashboard .image-gallery-page .style-card { width:300px; height:448px; min-height:0; border-radius:33px; }
 html body .revival-dashboard .image-gallery-page .style-card.selected { transform:scale(1.16); }
 html body .revival-dashboard .style-carousel { padding-block:48px; }
@@ -4144,30 +4146,16 @@ html body .revival-dashboard.revival-terminal .revival-notices { display:none; }
 /* Public light-theme ink and explicitly inverted black surfaces. */
 html:not(.dark) .site-public { --foreground:#000; --muted-foreground:#000; --card-foreground:#000; --gc-ink:#000; --gc-ink-muted:#000; color:#000; }
 html:not(.dark) .site-public :is(.text-muted-foreground,.text-gc-ink-muted,[class*="text-zinc-"],[class*="text-gray-"],[class*="text-neutral-"]) { color:#000!important; }
-html:not(.dark) .site-public :is(.bg-black,.bg-primary,.bg-foreground,.bg-gc-ink,.bg-gc-blue,.bg-home-accent) { color:#fff!important; }
+html:not(.dark) .site-public :is(.bg-black,.bg-primary,.bg-foreground,.bg-gc-ink,.bg-gc-blue,.bg-home-accent) { --foreground:#fff; --muted-foreground:#fff; --card-foreground:#fff; --gc-ink:#fff; --gc-ink-muted:#fff; color:#fff!important; }
 html:not(.dark) .site-public :is(.bg-black,.bg-primary,.bg-foreground,.bg-gc-ink,.bg-gc-blue,.bg-home-accent) :is(h1,h2,h3,h4,p,span,div,li,a,button,small,svg) { color:#fff!important; }
 html:not(.dark) .site-public .public-invert-card:is(:hover,:focus-visible),html:not(.dark) .site-public .public-invert-card:is(:hover,:focus-visible) :is(h2,h3,h4,p,span,div,svg) { color:#000!important; }
 html body .revival-chat-dialog { background:var(--popover); color:var(--popover-foreground); }
 html body .revival-chat-dialog :is(h2,p,input) { color:var(--popover-foreground); }
-html:not(.dark) .site-public .bg-feature { --feature-foreground:#fff; color:#fff!important; }
+html body .revival-dashboard:not(.revival-terminal) main :is(.revival-setting-card,.revival-usage-card,.revival-usage-cards,.assistant-card,.study-notebook-card) { border-radius:6px!important; }
+html body .revival-dashboard:not(.revival-terminal) .settings-page :is(button,a.assistant-pill,a[class*="rounded"],input,select) { border-radius:6px!important; }
+html:not(.dark) .site-public .bg-feature { --feature-foreground:#fff; --foreground:#fff; --muted-foreground:#fff; color:#fff!important; }
 html:not(.dark) .site-public .bg-feature :is(h1,h2,h3,h4,p,span,div,li,a,button,small,svg) { color:#fff!important; }
 html:not(.dark) .site-public .bg-feature.public-invert-card:is(:hover,:focus-visible),html:not(.dark) .site-public .bg-feature.public-invert-card:is(:hover,:focus-visible) :is(h2,h3,h4,p,span,div,svg) { color:#000!important; }
-html:not(.dark) .site-public :is(.bg-white,.bg-feature-foreground,.bg-primary-foreground) { color:#000!important; }
+html:not(.dark) .site-public :is(.bg-white,.bg-feature-foreground,.bg-primary-foreground) { color:#000!important; --foreground:#000; --muted-foreground:#000; }
 html:not(.dark) .site-public :is(.bg-white,.bg-feature-foreground,.bg-primary-foreground) :is(span,p,svg,h2,h3) { color:#000!important; }
 html:not(.dark) .site-public :is(h1,h2,h3,h4,h5,h6,p,li,small,span,label,dt,dd,td,th) { color:#000!important; }
-
-/* Rounded public surfaces; avatars, switches and decorative artwork retain their shapes. */
-.site-public :is(a,button)[class*="rounded-none"],
-.site-public :is(a,button).public-action { border-radius:10px; }
-.site-public :is(section,article,div):is(.border,.border-l.border-t,.bg-feature,.bg-card):not([role="menu"]) { border-radius:16px; }
-.site-public :is(.status-summary,.status-group,.status-service) { border-radius:16px; }
-.site-public [role="menu"]>div { border-radius:16px; }
-.site-public .public-action { border-radius:10px; }
-.site-public .public-header-try { border-radius:10px; background:var(--primary); color:var(--primary-foreground); }
-
-/* Controls own their contrast independently of the surrounding section. */
-html:not(.dark) .site-public :is(a,button,[role="button"]):is(.bg-secondary,.bg-muted,.bg-card,.bg-background,.bg-gc-pill,.bg-white,.bg-feature-foreground,.bg-primary-foreground) { color:#000!important; }
-html:not(.dark) .site-public :is(a,button,[role="button"]):is(.bg-primary,.bg-foreground,.bg-black,.bg-gc-ink,.bg-gc-blue,.bg-home-accent),
-html:not(.dark) .site-public .public-header-try :is(a,button) { color:#fff!important; }
-html:not(.dark) .site-public :is(a,button,[role="button"]):is(.bg-secondary,.bg-muted,.bg-card,.bg-background,.bg-gc-pill,.bg-white,.bg-feature-foreground,.bg-primary-foreground,.bg-primary,.bg-foreground,.bg-black,.bg-gc-ink,.bg-gc-blue,.bg-home-accent) :is(span,p,svg) { color:inherit!important; }
-html:not(.dark) .site-public .public-header-try :is(span,svg) { color:inherit!important; }

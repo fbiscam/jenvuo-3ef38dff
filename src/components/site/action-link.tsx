@@ -54,7 +54,7 @@ const variants = {
 
 const actionClass = (variant: ActionVariant, className?: string) =>
   cn(
-    "public-action inline-flex min-h-8 shrink-0 items-center justify-center gap-1.5 px-3 py-2 text-[13px] font-medium tracking-[-0.01em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+    "inline-flex min-h-8 shrink-0 items-center justify-center gap-1.5 px-3 py-2 text-[13px] font-medium tracking-[-0.01em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
     variants[variant],
     className,
   );

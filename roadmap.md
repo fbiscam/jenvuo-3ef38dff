@@ -8,8 +8,3 @@
 - [x] Check desktop/phone behavior, tests and latest code checks.
 
 Checks: temporary test account; desktop and 390px phone interactions passed, 60 regression tests passed, latest build OK. Real microphone audio, image generation and natural live candle loading were not exercised.
-
-## Rounded surfaces and button visibility
-- [ ] Restore original dashboard curves and round public sections/buttons.
-- [ ] Fix light-button contrast and visible Try Jenvu header action.
-- [ ] Check public pages, dashboard and phone; verify latest code checks.
