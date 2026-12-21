@@ -413,3 +413,8 @@
 - [x] Widen sidebar and align icons; match Revival reply presentation without changing saved chat behavior.
 - [x] Verify desktop/phone gallery, composer controls, conversations and latest code check.
 - Temporary-account checks pass: 348×529 desktop active card, vertical/horizontal wheel, keyboard selection, actual phone touch swipe, style dropdown, photo upload/removal, aspect-ratio options and equal sidebar rows. Saved reply presentation/actions checked with a simulated fixture; the live AI attempt returned an interrupted response. 12 focused tests and latest build OK. Actual image generation and microphone audio not exercised; Terminal unchanged.
+
+## More, search and conversation reference — Dec 21
+- [ ] Match right-side More flyout, top search/collapse controls and chat action menus.
+- [ ] Copy upload presentation and Revival reply/timeline/table/source styling; preserve Jenvu data and link permissions.
+- [ ] Verify saved-chat actions, uploads, conversations, phone/desktop themes and code checks; Terminal unchanged.

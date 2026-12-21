@@ -4025,3 +4025,40 @@ html body .revival-dashboard .revival-reply-actions { justify-content:flex-start
 html body .revival-dashboard .revival-reply-actions > span { display:none; }
 html body .revival-dashboard .revival-conversation-composer { max-width:820px; padding:0 35px 14px; }
 @media(max-width:700px) { html body .revival-dashboard .revival-assistant-message { font-size:15px; } html body .revival-dashboard .revival-conversation-composer { padding:0 0 10px; } }
+
+/* Reference flyouts and conversation details; isolated from Terminal. */
+html body .revival-account-menu.revival-more-menu { width:256px; padding:12px 8px; border-radius:24px; }
+html body .revival-account-menu.revival-chat-menu { width:270px; padding:12px 8px; border-radius:24px; }
+html body .revival-account-menu:is(.revival-chat-menu,.revival-more-menu) [role=menuitem] { min-height:36px; gap:14px; padding:9px 12px; font-size:14px; border-radius:24px; }
+html body .revival-account-menu:is(.revival-chat-menu,.revival-more-menu) [role=menuitem] svg { width:18px; height:18px; flex-shrink:0; }
+html body .revival-account-menu.revival-upload-menu { width:234px; padding:8px; border:1px solid var(--border); border-radius:14px; box-shadow:0 4px 12px oklch(.2 0 0 / .13); }
+html body .revival-account-menu.revival-upload-menu [role=menuitem] { min-height:36px; padding:8px 10px; gap:12px; font-size:14px; border-radius:8px; }
+html body .revival-dashboard .revival-history-search { display:flex; align-items:center; gap:8px; padding:0 10px; margin:6px 0; background:var(--background); border:1px solid var(--border); border-radius:12px; }
+html body .revival-dashboard .revival-history-search .search-input { flex:1; min-width:0; border:0; background:transparent; margin:0; padding:10px 0; font-size:14px; }
+html body .revival-dashboard .history-empty { padding:12px 8px; color:var(--muted-foreground); font-size:13px; }
+html body .revival-dashboard .sidebar-brand-tools .icon-button { color:var(--muted-foreground); }
+html body .revival-dashboard .new-chat { background:var(--sidebar-accent); margin-bottom:6px; }
+html body .revival-dashboard .revival-user-bubble { border-radius:36px !important; }
+html body .revival-dashboard .revival-reply-actions { justify-content:flex-start; gap:3px; height:auto; flex-wrap:wrap; }
+html body .revival-dashboard .revival-reply-actions > span { display:none; }
+html body .revival-dashboard .revival-edit-prompt { width:min(100%,640px); padding:20px; border-radius:28px; background:var(--chat-bubble); }
+html body .revival-dashboard .revival-edit-prompt textarea { width:100%; resize:vertical; min-height:72px; background:transparent; outline:none; font-size:16px; line-height:1.6; }
+html body .revival-dialog-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:18px; }
+html body .revival-chat-dialog { width:min(470px,calc(100vw - 28px)); padding:28px; }
+html body .revival-chat-dialog input { width:100%; margin-top:16px; padding:12px 14px; border:1px solid var(--border); border-radius:12px; background:var(--popover); }
+html body .revival-markdown p { margin-bottom:14px; }
+html body .revival-markdown .table-scroll { margin:18px 0 22px; overflow-x:auto; scrollbar-width:thin; }
+html body .revival-markdown table { width:100%; border-collapse:separate; border-spacing:24px 0; text-align:left; }
+html body .revival-markdown th { padding:14px 0 22px; font-weight:400; vertical-align:top; border-bottom:1px solid var(--border); }
+html body .revival-markdown td { min-width:96px; padding:20px 0 26px; vertical-align:top; border-bottom:1px solid var(--border); }
+html body .revival-markdown tr:last-child td { border-bottom:0; }
+html body .revival-markdown td:first-child { font-weight:600; }
+html body .revival-markdown ul > li.step { position:relative; margin:0 0 0 -23px !important; padding:0 0 22px 40px; list-style:none; }
+html body .revival-markdown ul > li.step:before { content:""; position:absolute; left:4px; top:4px; width:16px; height:16px; border:1.5px solid var(--foreground); border-radius:50%; }
+html body .revival-markdown ul > li.step:after { content:""; position:absolute; left:11px; top:24px; bottom:-2px; border-left:2px dotted var(--foreground); opacity:.7; }
+html body .revival-markdown ul > li.step:last-child { padding-bottom:4px; }
+html body .revival-markdown ul > li.step:last-child:after { display:none; }
+html body .revival-markdown :is(a,button.reply-link) { color:var(--foreground); text-decoration:underline; cursor:pointer; }
+html body .revival-markdown .source-pill { display:inline-block; margin-left:6px; padding:1px 7px; border-radius:24px; background:var(--secondary); color:var(--muted-foreground); font-size:12px; line-height:18px; text-decoration:none; vertical-align:middle; }
+html body .revival-markdown .source-pill:hover { background:var(--accent); color:var(--foreground); }
+html body .reply-destination { overflow-wrap:anywhere; }

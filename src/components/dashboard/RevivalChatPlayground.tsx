@@ -28,6 +28,7 @@ import {
   RotateCw,
   SlidersHorizontal,
   SquarePen,
+  Share2,
   Square,
   ThumbsDown,
   ThumbsUp,
@@ -43,7 +44,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { MessageResponse } from "@/components/ai-elements/message";
+import { RevivalReply } from "./RevivalReply";
+import { editedChatHistory } from "@/lib/chat-edit";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { ChatSitePanel } from "@/components/dashboard/ChatSitePanel";
 import { inspectSite, type SiteReport } from "@/lib/site-inspect.functions";
@@ -152,7 +154,7 @@ export default function ChatPlayground() {
 }
 
 function ChatPlaygroundSession() {
-  const { taskMode, setTaskMode, temporary, epoch, activeId, setActiveId, selectedModel, setSelectedModel, uploads, setUploads } = useRevivalChat();
+  const { requestShare, taskMode, setTaskMode, temporary, epoch, activeId, setActiveId, selectedModel, setSelectedModel, uploads, setUploads } = useRevivalChat();
   const client=useQueryClient();
   const save=useMutation({mutationFn:(v:{uid:string;id:string;snapshot:import("@/lib/chat-session").ChatSession})=>saveConversation(v.uid,v.id,v.snapshot),onSuccess:(_r,v)=>{void client.invalidateQueries({queryKey:historyKey(v.uid)});},onError:e=>toast.error(e.message)});
   const savingQueue=useRef(Promise.resolve());
@@ -175,6 +177,7 @@ function ChatPlaygroundSession() {
   const [imageOptions, setImageOptions] = useState(defaultImageOptions);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState("");
+  const [editing, setEditing] = useState<{id:string;text:string}|null>(null);
   const dashboardDraft = useRouterState({ select: (s) => {
     const state = s.location.state;
     return "dashboardDraft" in state && typeof state.dashboardDraft === "string" ? state.dashboardDraft : "";
@@ -664,6 +667,17 @@ function ChatPlaygroundSession() {
     await ask(history, images);
   };
 
+  const sendEdit = () => {
+    if(!editing||busy)return;
+    const history = editedChatHistory(turns,editing.id,editing.text);
+    if(!history)return;
+    const edited = history[history.length-1];
+    if(!edited)return;
+    setEditing(null); setTurns(history);
+    const images = (edited.files??[]).flatMap(f=>f.kind==="image"&&f.url?[f.url]:[]);
+    void ask(history,images);
+  };
+
   // Drops the chosen reply (and anything after it) and asks again.
   const regenerate = (replyId: string) => {
     if (busy) return;
@@ -878,12 +892,12 @@ function ChatPlaygroundSession() {
                       )}
                     </div>
                   )}
-                  {(t.display ?? t.content) && (
+                  {editing?.id===t.id ? <form className="revival-edit-prompt" onSubmit={e=>{e.preventDefault();sendEdit();}}><textarea autoFocus aria-label="Edit prompt" value={editing.text} onChange={e=>setEditing({id:t.id,text:e.target.value})} onKeyDown={e=>{if(e.key==="Escape")setEditing(null);}} rows={3}/><div className="revival-dialog-actions"><button type="button" className="assistant-pill" onClick={()=>setEditing(null)}>Cancel</button><button className="assistant-pill primary" disabled={!editing.text.trim()||editing.text.trim()===(t.display??t.content)||busy}>Update</button></div></form> : (t.display ?? t.content) && (
                     <div className="revival-user-bubble max-w-[80%] whitespace-pre-wrap break-words rounded-2xl bg-[var(--console-card)] px-5 py-3 text-[16px] leading-[1.65] text-foreground">
                       {t.display ?? t.content}
                     </div>
                   )}
-                  <div className="revival-user-actions"><button type="button" className="icon-button" aria-label="Copy prompt" onClick={()=>void copyText(t.id,t.display??t.content)}><Copy size={16}/></button><button type="button" className="icon-button" aria-label="Edit prompt" disabled={busy} onClick={()=>{setInput(t.display??t.content);box.current?.focus();}}><SquarePen size={16}/></button></div>
+                  <div className="revival-user-actions"><button type="button" className="icon-button" aria-label="Copy prompt" onClick={()=>void copyText(t.id,t.display??t.content)}><Copy size={16}/></button><button type="button" className="icon-button" aria-label="Edit prompt" disabled={busy} onClick={()=>setEditing({id:t.id,text:t.display??t.content})}><SquarePen size={16}/></button></div>
                 </div>
               ) : (
                 <div key={t.id} className="revival-message revival-assistant-message min-w-0">
@@ -936,11 +950,11 @@ function ChatPlaygroundSession() {
                     ) : (
                     <>
                       <div className={`text-[16px] leading-[1.7] text-foreground [&_li]:my-1 [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-3 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-6 ${studio ? "lg:hidden" : ""}`}>
-                        <MessageResponse key={personal.browser_permission} linkSafety={{enabled:personal.browser_permission==="ask",onLinkCheck:()=>false}}>{unwrapDocument(stripChoices(t.content))}</MessageResponse>
+                        <RevivalReply content={unwrapDocument(stripChoices(t.content))} askBeforeOpening={personal.browser_permission==="ask"} dark={darkMenus}/>
                       </div>
                       {studio && (
                         <div className="hidden text-[16px] leading-[1.7] text-foreground lg:block [&_li]:my-1 [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-3 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-6">
-                          <MessageResponse key={personal.browser_permission} linkSafety={{enabled:personal.browser_permission==="ask",onLinkCheck:()=>false}}>{stripCode(stripChoices(t.content))}</MessageResponse>
+                          <RevivalReply content={stripCode(stripChoices(t.content))} askBeforeOpening={personal.browser_permission==="ask"} dark={darkMenus}/>
                         </div>
                       )}
                       {(() => {
@@ -1040,6 +1054,7 @@ function ChatPlaygroundSession() {
                         <ReplyBtn label="Regenerate" disabled={busy} onClick={() => regenerate(t.id)}>
                           <RotateCw className="h-[18px] w-[18px]" />
                         </ReplyBtn>
+                        {!temporary&&<ReplyBtn label="Share response" onClick={requestShare}><Share2 className="h-[18px] w-[18px]"/></ReplyBtn>}
                         <ReplyBtn label="Copy reply" onClick={() => void copyText(t.id, t.content)}>
                           {copied === t.id ? <Check className="h-[18px] w-[18px]" /> : <Copy className="h-[18px] w-[18px]" />}
                         </ReplyBtn>
@@ -1135,7 +1150,7 @@ function ChatPlaygroundSession() {
                     {reading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" side="top" sideOffset={10} className={`${menuTheme} w-[min(260px,90vw)] rounded-xl border-border bg-background p-2 text-foreground shadow-lg`}>
+                <DropdownMenuContent align="start" side="top" sideOffset={10} className={`revival-account-menu revival-upload-menu ${menuTheme}`}>
                   <DropdownMenuItem className="cursor-pointer gap-3 rounded-lg px-3 py-3 text-[14px] focus:bg-muted focus:text-foreground" onSelect={() => imageInput.current?.click()}>
                     <ImageIcon className="h-4 w-4" /> Add photos
                   </DropdownMenuItem>
