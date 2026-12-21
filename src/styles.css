@@ -4171,3 +4171,5 @@ html:not(.dark) .site-public.site-public :is(.bg-black,.bg-primary,.bg-foregroun
 html:not(.dark) .site-public.site-public :is(.bg-black,.bg-primary,.bg-foreground,.bg-gc-ink,.bg-gc-blue,.bg-home-accent,.bg-feature) :is(.bg-secondary,.bg-gc-pill,.bg-white,.bg-background,.bg-feature-foreground,.bg-primary-foreground) * { color:#000!important; }
 html body :is(.site-public,.public-cloudflare) :is(a,button):is(.bg-foreground,.bg-primary,.bg-gc-blue,.bg-secondary),
 html body .jenvu-home-header :is(.site-pill,.bg-gc-pill,nav > a,button[class*="inline-flex"]) { border-radius:999px!important; }
+html body :is(.site-public,.public-cloudflare) :is(a,button)[class*="border"][class*="px-3"][class*="py-1.5"],
+html body .revival-dashboard:not(.revival-terminal) .settings-page button[class*="rounded-lg"][class*="px-4"][class*="py-2"] { border-radius:999px!important; }
