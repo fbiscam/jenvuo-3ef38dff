@@ -139,91 +139,6 @@ function stripChoices(text: string): string {
   return text.replace(new RegExp(CHOICES_RE.source, "gi"), "").trimEnd();
 }
 
-type Example = {
-  icon: LucideIcon;
-  tone: string;
-  title: string;
-  text: string;
-  tags: string[];
-  prompt: string;
-  instructions?: string;
-};
-
-// Colored icon chips, one tone per card (light and dark variants).
-const EXAMPLES: Example[] = [
-  {
-    icon: Lightbulb,
-    tone: "bg-amber-100 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400",
-    title: "Brainstorm product names",
-    text: "Generate punchy, memorable names for a new product.",
-    tags: ["System prompt"],
-    instructions: "You are a naming expert. Give short, punchy names with a one-line reason each.",
-    prompt: "Suggest 8 names for a trading journal app for Gold traders.",
-  },
-  {
-    icon: Newspaper,
-    tone: "bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400",
-    title: "Summarize an article",
-    text: "Condense long-form text into a tight, faithful summary.",
-    tags: ["System prompt", "Documents"],
-    instructions: "Summarize faithfully in 3 to 5 bullet points. Do not add facts that aren't in the text.",
-    prompt: "Summarize this: Gold often reacts to US dollar strength, interest-rate expectations and risk sentiment, so traders watch economic news, yields and session opens before planning entries.",
-  },
-  {
-    icon: Braces,
-    tone: "bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400",
-    title: "Extract structured data",
-    text: "Pull fields from unstructured text into JSON.",
-    tags: ["Structured outputs"],
-    instructions: "Reply with valid JSON only, no extra text.",
-    prompt: 'Extract {"name","email","company","budget_usd"} from: "Hi, I\'m Sara Khan from Northwind, sara@northwind.io — our budget is about $4,500."',
-  },
-  {
-    icon: Code2,
-    tone: "bg-pink-100 text-pink-600 dark:bg-pink-500/15 dark:text-pink-400",
-    title: "Review a code snippet",
-    text: "Get a focused review with concrete, actionable fixes.",
-    tags: ["System prompt", "Reasoning"],
-    instructions: "You are a senior engineer. List bugs first, then improvements, each with a short fix.",
-    prompt: "Review this Python:\n\ndef sma(prices, n):\n    return sum(prices[-n:]) / n",
-  },
-  {
-    icon: ImageIcon,
-    tone: "bg-sky-100 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400",
-    title: "Describe an image",
-    text: "Attach a screenshot or photo and ask about it.",
-    tags: ["Image input"],
-    prompt: "Describe what you see in the attached image in 3 short points.",
-  },
-  {
-    icon: LineChart,
-    tone: "bg-zinc-200 text-zinc-800 dark:bg-zinc-500/20 dark:text-zinc-200",
-    title: "Explain a market idea",
-    text: "Plain-words explanation of a trading concept.",
-    tags: ["System prompt"],
-    instructions: "Explain simply, no financial advice, no guaranteed outcomes.",
-    prompt: "Explain a liquidity sweep on Gold (XAU/USD) in two sentences.",
-  },
-  {
-    icon: Bot,
-    tone: "bg-orange-100 text-orange-600 dark:bg-orange-500/15 dark:text-orange-400",
-    title: "Build an MT5 bot",
-    text: "A complete MQL5 Expert Advisor, ready to download.",
-    tags: ["MQL5", "Download file"],
-    instructions: CODE_BUILDER,
-    prompt: "Build a Gold (XAUUSD) M15 Expert Advisor: EMA 50/200 trend filter, entry on closed candles, stop loss on every trade, 0.02 lot per $1,000 balance, max 1 trade at a time.",
-  },
-  {
-    icon: CandlestickChart,
-    tone: "bg-teal-100 text-teal-600 dark:bg-teal-500/15 dark:text-teal-400",
-    title: "Build a TradingView script",
-    text: "A full Pine Script v6 indicator or strategy file.",
-    tags: ["Pine Script", "Download file"],
-    instructions: CODE_BUILDER,
-    prompt: "Build a Pine Script v6 indicator that marks Fair Value Gaps and swing highs/lows on Gold, with alerts.",
-  },
-];
-
 export default function ChatPlayground() {
   const { epoch, temporary } = useRevivalChat();
   return <ChatPlaygroundSession key={`${epoch}:${temporary}`} />;
@@ -809,13 +724,6 @@ function ChatPlaygroundSession() {
     setImageView(null);
   };
 
-  const pickExample = (ex: Example) => {
-    setInstructions(ex.instructions ?? "");
-    if (ex.instructions === CODE_BUILDER) setMaxTokens(PLAYGROUND_MAX_TOKENS);
-    setInput(ex.prompt);
-    if (ex.tags.includes("Image input")) imageInput.current?.click();
-    requestAnimationFrame(() => box.current?.focus());
-  };
 
   const lastAsked = [...turns].reverse().find((t) => t.role === "user");
   const docAsked = looksLikeDocRequest(lastAsked?.display ?? "");

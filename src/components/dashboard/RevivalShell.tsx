@@ -17,7 +17,7 @@ export default function RevivalShell({ pathname, name, email, avatar, userId, da
   const [temporary, setTemporary] = useState(false);
   const [epoch, setEpoch] = useState(0);
   const [uploads, setUploads] = useState<File[]>([]);
-  const newChat = (temp = false) => { setTemporary(temp); setEpoch((n) => n + 1); setUploads([]); void navigate({ to: "/dashboard/chat" }); };
+  const newChat = (temp = false) => { setTemporary(temp); setEpoch((n) => n + 1); setUploads([]); if (pathname !== "/dashboard/chat") void navigate({ to: "/dashboard/chat", state: prev => ({ ...prev, dashboardDraft: "" }) }); };
   const [sidebar, setSidebar] = useState(true);
   const [search, setSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -48,9 +48,9 @@ export default function RevivalShell({ pathname, name, email, avatar, userId, da
       <nav className="sidebar-links" aria-label="Workspace pages">
         <button className="new-chat" aria-label="New chat" title="New chat" onClick={() => { newChat(); closeMobile(); }}><RevivalNewChatIcon /><span>New chat</span></button>
         <button className="nav-item rail-search" aria-label="Search chats" title="Search chats" onClick={() => { setSidebar(true); setSearchOpen(true); }}><Search size={20}/><span>Search</span></button>
-        <Link to="/dashboard/news" className={`nav-item ${pathname === "/dashboard/news" ? "active" : ""}`} onClick={closeMobile}><Newspaper size={20} /><span>News</span></Link>
+        <Link to="/dashboard/news" aria-label="News" title="News" className={`nav-item ${pathname === "/dashboard/news" ? "active" : ""}`} onClick={closeMobile}><Newspaper size={20} /><span>News</span></Link>
         <Link to="/dashboard/images" aria-label="Images" title="Images" className={`nav-item ${pathname === "/dashboard/images" ? "active" : ""}`} onClick={closeMobile}><Image size={20} /><span>Images</span></Link>
-        <Link to="/dashboard/terminal" className={`nav-item ${pathname === "/dashboard/terminal" ? "active" : ""}`} onClick={closeMobile}><Terminal size={20} /><span>Terminal</span></Link>
+        <Link to="/dashboard/terminal" aria-label="Terminal" title="Terminal" className={`nav-item ${pathname === "/dashboard/terminal" ? "active" : ""}`} onClick={closeMobile}><Terminal size={20} /><span>Terminal</span></Link>
         <Link to="/dashboard/students" aria-label="Students" title="Students" className={`nav-item ${pathname === "/dashboard/students" ? "active" : ""}`} onClick={closeMobile}><GraduationCap size={20}/><span>Students</span></Link>
         <DropdownMenu modal={false}><DropdownMenuTrigger asChild><button className="nav-item"><MoreHorizontal size={20} /><span>More</span></button></DropdownMenuTrigger>
           <DropdownMenuContent className={`revival-account-menu ${dark ? "dark" : ""}`}><DropdownMenuItem asChild><Link to="/dashboard/settings" onClick={closeMobile}>Settings</Link></DropdownMenuItem><DropdownMenuItem asChild><Link to="/dashboard/billing" onClick={closeMobile}>Explore Jenvu Pro</Link></DropdownMenuItem></DropdownMenuContent>
@@ -65,7 +65,7 @@ export default function RevivalShell({ pathname, name, email, avatar, userId, da
     </aside>
     <div className="nova-main">
       {pathname !== "/dashboard/images" && <header className="topbar"><div className="topbar-left">{!sidebar && <button className="icon-button" aria-label="Open sidebar" onClick={() => setSidebar(true)}><Menu size={22} /></button>}<span>{pathname === "/dashboard/news" ? "News" : ""}</span></div>
-        {!settings && <div className="topbar-right"><button className="get-app" disabled title="Download link not available yet"><Download size={16}/>Get app</button>{["/dashboard", "/dashboard/chat"].includes(pathname) && <button className="icon-button" aria-label={temporary ? "Close temporary chat" : "Temporary chat"} title={temporary ? "Close temporary chat" : "Temporary chat"} onClick={() => newChat(!temporary)}>{temporary ? <X size={21}/> : <MessageCircleDashed size={21}/>}</button>}</div>}
+        {!settings && <div className="topbar-right"><Link to="/download" className="get-app"><Download size={16}/>Get app</Link>{["/dashboard", "/dashboard/chat"].includes(pathname) && <button className="icon-button" aria-label={temporary ? "Close temporary chat" : "Temporary chat"} title={temporary ? "Close temporary chat" : "Temporary chat"} onClick={() => { if (temporary) { setTemporary(false); setEpoch(0); if (pathname !== "/dashboard/chat") void navigate({ to: "/dashboard/chat", state: prev => ({ ...prev, dashboardDraft: "" }) }); } else newChat(true); }}>{temporary ? <X size={21}/> : <MessageCircleDashed size={21}/>}</button>}</div>}
       </header>}
       <div className="revival-notices">{notices}</div>
       {children}

@@ -3822,3 +3822,26 @@ html body .revival-dashboard .attachment-chip { color:var(--foreground); align-s
  html body .revival-dashboard .image-gallery-page .style-card { min-height:240px; height:min(44vh,380px); }
 }
 @media(prefers-reduced-motion:reduce) { html body .revival-dashboard .style-card { transition:none; } }
+html body .revival-dashboard .chat-composer { background:var(--card) !important; }
+html body .revival-dashboard .empty-chat .chat-composer:not(.has-attachments) { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; padding:9px 15px 9px 54px; }
+html body .revival-dashboard .empty-chat .chat-composer:not(.has-attachments) > div:last-child { margin:0; }
+html body .revival-dashboard .empty-chat .chat-composer:not(.has-attachments) button[aria-label='Effort and settings'] { width:30px; padding:0; }
+html body .revival-dashboard .empty-chat .chat-composer:not(.has-attachments) button[aria-label='Effort and settings'] > span { display:none; }
+html body .revival-dashboard .study-carousel::-webkit-scrollbar { display:none; }
+html body .revival-dashboard .gallery-open-sidebar { display:none; }
+html body .revival-dashboard.sidebar-collapsed .gallery-open-sidebar { display:inline-flex; }
+@media(max-width:700px) {
+ html body .revival-dashboard .gallery-header > div:first-child { display:block; }
+ html body .revival-dashboard .gallery-open-sidebar { display:inline-flex; }
+ html body .revival-dashboard .empty-chat .chat-composer:not(.has-attachments) { grid-template-columns:minmax(0,1fr); padding-left:44px; row-gap:5px; }
+ html body .revival-dashboard .empty-chat .chat-composer:not(.has-attachments) > div:last-child { justify-self:end; }
+}
+html body .revival-dashboard .study-card img { object-fit:fill; }
+html body .revival-dashboard .image-gallery-page .style-card { height:min(42vh,470px); transition:transform .45s cubic-bezier(.22,.8,.25,1),opacity .35s; }
+html body .revival-dashboard .image-gallery-page .style-card.selected { z-index:1; transform:scale(1.16); }
+@media(max-width:700px) { html body .revival-dashboard .image-gallery-page .style-card.selected { transform:scale(1.05); } }
+html body .revival-dashboard .revival-chat > div > div > .chat-no-scrollbar .items-end > .whitespace-pre-wrap { border-radius:36px; padding:20px 26px; background:var(--chat-bubble); }
+html body .revival-dashboard .revival-chat:not(.empty-chat) { max-width:none; }
+html body .revival-dashboard .revival-chat:not(.empty-chat) .chat-no-scrollbar { padding-inline:max(0px,calc(50% - 375px)); }
+html body .revival-dashboard .revival-chat:has(.lg\:flex) .chat-no-scrollbar { padding-inline:0; }
+html body .revival-dashboard .notebook-section .nav-item { background:transparent; font-weight:400; }
