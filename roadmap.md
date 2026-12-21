@@ -419,3 +419,11 @@
 - [x] Copy upload presentation and Revival reply/timeline/table/source styling; preserve Jenvu data and link permissions.
 - [x] Verify saved-chat actions, uploads, conversations, phone/desktop themes and code checks; Terminal unchanged.
 - Temporary-account checks pass: desktop right-side More and mobile screen fit, only Customize/News/Code, separate search/collapse, real-title search, pin/rename/share/delete confirmations and reload, photo/document/ZIP read/removal, Images tool, reply timeline/table/source pills, link confirmation and clipboard copy. In-place edits replace their branch, Stop works and edits persist on reload; 16 regressions and latest build pass. Light/dark and original Terminal verified. Reply presentation used saved fixtures; a live AI response was interrupted, so successful live answering and regeneration remain unverified. No image generation or microphone audio exercised.
+
+## Final screenshot correction — Dec 21
+- [x] Match full upload menu and centered Search chats popup.
+- [x] Complete chat options including export; guard repeat blank New chat.
+- [x] Remove wrong-page flashes and compact Images/composer.
+- [x] Verify desktop/phone interactions, navigation and regressions.
+
+- Aarzi account: centered search/Recents/no-results/open/keyboard, full upload menu with real text and ZIP reads, visible Pin/Rename/Share/Export/Delete, markdown download contents, repeated blank New chat without DOM remount, draft reset, compact Images wheel focus and phone fit pass. Navigation observer found no old Saved Signals or duplicate Chat during Images/Students/Chat transitions; latest build and 17 focused tests pass. Drive/web-search/More tools remain reference-style unavailable controls; actual AI generation and microphone audio not exercised.

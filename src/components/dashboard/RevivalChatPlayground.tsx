@@ -18,6 +18,7 @@ import {
   Copy,
   Download,
   FileText,
+  FileArchive, HardDrive, MoreHorizontal, Search, ChevronRight,
   ImageIcon,
   Lightbulb,
   LineChart,
@@ -41,6 +42,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent,
 } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -154,7 +156,7 @@ export default function ChatPlayground() {
 }
 
 function ChatPlaygroundSession() {
-  const { requestShare, taskMode, setTaskMode, temporary, epoch, activeId, setActiveId, selectedModel, setSelectedModel, uploads, setUploads } = useRevivalChat();
+  const { setHasChatContent, requestShare, taskMode, setTaskMode, temporary, epoch, activeId, setActiveId, selectedModel, setSelectedModel, uploads, setUploads } = useRevivalChat();
   const client=useQueryClient();
   const save=useMutation({mutationFn:(v:{uid:string;id:string;snapshot:import("@/lib/chat-session").ChatSession})=>saveConversation(v.uid,v.id,v.snapshot),onSuccess:(_r,v)=>{void client.invalidateQueries({queryKey:historyKey(v.uid)});},onError:e=>toast.error(e.message)});
   const savingQueue=useRef(Promise.resolve());
@@ -173,6 +175,7 @@ function ChatPlaygroundSession() {
   }, []);
   const [model, setModel] = useState<string>(selectedModel || PLAYGROUND_DEFAULT_MODEL);
   const [modelOpen, setModelOpen] = useState(false);
+  const [plusOpen,setPlusOpen]=useState(false);
   const [imageTool, setImageTool] = useState(false);
   const [imageOptions, setImageOptions] = useState(defaultImageOptions);
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -228,6 +231,9 @@ function ChatPlaygroundSession() {
   const box = useRef<HTMLTextAreaElement>(null);
   const imageInput = useRef<HTMLInputElement>(null);
   const docInput = useRef<HTMLInputElement>(null);
+  const fileInput=useRef<HTMLInputElement>(null);
+  const pickUpload=(accept:string)=>{if(fileInput.current){fileInput.current.accept=accept;fileInput.current.click();}};
+  useEffect(()=>{setHasChatContent(!!(input.trim()||turns.length||files.length||workspace.length||doc||busy||imaging));},[input,turns,files,workspace,doc,busy,imaging,setHasChatContent]);
   const { user } = useAuthUser();
   const {preferences:personal}=useAssistantPreferences(user?.id??"");
   const [restored, setRestored] = useState(false);
@@ -292,13 +298,13 @@ function ChatPlaygroundSession() {
     scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" });
   }, [turns, busy]);
 
-  const addFiles = async (list: FileList | null, kind: "image" | "doc") => {
+  const addFiles = async (list: FileList | null, kind: "image" | "doc" | "auto") => {
     if (!list?.length) return;
     setReading(true);
     try {
       for (const file of Array.from(list)) {
         try {
-          const a = await readAttachment(file, kind);
+          const a = await readAttachment(file, kind === "auto" ? (file.type.startsWith("image/") ? "image" : "doc") : kind);
           // One upload at a time: a new pick replaces the previous one.
           if (files.length) toast.message(`Only 1 file per message — ${a.name} replaced the previous one.`);
           setFiles([a]);
@@ -1141,23 +1147,28 @@ function ChatPlaygroundSession() {
             className="max-h-40 min-h-[28px] w-full resize-none bg-transparent text-[16px] text-foreground outline-none placeholder:text-muted-foreground"
           />
           <input ref={imageInput} type="file" accept={IMAGE_ACCEPT} hidden onChange={(e) => { void addFiles(e.target.files, "image"); e.target.value = ""; }} />
+          <input ref={fileInput} type="file" accept={`${IMAGE_ACCEPT},${DOC_ACCEPT}`} hidden onChange={e=>{void addFiles(e.target.files,"auto");e.target.value="";}} />
           <input ref={docInput} type="file" accept={DOC_ACCEPT} hidden onChange={(e) => { void addFiles(e.target.files, "doc"); e.target.value = ""; }} />
           <div className="mt-1.5 flex flex-nowrap items-end justify-between gap-x-2">
             <div className="-ml-2 flex min-w-0 shrink-0 items-center gap-0.5">
-              <DropdownMenu modal={false}>
+              <DropdownMenu modal={false} open={plusOpen} onOpenChange={setPlusOpen}>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="icon-sm" type="button" aria-label="Attach files" className="shrink-0 rounded-full text-foreground hover:bg-background">
-                    {reading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                    {reading ? <Loader2 className="h-4 w-4 animate-spin" /> : plusOpen ? <X className="h-5 w-5" /> : <Plus className="h-5 w-5" />}
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" side="top" sideOffset={10} className={`revival-account-menu revival-upload-menu ${menuTheme}`}>
-                  <DropdownMenuItem className="cursor-pointer gap-3 rounded-lg px-3 py-3 text-[14px] focus:bg-muted focus:text-foreground" onSelect={() => imageInput.current?.click()}>
-                    <ImageIcon className="h-4 w-4" /> Add photos
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className="cursor-pointer gap-3 rounded-lg px-3 py-3 text-[14px] focus:bg-muted focus:text-foreground" onSelect={() => docInput.current?.click()}>
-                    <Paperclip className="h-4 w-4" /> Add documents & ZIP
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => setImageTool(true)}><ImageIcon className="h-4 w-4"/>Images</DropdownMenuItem>
+                <DropdownMenuContent align="start" side={turns.length ? "top" : "bottom"} sideOffset={10} collisionPadding={12} className={`revival-account-menu revival-upload-menu ${menuTheme}`}>
+                  <DropdownMenuItem onSelect={()=>pickUpload(`${IMAGE_ACCEPT},${DOC_ACCEPT}`)}><Paperclip/>Upload files</DropdownMenuItem>
+                  <DropdownMenuItem disabled title="Drive is not connected"><HardDrive/>Add from Drive</DropdownMenuItem>
+                  <DropdownMenuSub><DropdownMenuSubTrigger><MoreHorizontal/>More uploads</DropdownMenuSubTrigger><DropdownMenuSubContent className={`revival-account-menu revival-upload-menu ${menuTheme}`}>
+                    <DropdownMenuItem onSelect={()=>pickUpload(IMAGE_ACCEPT)}><ImageIcon/>Photos</DropdownMenuItem>
+                    <DropdownMenuItem onSelect={()=>pickUpload(DOC_ACCEPT.replace('.zip,','').replace('.pdf,',''))}><FileText/>Text files</DropdownMenuItem>
+                    <DropdownMenuItem onSelect={()=>pickUpload('.zip')}><FileArchive/>ZIP files</DropdownMenuItem>
+                  </DropdownMenuSubContent></DropdownMenuSub>
+                  <DropdownMenuSeparator/>
+                  <DropdownMenuItem disabled title="Use Task mode for web research"><Search/>Search the web</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={()=>setImageTool(!imageTool)}><ImageIcon/><span className="menu-grow">Create image</span>{imageTool&&<Check size={16}/>}</DropdownMenuItem>
+                  <DropdownMenuItem disabled title="More tools are not connected"><MoreHorizontal/><span className="menu-grow">More tools</span><ChevronRight size={16}/></DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
               {imageTool && <RevivalImageOptions value={imageOptions} onChange={setImageOptions} onClose={() => setImageTool(false)} dark={menuTheme.includes("dark")}/>}

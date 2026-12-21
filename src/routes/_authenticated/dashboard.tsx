@@ -650,7 +650,7 @@ function useLocalHour(): number {
 }
 
 function DashboardLayout() {
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const pathname = useRouterState({ select: (s) => (s.matches.at(-1)?.pathname ?? s.location.pathname).replace(/\/$/, "") });
   // Latest path for realtime handlers, so their channel isn't rebuilt on every page change.
   const pathnameRef = useRef(pathname);
   pathnameRef.current = pathname;
@@ -1186,7 +1186,7 @@ function DashboardLayout() {
       {!onTerminal && <><NotificationStrip /><SiteAnnouncementBar /></>}
     </>}>
       <main className={`dash-page ${pathname === "/dashboard" ? "welcome-page" : onTerminal ? "terminal-page" : isSettingsPath(pathname) ? "settings-page" : ["/dashboard/chat", "/dashboard/images", "/dashboard/students"].includes(pathname) ? "chat-page" : "settings-page wide"}`}>
-        {pathname === "/dashboard" ? <ChatPlayground /> : viewOnly && !onTerminal ? <IdViewOnly onVerify={() => void navigateTo({ to: "/dashboard/documents" })}><Outlet /></IdViewOnly> : <Outlet />}
+        {viewOnly && pathname !== "/dashboard" && !onTerminal ? <IdViewOnly onVerify={() => void navigateTo({ to: "/dashboard/documents" })}><Outlet /></IdViewOnly> : <Outlet />}
       </main>
     </RevivalShell>
   );
