@@ -886,7 +886,7 @@ function ChatPlaygroundSession() {
                   <div className="revival-user-actions"><button type="button" className="icon-button" aria-label="Copy prompt" onClick={()=>void copyText(t.id,t.display??t.content)}><Copy size={16}/></button><button type="button" className="icon-button" aria-label="Edit prompt" disabled={busy} onClick={()=>{setInput(t.display??t.content);box.current?.focus();}}><SquarePen size={16}/></button></div>
                 </div>
               ) : (
-                <div key={t.id} className="revival-message min-w-0">
+                <div key={t.id} className="revival-message revival-assistant-message min-w-0">
                   {t.error ? (
                     <div className="rounded-xl bg-red-500/5 px-4 py-3 text-[14px] text-red-600 dark:text-red-400">
                       {t.content}
@@ -1027,7 +1027,7 @@ function ChatPlaygroundSession() {
                           </div>
                         );
                       })()}
-                      <div className="mt-2 flex h-8 items-center gap-1 text-muted-foreground">
+                      <div className="revival-reply-actions mt-2 flex h-8 items-center gap-1 text-muted-foreground">
                         <span className="mr-auto min-w-0 truncate text-[12px] leading-none">
                           {t.model === "local" ? "Done in the editor" : "AI responses may include mistakes"}
                         </span>

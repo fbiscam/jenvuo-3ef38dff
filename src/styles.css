@@ -3595,7 +3595,7 @@ html body .revival-dashboard.dash-dark {
  --accent: oklch(.29 .004 265); --border: oklch(.32 .006 265); --ring: oklch(.64 .13 265); --sidebar: oklch(.235 .002 270); --sidebar-accent: var(--secondary);
  --glow: oklch(.32 .10 269); --shadow: oklch(.08 0 0 / .4); --lilac: oklch(.37 .055 255); --chat-surface: oklch(.17 .002 270); --chat-bubble: oklch(.23 .002 270);
 }
-html body .revival-dashboard.nova-app { min-height: 100dvh; display: grid; grid-template-columns: 280px minmax(0,1fr); }
+html body .revival-dashboard.nova-app { min-height: 100dvh; display: grid; grid-template-columns: 300px minmax(0,1fr); }
 html body .revival-dashboard.sidebar-collapsed { grid-template-columns: minmax(0,1fr); }
 html body .revival-dashboard.sidebar-collapsed .nova-sidebar { display: none; }
 html body .revival-dashboard .nova-sidebar { height: 100dvh; position: sticky; top: 0; display: flex; flex-direction: column; padding: 0 8px; z-index: 30; background: var(--sidebar); border: 0; color: var(--foreground); }
@@ -3781,9 +3781,9 @@ html body .revival-dashboard .image-tabs button { font-size:15px; color:oklch(.7
 html body .revival-dashboard .image-tabs button.active, html body .revival-dashboard .image-tabs button[aria-selected=true] { color:oklch(.98 .003 80); }
 html body .revival-dashboard .image-tabs button:disabled { opacity:.45; }
 html body .revival-dashboard .gallery-stage { display:flex; flex-direction:column; justify-content:center; flex:1; min-height:0; }
-html body .revival-dashboard .style-carousel { position:relative; width:100%; overflow-x:auto; overflow-y:hidden; padding:46px 0; container-type:inline-size; scrollbar-width:none; cursor:grab; touch-action:pan-x; overscroll-behavior-x:contain; }
-html body .revival-dashboard .style-carousel-track { display:flex; align-items:center; gap:16px; width:max-content; padding:0 calc(50cqw - 135px); }
-html body .revival-dashboard .image-gallery-page .style-card { position:relative; flex:0 0 270px; width:270px; height:min(47vh,470px); min-height:320px; overflow:hidden; border:0; border-radius:34px; opacity:.58; transform:scale(.9); box-shadow:0 20px 60px oklch(.08 0 0 / .25); transition:transform .65s cubic-bezier(.22,.8,.25,1),opacity .4s; }
+html body .revival-dashboard .style-carousel { position:relative; width:100%; overflow-x:auto; overflow-y:hidden; --gallery-card-width:300px; padding:58px 0; container-type:inline-size; scrollbar-width:none; cursor:grab; touch-action:pan-x; overscroll-behavior-x:contain; }
+html body .revival-dashboard .style-carousel-track { display:flex; align-items:center; gap:38px; width:max-content; padding:0 calc(50cqw - var(--gallery-card-width)/2); }
+html body .revival-dashboard .image-gallery-page .style-card { position:relative; flex:0 0 var(--gallery-card-width); width:var(--gallery-card-width); height:min(62vh,456px); min-height:280px; overflow:hidden; border:0; border-radius:34px; opacity:.58; transform:scale(.9); box-shadow:0 20px 60px oklch(.08 0 0 / .25); transition:transform .65s cubic-bezier(.22,.8,.25,1),opacity .4s; }
 html body .revival-dashboard .image-gallery-page .style-card:hover { opacity:.85; transform:scale(.94); }
 html body .revival-dashboard .image-gallery-page .style-card.selected { opacity:1; transform:scale(1.08); outline:2px solid oklch(.8 .09 255); outline-offset:3px; }
 html body .revival-dashboard .style-card img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
@@ -3796,8 +3796,17 @@ html body .revival-dashboard .start-card-icon { display:inline-flex; align-items
 html body .revival-dashboard .start-card-body strong { font-size:21px; font-weight:550; }
 html body .revival-dashboard .start-card-body small { font-size:14px; }
 html body .revival-dashboard .gallery-composer { --card:oklch(.86 .012 80 / .72); --foreground:oklch(.2 .01 265); --muted-foreground:oklch(.38 .01 265); --secondary:oklch(.2 .01 265 / .1); width:min(660px,calc(100% - 40px)); margin:0 auto; flex:none; }
-html body .revival-dashboard .gallery-composer .composer { display:flex; flex-direction:column; align-items:stretch; padding:18px 14px 12px; border-radius:32px; gap:10px; backdrop-filter:blur(24px); }
-html body .revival-dashboard .gallery-composer textarea { height:auto; padding:0 10px; font-size:16px; }
+html body .revival-dashboard .gallery-composer .composer { background:var(--card); box-shadow:none; display:flex; flex-direction:column; align-items:stretch; padding:18px 14px 12px; border-radius:32px; gap:10px; backdrop-filter:blur(24px); }
+html body .revival-dashboard .gallery-composer textarea { height:24px; min-height:24px; padding:0 10px; font-size:14px; background:transparent; resize:none; color:var(--foreground); }
+html body .revival-dashboard .restyle-row { display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding:0 10px; color:var(--foreground); font-size:16px; }
+html body .revival-dashboard .restyle-photo { display:inline-flex; align-items:center; gap:5px; border:2px dotted currentColor; border-radius:20px; padding:2px 6px; max-width:180px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+html body .revival-dashboard .restyle-style { display:inline-flex; align-items:center; gap:6px; background:var(--secondary); border-radius:20px; padding:4px 9px; }
+html body .revival-dashboard .gallery-send-tools { display:flex; align-items:center; gap:10px; margin-left:auto; }
+html body .revival-dashboard .gallery-send-tools .send-button { background:var(--assistant-blue); color:#10222f; width:34px; height:34px; border-radius:50%; }
+html body .revival-dashboard .gallery-composer .image-options-summary { display:none; }
+.revival-style-menu { max-height:360px; overflow:auto; border-radius:18px; background:#fff; color:#202020; }
+.revival-style-menu [role=menuitem] { gap:10px; }
+.revival-style-menu img { border-radius:5px; object-fit:cover; }
 html body .revival-dashboard .composer-toolbar { display:flex; align-items:center; justify-content:space-between; gap:10px; }
 html body .revival-dashboard .attachment-chip { color:var(--foreground); align-self:flex-start; font-size:13px; padding:7px 10px; border-radius:12px; background:var(--secondary); }
 @media(max-width:1000px) and (min-width:701px) { html body .revival-dashboard.sidebar-collapsed { grid-template-columns:60px minmax(0,1fr); } }
@@ -3819,7 +3828,9 @@ html body .revival-dashboard .attachment-chip { color:var(--foreground); align-s
  html body .revival-dashboard .image-tabs { gap:18px; max-width:100%; overflow:auto; scrollbar-width:none; }
  html body .revival-dashboard .image-tabs button { font-size:13px; }
  html body .revival-dashboard .gallery-header-side.end { margin-left:auto; }
- html body .revival-dashboard .image-gallery-page .style-card { min-height:240px; height:min(44vh,380px); }
+ html body .revival-dashboard .image-gallery-page .style-card { min-height:220px; height:min(54dvh,420px); }
+ html body .revival-dashboard .style-carousel { --gallery-card-width:min(72vw,300px); padding:32px 0; }
+ html body .revival-dashboard .style-carousel-track { gap:18px; }
 }
 @media(prefers-reduced-motion:reduce) { html body .revival-dashboard .style-card { transition:none; } }
 html body .revival-dashboard .chat-composer { background:var(--card) !important; }
@@ -3837,7 +3848,7 @@ html body .revival-dashboard.sidebar-collapsed .gallery-open-sidebar { display:i
  html body .revival-dashboard .empty-chat .chat-composer:not(.has-attachments) > div:last-child { justify-self:end; }
 }
 html body .revival-dashboard .study-card img { object-fit:fill; }
-html body .revival-dashboard .image-gallery-page .style-card { height:min(42vh,470px); transition:transform .45s cubic-bezier(.22,.8,.25,1),opacity .35s; }
+html body .revival-dashboard .image-gallery-page .style-card { height:min(62vh,456px); transition:transform .45s cubic-bezier(.22,.8,.25,1),opacity .35s; }
 html body .revival-dashboard .image-gallery-page .style-card.selected { z-index:1; transform:scale(1.16); }
 @media(max-width:700px) { html body .revival-dashboard .image-gallery-page .style-card.selected { transform:scale(1.05); } }
 html body .revival-dashboard .revival-chat > div > div > .chat-no-scrollbar .items-end > .whitespace-pre-wrap { border-radius:36px; padding:20px 26px; background:var(--chat-bubble); }
@@ -3934,8 +3945,9 @@ html body .revival-dashboard .sidebar-toggle-tip { background:#151515; color:#ff
 /* Personal assistant reference: clean readable settings and white chat pills. */
 html body .revival-dashboard { --font-sans:'Google Sans Flex',sans-serif; --font-display:var(--font-sans); --assistant-surface:#f1f0f0; --assistant-ink:#101010; --assistant-action:#fff; --assistant-muted:#697681; --assistant-blue:#a2d4ff; }
 html body .revival-dashboard.dash-dark { --assistant-surface:#272727; --assistant-ink:#f4f4f4; --assistant-action:#363636; --assistant-muted:#b0bac4; --assistant-blue:#9ecbff; }
-html body .revival-dashboard .sidebar-links { gap:3px; padding-bottom:24px; }
-html body .revival-dashboard .sidebar-links :is(.nav-item,.new-chat) { height:35px; min-height:35px; font-size:14px; gap:14px; }
+html body .revival-dashboard .sidebar-links { gap:0; padding-bottom:24px; }
+html body .revival-dashboard .sidebar-links :is(.nav-item,.new-chat) svg { width:20px; height:20px; stroke-width:1.6; }
+html body .revival-dashboard .sidebar-links :is(.nav-item,.new-chat) { height:34px; min-height:34px; font-size:14px; gap:14px; }
 html body .revival-dashboard .history { padding-top:6px; }
 html body .revival-dashboard .history-label { margin-bottom:9px; }
 html body .revival-dashboard .chat-row { min-height:38px; margin-bottom:3px; }
@@ -4005,3 +4017,11 @@ html body .assistant-dialog.dark { --background:#242424; --foreground:#fff; --as
 html body .revival-dashboard main.settings-page .assistant-pill.primary, html body .assistant-dialog .assistant-pill.primary { color:#101010 !important; }
 html body .revival-dashboard main.settings-page .assistant-pill.primary :is(svg,span), html body .assistant-dialog .assistant-pill.primary :is(svg,span) { color:inherit !important; }
 html body .revival-dashboard .gallery-composer .voice-query { margin-left:auto; }
+
+/* Revival reply layout: shared by Overview and Chat, not Terminal. */
+html body .revival-dashboard .revival-assistant-message { margin:34px 0 26px; font-size:16px; line-height:1.5; }
+html body .revival-dashboard .revival-assistant-message [data-streamdown] { font-size:16px; line-height:1.5; }
+html body .revival-dashboard .revival-reply-actions { justify-content:flex-start; margin-top:6px; }
+html body .revival-dashboard .revival-reply-actions > span { display:none; }
+html body .revival-dashboard .revival-conversation-composer { max-width:820px; padding:0 35px 14px; }
+@media(max-width:700px) { html body .revival-dashboard .revival-assistant-message { font-size:15px; } html body .revival-dashboard .revival-conversation-composer { padding:0 0 10px; } }
