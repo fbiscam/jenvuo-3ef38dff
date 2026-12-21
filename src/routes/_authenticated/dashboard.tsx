@@ -1180,7 +1180,7 @@ function DashboardLayout() {
   }, [dashDark]);
 
   if (!embedMode && !onTerminal) return (
-    <RevivalShell pathname={pathname} name={fullName} email={email} avatar={avatarUrl || getDefaultAvatar(email || authUser?.id)} userId={authUser?.id || ""} dark={dashDark} onSignOut={() => void signOut()} notices={<>
+    <RevivalShell pathname={pathname} name={fullName} email={email} avatar={avatarUrl || getDefaultAvatar(email || authUser?.id)} userId={authUser?.id || ""} plan={planTier.charAt(0)+planTier.slice(1).toLowerCase()} dark={dashDark} onSignOut={() => void signOut()} notices={<>
       {!onTerminal && <RenewalNotice />}
       {pathname === "/dashboard" && <><StartTrialBanner /><TwoFactorReminder /><IdVerificationDeadlineNotice access={terminalAccess} />{!showsIdDeadline(terminalAccess) && <VerificationBanner isAdmin={isAdminUser} />}</>}
       {!onTerminal && <><NotificationStrip /><SiteAnnouncementBar /></>}
@@ -1350,7 +1350,7 @@ function DashboardLayout() {
               </div>
             ))}
           </nav>
-          {!terminalRail && <RevivalAccountMenu name={fullName} email={email} avatar={avatarUrl || getDefaultAvatar(email || authUser?.id)} dark={dashDark} onSignOut={() => void signOut()} onNavigate={() => setMobileNavOpen(false)} />}
+          {!terminalRail && <RevivalAccountMenu plan={planTier.charAt(0)+planTier.slice(1).toLowerCase()} name={fullName} email={email} avatar={avatarUrl || getDefaultAvatar(email || authUser?.id)} dark={dashDark} onSignOut={() => void signOut()} onNavigate={() => setMobileNavOpen(false)} />}
         </aside>
       )}
 

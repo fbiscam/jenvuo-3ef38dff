@@ -390,3 +390,9 @@
 - [x] Add shared Images controls, centered scroll selection, compact News, rounded cards and one-line Students labels; remove the welcome image promotion.
 - [x] Verify stable Settings, image controls, model selection, uploads, desktop/phone themes and original Terminal.
 - Temporary-account browser checks pass, including stationary desktop/phone Settings within the viewport, centered scroll zoom, image preference handoff, model picker, text attachment removal, rounded Profile and single-line Students. Nine focused tests and latest build pass. Paid News feed, live image generation/AI replies, payments and live candles were not exercised.
+
+## Revival conversation and history — Dec 21
+- [ ] Restore full Students titles, uniform pill composers and screenshot profile/rail.
+- [ ] Preserve multiple private conversations with search, pin, rename, delete and temporary isolation.
+- [ ] Copy reference thinking/messages/actions; remove extra composer controls.
+- [ ] Verify desktop/phone themes, saved chat reload, account isolation and utils.

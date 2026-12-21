@@ -3881,3 +3881,49 @@ html body .revival-dashboard .revival-profile-section { margin-top:16px; padding
 html body .revival-image-settings { --popover:oklch(.99 .003 265); --popover-foreground:oklch(.21 .004 265); --muted-foreground:oklch(.53 .015 265); --primary:oklch(.21 .004 265); --primary-foreground:oklch(.99 0 0); --border:oklch(.88 .006 265); background:var(--popover); color:var(--popover-foreground); }
 html body .revival-image-settings.dark { --popover:oklch(.235 .002 270); --popover-foreground:oklch(.91 .006 265); --muted-foreground:oklch(.70 .008 265); --primary:oklch(.91 .006 265); --primary-foreground:oklch(.21 .004 265); --border:oklch(.35 .004 265); }
 html body .revival-dashboard main.settings-page .revival-news h1 { font-size:24px !important; line-height:1.25; }
+
+/* Exact reference conversation/profile polish, never applied to Terminal. */
+html body .revival-dashboard .sidebar-links :is(.nav-item,.new-chat) { font-size:15px; gap:14px; }
+html body .revival-dashboard .sidebar-links :is(.nav-item,.new-chat) svg { width:23px; height:23px; flex-shrink:0; }
+html body .revival-dashboard .profile-row { border:0; background:transparent; padding:0 6px; gap:8px; }
+html body .revival-dashboard .profile-button { gap:11px; }
+html body .revival-dashboard .profile-button .avatar { width:36px; height:36px; object-fit:cover; }
+html body .revival-dashboard .profile-button strong { font-size:14px; font-weight:650; }
+html body .revival-dashboard .profile-button small { font-size:12px; margin-top:3px; }
+html body .revival-dashboard .sidebar-logo-toggle { position:relative; cursor:pointer; }
+html body .revival-dashboard .logo-open-icon { display:none; }
+html body .revival-dashboard .sidebar-toggle-tip { display:none; position:absolute; z-index:60; left:44px; top:4px; border-radius:6px; white-space:nowrap; font-size:12px; letter-spacing:0; padding:7px 10px; background:var(--foreground); color:var(--background); }
+html body .revival-dashboard .sidebar-logo-toggle:is(:hover,:focus-visible) .sidebar-toggle-tip { display:block; }
+html body .revival-dashboard.sidebar-collapsed .sidebar-logo-toggle:is(:hover,:focus-visible) .nova-mark { display:none; }
+html body .revival-dashboard.sidebar-collapsed .sidebar-logo-toggle:is(:hover,:focus-visible) .logo-open-icon { display:flex; }
+html body .revival-dashboard.sidebar-collapsed .sidebar-more { display:none; }
+html body .revival-dashboard .study-card { width:136px; flex-basis:136px; }
+html body .revival-dashboard .study-card-wide { width:272px; flex-basis:272px; }
+html body .revival-dashboard .study-card span { white-space:normal; overflow:visible; text-overflow:clip; padding:12px 12px 0; font-size:15px; line-height:1.35; }
+html body .revival-dashboard .chat-composer:not(.has-attachments):not(.image-tool-active) { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; padding:9px 15px 9px 54px; border-radius:36px; }
+html body .revival-dashboard .chat-composer:not(.has-attachments):not(.image-tool-active)>div:last-child { margin:0; }
+html body .revival-dashboard .chat-composer button[aria-label='Effort and settings'] { width:30px; padding:0; }
+html body .revival-dashboard .study-composer { border-radius:36px; min-height:64px; padding:9px 15px 9px 54px; position:relative; background:var(--card); border:0; }
+html body .revival-dashboard .study-composer .composer-plus { position:absolute; left:15px; top:15px; }
+html body .revival-dashboard .study-composer textarea { min-height:26px; padding:3px 0; }
+html body .revival-dashboard .study-composer .model-picker { font-size:14px; max-width:210px; }
+html body .revival-dashboard .study-composer .model-picker>span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.study-model-menu { max-height:360px; overflow-y:auto; }
+html body .revival-dashboard .revival-message { animation:revival-message-in .38s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes revival-message-in { from { opacity:0; transform:translateY(8px); } }
+html body .revival-dashboard .revival-user-bubble { padding:18px 28px; border-radius:32px !important; font-size:16px; line-height:1.5; background:var(--chat-bubble) !important; }
+html body .revival-dashboard .revival-user-actions { display:flex; gap:6px; padding-right:14px; }
+html body .revival-dashboard .revival-user-actions .icon-button { width:30px; height:30px; color:var(--foreground); }
+html body .revival-dashboard .revival-thinking { display:flex; align-items:center; gap:12px; padding:18px 0 30px; font-size:16px; }
+html body .revival-dashboard .revival-thinking-label { animation:revival-status-in .45s ease both; }
+@keyframes revival-status-in { from {opacity:0;transform:translateY(5px);} }
+html body .revival-dashboard .revival-spark-dots { position:relative; display:inline-block; width:24px; height:24px; flex-shrink:0; animation:revival-spark-turn 3.6s cubic-bezier(.65,0,.35,1) infinite; }
+html body .revival-dashboard .revival-spark-dots i { position:absolute; width:7px; height:7px; border-radius:50%; background:var(--primary); animation:revival-spark-dot 1.4s ease-in-out infinite; }
+html body .revival-dashboard .revival-spark-dots i:nth-child(1) { left:1px; top:2px; }
+html body .revival-dashboard .revival-spark-dots i:nth-child(2) { right:1px; top:1px; animation-delay:.2s; }
+html body .revival-dashboard .revival-spark-dots i:nth-child(3) { left:8px; bottom:1px; animation-delay:.4s; }
+@keyframes revival-spark-dot { 0%,100% {transform:scale(.55);opacity:.45;} 50% {transform:scale(1);opacity:1;} }
+@keyframes revival-spark-turn { 0%,20% {transform:rotate(0);} 33%,53% {transform:rotate(120deg);} 66%,86% {transform:rotate(240deg);} 100% {transform:rotate(360deg);} }
+@media(hover:hover) { html body .revival-dashboard .revival-user-actions { opacity:0;transition:opacity .15s; } html body .revival-dashboard .revival-user-message:hover .revival-user-actions,html body .revival-dashboard .revival-user-actions:focus-within { opacity:1; } }
+@media(max-width:700px) { html body .revival-dashboard .chat-composer:not(.has-attachments):not(.image-tool-active) { grid-template-columns:minmax(0,1fr); padding-left:44px; } html body .revival-dashboard .chat-composer:not(.has-attachments):not(.image-tool-active)>div:last-child { justify-self:end; } html body .revival-dashboard .revival-user-bubble { padding:14px 20px; border-radius:26px !important; font-size:15px; } html body .revival-dashboard .study-composer { padding-left:44px; } }
+@media(prefers-reduced-motion:reduce) { html body .revival-dashboard :is(.revival-message,.revival-thinking-label,.revival-spark-dots,.revival-spark-dots i) { animation:none; } }

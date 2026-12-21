@@ -1,0 +1,1 @@
+ALTER POLICY owner_conversations ON public.playground_conversations USING (user_id=(select auth.uid())) WITH CHECK (user_id=(select auth.uid()));

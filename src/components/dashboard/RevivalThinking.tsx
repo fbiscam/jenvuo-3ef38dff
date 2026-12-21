@@ -1,0 +1,3 @@
+import {useEffect,useState} from 'react';
+const stages=['Understanding your request','Gathering the key details','Structuring the answer','Refining the response'];
+export function RevivalThinking(){const [stage,setStage]=useState(0);useEffect(()=>{if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const timer=setInterval(()=>setStage(n=>Math.min(n+1,stages.length-1)),2600);return()=>clearInterval(timer);},[]);return <div className="revival-thinking" role="status"><span className="revival-spark-dots" aria-hidden="true"><i/><i/><i/></span><span key={stage} className="revival-thinking-label">{stages[stage]}</span></div>;}

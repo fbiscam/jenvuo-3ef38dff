@@ -645,6 +645,20 @@
       "when": 1797701208918,
       "tag": "0091_preserve_plan_order_terms_and_exact_credit",
       "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "7",
+      "when": 1797829384296,
+      "tag": "0092_revival_conversations",
+      "breakpoints": true
+    },
+    {
+      "idx": 93,
+      "version": "7",
+      "when": 1797829418514,
+      "tag": "0093_optimize_conversation_owner_policy",
+      "breakpoints": true
     }
   ]
 }

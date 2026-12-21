@@ -1,5 +1,8 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { readConversation, saveConversation, historyKey, fullConversation } from "@/lib/chat-history";
+import { RevivalThinking } from "./RevivalThinking";
 import { useServerFn } from "@tanstack/react-start";
 import {
   ArrowUp,
@@ -142,12 +145,15 @@ function stripChoices(text: string): string {
 }
 
 export default function ChatPlayground() {
-  const { epoch, temporary } = useRevivalChat();
-  return <ChatPlaygroundSession key={`${epoch}:${temporary}`} />;
+  const { epoch, temporary, activeId } = useRevivalChat();
+  return <ChatPlaygroundSession key={`${activeId}:${epoch}:${temporary}`} />;
 }
 
 function ChatPlaygroundSession() {
-  const { temporary, epoch, uploads, setUploads } = useRevivalChat();
+  const { temporary, epoch, activeId, setActiveId, selectedModel, setSelectedModel, uploads, setUploads } = useRevivalChat();
+  const client=useQueryClient();
+  const save=useMutation({mutationFn:(v:{uid:string;id:string;snapshot:import("@/lib/chat-session").ChatSession})=>saveConversation(v.uid,v.id,v.snapshot),onSuccess:(_r,v)=>{void client.invalidateQueries({queryKey:historyKey(v.uid)});},onError:e=>toast.error(e.message)});
+  const savingQueue=useRef(Promise.resolve());
   const send = useServerFn(playgroundChat);
   const readJob = useServerFn(getChatJob);
   const stopJob = useServerFn(stopChatJob);
@@ -161,7 +167,7 @@ function ChatPlaygroundSession() {
       mounted.current = false;
     };
   }, []);
-  const [model, setModel] = useState<string>(PLAYGROUND_DEFAULT_MODEL);
+  const [model, setModel] = useState<string>(selectedModel || PLAYGROUND_DEFAULT_MODEL);
   const [modelOpen, setModelOpen] = useState(false);
   const [imageTool, setImageTool] = useState(false);
   const [imageOptions, setImageOptions] = useState(defaultImageOptions);
@@ -220,75 +226,27 @@ function ChatPlaygroundSession() {
   const { user } = useAuthUser();
   const [restored, setRestored] = useState(false);
 
-  // The chat stays (refresh, other pages, signing out) until New chat is clicked.
   useEffect(() => {
-    if (!user?.id) return;
-    if (!canRestoreConversation(temporary, epoch)) { setRestored(true); return; }
-    let cancelled = false;
-    const uid = user.id;
-    void (async () => {
-    // The account's chat is kept in the cloud so every device/browser sees it; local copy is the fallback.
-    let saved = parseSavedSession(window.localStorage.getItem(chatSessionKey(uid)));
-    // Show the local copy at once so the examples screen never flashes before the chat.
-    if (saved) {
-      setTurns(saved.turns as Turn[]);
-      setWorkspace(saved.workspace);
-      if (saved.workspace.length) setCodePinned("generic");
-      setActiveFile(saved.activeFile);
-      setDoc(saved.doc);
-      setDocOpen(saved.docOpen);
+    if(!user?.id)return;
+    if(temporary){setRestored(true);return;}
+    if(!activeId){setActiveId(crypto.randomUUID());return;}
+    let cancelled=false;
+    void readConversation(user.id,activeId).then(saved=>{
+      if(cancelled)return;
+      if(saved){setTurns(saved.turns as Turn[]);setWorkspace(saved.workspace);setActiveFile(saved.activeFile);setDoc(saved.doc);setDocOpen(saved.docOpen);if(saved.workspace.length)setCodePinned("generic");}
       setRestored(true);
-    }
-    try {
-      const { data } = await supabase.from("playground_chat_saves").select("data").eq("user_id", uid).maybeSingle();
-      const cloud = data ? parseSavedSession(JSON.stringify(data.data)) : null;
-      if (cloud) saved = cloud;
-    } catch {
-      /* offline: use the local copy */
-    }
-    if (cancelled) return;
-    if (saved) {
-      setTurns(saved.turns as Turn[]);
-      setWorkspace(saved.workspace);
-      if (saved.workspace.length) setCodePinned("generic");
-      setActiveFile(saved.activeFile);
-      setDoc(saved.doc);
-      setDocOpen(saved.docOpen);
-      // Chat always opens on the default model (Claude Opus 5.5); an old saved pick is not restored.
-    }
-    setRestored(true);
-    // A reply was still being written when the user left: pick it up from the server.
-    const pending = parsePendingJob(window.localStorage.getItem(chatPendingKey(uid)));
-    if (pending) void resumeJob(pending.jobId, pending.startedAt, (saved?.turns ?? []) as Turn[]);
-    })();
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id]);
-
-  useEffect(() => {
-    if (!user?.id || !canPersistConversation(temporary, restored, user.id)) return;
-    const key = chatSessionKey(user.id);
-    const uid = user.id;
-    const empty = !turns.length && !workspace.length && !doc;
-    const snapshot = empty ? null : toSavedSession({ turns, workspace, activeFile, doc, docOpen, model });
-    try {
-      if (!snapshot) window.localStorage.removeItem(key);
-      else window.localStorage.setItem(key, JSON.stringify(snapshot));
-    } catch {
-      /* storage full or blocked: the chat still works, it just isn't kept */
-    }
-    // Cloud copy (debounced) so a fresh login on another device shows the same chat.
-    const t = window.setTimeout(() => {
-      if (!snapshot) void supabase.from("playground_chat_saves").delete().eq("user_id", uid);
-      else
-        void supabase
-          .from("playground_chat_saves")
-          .upsert({ user_id: uid, data: JSON.parse(JSON.stringify(snapshot)), updated_at: new Date().toISOString() });
-    }, 1200);
-    return () => window.clearTimeout(t);
-  }, [user?.id, restored, turns, workspace, activeFile, doc, docOpen, model]);
+      const pending=parsePendingJob(localStorage.getItem(chatPendingKey(`${user.id}.${activeId}`)));
+      if(pending)void resumeJob(pending.jobId,pending.startedAt,(saved?.turns??[]) as Turn[]);
+    }).catch(()=>{if(!cancelled)toast.error("Could not open this chat. Reload to try again.");});
+    return()=>{cancelled=true;};
+  },[user?.id,activeId,temporary,setActiveId]);
+  useEffect(()=>{
+    if(!user?.id||!activeId||!canPersistConversation(temporary,restored,user.id)||(!turns.length&&!workspace.length&&!doc))return;
+    const uid=user.id,id=activeId;
+    const snapshot=fullConversation({turns,workspace,activeFile,doc,docOpen,model});
+    // Queue writes in order. Navigating away does not cancel the final message save.
+    savingQueue.current=savingQueue.current.catch(()=>{}).then(()=>save.mutateAsync({uid,id,snapshot})).then(()=>{});
+  },[user?.id,activeId,temporary,restored,turns,workspace,activeFile,doc,docOpen,model]);
 
   useEffect(() => {
     if (!uploads.length) return;
@@ -352,8 +310,8 @@ function ChatPlaygroundSession() {
   const setPending = (jobId: string | null) => {
     if (!user?.id || temporary) return;
     try {
-      if (jobId) window.localStorage.setItem(chatPendingKey(user.id), JSON.stringify({ jobId, startedAt: Date.now() }));
-      else window.localStorage.removeItem(chatPendingKey(user.id));
+      if (jobId) window.localStorage.setItem(chatPendingKey(`${user.id}.${activeId}`), JSON.stringify({ jobId, startedAt: Date.now() }));
+      else window.localStorage.removeItem(chatPendingKey(`${user.id}.${activeId}`));
     } catch {
       /* storage blocked */
     }
@@ -899,7 +857,7 @@ function ChatPlaygroundSession() {
           <div className="space-y-9 pb-6 pt-2">
             {turns.map((t) =>
               t.role === "user" ? (
-                <div key={t.id} className="flex flex-col items-end gap-2">
+                <div key={t.id} className="revival-message revival-user-message flex flex-col items-end gap-2">
                   {!!t.files?.length && (
                     <div className="flex max-w-[80%] flex-wrap justify-end gap-2">
                       {t.files.map((f, i) =>
@@ -914,13 +872,14 @@ function ChatPlaygroundSession() {
                     </div>
                   )}
                   {(t.display ?? t.content) && (
-                    <div className="max-w-[80%] whitespace-pre-wrap break-words rounded-2xl bg-[var(--console-card)] px-5 py-3 text-[16px] leading-[1.65] text-foreground">
+                    <div className="revival-user-bubble max-w-[80%] whitespace-pre-wrap break-words rounded-2xl bg-[var(--console-card)] px-5 py-3 text-[16px] leading-[1.65] text-foreground">
                       {t.display ?? t.content}
                     </div>
                   )}
+                  <div className="revival-user-actions"><button type="button" className="icon-button" aria-label="Copy prompt" onClick={()=>void copyText(t.id,t.display??t.content)}><Copy size={16}/></button><button type="button" className="icon-button" aria-label="Edit prompt" disabled={busy} onClick={()=>{setInput(t.display??t.content);box.current?.focus();}}><SquarePen size={16}/></button></div>
                 </div>
               ) : (
-                <div key={t.id} className="min-w-0">
+                <div key={t.id} className="revival-message min-w-0">
                   {t.error ? (
                     <div className="rounded-xl bg-red-500/5 px-4 py-3 text-[14px] text-red-600 dark:text-red-400">
                       {t.content}
@@ -1084,24 +1043,7 @@ function ChatPlaygroundSession() {
                 </div>
               ),
             )}
-            {busy && !imaging && (
-              <div className="flex gap-3" role="status">
-                <JenvuMark className="mt-0.5 h-6 w-6 shrink-0 animate-pulse" />
-                <div className="min-w-0 flex-1">
-                  <div className="text-[16px]">
-                    <Shimmer>{codingNow ? `${info?.name ?? "Jenvu"} is writing your code…` : `${info?.name ?? "Jenvu"} is thinking…`}</Shimmer>
-                  </div>
-                  {codingNow && (
-                    <div className="code-box mt-3 max-w-[560px] rounded-xl p-4 lg:hidden font-mono text-[13px] leading-relaxed">
-                      <div className="chat-code-line" style={{ animationDelay: "0s" }}><span className="text-sky-600 dark:text-sky-400">input</span> double Lots = <span className="text-amber-600 dark:text-amber-400">0.02</span>;</div>
-                      <div className="chat-code-line" style={{ animationDelay: "0.35s" }}><span className="text-violet-600 dark:text-violet-400">void</span> OnTick() {"{"}</div>
-                      <div className="chat-code-line pl-5" style={{ animationDelay: "0.7s" }}><span className="text-emerald-600 dark:text-emerald-400">// entry rules, stop loss, take profit</span></div>
-                      <div className="chat-code-line" style={{ animationDelay: "1.05s" }}>{"}"}<span className="jx-caret ml-0.5 inline-block h-[1.05em] w-[7px] translate-y-[2px] bg-foreground" /></div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
+            {busy && !imaging && <RevivalThinking/>}
           </div>
         )}
         {awayFromBottom && turns.length > 0 && (
@@ -1170,7 +1112,7 @@ function ChatPlaygroundSession() {
               }
             }}
             rows={1}
-            placeholder={studio ? "Ask the AI to change the code…" : "Ask anything"}
+            placeholder="Ask Jenvu"
             aria-label="Message"
             className="max-h-40 min-h-[28px] w-full resize-none bg-transparent text-[16px] text-foreground outline-none placeholder:text-muted-foreground"
           />
@@ -1199,7 +1141,7 @@ function ChatPlaygroundSession() {
                 <PopoverTrigger asChild>
                   <Button variant="ghost" size="sm" type="button" aria-label="Effort and settings" className="gap-1.5 rounded-full px-2.5 text-[13px] text-foreground hover:bg-background">
                     <SlidersHorizontal className="h-4 w-4" />
-                    <span className="whitespace-nowrap">{effort.label}</span>
+                    
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent align="start" side="top" sideOffset={10} className={`${menuTheme} w-[min(340px,90vw)] rounded-xl border-border bg-background p-5 text-foreground shadow-lg`}>
@@ -1209,16 +1151,6 @@ function ChatPlaygroundSession() {
               </Popover>}
             </div>
             <div className="ml-auto flex min-w-0 items-center gap-1">
-              {turns.length > 0 && (
-                <>
-                  <Button variant="ghost" size="icon-sm" type="button" onClick={newChat} disabled={busy} aria-label="New chat" title="New chat" className="shrink-0 rounded-full text-foreground hover:bg-background">
-                    <SquarePen className="h-4 w-4" />
-                  </Button>
-                  <Button variant="ghost" size="icon-sm" type="button" onClick={() => setCodeOpen(true)} aria-label="View code" title="View code" className="shrink-0 rounded-full text-foreground hover:bg-background">
-                    <Code2 className="h-4 w-4" />
-                  </Button>
-                </>
-              )}
               <Popover open={modelOpen} onOpenChange={setModelOpen}>
                 <PopoverTrigger asChild>
                   <Button variant="ghost" size="sm" type="button" aria-label="Choose a model" className="min-w-0 gap-2 rounded-full px-2.5 text-[14px] text-foreground hover:bg-background">
@@ -1235,6 +1167,7 @@ function ChatPlaygroundSession() {
                       type="button"
                       onClick={() => {
                         setModel(m.id);
+                        setSelectedModel(m.id);
                         setModelOpen(false);
                       }}
                       className="h-auto w-full justify-start gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-muted"
@@ -1274,6 +1207,7 @@ function ChatPlaygroundSession() {
             </div>
           </div>
         </form>
+        {save.isError && <button type="button" onClick={()=>{if(user?.id&&activeId)save.mutate({uid:user.id,id:activeId,snapshot:fullConversation({turns,workspace,activeFile,doc,docOpen,model})});}}>Retry saving chat</button>}
         {!turns.length && !temporary && <div className="chat-task-switch"><span className="active">Chat</span><button disabled title="Scheduled tasks are not enabled">Task</button></div>}
       </div>
       </div>
