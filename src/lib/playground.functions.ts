@@ -35,7 +35,7 @@ export const playgroundChat = createServerFn({ method: "POST" })
     const p=preferences??defaultAssistantPreferences;
     if(data.taskMode&&!p.task_enabled)return {ok:false as const,error:'Task mode is turned off. Enable it in Task settings.'};
     let recent:string[]=[];
-    if(p.memory_enabled&&!data.temporary){const {data:rows}=await context.supabase.from('playground_conversations').select('data').eq('user_id',context.userId).order('updated_at',{ascending:false}).order('id').limit(3);recent=(rows??[]).flatMap(row=>{const value=row.data as {turns?:{role:string;display?:string;content?:string}[]};return (value.turns??[]).filter(t=>t.role==='user').slice(-3).map(t=>(t.display??t.content??'').slice(0,300));});}
+    if(p.memory_enabled&&!data.temporary){const {data:rows}=await context.supabase.from('playground_conversations').select('data').eq('user_id',context.userId).order('updated_at',{ascending:false}).order('id').limit(3);recent=(rows??[]).flatMap(row=>{const value=row.data as {turns?:{role:string;display?:string;content?:string}[]};return (Array.isArray(value?.turns)?value.turns:[]).filter(t=>t&&t.role==='user').slice(-3).map(t=>String(t.display??t.content??'').slice(0,300));});}
     const request={...data,webAccess:p.web_access,instructions:[data.instructions,personalContext(p,data.temporary,recent),taskInstructions(data.taskMode&&p.task_enabled),!p.web_access?'Live web research is turned off. Do not claim to have visited websites or retrieved current facts.':''].filter(Boolean).join('\n\n')};
     if (!data.jobId) return runPlaygroundChat(request, context.userId, async () => true);
     // The reply keeps being written (and saved) even if the user leaves the page or closes the site.

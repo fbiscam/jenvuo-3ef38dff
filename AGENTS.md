@@ -44,3 +44,5 @@
 
 
 - Server-function CSRF middleware preserves public webhook access; all policy pages use PageShell plain mode to omit promotion and decorative imagery.
+
+- Assistant preferences use owner RLS; Chat enforces task/web choices and excludes temporary-chat memory. Shared links expose consented text only via UUID lookup and cascade on chat deletion. Why: preserve private data and revocation.

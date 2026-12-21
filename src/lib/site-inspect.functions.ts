@@ -45,6 +45,9 @@ export const inspectSite = createServerFn({ method: "POST" })
       images: 0, imagesNoAlt: 0, links: 0, canonical: null, robots: null, lang: null, server: null,
       created: null, age: null, registrar: null, expires: null, keywords: [], score: 0,
     };
+    const {data:preferences,error:prefError}=await context.supabase.from('assistant_preferences').select('web_access').eq('user_id',context.userId).maybeSingle();
+    if(prefError)return {...r,error:'Could not load your preferences.'};
+    if(preferences?.web_access===false)return {...r,error:'Web research access is turned off in Task settings.'};
     // Same access as Chat itself (ID check + plan entitlement), plus a per-user rate
     // limit, so the inspector can't be used as a free fetch proxy.
     const { idActionBlock } = await import("@/lib/id-gate.server");

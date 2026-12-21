@@ -400,8 +400,10 @@
 - Verified live AI reply/thinking, two retained chats, refresh restore, pin/rename/delete, temporary isolation, search, light/dark desktop/phone, uploads, Students model/prompt handoff, More and original Terminal. Owner RLS blocked another-account read/insert; 18 focused tests and latest code check pass. Generated image binaries still use the existing non-persistent image flow; paid News, real payment and natural market candles not exercised.
 
 ## Personal assistant experience — Dec 21
-- [ ] Restore white welcome/composer and image chip; add microphone query input.
-- [ ] Add private Personal Intelligence, editable instructions/memory, AI-only task settings and Browser permission controls.
-- [ ] Add explicit public chat sharing and owner link list, copy/delete/delete all.
-- [ ] Wire shortcut popup/actions, Help submenu and screenshot typography/spacing.
-- [ ] Test persisted settings, public-link revocation/privacy, chat/task behavior, phone/desktop and latest code check. Remote browser/code execution excluded by owner choice.
+- [x] Restore white welcome/composer and image chip; add microphone query input.
+- [x] Add private Personal Intelligence, editable instructions/memory, AI-only task settings and Browser permission controls.
+- [x] Add explicit public chat sharing and owner link list, copy/delete/delete all.
+- [x] Wire shortcut popup/actions, Help submenu and screenshot typography/spacing.
+- [x] Test persisted settings, public-link revocation/privacy, chat/task behavior, phone/desktop and latest code check. Remote browser/code execution excluded by owner choice.
+
+- Verified temporary-account live AI Task response with saved instructions, persisted memory/instructions/task/web/browser settings, shortcut keyboard/menu actions, simulated speech transcript and unsupported-browser fallback, explicit public sharing/anonymous read/single and all-link revocation, owner isolation and chat-delete cascade. Desktop/phone light/dark and original Terminal checked; 46 focused tests pass and latest build OK. Real microphone audio, image generation, paid News, real payments and natural trading activity were not exercised. Task mode intentionally excludes remote browsers/code execution.

@@ -4002,3 +4002,6 @@ html body .assistant-dialog.dark { --background:#242424; --foreground:#fff; --as
 .shared-turn.user { padding:20px 24px; background:var(--muted); border-radius:28px; margin-left:15%; }
 .shared-turn.user p { white-space:pre-wrap; overflow-wrap:anywhere; }
 @media(max-width:700px) { html body .revival-dashboard main.settings-page:has(.assistant-settings) { padding:0 18px 50px; } html body .revival-dashboard .assistant-settings header h1 { font-size:28px; } html body .revival-dashboard .assistant-settings .assistant-card { padding:20px; } html body .revival-dashboard .browser-setting-row { grid-template-columns:minmax(0,1fr); gap:15px; } html body .revival-dashboard .public-link-row { gap:5px; padding:16px; } .assistant-dialog-actions { flex-wrap:wrap; } .shortcut-row kbd { font-size:10px; white-space:normal; text-align:right; } }
+html body .revival-dashboard main.settings-page .assistant-pill.primary, html body .assistant-dialog .assistant-pill.primary { color:#101010 !important; }
+html body .revival-dashboard main.settings-page .assistant-pill.primary :is(svg,span), html body .assistant-dialog .assistant-pill.primary :is(svg,span) { color:inherit !important; }
+html body .revival-dashboard .gallery-composer .voice-query { margin-left:auto; }
