@@ -369,6 +369,8 @@
 - [x] Verify 1280px/390px, both themes, Overview/menu, General/Personal/Security/Billing/API/Models/Code/Documents/Payments/News, Chat draft handoff and Terminal controls/canvas mount. Numeric cn regression passes; newest build OK. Checks used an approved temporary test account, not the owner. Live candles, AI submission, payments and account edits were not exercised.
 
 ## Exact Project Revival correction — Dec 21
-- [ ] Replace the non-Terminal console shell with the actual reference sidebar/topbar and welcome layout.
-- [ ] Copy exact reference theme tokens, DM Sans, rounded sections and Settings/Usage spacing.
-- [ ] Verify desktop/mobile, both themes, navigation and existing account pages; check the reported utils error.
+- [x] Replace the console shell with the actual reference sidebar/topbar and welcome layout, including Terminal navigation.
+- [x] Copy exact reference theme tokens, DM Sans, rounded sections and Settings/Usage spacing.
+- [x] Verify desktop/mobile, both themes, navigation and existing account pages; check the reported utils error.
+
+- Verified reference shell without legacy navigation, DM Sans, 36px/28px welcome composer, 18px Usage group, rounded Settings cards, all account-page navigation and Chat draft handoff at 1280px/390px in both themes. Terminal shares the shell with a viewport-contained canvas; live candle loading was not exercised. Temporary account used; numeric utils test and latest build pass. AI replies, payments and account changes not submitted.

@@ -1179,14 +1179,14 @@ function DashboardLayout() {
     return () => { delete document.documentElement.dataset.dashTheme; };
   }, [dashDark]);
 
-  if (!onTerminal && !embedMode) return (
+  if (!embedMode) return (
     <RevivalShell pathname={pathname} name={fullName} email={email} avatar={avatarUrl || getDefaultAvatar(email || authUser?.id)} userId={authUser?.id || ""} dark={dashDark} onSignOut={() => void signOut()} notices={<>
-      <RenewalNotice />
+      {!onTerminal && <RenewalNotice />}
       {pathname === "/dashboard" && <><StartTrialBanner /><TwoFactorReminder /><IdVerificationDeadlineNotice access={terminalAccess} />{!showsIdDeadline(terminalAccess) && <VerificationBanner isAdmin={isAdminUser} />}</>}
-      <NotificationStrip /><SiteAnnouncementBar />
+      {!onTerminal && <><NotificationStrip /><SiteAnnouncementBar /></>}
     </>}>
-      <main className={`dash-page ${pathname === "/dashboard" ? "welcome-page" : isSettingsPath(pathname) ? "settings-page" : pathname === "/dashboard/chat" ? "chat-page" : "settings-page wide"}`}>
-        {pathname === "/dashboard" ? <RevivalWelcome name={fullName} /> : viewOnly ? <IdViewOnly onVerify={() => void navigateTo({ to: "/dashboard/documents" })}><Outlet /></IdViewOnly> : <Outlet />}
+      <main className={`dash-page ${pathname === "/dashboard" ? "welcome-page" : onTerminal ? "terminal-page" : isSettingsPath(pathname) ? "settings-page" : pathname === "/dashboard/chat" ? "chat-page" : "settings-page wide"}`}>
+        {pathname === "/dashboard" ? <RevivalWelcome name={fullName} /> : viewOnly && !onTerminal ? <IdViewOnly onVerify={() => void navigateTo({ to: "/dashboard/documents" })}><Outlet /></IdViewOnly> : <Outlet />}
       </main>
     </RevivalShell>
   );

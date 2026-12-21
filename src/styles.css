@@ -3666,6 +3666,10 @@ html body .revival-dashboard main.settings-page .revival-setting-card [role=head
 html body .revival-dashboard main.settings-page > div > :is(section,.border,.border-t), html body .revival-dashboard main.settings-page .space-y-10 > section { background: var(--chat-bubble); padding: 20px; border: 0; border-radius: 28px; margin-top: 16px; }
 html body .revival-dashboard main.settings-page :is(.text-muted-foreground,.text-gc-ink-muted) { color: var(--muted-foreground) !important; }
 html body .revival-dashboard main.chat-page { flex: 1; padding: 16px 24px 0; --chat-z: 1; }
+html body .revival-dashboard.revival-terminal { height: 100dvh; min-height: 0; overflow: hidden; }
+html body .revival-dashboard.revival-terminal .nova-main { height: 100dvh; min-height: 0; overflow: hidden; }
+html body .revival-dashboard main.terminal-page { flex: 1; min-height: 0; height: 100%; overflow: hidden; padding: 0; }
+html body .revival-dashboard main.terminal-page :is(.terminal-topbar,.terminal-toolbar) { font-family: var(--font-sans); }
 html body .revival-dashboard .search-input { width: 100%; padding: 11px 13px; border: 1px solid var(--border); border-radius: 10px; background: var(--background); font-size: 12px; outline: none; margin: 6px 0; }
 html body .revival-dashboard .sidebar-scrim { display: none; }
 html body .revival-account-menu { --popover: oklch(1 0 0); --popover-foreground: oklch(.21 .004 265); --muted-foreground: oklch(.53 .015 265); --accent: oklch(.93 .012 265); --accent-foreground: var(--popover-foreground); width: 300px; max-width: calc(100vw - 24px); max-height: min(720px,85dvh); padding: 10px; border: 0; border-radius: 22px; font-family: 'DM Sans',sans-serif; box-shadow: 0 12px 35px oklch(.35 .03 260 / .12); animation: none; opacity: 1; }
