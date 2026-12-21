@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
-import { Code2, KeyRound, Download, Funnel, GraduationCap, Images, Menu, MessageCircleDashed, MoreHorizontal, MoreVertical, MessageSquare, Share2, Pin, Pencil, Trash2, Newspaper, Check, Flag, RotateCw, PanelLeftOpen, Settings2, Plus, Search, Terminal, X } from "lucide-react";
+import { Code2, KeyRound, Download, Funnel, GraduationCap, Images, Menu, MessageCircleDashed, MoreHorizontal, MoreVertical, MessageSquare, Share2, Pin, Pencil, Trash2, Newspaper, Check, Flag, RotateCw, PanelLeft, PanelLeftOpen, Settings2, Plus, Search, Terminal, X } from "lucide-react";
 import { RevivalShortcuts } from "./RevivalShortcuts";
 import { shortcutAction } from "@/lib/assistant-preferences";
 import { saveSiteTheme } from "@/lib/site-theme";
@@ -38,6 +38,7 @@ export default function RevivalShell({ pathname, name, email, avatar, userId, pl
   const [uploads, setUploads] = useState<File[]>([]);
   const newChat = (temp = false) => { if(!shouldStartNewChat(pathname,hasChatContent||chats.some(c=>c.id===activeId),temporary,temp))return; setHasChatContent(false); setActiveId(crypto.randomUUID()); setTemporary(temp); setEpoch((n) => n + 1); setUploads([]); if (pathname !== "/dashboard/chat") void navigate({ to: "/dashboard/chat", state: prev => ({ ...prev, dashboardDraft: "" }) }); };
   const [sidebar, setSidebar] = useState(pathname!=="/dashboard/terminal");
+  useLayoutEffect(() => { if (pathname === "/dashboard/terminal") setSidebar(false); }, [pathname]);
   const [compact, setCompact] = useState(false);
   const [search, setSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -73,14 +74,14 @@ export default function RevivalShell({ pathname, name, email, avatar, userId, pl
   const conversationItems = (c: (typeof chats)[number]) => <><DropdownMenuItem onSelect={()=>edit.mutate({id:c.id,action:"pin",value:!c.pinned})}><Pin/>{c.pinned?"Unpin":"Pin"}</DropdownMenuItem><DropdownMenuItem onSelect={()=>{setDialog({id:c.id,action:"rename",title:c.title});setRename(c.title);}}><Pencil/>Rename</DropdownMenuItem><DropdownMenuItem onSelect={()=>{setSharing(c.id);setSharedUrl("");}}><Share2/>Share</DropdownMenuItem><DropdownMenuItem onSelect={()=>void exportChat(c.id,c.title)}><Download/>Export</DropdownMenuItem><DropdownMenuItem onSelect={()=>setDialog({id:c.id,action:"delete",title:c.title})}><Trash2/>Delete</DropdownMenuItem></>;
   const currentChat = chats.find(c=>c.id===activeId);
   const settings = !["/dashboard", "/dashboard/chat", "/dashboard/news", "/dashboard/images", "/dashboard/students"].includes(pathname);
-  return <RevivalChatContext.Provider value={{ setHasChatContent, taskMode, setTaskMode, activeId, setActiveId, selectedModel, setSelectedModel, temporary, epoch, uploads, setUploads, newChat, requestShare: () => { if(activeId&&!temporary){setSharing(activeId);setSharedUrl("");} } }}><div className={`revival-dashboard nova-app ${pathname === "/dashboard/terminal" ? "revival-terminal" : ""} ${sidebar ? "" : "sidebar-collapsed"} ${dark ? "dark dash-dark" : ""}`}>
+  return <RevivalChatContext.Provider value={{ setHasChatContent, taskMode, setTaskMode, activeId, setActiveId, selectedModel, setSelectedModel, temporary, epoch, uploads, setUploads, newChat, requestShare: () => { if(activeId&&!temporary){setSharing(activeId);setSharedUrl("");} } }}><div className={`revival-dashboard nova-app ${pathname === "/dashboard/terminal" ? "revival-terminal jenvu-terminal-shell" : ""} ${sidebar ? "" : "sidebar-collapsed"} ${dark ? "dark dash-dark" : ""}`}>
     {sidebar && <button className="sidebar-scrim" aria-label="Close sidebar" onClick={() => setSidebar(false)} />}
     <aside className="nova-sidebar" aria-label="Workspace navigation">
       <div className="sidebar-brand">
         <button type="button" className="wordmark sidebar-logo-toggle" aria-label={sidebar ? "Jenvu — collapse sidebar" : "Open sidebar"} title={sidebar ? "Collapse sidebar" : "Open sidebar"} onClick={()=>setSidebar(!sidebar)}><span className="logo-open-icon"><PanelLeftOpen size={22}/></span><JenvuMark className="nova-mark" /><span className="wordmark-text">Jenvu</span><span className="sidebar-toggle-tip">{sidebar ? "Close sidebar" : "Open sidebar"}</span></button>
         <div className="sidebar-brand-tools">
           <button className="icon-button" aria-label="Search chats" onClick={openSearch}><Search size={19} /></button>
-
+          <button className="icon-button" aria-label="Collapse sidebar" title="Collapse sidebar" onClick={() => setSidebar(false)}><PanelLeft size={19}/></button>
           
         </div>
       </div>
@@ -104,8 +105,8 @@ export default function RevivalShell({ pathname, name, email, avatar, userId, pl
       <RevivalAccountMenu name={name} email={email} avatar={avatar} plan={plan} dark={dark} onSignOut={onSignOut} onNavigate={closeMobile} onShortcuts={()=>setShortcuts(true)} />
     </aside>
     <div className="nova-main">
-      {!["/dashboard/images","/dashboard/terminal"].includes(pathname) && <header className="topbar"><div className="topbar-left">{!sidebar && compact && <button className="icon-button" aria-label="Open sidebar" onClick={() => setSidebar(true)}><Menu size={22} /></button>}<span>{pathname === "/dashboard/news" ? "News" : ["/dashboard","/dashboard/chat"].includes(pathname) ? chats.find(c=>c.id===activeId)?.title??"" : ""}</span></div>
-        {!settings && <div className="topbar-right">{!temporary&&chats.some(c=>c.id===activeId)&&["/dashboard","/dashboard/chat"].includes(pathname)&&<button className="get-app" aria-label="Share chat" onClick={()=>{setSharing(activeId);setSharedUrl("");}}><Share2 size={16}/>Share</button>}{currentChat&&!temporary&&["/dashboard","/dashboard/chat"].includes(pathname)&&<DropdownMenu modal={false}><DropdownMenuTrigger asChild><button className="icon-button" aria-label="Conversation options"><MoreVertical size={21}/></button></DropdownMenuTrigger><DropdownMenuContent align="end" className={`revival-account-menu revival-chat-menu ${dark?"dark":""}`}>{conversationItems(currentChat)}</DropdownMenuContent></DropdownMenu>}<Link to="/download" className="get-app"><Download size={16}/>Get app</Link>{["/dashboard", "/dashboard/chat"].includes(pathname) && <button className="icon-button" aria-label={temporary ? "Close temporary chat" : "Temporary chat"} title={temporary ? "Close temporary chat" : "Temporary chat"} onClick={() => { if (temporary) { setTemporary(false); setActiveId(crypto.randomUUID()); setEpoch(n=>n+1); if (pathname !== "/dashboard/chat") void navigate({ to: "/dashboard/chat", state: prev => ({ ...prev, dashboardDraft: "" }) }); } else newChat(true); }}>{temporary ? <X size={21}/> : <MessageCircleDashed size={21}/>}</button>}</div>}
+      {!["/dashboard/images","/dashboard/terminal"].includes(pathname) && <header className="topbar"><div className="topbar-left">{!sidebar && compact && <button className="icon-button" aria-label="Open sidebar" onClick={() => setSidebar(true)}><Menu size={22} /></button>}<span>{pathname === "/dashboard/news" ? "News" : ""}</span></div>
+        {!settings && <div className="topbar-right">{!temporary&&chats.some(c=>c.id===activeId)&&["/dashboard","/dashboard/chat"].includes(pathname)&&<button className="get-app" aria-label="Share chat" onClick={()=>{setSharing(activeId);setSharedUrl("");}}><Share2 size={16}/>Share</button>}{currentChat&&!temporary&&["/dashboard","/dashboard/chat"].includes(pathname)&&<DropdownMenu modal={false}><DropdownMenuTrigger asChild><button className="icon-button" aria-label="Conversation options"><MoreVertical size={21}/></button></DropdownMenuTrigger><DropdownMenuContent align="end" className={`revival-account-menu revival-chat-menu ${dark?"dark":""}`}>{conversationItems(currentChat)}</DropdownMenuContent></DropdownMenu>}{(!["/dashboard", "/dashboard/chat"].includes(pathname) || !hasChatContent) && <Link to="/download" className="get-app"><Download size={16}/>Get app</Link>}{["/dashboard", "/dashboard/chat"].includes(pathname) && <button className="icon-button" aria-label={temporary ? "Close temporary chat" : "Temporary chat"} title={temporary ? "Close temporary chat" : "Temporary chat"} onClick={() => { if (temporary) { setTemporary(false); setActiveId(crypto.randomUUID()); setEpoch(n=>n+1); if (pathname !== "/dashboard/chat") void navigate({ to: "/dashboard/chat", state: prev => ({ ...prev, dashboardDraft: "" }) }); } else newChat(true); }}>{temporary ? <X size={21}/> : <MessageCircleDashed size={21}/>}</button>}</div>}
       </header>}
       <div className="revival-notices">{notices}</div>
       {children}

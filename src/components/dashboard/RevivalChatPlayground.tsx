@@ -1034,17 +1034,6 @@ function ChatPlaygroundSession() {
                           </div>
                         );
                       })()}
-                      {t.model !== "local" && (() => {
-                        const cm = getCatalogModel(t.model ?? "");
-                        return (
-                          <div className="mt-4 flex h-6 flex-wrap items-center gap-2 leading-none text-[12px] text-muted-foreground">
-                            {cm && <ProviderLogo provider={cm.provider} size="sm" bare />}
-                            <span className="font-medium text-foreground">{cm?.name ?? t.model}</span>
-                            {typeof t.tokens === "number" && <span className="inline-flex h-6 items-center rounded-full bg-[var(--console-card)] px-2 tabular-nums text-foreground">{t.tokens.toLocaleString()} tokens</span>}
-                            <span className="tabular-nums">{((t.ms ?? 0) / 1000).toFixed(1)}s</span>
-                          </div>
-                        );
-                      })()}
                       <div className="revival-reply-actions mt-2 flex h-8 items-center gap-1 text-muted-foreground">
                         <span className="mr-auto min-w-0 truncate text-[12px] leading-none">
                           {t.model === "local" ? "Done in the editor" : "AI responses may include mistakes"}

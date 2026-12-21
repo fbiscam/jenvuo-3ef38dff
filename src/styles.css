@@ -3903,7 +3903,7 @@ html body .revival-dashboard .profile-button strong { font-size:14px; font-weigh
 html body .revival-dashboard .profile-button small { font-size:12px; margin-top:3px; }
 html body .revival-dashboard .sidebar-logo-toggle { position:relative; cursor:pointer; }
 html body .revival-dashboard .logo-open-icon { display:none; }
-html body .revival-dashboard .sidebar-toggle-tip { display:none; position:absolute; z-index:60; left:44px; top:4px; border-radius:6px; white-space:nowrap; font-size:12px; letter-spacing:0; padding:7px 10px; background:var(--foreground); color:var(--background); }
+html body .revival-dashboard .sidebar-toggle-tip { display:none; position:absolute; z-index:60; left:44px; top:4px; border-radius:6px; white-space:nowrap; font-size:12px; letter-spacing:0; padding:7px 10px; background:#000; color:#fff; border-radius:999px; }
 html body .revival-dashboard .sidebar-logo-toggle:is(:hover,:focus-visible) .sidebar-toggle-tip { display:block; }
 html body .revival-dashboard.sidebar-collapsed .sidebar-logo-toggle:is(:hover,:focus-visible) .nova-mark { display:none; }
 html body .revival-dashboard.sidebar-collapsed .sidebar-logo-toggle:is(:hover,:focus-visible) .logo-open-icon { display:flex; }
@@ -4167,3 +4167,34 @@ html:not(.dark) .site-public :is(.bg-foreground,.bg-gc-ink) { background-color:#
 html:not(.dark) .site-public.site-public :is(.bg-black,.bg-primary,.bg-foreground,.bg-gc-ink,.bg-gc-blue,.bg-home-accent,.bg-feature) :is(.bg-secondary,.bg-gc-pill,.bg-white,.bg-background,.bg-feature-foreground,.bg-primary-foreground),
 html:not(.dark) .site-public.site-public :is(.bg-black,.bg-primary,.bg-foreground,.bg-gc-ink,.bg-gc-blue,.bg-home-accent,.bg-feature) :is(.bg-secondary,.bg-gc-pill,.bg-white,.bg-background,.bg-feature-foreground,.bg-primary-foreground) * { color:#000!important; }
 html body .revival-dashboard:not(.revival-terminal) .settings-page button[class*="rounded-lg"][class*="px-4"][class*="py-2"] { border-radius:999px!important; }
+
+/* Terminal keeps its neutral original palette, independent of Revival chat tokens. */
+html body .revival-dashboard.revival-terminal {
+ --background:#fff; --foreground:#000; --card:#fff; --card-foreground:#000;
+ --popover:#fff; --popover-foreground:#000; --primary:#000; --primary-foreground:#fff;
+ --secondary:#ededeb; --secondary-foreground:#000; --muted:#f4f4f4; --muted-foreground:#222;
+ --accent:#f0f0f0; --accent-foreground:#000; --border:#e0e0e0; --input:#e0e0e0; --ring:#8a8a8a;
+ --gc-canvas:#fff; --gc-ink:#000; --gc-ink-muted:#222; --gc-panel:#fff; --gc-surface:#fff;
+ background:#fff; color:#000;
+}
+html body .revival-dashboard.revival-terminal:has(.terminal-dark) {
+ color-scheme:dark; --background:#000; --foreground:#fff; --card:#191919; --card-foreground:#fff;
+ --popover:#1c1c1c; --popover-foreground:#fff; --secondary:#262626; --secondary-foreground:#fff;
+ --muted:#222; --muted-foreground:#e6e6e6; --accent:#262626; --accent-foreground:#fff;
+ --border:#333; --input:#333; --gc-canvas:#000; --gc-ink:#fff; --gc-ink-muted:#e6e6e6;
+ --gc-panel:#191919; --gc-surface:#191919; background:#000;
+}
+html body .revival-dashboard.revival-terminal .nova-sidebar {
+ color-scheme:light; --sidebar:#fff; --foreground:#000; --background:#fff;
+ --muted-foreground:#555; --sidebar-accent:#f1f1f1; --accent:#f1f1f1; --border:#e0e0e0;
+ background:#fff; color:#000;
+}
+html body .revival-dashboard.sidebar-collapsed .sidebar-logo-toggle:is(:hover,:focus-visible) .logo-open-icon {
+ width:36px; height:36px; align-items:center; justify-content:center; border-radius:50%; background:#ededed; color:#000;
+}
+@media(max-width:700px) {
+ html body .revival-dashboard.revival-terminal .nova-sidebar { z-index:50; }
+ html body .revival-dashboard.revival-terminal .sidebar-scrim { z-index:45; }
+ html body .revival-dashboard.revival-terminal.sidebar-collapsed .nova-sidebar { display:flex; width:60px; }
+ html body .revival-dashboard.revival-terminal .nova-main { margin-left:60px; width:calc(100% - 60px); }
+}
