@@ -266,7 +266,7 @@ function ChatPlaygroundSession() {
   const last = [...turns].reverse().find((t) => t.role === "assistant" && !t.error);
 
   useEffect(() => {
-    const syncTheme = () => setDarkMenus(readSiteTheme() === "dark");
+    const syncTheme = () => setDarkMenus((readSiteTheme() ?? "dark") === "dark");
     syncTheme();
     window.addEventListener(SITE_THEME_EVENT, syncTheme);
     return () => window.removeEventListener(SITE_THEME_EVENT, syncTheme);

@@ -36,6 +36,7 @@ export default function RevivalShell({ pathname, name, email, avatar, userId, pl
   const [uploads, setUploads] = useState<File[]>([]);
   const newChat = (temp = false) => { setActiveId(crypto.randomUUID()); setTemporary(temp); setEpoch((n) => n + 1); setUploads([]); if (pathname !== "/dashboard/chat") void navigate({ to: "/dashboard/chat", state: prev => ({ ...prev, dashboardDraft: "" }) }); };
   const [sidebar, setSidebar] = useState(true);
+  const [compact, setCompact] = useState(false);
   const [search, setSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const history=useInfiniteQuery({queryKey:[...historyKey(userId),search],initialPageParam:0,queryFn:({pageParam})=>listConversations(userId,pageParam,search),getNextPageParam:(last,pages)=>last.length===50?pages.flat().length:undefined,enabled:!!userId});
@@ -43,7 +44,13 @@ export default function RevivalShell({ pathname, name, email, avatar, userId, pl
   const share=useMutation({mutationFn:(id:string)=>shareChat(userId,id),onSuccess:id=>{setSharedUrl(sharedChatUrl(id));void client.invalidateQueries({queryKey:sharedLinksKey(userId)});},onError:e=>toast.error(e.message)});
   const edit=useMutation({mutationFn:(v:{id:string;action:'pin'|'rename'|'delete';value?:string|boolean})=>changeConversation(userId,v.id,v.action,v.value),onSuccess:(_r,v)=>{void client.invalidateQueries({queryKey:historyKey(userId)});setDialog(null);if(v.action==='delete'&&v.id===activeId)newChat();},onError:e=>toast.error(e.message)});
   const openChat=(id:string)=>{setActiveId(id);setTemporary(false);setEpoch(n=>n+1);closeMobile();if(pathname!=="/dashboard/chat")void navigate({to:"/dashboard/chat",state:prev=>({...prev,dashboardDraft:""})});};
-  useEffect(() => { if (window.innerWidth <= 700) setSidebar(false); }, []);
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 700px)");
+    const sync = () => setCompact(media.matches);
+    sync(); if (media.matches) setSidebar(false);
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
   useEffect(()=>{if(!userId)return;let saved:string|null=null;try{saved=localStorage.getItem(`jenvu.active-chat.${userId}`);}catch{}setActiveId(saved&&/^[0-9a-f-]{36}$/i.test(saved)?saved:crypto.randomUUID());},[userId]);
   useEffect(()=>{if(!userId||!activeId||temporary)return;try{localStorage.setItem(`jenvu.active-chat.${userId}`,activeId);}catch{}},[userId,activeId,temporary]);
   useEffect(() => {
@@ -78,7 +85,7 @@ export default function RevivalShell({ pathname, name, email, avatar, userId, pl
         <Link to="/dashboard/terminal" aria-label="Terminal" title="Terminal" className={`nav-item ${pathname === "/dashboard/terminal" ? "active" : ""}`} onClick={closeMobile}><Terminal size={20} /><span>Terminal</span></Link>
         <Link to="/dashboard/students" aria-label="Students" title="Students" className={`nav-item ${pathname === "/dashboard/students" ? "active" : ""}`} onClick={closeMobile}><GraduationCap size={20}/><span>Students</span></Link>
         <DropdownMenu modal={false}><DropdownMenuTrigger asChild><button className="nav-item sidebar-more" aria-label="More" title="More"><MoreHorizontal size={20} /><span>More</span></button></DropdownMenuTrigger>
-          <DropdownMenuContent side="right" align="start" sideOffset={0} collisionPadding={12} className={`revival-account-menu revival-more-menu ${dark ? "dark" : ""}`}><DropdownMenuItem asChild><Link to="/dashboard/personal-intelligence" onClick={closeMobile}><Settings2 size={18}/>Customize</Link></DropdownMenuItem><DropdownMenuItem asChild><Link to="/dashboard/news" onClick={closeMobile}><Newspaper size={18}/>News</Link></DropdownMenuItem><DropdownMenuItem asChild><Link to="/dashboard/code" onClick={closeMobile}><Code2 size={18}/>Code</Link></DropdownMenuItem></DropdownMenuContent>
+          <DropdownMenuContent side={compact ? "bottom" : "right"} align="start" sideOffset={compact ? 4 : 0} collisionPadding={12} className={`revival-account-menu revival-more-menu ${dark ? "dark" : ""}`}><DropdownMenuItem asChild><Link to="/dashboard/personal-intelligence" onClick={closeMobile}><Settings2 size={18}/>Customize</Link></DropdownMenuItem><DropdownMenuItem asChild><Link to="/dashboard/news" onClick={closeMobile}><Newspaper size={18}/>News</Link></DropdownMenuItem><DropdownMenuItem asChild><Link to="/dashboard/code" onClick={closeMobile}><Code2 size={18}/>Code</Link></DropdownMenuItem></DropdownMenuContent>
         </DropdownMenu>
       </nav>
       <div className="notebook-section"><h2>Notebooks</h2><Link to="/dashboard/students" className="nav-item"><Plus size={20} /><span>New notebook</span></Link></div>

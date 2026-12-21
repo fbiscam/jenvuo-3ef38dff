@@ -415,6 +415,7 @@
 - Temporary-account checks pass: 348×529 desktop active card, vertical/horizontal wheel, keyboard selection, actual phone touch swipe, style dropdown, photo upload/removal, aspect-ratio options and equal sidebar rows. Saved reply presentation/actions checked with a simulated fixture; the live AI attempt returned an interrupted response. 12 focused tests and latest build OK. Actual image generation and microphone audio not exercised; Terminal unchanged.
 
 ## More, search and conversation reference — Dec 21
-- [ ] Match right-side More flyout, top search/collapse controls and chat action menus.
-- [ ] Copy upload presentation and Revival reply/timeline/table/source styling; preserve Jenvu data and link permissions.
-- [ ] Verify saved-chat actions, uploads, conversations, phone/desktop themes and code checks; Terminal unchanged.
+- [x] Match right-side More flyout, top search/collapse controls and chat action menus.
+- [x] Copy upload presentation and Revival reply/timeline/table/source styling; preserve Jenvu data and link permissions.
+- [x] Verify saved-chat actions, uploads, conversations, phone/desktop themes and code checks; Terminal unchanged.
+- Temporary-account checks pass: desktop right-side More and mobile screen fit, only Customize/News/Code, separate search/collapse, real-title search, pin/rename/share/delete confirmations and reload, photo/document/ZIP read/removal, Images tool, reply timeline/table/source pills, link confirmation and clipboard copy. In-place edits replace their branch, Stop works and edits persist on reload; 16 regressions and latest build pass. Light/dark and original Terminal verified. Reply presentation used saved fixtures; a live AI response was interrupted, so successful live answering and regeneration remain unverified. No image generation or microphone audio exercised.
