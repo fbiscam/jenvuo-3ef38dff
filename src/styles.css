@@ -3983,6 +3983,12 @@ html body .revival-dashboard .assistant-divider { border-top:1px solid var(--bor
 .assistant-pill { display:inline-flex; justify-content:center; align-items:center; gap:10px; padding:12px 24px; border:0; border-radius:30px; background:var(--assistant-action,#fff); color:var(--assistant-ink,#101010); font-size:14px; white-space:nowrap; }
 .assistant-pill.primary { background:var(--assistant-blue,#a2d4ff); color:#101010; }
 .assistant-pill:disabled { opacity:.5; cursor:not-allowed; }
+@media (min-width:1024px) {
+  html body .revival-dashboard .settings-page .assistant-pill,
+  html body .assistant-dialog .assistant-pill { padding:14px 30px; font-size:15px; }
+  html body .revival-dashboard .assistant-settings .assistant-card-button { padding:26px 24px; }
+  html body .revival-dashboard .assistant-settings .assistant-card-button h3 { font-size:21px; }
+}
 html body .revival-dashboard .assistant-settings [role=switch] { width:52px; height:32px; border:3px solid transparent; }
 html body .revival-dashboard .assistant-settings [role=switch] span { height:26px; width:26px; }
 html body .revival-dashboard .assistant-settings [role=switch][data-state=checked] span { translate:20px!important; transform:none!important; }
