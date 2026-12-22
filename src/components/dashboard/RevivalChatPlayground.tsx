@@ -2,7 +2,7 @@ import RevivalStudents from "./RevivalStudents";
 import { useComposerHeight } from "./useComposerHeight";
 import { VoiceQueryButton } from "./VoiceQueryButton";
 import { useAssistantPreferences } from "./useAssistantPreferences";
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { readConversation, listConversations, saveConversation, historyKey, fullConversation } from "@/lib/chat-history";
@@ -11,6 +11,8 @@ import { useServerFn } from "@tanstack/react-start";
 import {
   ArrowUp,
   Bot,
+  GitBranch,
+  Volume2,
   MessageCircleDashed,
   Braces,
   CandlestickChart,
@@ -48,7 +50,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { RevivalReply } from "./RevivalReply";
-import { editedChatHistory } from "@/lib/chat-edit";
+import { branchedChatHistory, editedChatHistory } from "@/lib/chat-edit";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { ChatSitePanel } from "@/components/dashboard/ChatSitePanel";
 import { inspectSite, type SiteReport } from "@/lib/site-inspect.functions";
@@ -158,6 +160,10 @@ export default function ChatPlayground(props:ChatStart = {}) {
 }
 
 function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
+  const navigate = useNavigate();
+  const [branching, setBranching] = useState(false);
+  const [listening, setListening] = useState<string | null>(null);
+  useEffect(() => () => { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); }, []);
   const { setHasChatContent, requestShare, taskMode, setTaskMode, temporary, epoch, activeId, setActiveId, selectedModel, setSelectedModel, uploads, setUploads } = useRevivalChat();
   const client=useQueryClient();
   const save=useMutation({mutationFn:(v:{uid:string;id:string;snapshot:import("@/lib/chat-session").ChatSession})=>saveConversation(v.uid,v.id,v.snapshot),onSuccess:(_r,v)=>{void client.invalidateQueries({queryKey:historyKey(v.uid)});},onError:e=>toast.error(e.message)});
@@ -738,8 +744,10 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
     const a = document.createElement("a");
     a.href = url;
     a.download = name;
+    document.body.appendChild(a);
     a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
   };
 
   const downloadImage = (url: string, prompt: string) => {
@@ -758,6 +766,52 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
       /* ignore */
     }
   };
+
+  const branchReply = async (replyId: string) => {
+    if (busy || branching || temporary || !user?.id) return;
+    const history = branchedChatHistory(turns, replyId);
+    if (!history) return;
+    setBranching(true);
+    try {
+      const id = crypto.randomUUID();
+      await save.mutateAsync({ uid: user.id, id, snapshot: fullConversation({turns: history, workspace: [], activeFile: 0, doc: null, docOpen: false, model}) });
+      setActiveId(id);
+      await navigate({to: "/dashboard/chat", state: prev => ({...prev, dashboardDraft: ""})});
+      toast.success("Branched in a new chat");
+    } catch {
+      toast.error("Could not branch this chat. Please try again.");
+    } finally { setBranching(false); }
+  };
+
+  const listenReply = (turn: Turn) => {
+    if (!("speechSynthesis" in window)) { toast.error("Listening is not supported in this browser."); return; }
+    window.speechSynthesis.cancel();
+    if (listening === turn.id) { setListening(null); return; }
+    const speech = new SpeechSynthesisUtterance(turn.content.replace(/```[\s\S]*?```/g, "Code block omitted.").replace(/[#*_`]/g, ""));
+    speech.lang = "en-US";
+    speech.onend = () => setListening(null);
+    speech.onerror = () => { setListening(null); toast.error("Could not read this response aloud."); };
+    setListening(turn.id);
+    window.speechSynthesis.speak(speech);
+  };
+
+  const replyActions = (turn: Turn) => <div className="revival-reply-actions mt-3 flex items-center gap-1 text-muted-foreground">
+    <ReplyBtn label="Good response" active={votes[turn.id] === "up"} onClick={() => vote(turn.id, "up")}><ThumbsUp size={18} fill={votes[turn.id] === "up" ? "currentColor" : "none"}/></ReplyBtn>
+    <ReplyBtn label="Bad response" active={votes[turn.id] === "down"} onClick={() => vote(turn.id, "down")}><ThumbsDown size={18} fill={votes[turn.id] === "down" ? "currentColor" : "none"}/></ReplyBtn>
+    <ReplyBtn label="Regenerate" disabled={busy} onClick={() => regenerate(turn.id)}><RotateCw size={18}/></ReplyBtn>
+    {!temporary && <ReplyBtn label="Share response" onClick={requestShare}><Share2 size={18}/></ReplyBtn>}
+    <ReplyBtn label="Copy reply" onClick={() => void copyText(turn.id, turn.content)}>{copied === turn.id ? <Check size={18}/> : <Copy size={18}/>}</ReplyBtn>
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger asChild><button type="button" aria-label="More response options" title="More response options" className="icon-button"><MoreHorizontal size={18}/></button></DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className={`revival-account-menu revival-response-menu ${darkMenus ? "dark" : ""}`}>
+        <DropdownMenuItem disabled={busy || branching || temporary} onSelect={() => void branchReply(turn.id)}><GitBranch/>Branch in new chat</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => void copyText(turn.id, turn.content)}><Copy/>Copy text</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => downloadFile("Jenvu response.md", turn.content)}><Download/>Download</DropdownMenuItem>
+        {turn.image && turn.imageFinal && <DropdownMenuItem onSelect={() => downloadImage(turn.image ?? "", turn.content)}><Download/>Download image</DropdownMenuItem>}
+        <DropdownMenuItem onSelect={() => listenReply(turn)}><Volume2/>{listening === turn.id ? "Stop listening" : "Listen"}</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  </div>;
 
   const messages = [
     ...(instructions.trim() ? [{ role: "system", content: instructions.trim() }] : []),
@@ -949,17 +1003,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
                         ) : (
                           <p className="text-[14px] text-muted-foreground">Image not kept after reload. Click regenerate to make it again.</p>
                         )}
-                        <div className="mt-3 flex items-center gap-1 text-muted-foreground">
-                          {t.image && t.imageFinal && (
-                            <button type="button" onClick={() => downloadImage(t.image ?? "", t.content)} className="ring-btn mr-2 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium lg:hidden">
-                              <Download className="h-3.5 w-3.5" /> Download image
-                            </button>
-                          )}
-                          <span className="mr-auto text-[12px]">AI images may include mistakes</span>
-                          <ReplyBtn label="Regenerate" disabled={busy} onClick={() => regenerate(t.id)}>
-                            <RotateCw className="h-[18px] w-[18px]" />
-                          </ReplyBtn>
-                        </div>
+                        {replyActions(t)}
                       </div>
                     ) : (
                     <>
@@ -1044,24 +1088,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
                           </div>
                         );
                       })()}
-                      <div className="revival-reply-actions mt-2 flex h-8 items-center gap-1 text-muted-foreground">
-                        <span className="mr-auto min-w-0 truncate text-[12px] leading-none">
-                          {t.model === "local" ? "Done in the editor" : "AI responses may include mistakes"}
-                        </span>
-                        <ReplyBtn label="Good response" active={votes[t.id] === "up"} onClick={() => vote(t.id, "up")}>
-                          <ThumbsUp className="h-[18px] w-[18px]" fill={votes[t.id] === "up" ? "currentColor" : "none"} />
-                        </ReplyBtn>
-                        <ReplyBtn label="Bad response" active={votes[t.id] === "down"} onClick={() => vote(t.id, "down")}>
-                          <ThumbsDown className="h-[18px] w-[18px]" fill={votes[t.id] === "down" ? "currentColor" : "none"} />
-                        </ReplyBtn>
-                        <ReplyBtn label="Regenerate" disabled={busy} onClick={() => regenerate(t.id)}>
-                          <RotateCw className="h-[18px] w-[18px]" />
-                        </ReplyBtn>
-                        {!temporary&&<ReplyBtn label="Share response" onClick={requestShare}><Share2 className="h-[18px] w-[18px]"/></ReplyBtn>}
-                        <ReplyBtn label="Copy reply" onClick={() => void copyText(t.id, t.content)}>
-                          {copied === t.id ? <Check className="h-[18px] w-[18px]" /> : <Copy className="h-[18px] w-[18px]" />}
-                        </ReplyBtn>
-                      </div>
+                      {replyActions(t)}
                     </>
                     )
                   )}

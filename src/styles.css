@@ -4247,8 +4247,16 @@ html body .revival-dashboard .public-links-settings header .primary { background
 /* Slightly larger workspace navigation; Terminal keeps its original divider. */
 html body .revival-dashboard .wordmark { font-size:22px; }
 html body .revival-dashboard .nova-mark { width:26px; height:26px; }
-html body .revival-dashboard .sidebar-links :is(.nav-item,.new-chat) { font-size:15px; height:37px; min-height:37px; }
-html body .revival-dashboard .sidebar-links :is(.nav-item,.new-chat) svg { width:22px; height:22px; }
+html body .revival-dashboard :is(.sidebar-links,.notebook-section) :is(.nav-item,.new-chat) { font-size:16px; font-weight:500; height:39px; min-height:39px; }
+html body .revival-dashboard :is(.sidebar-links,.notebook-section) :is(.nav-item,.new-chat) svg { width:24px; height:24px; flex-shrink:0; stroke-width:1.6; }
+html body .revival-dashboard .nova-sidebar { font-family:"Google Sans Flex","DM Sans",Arial,sans-serif; }
+html body .revival-dashboard .notebook-section { flex-shrink:0; }
+html body .revival-dashboard .code-example-tab[aria-selected="true"] { background:var(--background); box-shadow:0 1px 3px #0001; }
+html body .revival-dashboard:not(.dark) .code-example-tab[aria-selected="true"] { background:#fff; color:#000; }
+html body .revival-dashboard.revival-terminal { --terminal-section-border:var(--console-line,var(--border)); }
+html body .revival-dashboard.revival-terminal .nova-sidebar { border-right-color:var(--terminal-section-border); }
+html body .revival-dashboard.revival-terminal [aria-label="Drawing tools"] { border-color:var(--terminal-section-border); }
+.revival-response-menu { min-width:220px; border-radius:24px; padding:8px; }
 html body .revival-dashboard .profile-button strong { font-size:15px; }
 .revival-search-close { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; width:30px; height:30px; border-radius:50%; color:inherit; }
 .revival-search-close:hover { background:#f0f0f0; }
