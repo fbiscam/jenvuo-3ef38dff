@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
-import { Code2, KeyRound, Download, Funnel, GraduationCap, Images, Menu, MessageCircleDashed, MoreHorizontal, MoreVertical, MessageSquare, Share2, Pin, Pencil, Trash2, Newspaper, Check, Flag, RotateCw, PanelLeft, PanelLeftOpen, Settings2, Plus, Search, Terminal, X } from "lucide-react";
+import { Code2, KeyRound, Download, Funnel, Images, Menu, MessageCircleDashed, MoreHorizontal, MoreVertical, MessageSquare, Share2, Pin, Pencil, Trash2, Newspaper, Check, Flag, RotateCw, PanelLeft, PanelLeftOpen, Settings2, Plus, Search, Terminal, X } from "lucide-react";
 import { RevivalShortcuts } from "./RevivalShortcuts";
 import { shortcutAction } from "@/lib/assistant-preferences";
 import { saveSiteTheme } from "@/lib/site-theme";
@@ -91,7 +91,6 @@ export default function RevivalShell({ pathname, name, email, avatar, userId, pl
         <Link to="/dashboard/images" aria-label="Images" title="Images" className={`nav-item ${pathname === "/dashboard/images" ? "active" : ""}`} onClick={closeMobile}><Images size={20} /><span>Images</span></Link>
         <Link to="/dashboard/api" aria-label="API Keys" title="API Keys" className={`nav-item ${pathname === "/dashboard/api" ? "active" : ""}`} onClick={closeMobile}><KeyRound size={20} /><span>API Keys</span></Link>
         <Link to="/dashboard/terminal" aria-label="Terminal" title="Terminal" className={`nav-item ${pathname === "/dashboard/terminal" ? "active" : ""}`} onClick={closeMobile}><Terminal size={20} /><span>Terminal</span></Link>
-        <Link to="/dashboard/students" aria-label="Students" title="Students" className={`nav-item ${pathname === "/dashboard/students" ? "active" : ""}`} onClick={closeMobile}><GraduationCap size={20}/><span>Students</span></Link>
         <Link to="/dashboard/news" aria-label="News" title="News" className={`nav-item ${pathname === "/dashboard/news" ? "active" : ""}`} onClick={closeMobile}><Newspaper size={20}/><span>News</span></Link>
         <Link to="/dashboard/code" aria-label="Code" title="Code" className={`nav-item ${pathname === "/dashboard/code" ? "active" : ""}`} onClick={closeMobile}><Code2 size={20}/><span>Code</span></Link>
       </nav>

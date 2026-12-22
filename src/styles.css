@@ -3490,6 +3490,8 @@ html.dark body .auth-split .auth-right .auth-google-button span { color: #e3e3e3
 html.dark body a.pricing-buy, html.dark body button.pricing-buy { color: var(--feature) !important; }
 
 /* Current public layouts share the same 1232px section and menu edges. */
+/* Enlarge public pages once at their shared wrapper; dashboard/auth stay untouched. */
+:is(.site-public, .public-cloudflare) { zoom: 1.1; }
 :is(.site-public, .public-cloudflare) > .jenvu-home-header { --hz: 1; }
 :is(.site-public, .public-cloudflare) > .jenvu-home-header .site-edge { --edge-k: 1; }
 .home-frontier-title { font-size: 32px; }
