@@ -4240,16 +4240,13 @@ html body .revival-dashboard .public-links-settings header .primary { background
 .shared-chat-bottom { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); width:min(720px,calc(100% - 32px)); display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 22px; border-radius:28px; background:var(--background); box-shadow:0 8px 40px #0002; border:1px solid var(--border); }
 @media(max-width:700px) { .shared-chat-redesign header { flex-wrap:wrap; }.shared-brand span{font-size:11px}.shared-chat-bottom span{font-size:13px} }
 
-html body .revival-terminal .vela-workspace { padding-top:36px!important; }
-.vela-chart-tabs { position:absolute; top:0; left:0; right:0; height:36px; display:flex; align-items:center; gap:3px; padding:0 8px; border-bottom:1px solid var(--border); overflow-x:auto; scrollbar-width:none; background:var(--background); }
-.vela-chart-tabs button { display:flex; gap:8px; align-items:center; padding:8px 14px; font-size:12px; border-radius:8px 8px 0 0; white-space:nowrap; color:var(--muted-foreground); }
-.vela-chart-tabs button[aria-selected=true] { background:var(--muted); color:var(--foreground); }
-.terminal-symbol-search { width:250px; padding:12px; }
-.terminal-symbol-search input { width:100%; padding:10px; border:1px solid var(--border); border-radius:8px; margin-bottom:8px; }
-.terminal-symbol-search button { display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:10px; border-radius:8px; }
-.terminal-symbol-search button:hover { background:var(--muted); }
-.vela-replay-controls { position:absolute; top:42px; left:60px; right:20px; z-index:20; display:flex; align-items:center; gap:14px; padding:12px; background:var(--background); border:1px solid var(--border); border-radius:12px; font-size:12px; }
-.vela-replay-controls input { min-width:60px; flex:1; }
 .vela-breakeven-notice { position:absolute; bottom:75px; left:70px; z-index:10; max-width:calc(100% - 100px); border:1px solid var(--border); background:var(--background); color:var(--foreground); padding:10px 14px; border-radius:12px; font-size:12px; }
-html body .revival-terminal.dark { --background:#0a0b0e; --terminal-bg:#0a0b0e; }
-@media(max-width:700px) { .vela-replay-controls { left:15px; flex-wrap:wrap; }.vela-replay-controls span { width:100%; } }
+
+/* Slightly larger workspace navigation; Terminal keeps its original divider. */
+html body .revival-dashboard .wordmark { font-size:22px; }
+html body .revival-dashboard .nova-mark { width:26px; height:26px; }
+html body .revival-dashboard .sidebar-links :is(.nav-item,.new-chat) { font-size:15px; height:37px; min-height:37px; }
+html body .revival-dashboard .sidebar-links :is(.nav-item,.new-chat) svg { width:22px; height:22px; }
+html body .revival-dashboard .profile-button strong { font-size:15px; }
+.revival-search-close { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; width:30px; height:30px; border-radius:50%; color:inherit; }
+.revival-search-close:hover { background:#f0f0f0; }
