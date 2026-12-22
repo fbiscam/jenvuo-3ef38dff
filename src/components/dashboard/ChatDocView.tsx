@@ -1,3 +1,5 @@
+import { documentWatermarkHtml, watermarkedMarkdown } from "@/lib/media-watermark";
+import JenvuMark from "@/components/JenvuMark";
 import { useMemo, useState } from "react";
 import { marked } from "marked";
 import DOMPurify from "dompurify";
@@ -30,19 +32,19 @@ const PRINT_CSS = `
 .doc th,.doc td{border:1px solid #d9dee8;padding:8px 10px;text-align:left;vertical-align:top}
 .doc th{background:#f3f5f9;font-weight:600}
 .doc code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#f3f5f9;padding:1px 4px;border-radius:4px}
-@page{margin:14mm}`;
+.jenvu-document-watermark{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:28px;font-size:14px}.jenvu-document-watermark img{width:24px;height:24px}@page{margin:14mm}`;
 
 function safeName(title: string) {
   return title.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "_") || "Jenvu_document";
 }
 
 /** Opens the print dialog, where "Save as PDF" writes the file. */
-export function exportDocumentPdf(doc: ReplyDocument) {
+export function exportDocumentPdf(doc: ReplyDocument, watermark = false) {
   const w = window.open("", "_blank", "width=900,height=1000");
   if (!w) return false;
   const title = doc.title.replace(/[<>&"]/g, "");
   w.document.write(
-    `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>${PRINT_CSS}</style></head><body><article class="doc">${documentHtml(doc.markdown)}</article></body></html>`,
+    `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>${PRINT_CSS}</style></head><body><article class="doc">${documentHtml(doc.markdown)}${documentWatermarkHtml(watermark)}</article></body></html>`,
   );
   w.document.close();
   w.focus();
@@ -67,8 +69,8 @@ function downloadCsv(doc: ReplyDocument, csv: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function downloadMarkdown(doc: ReplyDocument) {
-  const url = URL.createObjectURL(new Blob([doc.markdown], { type: "text/markdown;charset=utf-8" }));
+function downloadMarkdown(doc: ReplyDocument, watermark: boolean) {
+  const url = URL.createObjectURL(new Blob([watermarkedMarkdown(doc.markdown,watermark)], { type: "text/markdown;charset=utf-8" }));
   const a = document.createElement("a");
   a.href = url;
   a.download = `${safeName(doc.title)}.md`;
@@ -76,10 +78,10 @@ function downloadMarkdown(doc: ReplyDocument) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-type Props = { doc: ReplyDocument; busy: boolean; menuTheme: string; onClose: () => void; embedded?: boolean };
+type Props = { doc: ReplyDocument; busy: boolean; menuTheme: string; onClose: () => void; embedded?: boolean; watermark?: boolean };
 
 /** Formatted document page (PDF-style) shown beside the chat. */
-export function ChatDocView({ doc, busy, menuTheme, onClose, embedded = false }: Props) {
+export function ChatDocView({ doc, busy, menuTheme, onClose, embedded = false, watermark = false }: Props) {
   const [full, setFull] = useState(false);
   const html = useMemo(() => documentHtml(doc.markdown), [doc.markdown]);
   const csv = useMemo(() => documentCsv(doc.markdown), [doc.markdown]);
@@ -99,10 +101,10 @@ export function ChatDocView({ doc, busy, menuTheme, onClose, embedded = false }:
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className={`${menuTheme} w-[220px] rounded-xl border-border bg-background p-1.5 text-foreground`}>
-            <DropdownMenuItem className="cursor-pointer gap-2.5 rounded-lg px-3 py-2.5 text-[14px]" onSelect={() => exportDocumentPdf(doc)}>
+            <DropdownMenuItem className="cursor-pointer gap-2.5 rounded-lg px-3 py-2.5 text-[14px]" onSelect={() => exportDocumentPdf(doc,watermark)}>
               <Download className="h-4 w-4" /> Download PDF
             </DropdownMenuItem>
-            <DropdownMenuItem className="cursor-pointer gap-2.5 rounded-lg px-3 py-2.5 text-[14px]" onSelect={() => downloadMarkdown(doc)}>
+            <DropdownMenuItem className="cursor-pointer gap-2.5 rounded-lg px-3 py-2.5 text-[14px]" onSelect={() => downloadMarkdown(doc,watermark)}>
               <FileText className="h-4 w-4" /> Download Markdown
             </DropdownMenuItem>
             {csv && (
@@ -122,7 +124,7 @@ export function ChatDocView({ doc, busy, menuTheme, onClose, embedded = false }:
         )}
       </div>
       <div className="chat-no-scrollbar min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-3 pb-3 sm:px-6">
-        <article className="chat-doc mx-auto w-full max-w-[760px] rounded-lg px-6 py-8 sm:px-12 sm:py-10" dangerouslySetInnerHTML={{ __html: html }} />
+        <article className="chat-doc mx-auto w-full max-w-[760px] rounded-lg px-6 py-8 sm:px-12 sm:py-10"><div dangerouslySetInnerHTML={{ __html: html }}/>{watermark&&<footer className="jenvu-document-watermark"><JenvuMark/>Jenvu</footer>}</article>
       </div>
     </div>
   );

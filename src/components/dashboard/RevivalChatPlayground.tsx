@@ -1,3 +1,5 @@
+import { AttachmentPreviews } from "./AttachmentPreviews";
+import { imageDownloadBlob } from "@/lib/media-watermark";
 import RevivalStudents from "./RevivalStudents";
 import { useComposerHeight } from "./useComposerHeight";
 import { VoiceQueryButton } from "./VoiceQueryButton";
@@ -750,11 +752,15 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   };
 
-  const downloadImage = (url: string, prompt: string) => {
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `jenvu_${prompt.toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 40) || "image"}.png`;
-    a.click();
+  const downloadImage = async (url: string, prompt: string) => {
+    try {
+      const blob=await imageDownloadBlob(url,personal.media_watermark);
+      const href=URL.createObjectURL(blob);
+      const a=document.createElement("a"); a.href=href;
+      const ext=blob.type==="image/jpeg"?"jpg":blob.type==="image/webp"?"webp":"png";
+      a.download=`jenvu_${prompt.toLowerCase().replace(/[^a-z0-9]+/g,"_").slice(0,40)||"image"}.${ext}`;
+      document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),30000);
+    } catch {toast.error("Could not export the image. Please try again.");}
   };
 
   const copyText = async (id: string, text: string) => {
@@ -923,9 +929,9 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
                 <pre className="chat-no-scrollbar min-h-0 flex-1 overflow-auto whitespace-pre-wrap break-words p-4 font-mono text-[13px] leading-relaxed">{uploaded.text}</pre>
               )
             ) : front === "image" && imageView ? (
-              <ChatImagePanel view={imageView} onDownload={(url) => downloadImage(url, imageView.prompt)} />
+              <ChatImagePanel watermark={personal.media_watermark} view={imageView} onDownload={(url) => downloadImage(url, imageView.prompt)} />
             ) : front === "doc" && showDoc && doc ? (
-              <ChatDocView embedded doc={doc} busy={busy} menuTheme={menuTheme} onClose={() => setDocOpen(false)} />
+              <ChatDocView watermark={personal.media_watermark} embedded doc={doc} busy={busy} menuTheme={menuTheme} onClose={() => setDocOpen(false)} />
             ) : (
               <div className="flex min-h-0 flex-1 items-center justify-center text-[15px]">
                 <Shimmer>Writing your document…</Shimmer>
@@ -988,7 +994,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
                               className="block overflow-hidden rounded-2xl lg:hidden"
                               aria-label="Open image"
                             >
-                              <img src={t.image} alt="AI image" className={`max-h-[320px] w-auto max-w-full transition-[filter] duration-500 ${t.imageFinal ? "blur-0" : "blur-2xl"}`} />
+                              <span className="generated-image-view"><img src={t.image} alt="AI image" className={`max-h-[320px] w-auto max-w-full transition-[filter] duration-500 ${t.imageFinal ? "blur-0" : "blur-2xl"}`} />{personal.media_watermark&&t.imageFinal&&<span className="jenvu-media-watermark"><JenvuMark/>Jenvu</span>}</span>
                             </button>
                             <button
                               type="button"
@@ -1026,7 +1032,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
                                 <button
                                   type="button"
                                   onClick={() => {
-                                    if (!exportDocumentPdf(replyDoc)) toast.error("Allow pop-ups for this site to save the PDF.");
+                                    if (!exportDocumentPdf(replyDoc,personal.media_watermark)) toast.error("Allow pop-ups for this site to save the PDF.");
                                   }}
                                   className="ring-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium"
                                 >
@@ -1124,28 +1130,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
           }}
           className={`chat-composer ${files.length ? "has-attachments" : ""} ${imageTool ? "image-tool-active" : ""}`}
         >
-          {!!files.length && (
-            <div className="mb-2 flex flex-wrap gap-2">
-              {files.map((f) => (
-                <span key={f.id} className="relative inline-flex items-center gap-1.5 rounded-xl bg-background py-1 pl-1 pr-7 text-[12px] text-foreground">
-                  {f.kind === "image" ? (
-                    <img src={f.url} alt="" className="h-8 w-8 rounded-lg object-cover" />
-                  ) : (
-                    <span className="grid h-8 w-8 place-items-center rounded-lg bg-[var(--console-card)]"><FileText className="h-4 w-4 text-muted-foreground" /></span>
-                  )}
-                  <span className="max-w-[140px] truncate">{f.name}</span>
-                  <button
-                    type="button"
-                    aria-label={`Remove ${f.name}`}
-                    onClick={() => setFiles((cur) => cur.filter((x) => x.id !== f.id))}
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-muted-foreground hover:text-foreground"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </span>
-              ))}
-            </div>
-          )}
+          {!!files.length && <AttachmentPreviews items={files.map(f=>({id:f.id,name:f.name,...(f.kind==="image"?{url:f.url}:{})}))} onRemove={id=>setFiles(current=>current.filter(f=>f.id!==id))}/>}
           <textarea
             ref={box}
             value={input}
@@ -1290,12 +1275,12 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
 }
 
 /** Left frame: the picture being created (blurred until it's finished). Its tab sits in the frame's tab row. */
-function ChatImagePanel({ view, onDownload }: { view: ImageView; onDownload: (url: string) => void }) {
+function ChatImagePanel({ view, onDownload, watermark }: { view: ImageView; onDownload: (url: string) => void; watermark: boolean }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden p-6">
         {view.url ? (
-          <img src={view.url} alt={view.prompt} className={`max-h-full max-w-full rounded-xl object-contain transition-[filter] duration-500 ${view.final ? "blur-0" : "blur-2xl"}`} />
+          <div className="generated-image-view"><img src={view.url} alt={view.prompt} className={`max-h-full max-w-full rounded-xl object-contain transition-[filter] duration-500 ${view.final ? "blur-0" : "blur-2xl"}`} />{watermark&&view.final&&<span className="jenvu-media-watermark"><JenvuMark/>Jenvu</span>}</div>
         ) : (
           <div className="flex flex-col items-center gap-3 text-[15px]">
             <Loader2 className="h-6 w-6 animate-spin opacity-60" />

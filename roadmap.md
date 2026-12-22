@@ -1,7 +1,9 @@
 # Current work — Dec 22
-- [x] Show only current Lovable text models in Chat, New Chat, API-key choices and docs.
-- [x] Use the cheapest verified tier as the new-chat and Ask Jenvu default; preserve user choices.
-- [x] Match Terminal website-rail divider to the existing 4px panel dividers.
-- [x] Run model/default regression tests, browser checks and final code check.
+- [x] Slightly reduce sidebar labels/icons and highlight only the current page.
+- [x] Simplify settings menu, match icons and save media watermark On/Off.
+- [x] Keep upload previews above prompts on New Chat, Students and conversations.
+- [x] Match shortcut key pills and softly blurred dialog backdrops.
+- [x] Add accurate forex/crypto guidance without invented live data or statistics.
+- [x] Verify watermark views/exports, desktop/phone flows, regression tests and code check.
 
-Checks: 52 tests passed; temporary account desktop/mobile default, explicit selection, Lovable-only picker and 4px Terminal divider verified. Live AI replies and live candles were not checked.
+Checks: 27 pure-rule tests and 8 isolated server tests passed. Temporary account verified sidebar, saved watermark, Search/shortcuts, uploaded previews at 1280/390/320, document exports and fixture image pixels On/Off. Live image generation remains unavailable under its existing billing guard; live AI replies were not exercised.

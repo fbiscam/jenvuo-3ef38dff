@@ -4011,8 +4011,11 @@ html body .assistant-dialog.dark { --background:#242424; --foreground:#fff; --as
 .assistant-dialog textarea,.assistant-dialog input { width:100%; border:1px solid var(--border); border-radius:14px; padding:12px; background:transparent; color:inherit; resize:vertical; }
 .assistant-dialog-actions { display:flex; justify-content:flex-end; gap:12px; }
 .assistant-dialog p { font-size:15px; line-height:1.55; }
-.shortcut-row { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:10px 0; border-bottom:1px solid var(--border); font-size:14px; }
-.shortcut-row kbd { font-family:inherit; font-size:12px; background:var(--assistant-action); border-radius:7px; padding:5px 8px; white-space:nowrap; }
+.shortcut-row { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:5px 0; font-size:16px; }
+.shortcut-keys { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:4px; }
+html body .shortcuts-dialog { max-width:520px; gap:16px; font-family:"Google Sans Flex",Arial,sans-serif; }
+.shortcut-group-title { font-size:13px; margin:0 0 10px; }
+.shortcut-row kbd { font-family:ui-monospace,monospace; font-size:14px; background:var(--assistant-action); border-radius:7px; padding:5px 8px; white-space:nowrap; }
 .shared-chat-page { font-family:"XVF","Helvetica Neue",Arial,sans-serif; max-width:820px; padding:38px 24px 80px; margin:auto; color:var(--foreground); }
 .shared-chat-page header { display:flex; justify-content:space-between; margin-bottom:40px; }
 .shared-chat-page header a { font-size:23px; }
@@ -4046,7 +4049,8 @@ html body .revival-dashboard .revival-history-search { display:flex; align-items
 html body .revival-dashboard .revival-history-search .search-input { flex:1; min-width:0; border:0; background:transparent; margin:0; padding:10px 0; font-size:14px; }
 html body .revival-dashboard .history-empty { padding:12px 8px; color:var(--muted-foreground); font-size:13px; }
 html body .revival-dashboard .sidebar-brand-tools .icon-button { color:var(--muted-foreground); }
-html body .revival-dashboard .new-chat { background:var(--sidebar-accent); margin-bottom:6px; }
+html body .revival-dashboard .new-chat { background:transparent; margin-bottom:6px; }
+html body .revival-dashboard .new-chat.active { background:var(--sidebar-accent); }
 html body .revival-dashboard .revival-user-bubble { border-radius:36px !important; }
 html body .revival-dashboard .revival-reply-actions { justify-content:flex-start; gap:3px; height:auto; flex-wrap:wrap; }
 html body .revival-dashboard .revival-reply-actions > span { display:none; }
@@ -4253,8 +4257,8 @@ html body .revival-dashboard .public-links-settings header .primary { background
 /* Slightly larger workspace navigation; Terminal keeps its original divider. */
 html body .revival-dashboard .wordmark { font-size:22px; }
 html body .revival-dashboard .nova-mark { width:26px; height:26px; }
-html body .revival-dashboard :is(.sidebar-links,.notebook-section) :is(.nav-item,.new-chat) { font-size:16px; font-weight:400; height:39px; min-height:39px; }
-html body .revival-dashboard :is(.sidebar-links,.notebook-section) :is(.nav-item,.new-chat) svg { width:24px; height:24px; flex-shrink:0; stroke-width:1.4; }
+html body .revival-dashboard :is(.sidebar-links,.notebook-section) :is(.nav-item,.new-chat) { font-size:15px; font-weight:400; height:36px; min-height:36px; }
+html body .revival-dashboard :is(.sidebar-links,.notebook-section) :is(.nav-item,.new-chat) svg { width:21px; height:21px; flex-shrink:0; stroke-width:1.4; }
 html body .revival-dashboard .nova-sidebar { font-family:"Google Sans Flex","DM Sans",Arial,sans-serif; }
 html body .revival-dashboard .notebook-section { flex-shrink:0; }
 html body .revival-dashboard .code-example-tab[aria-selected="true"] { background:var(--background); box-shadow:0 1px 3px #0001; }
@@ -4285,3 +4289,23 @@ html body .revival-dashboard .profile-button strong { font-size:15px; }
 }
 
 html body .revival-dashboard [role=switch][data-state=unchecked] span { translate:0!important; transform:none!important; }
+
+/* Attachments reserve their own top row; controls never overlap their previews. */
+html body .revival-dashboard :is(.chat-composer,.study-composer).has-attachments { display:grid!important; grid-template-columns:minmax(0,1fr)!important; height:auto!important; padding:14px 16px!important; gap:12px; }
+html body .revival-dashboard :is(.chat-composer,.study-composer).has-attachments > textarea { grid-column:1/-1; padding:0!important; min-width:0; }
+html body .revival-dashboard :is(.chat-composer,.study-composer).has-attachments button[aria-label='Attach files'] { top:auto!important; bottom:16px!important; left:16px!important; transform:none!important; }
+html body .revival-dashboard .study-composer.has-attachments .composer-tools,
+html body .revival-dashboard .chat-composer.has-attachments > div:last-child { margin:0; padding-left:36px; min-height:36px; justify-content:flex-end; width:100%; }
+html body .revival-dashboard :is(.chat-composer,.study-composer) > .composer-attachments { display:flex; flex-wrap:wrap; grid-column:1/-1; gap:10px; min-width:0; padding:0!important; margin:0; }
+.composer-attachment { position:relative; width:72px; height:72px; flex-shrink:0; border-radius:16px; background:var(--muted); }
+.composer-attachment img { display:block; width:100%; height:100%; border-radius:inherit; object-fit:cover; }
+.composer-attachment.document { width:160px; display:flex; align-items:center; gap:8px; padding:12px; }
+.composer-attachment.document > svg { flex-shrink:0; }
+.composer-attachment.document > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }
+.composer-attachment button { position:absolute; top:-5px; right:-5px; display:grid; place-items:center; width:22px; height:22px; border-radius:50%; background:var(--foreground); color:var(--background); }
+.generated-image-view { position:relative; display:inline-flex; max-width:100%; max-height:100%; min-height:0; }
+.jenvu-media-watermark { position:absolute; right:12px; bottom:12px; display:flex; align-items:center; gap:6px; background:#ffffffe0; color:#111; padding:6px 10px; font-size:14px; }
+.jenvu-media-watermark svg,.jenvu-document-watermark svg { width:24px; height:24px; }
+.jenvu-document-watermark { display:flex; align-items:center; justify-content:flex-end; gap:6px; margin-top:28px; }
+html body .jenvu-dialog-backdrop { background:rgb(0 0 0 / .3); backdrop-filter:blur(2px); }
+html body .revival-reference-menu [role^=menuitem] > svg { width:18px; height:18px; stroke-width:1.5; }

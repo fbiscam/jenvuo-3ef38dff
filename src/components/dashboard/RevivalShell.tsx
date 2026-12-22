@@ -87,7 +87,7 @@ export default function RevivalShell({ pathname, name, email, avatar, userId, pl
         </div>
       </div>
       <nav className="sidebar-links" aria-label="Workspace pages">
-        <button className="new-chat" aria-label="New chat" title="New chat" onClick={() => { newChat(); closeMobile(); }}><RevivalNewChatIcon /><span>New chat</span></button>
+        <button className={`new-chat ${["/dashboard", "/dashboard/chat", "/dashboard/overview"].includes(pathname) ? "active" : ""}`} aria-label="New chat" title="New chat" onClick={() => { newChat(); closeMobile(); }}><RevivalNewChatIcon /><span>New chat</span></button>
         <button className="nav-item rail-search" aria-label="Search chats" title="Search chats" onClick={openSearch}><Search size={20}/><span>Search</span></button>
         <Link to="/dashboard/images" aria-label="Images" title="Images" className={`nav-item ${pathname === "/dashboard/images" ? "active" : ""}`} onClick={closeMobile}><Images size={20} /><span>Images</span></Link>
         <Link to="/dashboard/api" aria-label="API Keys" title="API Keys" className={`nav-item ${pathname === "/dashboard/api" ? "active" : ""}`} onClick={closeMobile}><KeyRound size={20} /><span>API Keys</span></Link>
@@ -97,10 +97,10 @@ export default function RevivalShell({ pathname, name, email, avatar, userId, pl
       </nav>
       <section className="notebook-section" aria-label="Notebooks">
         <h2>Notebooks</h2>
-        <Link to="/dashboard/students" className="nav-item" aria-label="New notebook" title="New notebook" onClick={closeMobile}><Plus size={24}/><span>New notebook</span></Link>
+        <Link to="/dashboard/students" className={`nav-item ${pathname === "/dashboard/students" ? "active" : ""}`} aria-label="New notebook" title="New notebook" onClick={closeMobile}><Plus size={24}/><span>New notebook</span></Link>
       </section>
       <div className="history"><div className="history-label">{filter}<DropdownMenu modal={false}><DropdownMenuTrigger asChild><button className="icon-button" aria-label="Filter chats"><Funnel size={17}/></button></DropdownMenuTrigger><DropdownMenuContent align="start" className={`revival-account-menu revival-history-filter ${dark?"dark":""}`}>{(["All","Ready","Needs attention","In progress"] as const).map(f=><DropdownMenuItem key={f} onSelect={()=>setFilter(f)}>{f==="Ready"?<span className="filter-ready-dot"/>:f==="Needs attention"?<Flag className="filter-attention"/>:f==="In progress"?<RotateCw/>:<span className="filter-icon-space"/>}<span>{f}</span>{f===filter&&<Check className="filter-check"/>}</DropdownMenuItem>)}</DropdownMenuContent></DropdownMenu></div>
-        {chats.map(c=><div key={c.id} className={`chat-row ${activeId===c.id?"active":""}`}><button className="chat-title" onClick={()=>openChat(c.id)}><span className="chat-title-text">{c.title}</span></button>{c.pinned&&<Pin size={14} aria-label="Pinned"/>}<DropdownMenu modal={false}><DropdownMenuTrigger asChild><button className="icon-button chat-more" aria-label={`Options for ${c.title}`}><MoreVertical size={17}/></button></DropdownMenuTrigger><DropdownMenuContent align="start" sideOffset={6} collisionPadding={12} className={`revival-account-menu revival-chat-menu ${dark?"dark":""}`}>{conversationItems(c)}</DropdownMenuContent></DropdownMenu></div>)}
+        {chats.map(c=><div key={c.id} className={`chat-row ${activeId===c.id && ["/dashboard", "/dashboard/chat", "/dashboard/overview"].includes(pathname)?"active":""}`}><button className="chat-title" onClick={()=>openChat(c.id)}><span className="chat-title-text">{c.title}</span></button>{c.pinned&&<Pin size={14} aria-label="Pinned"/>}<DropdownMenu modal={false}><DropdownMenuTrigger asChild><button className="icon-button chat-more" aria-label={`Options for ${c.title}`}><MoreVertical size={17}/></button></DropdownMenuTrigger><DropdownMenuContent align="start" sideOffset={6} collisionPadding={12} className={`revival-account-menu revival-chat-menu ${dark?"dark":""}`}>{conversationItems(c)}</DropdownMenuContent></DropdownMenu></div>)}
         {history.isError&&<button onClick={()=>void history.refetch()}>Try loading chats again</button>}
         {history.hasNextPage&&<button onClick={()=>void history.fetchNextPage()}>Load more chats</button>}
       </div>

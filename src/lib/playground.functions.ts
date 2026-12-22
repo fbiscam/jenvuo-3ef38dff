@@ -98,7 +98,8 @@ async function runPlaygroundChat(
     const { jenvuServiceError } = await import("@/lib/jenvu-api-errors");
     const modelId = resolvePublicModel(data.model || PLAYGROUND_DEFAULT_MODEL);
     if (!modelId) return { ok: false as const, error: "That model isn't available." };
-    const messages = buildPlaygroundMessages(data.turns, data.instructions, data.images);
+    const { withTradingKnowledge } = await import("@/lib/trading-knowledge");
+    const messages = withTradingKnowledge(buildPlaygroundMessages(data.turns, data.instructions, data.images));
     if (!messages.length || data.turns[data.turns.length - 1]?.role !== "user") {
       return { ok: false as const, error: "Type a message first." };
     }

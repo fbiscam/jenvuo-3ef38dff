@@ -1,3 +1,4 @@
+import { TRADING_KNOWLEDGE } from "./trading-knowledge";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { LOVABLE_DEFAULT_TEXT_SDK_MODEL } from "./lovable-text-models";
@@ -29,6 +30,8 @@ After your answer, on new lines, output exactly:
 <<FOLLOWUPS>> question one | question two | question three
 <<AGENT>> no   (write yes only if the user asks to talk to a real person, a human, an agent, support staff or live chat)
 <<SALES>> yes   (only if the user greets you, asks about pricing, plans, buying, business or B2B use, teams, enterprise, partnerships, the Founding Program, or talking to a person; otherwise write no)
+
+${TRADING_KNOWLEDGE}
 
 KNOWLEDGE:
 ${knowledge}`;
