@@ -1668,9 +1668,9 @@ input[type="password"]::-ms-clear {
   display: none;
 }
 
-/* Popups must never make the page behind jump: keep the scrollbar space and
-   cancel the extra margin the dialog scroll-lock adds. */
-html { scrollbar-gutter: stable; }
+/* Scroll the document normally without reserving a contrasting right-edge strip.
+   No visible document scrollbar means dialogs need no width compensation. */
+html { scrollbar-gutter: auto; scrollbar-width: none; }
 /* The reserved scrollbar gutter belongs to the document, outside the dark
    dashboard wrapper. Paint it too without changing layout or scroll locking. */
 html:has(.jenvu-zoom-dashboard.dash-dark),
@@ -3514,9 +3514,7 @@ html.dark body a.pricing-buy, html.dark body button.pricing-buy { color: var(--f
 .auth-scene-photo .auth-scene-caption { padding-top: 84px; }
 .auth-scene-photo .auth-scene-brand { border-top: 0; }
 
-/* Keep the document gutter when Radix locks scroll; do not compensate twice. */
-html { scrollbar-gutter: stable; }
-body[data-scroll-locked] { margin-right: 0 !important; padding-right: 0 !important; }
+
 
 /* Inverted controls own their ink; page-level text rules cannot override it. */
 body :is(a, button, [role="button"]).bg-primary { color: var(--primary-foreground) !important; }
