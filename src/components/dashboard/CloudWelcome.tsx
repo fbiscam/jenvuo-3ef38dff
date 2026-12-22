@@ -33,7 +33,7 @@ const RESOURCES: Record<string, Resource[]> = {
   "Billing and plans": [
     { title: "Plans and pricing", text: "Ultra $199 monthly, 24/7 Terminal, all indicators and $47 API credit.", to: "/pricing" },
     { title: "Manage billing", text: "Change plan and see your invoices.", to: "/dashboard/billing" },
-    { title: "Founding Program", text: "1 month of Pro or Elite with the plan's API credit, Terminal access and News.", to: "/founding" },
+    { title: "Founding Program", text: "1 month of the Terminal plan with the plan's API credit, Terminal access and News.", to: "/founding" },
   ],
   General: [
     { title: "Help Center", text: "Answers about accounts, security, billing and the Terminal.", to: "/help" },
@@ -133,7 +133,7 @@ export default function CloudWelcome({ name: profileName }: { name?: string }) {
             ) : (
               <>
                 <p className="mt-6 text-[16px] leading-relaxed text-gc-ink">
-                  {FOUNDING_MONTHS} month of Pro or Elite with {FOUNDING_CREDIT_LABEL} API credit and full Terminal access.
+                  {FOUNDING_MONTHS} month of the Terminal plan with {FOUNDING_CREDIT_LABEL} API credit and full Terminal access.
                 </p>
                 <Link to="/founding" className="mt-4 inline-block text-[14px] font-medium text-gc-blue-deep hover:text-gc-navy">
                   Apply for founding program

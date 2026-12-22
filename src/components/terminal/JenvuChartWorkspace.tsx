@@ -1,3 +1,4 @@
+import { advanceBreakeven } from "@/lib/chart/breakeven";
 import { bidAsk } from "@/lib/chart/demo-trading";
 import { createPortal } from "react-dom";
 import {
@@ -15,6 +16,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
   Activity,
+  Search,
+  Plus,
+  Play,
+  CandlestickChart,
+  LineChart,
   AlignJustify,
   ArrowUpRight,
   Camera,
@@ -298,7 +304,11 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   const [ticketSide, setTicketSide] = useState<DemoSide | null>(null);
   const [paperOpen, setPaperOpen] = useState(false);
   // The Terminal uses candles only (the Line/area switch was removed).
-  const chartStyle = "candles" as const;
+  const [chartStyle,setChartStyle]=useState<"candles"|"area">("candles");
+  const [chartTabs,setChartTabs]=useState<ChartAsset[]>(["XAUUSD","BTCUSD"]);
+  const [symbolSearch,setSymbolSearch]=useState("");
+  const [replayIndex,setReplayIndex]=useState<number|null>(null);
+  useEffect(()=>{setReplayIndex(null);setChartTabs(t=>t.includes(asset)?t:[...t,asset]);},[asset,timeframe.key]);
   const [marketTab, setMarketTab] = useState<MarketTab>("overview");
   const [tfMenuOpen, setTfMenuOpen] = useState(false);
   const [mobileTfMenuOpen, setMobileTfMenuOpen] = useState(false);
@@ -510,18 +520,33 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   // is a few minutes off would otherwise include/exclude a candle and shift the
   // HH/HL/LH/LL, BOS/CHoCH and liquidity labels between accounts.
   const serverTime = payload?.serverTime;
+  const shownBars=replayIndex===null?bars:bars.slice(0,replayIndex+1);
+  const observedRisk=useRef<{series:string;trade:NonNullable<NonNullable<ReturnType<typeof computeSmcOverlay>>["swingBreak"]>}|null>(null);
   const smc = useMemo(() => {
-    if (bars.length < 10) return null;
-    const now = serverTime ?? Date.now();
+    if (shownBars.length < 10) return null;
+    const now = replayIndex===null?(serverTime??Date.now()):((shownBars.at(-1)!.time+stepSeconds)*1000);
     // Closed candles come ONLY from the shared server feed. Live ticks differ per
     // browser/network (and per device clock), so letting them shape closed candles
     // made buyer/seller % differ between accounts and sessions.
     const closed = rawBars.filter((b) => (b.time + stepSeconds) * 1000 <= now);
-    const last = bars[bars.length - 1];
+    const last = shownBars[shownBars.length - 1]!;
     const lastClosedT = closed.at(-1)?.time ?? -Infinity;
     const forming = last.time > lastClosedT ? last : null;
-    return computeSmcOverlay(closed, last.close, forming, { useVolume: asset === "BTCUSD", seriesKey: `${asset}:${stepSeconds}`, strict30m: STRICT_SWING_CONFIRMATION_SECONDS.has(stepSeconds) });
-  }, [bars, rawBars, stepSeconds, serverTime, asset]);
+    const result=computeSmcOverlay(closed, last.close, forming, { useVolume: asset === "BTCUSD", seriesKey: `${asset}:${stepSeconds}`, strict30m: STRICT_SWING_CONFIRMATION_SECONDS.has(stepSeconds) });
+    const series=`${asset}:${stepSeconds}`, candidate=result.swingBreak, previous=observedRisk.current;
+    if(stepSeconds===1800 && candidate){
+      if(previous?.series===series && previous.trade.entryT===candidate.entryT){
+        if(previous.trade.exitT!==undefined) result.swingBreak={...previous.trade};
+        else if(previous.trade.breakevenT!==undefined){
+          const retained={...candidate,initialSl:previous.trade.initialSl??candidate.initialSl??candidate.sl,sl:candidate.entry,breakevenT:previous.trade.breakevenT};
+          if(forming && retained.exitT===undefined)advanceBreakeven(retained,{t:forming.time*1000,o:forming.open,h:forming.high,l:forming.low,c:forming.close},true);
+          result.swingBreak=retained;
+        }
+      }
+      observedRisk.current={series,trade:{...result.swingBreak!}};
+    }
+    return result;
+  }, [bars, rawBars, stepSeconds, serverTime, asset,replayIndex]);
 
   // Fresh-swing exit of the High / Low strategy: notice above the chart plus a
   // sound when it appears while the chart is open (never for one present on load).
@@ -784,6 +809,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
     <nav aria-label="Chart tools" className="flex min-w-0 flex-1 items-center gap-0.5">
       <button type="button" aria-label="Open menu" onClick={() => window.dispatchEvent(new Event("jenvu:open-mobile-nav"))} className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-md text-foreground hover:bg-muted md:inline-flex lg:hidden"><Menu className="h-4 w-4" /></button>
       <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto md:-ml-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <Popover><PopoverTrigger asChild><button type="button" className={railBtn} aria-label="Search symbol"><Search size={16}/><span>{asset}</span></button></PopoverTrigger><PopoverContent className={cn("terminal-symbol-search",popClass)}><input aria-label="Search chart symbols" placeholder="Search symbols" value={symbolSearch} onChange={e=>setSymbolSearch(e.target.value)}/>{CHART_ASSETS.filter(a=>`${a.symbol} ${a.label}`.toLowerCase().includes(symbolSearch.toLowerCase())).map(a=><button type="button" key={a.symbol} onClick={()=>onAssetChange?.(a.symbol)}><AssetLogo asset={a.symbol} size={18}/>{a.symbol} · {a.label}</button>)}</PopoverContent></Popover>
       <div role="group" aria-label="Pair" className="terminal-pair-group mr-1 flex shrink-0 items-center gap-0.5 rounded-lg p-0.5">
         {CHART_ASSETS.map(({ symbol: a, label }) => (
           <button
@@ -806,6 +832,8 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
       <span className="mx-1 h-5 w-px shrink-0 bg-gc-line" aria-hidden="true" />
       {renderTimeframeMenu()}
       <span className="mx-1 h-5 w-px shrink-0 bg-gc-line" aria-hidden="true" />
+      <Popover><PopoverTrigger asChild><button type="button" className={railBtn} aria-label="Chart type">{chartStyle==="candles"?<CandlestickChart size={16}/>:<LineChart size={16}/>}</button></PopoverTrigger><PopoverContent className={cn("terminal-symbol-search",popClass)}><button type="button" aria-pressed={chartStyle==="candles"} onClick={()=>setChartStyle("candles")}>Candles</button><button type="button" aria-pressed={chartStyle==="area"} onClick={()=>setChartStyle("area")}>Line</button></PopoverContent></Popover>
+      <button type="button" className={railBtn} aria-label="Replay chart" aria-pressed={replayIndex!==null} disabled={bars.length<20} onClick={()=>setReplayIndex(i=>i===null?Math.max(10,bars.length-50):null)}><Play size={15}/>Replay</button>
       <Button variant="ghost" type="button" onClick={() => setIndicatorLibraryOpen(true)} aria-label="Indicators" title="Indicators" className={railBtn}>
         <Activity className="h-4 w-4" />
         <span className="hidden xl:inline">Indicators</span>
@@ -827,7 +855,10 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   );
 
   return (
-    <div ref={workspaceRef} data-testid="chart-workspace" className={cn("relative flex h-full min-h-0 w-full bg-background", fullscreen ? "terminal-zen" : toolbarHost ? "" : "md:pt-[38px]")}>
+    <div ref={workspaceRef} data-testid="chart-workspace" className={cn("vela-workspace relative flex h-full min-h-0 w-full bg-background", fullscreen ? "terminal-zen" : toolbarHost ? "" : "md:pt-[38px]")}>
+      {!fullscreen && <div className="vela-chart-tabs" role="tablist" aria-label="Chart tabs">{chartTabs.map(a=><button key={a} role="tab" aria-selected={asset===a} onClick={()=>onAssetChange?.(a)}><AssetLogo asset={a} size={15}/>{a} · {timeframe.label}</button>)}<Popover><PopoverTrigger asChild><button type="button" aria-label="Add chart tab"><Plus size={16}/></button></PopoverTrigger><PopoverContent className={cn("terminal-symbol-search",popClass)}>{CHART_ASSETS.map(a=><button type="button" key={a.symbol} onClick={()=>{setChartTabs(t=>t.includes(a.symbol)?t:[...t,a.symbol]);onAssetChange?.(a.symbol);}}>{a.symbol}</button>)}</PopoverContent></Popover></div>}
+      {replayIndex!==null && <div className="vela-replay-controls"><span>Historical replay · {new Date((shownBars.at(-1)?.time??0)*1000).toISOString().slice(0,16).replace("T"," ")} UTC</span><input type="range" aria-label="Replay candle" min={10} max={Math.max(10,bars.length-1)} value={replayIndex} onChange={e=>setReplayIndex(Number(e.target.value))}/><button type="button" aria-label="Next replay candle" onClick={()=>setReplayIndex(i=>Math.min(bars.length-1,(i??0)+1))}>Next candle</button><button type="button" onClick={()=>setReplayIndex(null)}>Go live</button></div>}
+      {stepSeconds===1800 && strategiesUnlocked && smc?.swingBreak?.breakevenT!==undefined && smc.swingBreak.exitT===undefined && <div role="status" className="vela-breakeven-notice">+1R reached · SL → Entry {smc.swingBreak.entry.toFixed(2)}. Update your broker stop manually.</div>}
       {fullscreen && (
         <FullscreenNotice onExit={() => setFullscreen(false)} />
       )}
@@ -1034,7 +1065,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
             <MemoChart
               key={`${asset}:${timeframe.key}`}
               ref={chartRef}
-              bars={bars}
+              bars={shownBars}
               stepSeconds={stepSeconds}
               sundayGridBreak={hasWeekendClose(asset)}
               indicators={strategiesUnlocked ? indicators : []}

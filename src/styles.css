@@ -4199,3 +4199,57 @@ html body .revival-dashboard.sidebar-collapsed .sidebar-logo-toggle:is(:hover,:f
  html body .revival-dashboard.revival-terminal.sidebar-collapsed .nova-sidebar { display:flex; width:60px; }
  html body .revival-dashboard.revival-terminal .nova-main { margin-left:60px; width:calc(100% - 60px); }
 }
+
+/* Dec 22: restore Revival typography without changing public XVF. */
+html body .revival-dashboard { --font-sans:"Google Sans Flex","DM Sans",Arial,sans-serif; --font-display:var(--font-sans); font-family:var(--font-sans); }
+html body :is(.revival-account-menu,.revival-image-settings,.assistant-dialog,.revival-search-dialog) { font-family:"Google Sans Flex","DM Sans",Arial,sans-serif; }
+html body .revival-dashboard.revival-terminal { --font-sans:"Google Sans Flex","DM Sans",Arial,sans-serif; }
+html body .revival-dashboard .students-page { padding-top:10px; }
+html body .revival-dashboard .students-heading { margin-bottom:30px; }
+html body .revival-dashboard .study-images-feature { margin-top:48px; }
+html body .revival-dashboard .study-images-feature h2 { font-size:15px; margin-bottom:16px; color:var(--muted-foreground); }
+html body .revival-dashboard .study-images-card { display:flex; align-items:center; gap:20px; justify-content:space-between; padding:24px; border-radius:28px; background:var(--card); }
+html body .revival-dashboard .study-images-card strong { font-size:20px; font-weight:500; }
+html body .revival-dashboard .study-images-card p { margin-top:8px; font-size:15px; line-height:1.5; color:var(--muted-foreground); }
+html body .revival-dashboard:not(.revival-terminal) main.settings-page :is(.revival-setting-card,.console-card,.assistant-card,.public-link-row,.browser-setting-row) { border-radius:28px!important; background:var(--assistant-surface,var(--card)); padding:24px; border:0; }
+html body .revival-dashboard main.settings-page .revival-setting-card { margin-bottom:24px; }
+html body .revival-dashboard main.settings-page [role=heading][aria-level="2"] { font-size:20px; }
+html body .revival-dashboard main.settings-page .revival-setting-card :is(p,[class*="text-[13px]"],[class*="text-[14px]"]) { font-size:15px; line-height:1.55; }
+html body .revival-dashboard [role=switch] { width:52px; height:32px; border:3px solid transparent; border-radius:999px!important; background:#dadce0!important; }
+html body .revival-dashboard [role=switch] span { width:26px; height:26px; border-radius:999px!important; background:#fff!important; }
+html body .revival-dashboard [role=switch][data-state=checked] { background:#1a73e8!important; }
+html body .revival-dashboard [role=switch][data-state=checked] span { transform:translateX(20px); }
+html body .revival-dashboard .voice-language-value { display:inline-block; padding:12px 20px; border-radius:999px; color:var(--foreground); background:var(--background); }
+.shortcut-group-title { font-size:16px; font-weight:500; margin:12px 0; }
+html body .revival-dashboard .public-links-settings header p { font-size:15px; line-height:1.6; }
+html body .revival-dashboard .public-links-settings header .primary { background:#d3e3fd; color:#162a48; }
+@media(max-width:700px) { html body .revival-dashboard .study-images-card { flex-direction:column; align-items:start; } html body .revival-dashboard .students-page { padding-top:10px; } }
+
+.shared-chat-redesign { max-width:1060px; min-height:100dvh; padding-bottom:140px; font-family:"Google Sans Flex",Arial,sans-serif; }
+.shared-chat-redesign header { align-items:center; gap:16px; padding-bottom:24px; border-bottom:1px solid var(--border); }
+.shared-brand { display:flex; align-items:center; gap:12px; font-weight:600; }
+.shared-brand span { padding:7px 12px; border-radius:999px; background:var(--muted); font-size:12px; font-weight:400; }
+.shared-continue { display:inline-flex; align-items:center; justify-content:center; padding:12px 20px; border-radius:999px; background:var(--foreground); color:var(--background); font-size:14px; white-space:nowrap; }
+.shared-chat-content { max-width:760px; margin:auto; }
+.shared-chat-content > time { font-size:13px; color:var(--muted-foreground); }
+.shared-chat-redesign .shared-disclaimer { padding:16px; border-radius:20px; background:var(--muted); margin:24px 0 40px; }
+.shared-chat-redesign .shared-turn { padding:0; margin:32px 0; background:none; border:0; }
+.shared-chat-redesign .shared-turn.user { max-width:85%; margin-left:auto; padding:18px 24px; border-radius:24px; background:var(--muted); }
+.shared-chat-redesign .shared-turn h2 { font-size:14px; margin-bottom:12px; }
+.shared-chat-redesign .shared-turn p { line-height:1.75; white-space:pre-wrap; }
+.shared-chat-bottom { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); width:min(720px,calc(100% - 32px)); display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 22px; border-radius:28px; background:var(--background); box-shadow:0 8px 40px #0002; border:1px solid var(--border); }
+@media(max-width:700px) { .shared-chat-redesign header { flex-wrap:wrap; }.shared-brand span{font-size:11px}.shared-chat-bottom span{font-size:13px} }
+
+html body .revival-terminal .vela-workspace { padding-top:36px!important; }
+.vela-chart-tabs { position:absolute; top:0; left:0; right:0; height:36px; display:flex; align-items:center; gap:3px; padding:0 8px; border-bottom:1px solid var(--border); overflow-x:auto; scrollbar-width:none; background:var(--background); }
+.vela-chart-tabs button { display:flex; gap:8px; align-items:center; padding:8px 14px; font-size:12px; border-radius:8px 8px 0 0; white-space:nowrap; color:var(--muted-foreground); }
+.vela-chart-tabs button[aria-selected=true] { background:var(--muted); color:var(--foreground); }
+.terminal-symbol-search { width:250px; padding:12px; }
+.terminal-symbol-search input { width:100%; padding:10px; border:1px solid var(--border); border-radius:8px; margin-bottom:8px; }
+.terminal-symbol-search button { display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:10px; border-radius:8px; }
+.terminal-symbol-search button:hover { background:var(--muted); }
+.vela-replay-controls { position:absolute; top:42px; left:60px; right:20px; z-index:20; display:flex; align-items:center; gap:14px; padding:12px; background:var(--background); border:1px solid var(--border); border-radius:12px; font-size:12px; }
+.vela-replay-controls input { min-width:60px; flex:1; }
+.vela-breakeven-notice { position:absolute; bottom:75px; left:70px; z-index:10; max-width:calc(100% - 100px); border:1px solid var(--border); background:var(--background); color:var(--foreground); padding:10px 14px; border-radius:12px; font-size:12px; }
+html body .revival-terminal.dark { --background:#0a0b0e; --terminal-bg:#0a0b0e; }
+@media(max-width:700px) { .vela-replay-controls { left:15px; flex-wrap:wrap; }.vela-replay-controls span { width:100%; } }

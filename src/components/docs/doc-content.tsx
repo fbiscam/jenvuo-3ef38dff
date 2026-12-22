@@ -46,7 +46,7 @@ export const DOC_GROUPS: DocGroup[] = [
         keywords: "sign up register signup login sign in founding apply",
         body: (
           <>
-            <p>Jenvu is invite-only. One person may hold only one account; each email belongs to one account. Existing members sign in, and new applicants apply through the Founding Program. Every new account starts on the Free plan: $35 API credit every month, 1 API key and 2 hours a day of the Terminal's paid indicators. Ultra costs $199 monthly with 9 API keys, all indicators, 24/7 Terminal access and $47 included API credit.</p>
+            <p>Jenvu is invite-only. One person may hold only one account; each email belongs to one account. Existing members sign in, and new Founding applications are currently closed. Every new account starts on the Free plan: $35 API credit every month, 1 API key and 2 hours a day of the Terminal's paid indicators. Ultra costs $199 monthly with 9 API keys, all indicators, 24/7 Terminal access and $47 included API credit.</p>
             <ol>
               <li>Existing members: <a href="https://auth.jenvu.com/sign-in">sign in</a>. New applicants: <a href="https://jenvu.com/founding">apply through Founding</a>.</li>
               <li>Enter the 6-digit code we email you.</li>
@@ -63,7 +63,7 @@ export const DOC_GROUPS: DocGroup[] = [
         body: (
           <>
             <p>The Free plan gives every account $35 API credit every month, 1 API key and 2 hours a day of the Terminal's paid indicators. API keys can send up to 10 requests per minute on Free, 10 on Pro, 15 on Elite, 25 on Ultra. Daily token limits are Free 1M, Pro 1M, Elite 2M, Ultra 2M. Paid News covers Gold on Pro, Gold + Bitcoin on Elite, and Gold + Bitcoin + EUR/USD on Ultra. Scam Protection is no longer offered.</p>
-            <p>Approved Founding Program members get Pro or Elite for 30 days, counted from the day their ID is verified, with the plan's API credit ($10.00 Pro, $20.00 Elite). Every plan is open to everyone: pick, upgrade or renew it anytime from Payments in your dashboard.</p>
+            <p>Approved Founding Program members get the Terminal plan for 30 days, counted from the day their ID is verified, with the plan's API credit ($47 for the single Terminal plan). Every plan is open to everyone: pick, upgrade or renew it anytime from Payments in your dashboard.</p>
           </>
         ),
       },
@@ -163,7 +163,7 @@ export const DOC_GROUPS: DocGroup[] = [
             <p>The Terminal is open to <strong>every signed-in account</strong>, Free included.</p>
             <ul>
               <li>Ultra includes 24/7 paid indicators (Fresh sweep, price action and Zone + FVG) with no daily time cap. Free and legacy allowances remain limited, resetting at 00:00 UTC. AI requires sufficient credit and respects API limits.</li>
-              <li>Founding members get 1 month of Pro or Elite, and have <strong>2 days</strong> to upload an identity document. Their Founding plan (its Terminal hours) starts once the ID is verified, and the plan's API credit is added ($10.00 Pro, $20.00 Elite). After 30 days the plan and its credit end; continue on Free or buy a plan.</li>
+              <li>Founding members get 1 month of the Terminal plan, and have <strong>2 days</strong> to upload an identity document. Their Founding plan (its Terminal hours) starts once the ID is verified, and the plan's API credit is added ($47 for the single Terminal plan). After 30 days the plan and its credit end; continue on Free or buy a plan.</li>
             </ul>
             <p>Apply at <a href="https://jenvu.com/founding">jenvu.com/founding</a>.</p>
           </>
@@ -368,8 +368,8 @@ export const DOC_GROUPS: DocGroup[] = [
         keywords: "founding apply early access",
         body: (
           <p>
-            The Founding Program gives early traders 1 month of Pro or Elite and Terminal access, plus the plan's API credit after ID verification. Apply at{" "}
-            <a href="https://jenvu.com/founding">jenvu.com/founding</a>, choose a plan and wait for approval. See{" "}
+            The Founding Program gives early traders 1 month of the Terminal plan and Terminal access, plus the plan's API credit after ID verification. Apply at{" "}
+            <a href="https://jenvu.com/founding">jenvu.com/founding</a>, new applications are currently closed; existing members can review their program details. See{" "}
             <a href="#terminal-access">Who can use the Terminal</a> for the verification step.
           </p>
         ),

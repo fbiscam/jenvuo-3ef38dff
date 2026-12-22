@@ -31,8 +31,8 @@ export function planPrice(plan: PaidPlanId, withBot = true): number {
  */
 export const PLAN_API_CREDIT: Record<PaidPlanId, number> = FUNDED_CREDITS;
 
-/** API credit Founding members get for their Founding month (Pro or Elite). */
-export const FOUNDING_API_CREDIT: Record<"pro" | "elite", number> = { pro: PLAN_API_CREDIT.pro, elite: PLAN_API_CREDIT.elite };
+/** API credit Founding members get for their Founding month (single Terminal plan). */
+export const FOUNDING_API_CREDIT: Record<"ultra", number> = { ultra: PLAN_API_CREDIT.ultra };
 
 /**
  * Credit to add when an order is approved. Credit top-ups add what was bought. A plan

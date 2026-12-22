@@ -4,8 +4,8 @@ import { FRACTAL_RADIUS, visibleLiveSwings } from "./live-swings";
  * reference. Never retrospectively enter on a pivot found using right bars. */
 export type SwingHistoryBar = { t: number; o: number; h: number; l: number; c: number };
 export type SwingEntryTrade = {
-  t: number; entryT: number; side: "BUY" | "SELL"; entry: number; sl: number;
-  exitT?: number; exitOnForming?: boolean; exit?: number; exitReason?: "SL" | "Opposite entry" | "Fresh swing";
+  t: number; entryT: number; side: "BUY" | "SELL"; entry: number; sl: number; initialSl?: number; breakevenT?: number;
+  exitT?: number; exitOnForming?: boolean; exit?: number; exitReason?: "SL" | "Breakeven" | "Opposite entry" | "Fresh swing";
   /** Exit-only provisional one-candle turn; never new entry evidence. */
   exitTurn?: { t: number; price: number; kind: "high" | "low" };
 };

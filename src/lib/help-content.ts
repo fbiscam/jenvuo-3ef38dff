@@ -85,7 +85,7 @@ export const collections: Collection[] = [
 
           { type: "h2", content: "Sign in or apply" },
           { type: "ol", items: [
-            "Existing members: open auth.jenvu.com/sign-in. New applicants: apply at jenvu.com/founding.",
+            "Existing members: open auth.jenvu.com/sign-in. New applications are currently closed; see jenvu.com/founding.",
             "Use your existing password or the one-time sign-in code emailed to you.",
             "After signing in, you land on Overview. Account actions follow your current access and verification status.",
           ]},
@@ -93,8 +93,8 @@ export const collections: Collection[] = [
           { type: "h2", content: "Apply for the Founding Program" },
           { type: "ol", items: [
             "Open the Founding Trader Program page from the top-right of any page.",
-            "Choose your preferred plan and complete the short application.",
-            "The team reviews every application manually, usually within 48 hours.",
+            "New applications are currently closed. The program offers one Terminal plan, with $199 monthly retail value and $47 API credit.",
+            "Existing applications continue to be reviewed by the team.",
             "If approved, use the secure link in your email to set your password.",
           ]},
 
@@ -471,7 +471,7 @@ export const collections: Collection[] = [
         summary: "Charts and tools are included with Terminal access; only AI replies use credits.",
         updatedAt: "2026-10-21",
         body: [
-          { type: "p", content: "The Terminal is open to every signed-in account. Its paid indicators run for a set time each UTC day by plan (Free 2 hours, Pro 10, Elite 18, Ultra 24 hours) and lock until 00:00 UTC once the time is used; approved Founding Program members (50 seats a month) get their plan's hours. Founding members have 2 days after approval to upload their ID; their Founding plan starts once it is verified, and the Jenvu team then adds the plan's API credit ($10.00 Pro, $20.00 Elite). The Founding month lasts 30 days from the day the ID is verified: after that the account returns to Free (the Terminal stays open with Free hours) until you buy a plan and your payment is approved. Plans are open to everyone and can be picked or upgraded anytime from Payments (credit top-ups are no longer sold). Until then you can open every dashboard page, but actions like API keys and Chat stay locked. Apply at jenvu.com/founding." },
+          { type: "p", content: "The Terminal is open to every signed-in account. Its paid indicators run for a set time each UTC day by plan (Free 2 hours, Pro 10, Elite 18, Ultra 24 hours) and lock until 00:00 UTC once the time is used; approved Founding Program members (50 seats a month) get their plan's hours. Founding members have 2 days after approval to upload their ID; their Founding plan starts once it is verified, and the Jenvu team releases the plan's API credit through Fund after ID verification ($47 for the single Terminal plan). The Founding month lasts 30 days from the day the ID is verified: after that the account returns to Free (the Terminal stays open with Free hours) until you buy a plan and your payment is approved. Plans are open to everyone and can be picked or upgraded anytime from Payments (credit top-ups are no longer sold). Until then you can open every dashboard page, but actions like API keys and Chat stay locked. New applications are currently closed; see jenvu.com/founding." },
           { type: "p", content: "With Terminal access you can use the chart as much as you like. Only AI features use credits, because each AI reply has a real processing cost. Every charge is checked and deducted on Jenvu's servers before an answer is returned, so it cannot be skipped from the browser." },
           { type: "h2", content: "Included with Terminal access (no credits)" },
           { type: "ul", items: [
@@ -598,7 +598,7 @@ export const collections: Collection[] = [
           { type: "ol", items: [
             "Open your Dashboard.",
             "Switch to the Billing tab.",
-            "Pick Pro or Elite and confirm payment.",
+            "Pick the Terminal plan and confirm payment.",
             "Your new credits are available immediately.",
           ]},
 

@@ -1,3 +1,4 @@
+import RevivalStudents from "./RevivalStudents";
 import { useComposerHeight } from "./useComposerHeight";
 import { VoiceQueryButton } from "./VoiceQueryButton";
 import { useAssistantPreferences } from "./useAssistantPreferences";
@@ -150,12 +151,13 @@ function stripChoices(text: string): string {
   return text.replace(new RegExp(CHOICES_RE.source, "gi"), "").trimEnd();
 }
 
-export default function ChatPlayground() {
+type ChatStart = {initialPrompt?:string;initialFiles?:File[]};
+export default function ChatPlayground(props:ChatStart = {}) {
   const { epoch, temporary, activeId } = useRevivalChat();
-  return <ChatPlaygroundSession key={`${activeId}:${epoch}:${temporary}`} />;
+  return <ChatPlaygroundSession key={`${activeId}:${epoch}:${temporary}`} {...props} />;
 }
 
-function ChatPlaygroundSession() {
+function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
   const { setHasChatContent, requestShare, taskMode, setTaskMode, temporary, epoch, activeId, setActiveId, selectedModel, setSelectedModel, uploads, setUploads } = useRevivalChat();
   const client=useQueryClient();
   const save=useMutation({mutationFn:(v:{uid:string;id:string;snapshot:import("@/lib/chat-session").ChatSession})=>saveConversation(v.uid,v.id,v.snapshot),onSuccess:(_r,v)=>{void client.invalidateQueries({queryKey:historyKey(v.uid)});},onError:e=>toast.error(e.message)});
@@ -179,7 +181,11 @@ function ChatPlaygroundSession() {
   const [imageTool, setImageTool] = useState(false);
   const [imageOptions, setImageOptions] = useState(defaultImageOptions);
   const [turns, setTurns] = useState<Turn[]>([]);
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(initialPrompt ?? "");
+  const [starter,setStarter]=useState<{prompt:string;files:File[]}|null>(initialPrompt?{prompt:initialPrompt,files:initialFiles??[]}:null);
+  const starterSent=useRef(false);
+  const [starterReady,setStarterReady]=useState(false);
+  useEffect(()=>{if(!starter)return;let cancelled=false;setReading(true);void Promise.all(starter.files.map(file=>readAttachment(file,file.type.startsWith("image/")?"image":"doc"))).then(items=>{if(cancelled)return;setFiles(items);setInput(starter.prompt);setStarterReady(true);}).catch(()=>toast.error("Could not read attached files. Please try again.")).finally(()=>{if(!cancelled)setReading(false);});return()=>{cancelled=true;};},[starter]);
   const [editing, setEditing] = useState<{id:string;text:string}|null>(null);
   const dashboardDraft = useRouterState({ select: (s) => {
     const state = s.location.state;
@@ -240,7 +246,7 @@ function ChatPlaygroundSession() {
 
   useEffect(() => {
     if(!user?.id)return;
-    if(temporary){setRestored(true);return;}
+    if(temporary||initialPrompt){setRestored(true);return;}
     if(!activeId)return;
     let cancelled=false;
     void readConversation(user.id,activeId).then(async saved=>{
@@ -673,6 +679,8 @@ function ChatPlaygroundSession() {
     await ask(history, images);
   };
 
+  useEffect(()=>{if(!starterReady||!restored||reading||!starter||starterSent.current)return;starterSent.current=true;void submit(starter.prompt);},[starterReady,restored,reading,starter]);
+
   const sendEdit = () => {
     if(!editing||busy)return;
     const history = editedChatHistory(turns,editing.id,editing.text);
@@ -805,6 +813,8 @@ function ChatPlaygroundSession() {
       </div>
     </div>
   );
+
+  if(!initialPrompt&&!starter&&!turns.length&&!busy&&!studio&&!temporary) return <RevivalStudents onStart={(prompt,picked)=>{setStarter({prompt,files:picked});setInput(prompt);}}/>;
 
   return (
     <section onClickCapture={e=>{const a=(e.target as HTMLElement).closest?.("a[href]");const href=a?.getAttribute("href");if(!href||!/^https?:/i.test(href))return;const url=new URL(href,window.location.href);if(url.origin!==window.location.origin&&personal.browser_permission==="ask"&&!window.confirm(`Open this website?\n${url.hostname}`)){e.preventDefault();e.stopPropagation();}}} className={`chat-shell revival-chat ${turns.length === 0 && !studio ? "empty-chat" : "conversation-chat"} flex min-h-0 w-full flex-col`}>
@@ -1205,7 +1215,7 @@ function ChatPlaygroundSession() {
                 >
                   <Square className="h-3.5 w-3.5 fill-current" />
                 </button>
-              ) : !input.trim()&&!files.length ? <VoiceQueryButton language={personal.voice_language} onText={setInput} disabled={reading}/> : (
+              ) : !input.trim()&&!files.length ? <VoiceQueryButton language="en-US" onText={setInput} disabled={reading}/> : (
                 <button
                   type="submit"
                   disabled={(!input.trim() && !files.length) || reading}

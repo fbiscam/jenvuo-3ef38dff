@@ -1,17 +1,17 @@
 import { FOUNDING_API_CREDIT } from "@/lib/plan-pricing";
 /** Founding Program offer, shared by the site copy and the trial-length checks. */
-/** Plans an applicant can pick; anything else falls back to Pro. */
-export const FOUNDING_PLANS = ["pro", "elite"] as const;
+/** Plans an applicant can pick; there is one current Terminal offer. */
+export const FOUNDING_PLANS = ["ultra"] as const;
 export type FoundingPlan = (typeof FOUNDING_PLANS)[number];
-export const FOUNDING_PLAN: FoundingPlan = "pro";
+export const FOUNDING_PLAN: FoundingPlan = "ultra";
 export const FOUNDING_MONTHS = 1;
 export const FOUNDING_PLAN_DAYS = 30;
 /** Founding members get only their current plan's API credit, not a separate bonus. */
 export function foundingCreditFor(plan: string | null | undefined): number {
-  return FOUNDING_API_CREDIT[foundingPlanFor(plan)];
+  return FOUNDING_API_CREDIT.ultra;
 }
 /** Current credit amounts for copy that doesn't know the member's plan. */
-export const FOUNDING_CREDIT_LABEL = `$${FOUNDING_API_CREDIT.pro} (Pro) or $${FOUNDING_API_CREDIT.elite} (Elite)`;
+export const FOUNDING_CREDIT_LABEL = `$${FOUNDING_API_CREDIT.ultra}`;
 /** Founding credit ends together with the Founding plan. */
 export const FOUNDING_CREDIT_DAYS = 30;
 export const FOUNDING_ID_DAYS = 2;
@@ -20,9 +20,9 @@ export const CREDIT_LOT_DAYS = 30;
 
 const DAY = 86400000;
 
-/** The Founding plan granted for a requested tier (Pro or Elite only). */
+/** The Founding plan granted for a current single Terminal tier. */
 export function foundingPlanFor(requested: string | null | undefined): FoundingPlan {
-  return String(requested || "").toLowerCase() === "elite" ? "elite" : "pro";
+  return "ultra";
 }
 
 /** When the founding plan ends, counted from the approval date. */

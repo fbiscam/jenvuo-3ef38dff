@@ -9,5 +9,7 @@ test("the assistant is told Scam Protection is removed", () => {
 
  test("Terminal plans and paid news replace the retired product", () => {
   const k = getRelevantJenvuKnowledge("What are the prices, hours, news pairs and JX Bot access?");
-  for (const fact of ["$29", "$49", "$79", "$10.00", "$20.00", "$35.00", "fixed allocation", "10", "18", "24", "Gold + Bitcoin", "JX Bot has been discontinued"]) assert.ok(k.includes(fact), fact);
+  for (const fact of ["$199", "$47", "fixed allocation", "24/7", "Gold + Bitcoin", "JX Bot has been discontinued"]) assert.ok(k.includes(fact), fact);
  });
+
+test("Founding facts state single plan and closed applications",()=>{const k=getRelevantJenvuKnowledge("Founding program");assert.ok(k.includes("one Terminal plan"));assert.ok(k.includes("new Founding applications are currently closed"));assert.ok(!k.includes("Founding Pro $10"));});

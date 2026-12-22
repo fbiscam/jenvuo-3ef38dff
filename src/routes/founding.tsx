@@ -27,12 +27,12 @@ export const Route = createFileRoute("/founding")({
       {
         name: "description",
         content:
-          FOUNDING_APPLICATIONS_OPEN ? `Invite-only program for 50 Gold, Bitcoin and EUR/USD traders a month. Approved traders get 1 month of Pro or Elite; the plan's API credit ($${foundingCreditFor("pro").toFixed(2)} Pro, $${foundingCreditFor("elite").toFixed(2)} Elite) unlock once their ID is verified within 2 days.` : "Founding applications are closed for now. Explore Jenvu's monthly Terminal plans instead.",
+          FOUNDING_APPLICATIONS_OPEN ? `Invite-only program for 50 Gold, Bitcoin and EUR/USD traders a month. Approved traders get 30 days of the Terminal plan ($199/month retail value), with $47 API credit released by the team after ID verification.` : "Founding applications are closed for now. Explore Jenvu's single $199/month Terminal plan with $47 API credit instead.",
       },
       { property: "og:title", content: "Founding Trader Program" },
       {
         property: "og:description",
-        content: FOUNDING_APPLICATIONS_OPEN ? "Approval unlocks 1 month of Pro or Elite. Verify your ID within 2 days to unlock the plan's API credit." : "Founding applications are closed for now. We aren't taking new applications at the moment.",
+        content: FOUNDING_APPLICATIONS_OPEN ? "Verified approved members get 30 days of the Terminal plan with $47 API credit released by the team." : "Founding applications are closed for now. We aren't taking new applications at the moment.",
       },
       { property: "og:url", content: "https://jenvu.com/founding" },
       { property: "og:type", content: "website" },
@@ -75,7 +75,7 @@ function FoundingPage() {
   const remaining = Math.max(0, seats.total - seats.filled);
   const pct = Math.min(100, Math.round((seats.filled / seats.total) * 100));
 
-  const [plan, setPlan] = React.useState<"pro" | "elite">("pro");
+  const [plan, setPlan] = React.useState<"ultra">("ultra");
   const [refEmail, setRefEmail] = React.useState<string>("");
 
   React.useEffect(() => {
@@ -134,7 +134,7 @@ function FoundingPage() {
           <div className="border-t py-5">
             <p className="text-[12px] text-gc-ink-muted">What you get</p>
             <p className="mt-1.5 text-[15px] leading-relaxed text-foreground">
-              Approved traders get 1 month of Pro or Elite, with the Terminal, News and API credit (${foundingCreditFor("pro").toFixed(2)} Pro, ${foundingCreditFor("elite").toFixed(2)} Elite).
+              Approved traders get 30 days of the Terminal plan, with 24/7 indicators, paid News and $47 API credit released by the team after ID verification. The monthly retail value is $199, not an application charge.
             </p>
           </div>
           <div className="border-t py-5">
@@ -203,7 +203,7 @@ function FoundingPage() {
                   name="requested_plan"
                   value={plan}
                   onChange={setPlan}
-                  options={FOUNDING_PLANS.map(id => ({ id, label: `${id === "pro" ? "Pro" : "Elite"} · $${planPrice(id)}/mo value`, hint: "30 days" }))}
+                  options={FOUNDING_PLANS.map(id => ({ id, label: `Terminal · $${planPrice(id)}/mo value`, hint: "30 days" }))}
                 />
                 <p className="mt-3 text-[13px] leading-relaxed text-gc-ink-muted">Monthly retail value, not an application charge. Includes ${foundingCreditFor(plan).toFixed(2)} API credit after ID verification.</p>
               </FormField>

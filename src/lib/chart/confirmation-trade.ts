@@ -1,3 +1,4 @@
+import { advanceBreakeven } from "./breakeven";
 import { FRACTAL_RADIUS, visibleLiveSwings } from "./live-swings";
 import type { ConfirmationAnchor } from "./confirmation-30m";
 import type { SwingEntryTrade, SwingHistoryBar } from "./swing-entry-history";
@@ -27,7 +28,7 @@ export function oneCandleExitTurn(closed: SwingHistoryBar[], index: number, side
  */
 export function confirmationTrade(
   closed: SwingHistoryBar[], anchors: ConfirmationAnchor[], shown: ShownPivot[],
-  forming: SwingHistoryBar | null = null, radius = FRACTAL_RADIUS,
+  forming: SwingHistoryBar | null = null, radius = FRACTAL_RADIUS, breakeven = false,
 ): SwingEntryTrade | null {
   let trade: SwingEntryTrade | null = null;
   const recent = [...anchors].sort((a, b) => a.confirmedT - b.confirmedT).slice(-RECENT_ANCHORS);
@@ -53,6 +54,7 @@ export function confirmationTrade(
     for (let k = index + 1; k < closed.length; k++) {
       const c = closed[k];
       if (!c) continue;
+      if(breakeven){advanceBreakeven(next,c);if(next.exitT!==undefined)break;}
       // Stops come first: OHLC cannot prove the order inside one candle.
       if (side === "BUY" ? c.l <= next.sl : c.h >= next.sl) {
         next.exitT = c.t; next.exit = side === "BUY" ? Math.min(c.o, next.sl) : Math.max(c.o, next.sl); next.exitReason = "SL";
@@ -73,6 +75,7 @@ export function confirmationTrade(
     }
     trade = next;
   }
+  if(trade && trade.exitT===undefined && forming && breakeven)advanceBreakeven(trade,forming,true);
   if (trade && trade.exitT === undefined && forming) {
     const exitKind = trade.side === "BUY" ? "high" : "low";
     const entryT = trade.entryT;

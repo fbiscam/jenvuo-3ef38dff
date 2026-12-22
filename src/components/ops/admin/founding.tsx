@@ -45,7 +45,7 @@ export function AdminFoundingPage() {
   const [loading, setLoading] = useState(true);
   const [allowed, setAllowed] = useState(false);
   const [rows, setRows] = useState<FoundingApplication[]>([]);
-  // Founding grants the applicant's pick of Pro or Elite (anything else becomes Pro).
+  // Founding grants the single Terminal plan.
   const planFor = (r: FoundingApplication) => foundingPlanFor(r.requested_plan);
   const [q, setQ] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -256,7 +256,7 @@ export function AdminFoundingPage() {
                           Wants: {r.requested_plan}
                         </span>
                       )}
-                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Grants: {planFor(r) === "elite" ? "Elite" : "Pro"} · 30 days · ${foundingCreditFor(planFor(r)).toFixed(2)}</span>
+                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Grants: Terminal · 30 days · ${foundingCreditFor(planFor(r)).toFixed(2)}</span>
                       <span
                         className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide ${
                           STATUS_STYLES[r.status] || "bg-muted text-foreground"

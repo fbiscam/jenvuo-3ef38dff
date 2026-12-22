@@ -23,7 +23,7 @@ const ApplyInput = z.object({
   monthly_volume_usd: z.coerce.number().min(0).max(1_000_000_000).optional(),
   why_joining: z.string().trim().min(10).max(1500),
   myfxbook_url: z.string().trim().max(300).optional().default(""),
-  requested_plan: z.enum(["free", "pro", "elite", "ultra"]).default("pro").transform((v) => foundingPlanFor(v)),
+  requested_plan: z.enum(["free", "pro", "elite", "ultra"]).default("ultra").transform((v) => foundingPlanFor(v)),
   referrer_email: z.string().trim().email().max(255).optional().or(z.literal("")),
 });
 
@@ -72,10 +72,7 @@ function htmlToText(html: string) {
 }
 
 const PLAN_META: Record<string, { label: string; wallet: string; amount: string; blurb: string }> = {
-  free: { label: "Free", wallet: "$35 API credit a month", amount: "$35", blurb: "Try the platform on XAU/USD. Upgrade any time." },
-  pro: { label: "Pro", wallet: "$40 API credit", amount: "$40", blurb: "Multi-pair scans, realtime alerts, full trade management." },
-  elite: { label: "Elite", wallet: "$70 API credit", amount: "$70", blurb: "Everything in Pro plus priority AI models & higher scan budget." },
-  ultra: { label: "Ultra", wallet: "$90 API credit", amount: "$90", blurb: "Top-tier access. Every model, every pair, no throttling." },
+ ultra: { label: "Terminal", wallet: "$47 API credit", amount: "$47", blurb: "24/7 Terminal indicators, paid News and API access." },
 };
 
 type ApplicantEmailKind =
@@ -559,7 +556,7 @@ export const updateFoundingApplication = createServerFn({ method: "POST" })
       throw new Error("Verify this member's ID first. Credit can only be funded after ID verification.");
     }
 
-    // The Founding Program grants Pro or Elite only (30 days): the admin's pick, else the applicant's.
+    // The Founding Program grants the single Terminal plan (30 days): the admin's pick, else the applicant's.
     if (data.status === "approved" || data.status === "active" || data.plan) {
       data.plan = foundingPlanFor(data.plan ?? (prior as any)?.requested_plan);
     }

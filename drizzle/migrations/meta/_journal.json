@@ -666,6 +666,13 @@
       "when": 1797830167863,
       "tag": "0094_assistant_preferences_and_shared_chats",
       "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "7",
+      "when": 1797915199206,
+      "tag": "0095_single_founding_terminal_plan",
+      "breakpoints": true
     }
   ]
 }

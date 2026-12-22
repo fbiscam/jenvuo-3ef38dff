@@ -13,18 +13,18 @@ const app = (o: Partial<{ status: string; documents_verified_at: string | null; 
 });
 
 describe("Founding offer", () => {
-  it("gives Pro or Elite only", () => {
-    expect(foundingPlanFor("pro")).toBe("pro");
-    expect(foundingPlanFor("elite")).toBe("elite");
-    expect(foundingPlanFor("ultra")).toBe("pro");
-    expect(foundingPlanFor(null)).toBe("pro");
+  it("gives only the single Terminal plan", () => {
+    expect(foundingPlanFor("pro")).toBe("ultra");
+    expect(foundingPlanFor("elite")).toBe("ultra");
+    expect(foundingPlanFor("ultra")).toBe("ultra");
+    expect(foundingPlanFor(null)).toBe("ultra");
   });
   it("plan lasts 30 days", () => {
     expect(foundingTrialEnd(new Date(approved)).toISOString()).toBe("2026-10-31T00:00:00.000Z");
   });
-  it("Founding uses the fixed plan credit: Pro $10, Elite $20", () => {
-    expect(foundingCreditFor("pro")).toBe(10);
-    expect(foundingCreditFor("elite")).toBe(20);
+  it("Founding uses the single fixed $47 API credit", () => {
+    expect(foundingCreditFor("pro")).toBe(47);
+    expect(foundingCreditFor("elite")).toBe(47);
   });
   it("Founding credit ends with the plan after 30 days", () => {
     expect(foundingCreditEnd(new Date(approved)).toISOString()).toBe("2026-10-31T00:00:00.000Z");

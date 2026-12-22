@@ -926,7 +926,7 @@ export function computeSmcOverlay(
   }
   // Entry at the confirming close, SL at Candle 2's wick, exit at the first
   // displayed opposite High/Low. No estimated target on these intervals.
-  if (confirmation) swingBreak = confirmationTrade(fractalBars, confirmation.anchors, [...displayed.confirmed, ...livePivots], forming ? toCandle(forming) : null, R);
+  if (confirmation) swingBreak = confirmationTrade(fractalBars, confirmation.anchors, [...displayed.confirmed, ...livePivots], forming ? toCandle(forming) : null, R, bars.length>1 && Math.round((bars[1]!.time-bars[0]!.time))===1800);
   // Exit-only turn is added AFTER entry evidence. It must not manufacture PA,
   // Sweep or a new entry, and historical ten-fractal pivots remain untouched.
   const exitTurn = swingBreak?.exitTurn;
@@ -1661,7 +1661,7 @@ export function renderSmcOverlay(
     ctx.lineWidth = 1.25;
     const rows: Array<[string, number, string]> = [
       [`${b.side} ENTRY`, b.entry, "#FD5510"],
-      ["SL", b.sl, "rgb(239,68,68)"],
+      [b.breakevenT!==undefined ? "SL → Breakeven" : "SL", b.sl, "rgb(239,68,68)"],
     ];
     if (smc.estimatedTp1 != null) rows.push(["Estimated TP1", smc.estimatedTp1, "#089981"]);
     for (const [name, price, color] of rows) {
@@ -1669,7 +1669,7 @@ export function renderSmcOverlay(
       if (y == null) continue;
       const start = Math.max(0, x0), end = Math.min(pr.width, x1);
       ctx.strokeStyle = color; ctx.fillStyle = color;
-      ctx.setLineDash(name === "SL" || name === "Estimated TP1" ? [4, 3] : []);
+      ctx.setLineDash(name.startsWith("SL") || name === "Estimated TP1" ? [4, 3] : []);
       ctx.beginPath(); ctx.moveTo(start, y); ctx.lineTo(end, y); ctx.stroke();
       const text = `${name} ${price.toFixed(price < 10 ? 5 : 2)}`;
       const labelX = Math.max(4, Math.min(end - ctx.measureText(text).width - 4, pr.width - ctx.measureText(text).width - 4));

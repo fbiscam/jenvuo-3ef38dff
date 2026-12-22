@@ -57,10 +57,10 @@ export const CHART_THEMES: Record<ChartTheme, { bg: string; text: string; grid: 
   },
   // Pure black dark palette (user request: chart background fully black)
   dark: {
-    bg: "#000000",
+    bg: "#0a0b0e",
     text: "#f2f2f2",
-    grid: "#2e2e2e",
-    dayGrid: "#4a4a4a",
+    grid: "#1d2025",
+    dayGrid: "#2a2d34",
     border: "#1f1f1f",
     up: "#089981",
     down: "#f23645",
