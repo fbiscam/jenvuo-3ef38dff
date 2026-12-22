@@ -4257,8 +4257,8 @@ html body .revival-dashboard .public-links-settings header .primary { background
 /* Slightly larger workspace navigation; Terminal keeps its original divider. */
 html body .revival-dashboard .wordmark { font-size:22px; }
 html body .revival-dashboard .nova-mark { width:26px; height:26px; }
-html body .revival-dashboard :is(.sidebar-links,.notebook-section) :is(.nav-item,.new-chat) { font-size:15px; font-weight:400; height:36px; min-height:36px; }
-html body .revival-dashboard :is(.sidebar-links,.notebook-section) :is(.nav-item,.new-chat) svg { width:21px; height:21px; flex-shrink:0; stroke-width:1.4; }
+html body .revival-dashboard :is(.sidebar-links,.notebook-section) :is(.nav-item,.new-chat) { font-size:15.5px; font-weight:400; height:36px; min-height:36px; }
+html body .revival-dashboard :is(.sidebar-links,.notebook-section) :is(.nav-item,.new-chat) svg { width:22px; height:22px; flex-shrink:0; stroke-width:1.4; }
 html body .revival-dashboard .nova-sidebar { font-family:"Google Sans Flex","DM Sans",Arial,sans-serif; }
 html body .revival-dashboard .notebook-section { flex-shrink:0; }
 html body .revival-dashboard .code-example-tab[aria-selected="true"] { background:var(--background); box-shadow:0 1px 3px #0001; }
@@ -4293,9 +4293,8 @@ html body .revival-dashboard [role=switch][data-state=unchecked] span { translat
 /* Attachments reserve their own top row; controls never overlap their previews. */
 html body .revival-dashboard :is(.chat-composer,.study-composer).has-attachments { display:grid!important; grid-template-columns:minmax(0,1fr)!important; height:auto!important; padding:14px 16px!important; gap:12px; }
 html body .revival-dashboard :is(.chat-composer,.study-composer).has-attachments > textarea { grid-column:1/-1; padding:0!important; min-width:0; }
-html body .revival-dashboard :is(.chat-composer,.study-composer).has-attachments button[aria-label='Attach files'] { top:auto!important; bottom:16px!important; left:16px!important; transform:none!important; }
-html body .revival-dashboard .study-composer.has-attachments .composer-tools,
-html body .revival-dashboard .chat-composer.has-attachments > div:last-child { margin:0; padding-left:36px; min-height:36px; justify-content:flex-end; width:100%; }
+html body .revival-dashboard :is(.chat-composer,.study-composer).has-attachments button[aria-label='Attach files'] { position:static!important; transform:none!important; }
+html body .revival-dashboard :is(.chat-composer,.study-composer).has-attachments > .composer-bottom-row { margin:0; padding:0; min-height:36px; width:100%; }
 html body .revival-dashboard :is(.chat-composer,.study-composer) > .composer-attachments { display:flex; flex-wrap:wrap; grid-column:1/-1; gap:10px; min-width:0; padding:0!important; margin:0; }
 .composer-attachment { position:relative; width:72px; height:72px; flex-shrink:0; border-radius:16px; background:var(--muted); }
 .composer-attachment img { display:block; width:100%; height:100%; border-radius:inherit; object-fit:cover; }
@@ -4309,3 +4308,31 @@ html body .revival-dashboard :is(.chat-composer,.study-composer) > .composer-att
 .jenvu-document-watermark { display:flex; align-items:center; justify-content:flex-end; gap:6px; margin-top:28px; }
 html body .jenvu-dialog-backdrop { background:rgb(0 0 0 / .3); backdrop-filter:blur(2px); }
 html body .revival-reference-menu [role^=menuitem] > svg { width:18px; height:18px; stroke-width:1.5; }
+
+/* Keep attached-media controls in normal flow, below the prompt. */
+html body .revival-dashboard .study-composer > .composer-bottom-row { display:flex; align-items:center; justify-content:flex-end; min-width:0; gap:8px; }
+html body .revival-dashboard .study-composer .composer-tools { min-width:0; gap:8px; }
+html body .revival-dashboard .study-composer.has-attachments > .composer-bottom-row { grid-column:1/-1; justify-content:space-between; }
+html body .revival-dashboard .study-composer.has-attachments .composer-plus { position:static!important; flex-shrink:0; }
+html body .revival-dashboard .study-composer.has-attachments .composer-tools { flex:1; justify-content:flex-end; }
+html body .revival-dashboard .uploading-files .study-composer { margin-top:24px; flex-shrink:0; border-radius:28px; }
+html body .revival-dashboard .uploading-files .students-heading { margin-bottom:24px; }
+html body .revival-dashboard .chat-composer.has-attachments > .composer-bottom-row { justify-content:space-between!important; align-items:center; }
+html body .revival-dashboard .chat-composer.has-attachments > .composer-bottom-row > div { margin-left:0; }
+html body .revival-dashboard :is(.study-composer,.chat-composer).has-attachments button[aria-label='Choose a model'] { min-width:0; max-width:100%; }
+html body .revival-dashboard .revival-api .api-key-list { background:var(--chat-bubble); border-radius:28px; padding:8px 20px; }
+html body .revival-dashboard main.settings-page .revival-api label.console-card { padding:16px 20px; }
+html body .revival-dashboard .revival-news { --news-surface:var(--chat-bubble); }
+html body .revival-dashboard .revival-news .console-card { background:var(--news-surface)!important; border:0!important; border-radius:28px!important; padding:24px; box-shadow:none!important; }
+html body .revival-dashboard :is(.revival-news,.revival-api) .console-pill { background:var(--card)!important; color:var(--foreground)!important; border:1px solid var(--border)!important; box-shadow:none; }
+html body .revival-dashboard:not(.dark) :is(.revival-news,.revival-api) .console-pill { background:#fff!important; color:#000!important; }
+html body .revival-dashboard :is(.revival-news,.revival-api) .console-pill:hover:not(:disabled) { background:var(--accent)!important; }
+@media(max-width:700px) {
+ html body .revival-dashboard .uploading-files { padding-top:16px; }
+ html body .revival-dashboard .uploading-files .students-heading { margin-bottom:20px; }
+ html body .revival-dashboard .uploading-files .study-composer { margin-top:20px; }
+ html body .revival-dashboard .revival-api .api-key-list { padding:8px 16px; }
+ html body .revival-dashboard .revival-news .console-card { padding:20px; }
+}
+
+html body .revival-dashboard :is(.revival-news,.revival-api) .console-pill[aria-pressed="true"] { background:var(--sidebar-accent)!important; color:var(--foreground)!important; border-color:var(--foreground)!important; }

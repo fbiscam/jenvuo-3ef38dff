@@ -1158,7 +1158,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
           <input ref={imageInput} type="file" accept={IMAGE_ACCEPT} hidden onChange={(e) => { void addFiles(e.target.files, "image"); e.target.value = ""; }} />
           <input ref={fileInput} type="file" accept={`${IMAGE_ACCEPT},${DOC_ACCEPT}`} hidden onChange={e=>{void addFiles(e.target.files,"auto");e.target.value="";}} />
           <input ref={docInput} type="file" accept={DOC_ACCEPT} hidden onChange={(e) => { void addFiles(e.target.files, "doc"); e.target.value = ""; }} />
-          <div className="mt-1.5 flex flex-nowrap items-end justify-between gap-x-2">
+          <div className="composer-bottom-row mt-1.5 flex flex-nowrap items-end justify-between gap-x-2">
             <div className="-ml-2 flex min-w-0 shrink-0 items-center gap-0.5">
               <DropdownMenu modal={false} open={plusOpen} onOpenChange={setPlusOpen}>
                 <DropdownMenuTrigger asChild>

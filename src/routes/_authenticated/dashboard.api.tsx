@@ -276,7 +276,7 @@ function ExtensionPage() {
   const capabilities = getPlanCapabilities(access?.plan ?? "free");
 
   return (
-    <div className="mx-auto w-full max-w-[1100px] pb-10">
+    <div className="revival-api mx-auto w-full max-w-[800px] pb-10">
       {/* Header row */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-[28px] font-medium tracking-tight text-foreground sm:text-[32px]">API keys</h1>
@@ -350,7 +350,7 @@ function ExtensionPage() {
           />
         </label>
 
-        <div className="mt-4 overflow-x-auto">
+        <div className="api-key-list mt-4 overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-[14px]">
             <thead>
               <tr className="text-[13px] text-muted-foreground">
