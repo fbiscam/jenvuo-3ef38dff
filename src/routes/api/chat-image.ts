@@ -2,6 +2,7 @@
 // gateway's SSE stream is forwarded as-is so the page can show live previews.
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
+import { DEFAULT_IMAGE_MODEL } from "@/lib/chat-image-options";
 
 const json = (body: unknown, status: number) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -35,7 +36,7 @@ export const Route = createFileRoute("/api/chat-image")({
 
         // Images previously forwarded an unmetered stream. Never spend upstream credit
         // before actual media usage can be safely settled against the user's wallet.
-        return json({ error: { message: "Image generation is temporarily unavailable while actual-token billing is connected. Text chat remains available." } }, 503);
+        return json({ model: DEFAULT_IMAGE_MODEL, error: { message: "Image generation is temporarily unavailable while actual-token billing is connected. Text chat remains available." } }, 503);
       },
     },
   },

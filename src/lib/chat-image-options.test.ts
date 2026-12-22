@@ -1,6 +1,12 @@
 import { it } from "node:test";
 import assert from "node:assert/strict";
-import { imagePreferencePrompt, useImageTool } from "./chat-image-options";
+import { imageGenerationRequest, imagePreferencePrompt, useImageTool } from "./chat-image-options";
+it("image requests default to the cost-efficient Gemini Flash Lite image model", () => {
+  assert.deepEqual(imageGenerationRequest("A mountain"), {
+    prompt: "A mountain",
+    model: "google/gemini-3.1-flash-lite-image",
+  });
+});
 it("selected Images sends a plain prompt to the image flow", () => {
   assert.equal(useImageTool(true, 0, false), true);
   assert.equal(useImageTool(false, 0, false), false);

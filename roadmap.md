@@ -1,4 +1,8 @@
-# Current work — right-edge strip
+# Current work — image default
+- [x] Set Gemini 3.1 Flash Lite Image as the displayed and requested image default, without removing billing safeguards.
+- [x] Verify image request default (4 tests passed) and code check. Browser presentation check blocked by the sandbox's missing Chromium executable; live generation remains disabled pending actual-usage billing.
+
+# Previous work — right-edge strip
 - [x] Remove reserved document scrollbar space without disabling scrolling.
 - [x] Check dashboard/public pages, both themes, phone and popup alignment.
 - [x] Confirm code check and save changes.

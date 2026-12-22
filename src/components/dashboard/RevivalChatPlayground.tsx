@@ -92,7 +92,7 @@ import { ChatCodeStudio } from "@/components/dashboard/ChatCodeStudio";
 import { ChatDocView, exportDocumentPdf } from "@/components/dashboard/ChatDocView";
 import { useRevivalChat } from "./RevivalChatContext";
 import { RevivalImageOptions, defaultImageOptions } from "./RevivalImageOptions";
-import { imagePreferencePrompt, useImageTool } from "@/lib/chat-image-options";
+import { imageGenerationRequest, imagePreferencePrompt, useImageTool } from "@/lib/chat-image-options";
 import { canPersistConversation } from "@/lib/chat-temporary";
 import { useAuthUser } from "@/hooks/useAuthUser";
 import { chatSessionKey, chatPendingKey, parsePendingJob, parseSavedSession } from "@/lib/chat-session";
@@ -528,7 +528,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
       const token = data.session?.access_token;
       await streamImage(
         "/api/chat-image",
-        { prompt },
+        imageGenerationRequest(prompt),
         (url, final) => {
           setImageView((v) => (v && v.turnId === replyId ? { ...v, url, final } : v));
           setTurns((t) => t.map((x) => (x.id === replyId ? { ...x, image: url, imageFinal: final } : x)));
