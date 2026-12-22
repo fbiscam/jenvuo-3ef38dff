@@ -187,13 +187,13 @@ function DocumentsPage() {
 
   return (
     <SettingsFlat>
-      <div className="mx-auto w-full max-w-[930px] pb-10 pt-2 text-foreground">
+      <div className="revival-documents-page mx-auto w-full max-w-[930px] pb-10 pt-2 text-foreground">
         <h1 className="px-1 text-[28px] font-normal leading-tight tracking-tight text-gc-ink sm:px-2 sm:text-[32px]">Documents</h1>
         <p className="mt-2 max-w-2xl px-1 text-[14px] leading-relaxed text-gc-ink-muted sm:px-2">
           Submit your ID and driving license. Signals and account changes unlock as soon as ID Approved
         </p>
 
-        <div className="mt-8 space-y-10">
+        <div className="revival-documents-sections mt-8 space-y-10">
           {isLoading ? (
             <p className="px-2 text-[14px] text-gc-ink-muted">Loading…</p>
           ) : !row ? (

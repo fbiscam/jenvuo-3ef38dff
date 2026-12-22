@@ -4225,6 +4225,21 @@ html body .revival-dashboard .study-images-card strong { font-size:20px; font-we
 html body .revival-dashboard .study-images-card p { margin-top:8px; font-size:15px; line-height:1.5; color:var(--muted-foreground); }
 html body .revival-dashboard:not(.revival-terminal) main.settings-page :is(.revival-setting-card,.console-card,.assistant-card,.public-link-row,.browser-setting-row) { border-radius:28px!important; background:var(--assistant-surface,var(--card)); padding:24px; border:0; }
 html body .revival-dashboard main.settings-page .revival-setting-card { margin-bottom:24px; }
+/* White settings surfaces, scoped to Personal, Documents and Browser controls. */
+html body .revival-dashboard { --settings-clean-surface:oklch(1 0 0); --settings-clean-line:oklch(.92 0 0); }
+html body .revival-dashboard.dash-dark { --settings-clean-surface:var(--assistant-surface); --settings-clean-line:var(--border); }
+html body .revival-dashboard main.settings-page .browser-settings .assistant-pill { background:var(--assistant-action); border:1px solid var(--settings-clean-line); color:var(--assistant-ink); box-shadow:none; }
+html body .revival-dashboard main.settings-page .revival-personal-page :is(.revival-personal-summary,.revival-personal-theme,.revival-profile-section),
+html body .revival-dashboard:not(.revival-terminal) main.settings-page .revival-documents-page .revival-setting-card { background:var(--settings-clean-surface); border:1px solid var(--settings-clean-line); border-radius:28px!important; padding:24px; }
+html body .revival-dashboard .revival-personal-page .revival-personal-theme { gap:12px; }
+html body .revival-dashboard .revival-personal-page .revival-profile-section > div + div { border-top:1px solid var(--settings-clean-line); }
+html body .revival-dashboard .revival-documents-sections { display:grid; gap:20px; }
+html body .revival-dashboard .revival-documents-sections > * { margin-top:0; margin-bottom:0!important; min-width:0; }
+@media(max-width:700px) {
+ html body .revival-dashboard main.settings-page .revival-personal-page :is(.revival-personal-summary,.revival-personal-theme,.revival-profile-section),
+ html body .revival-dashboard:not(.revival-terminal) main.settings-page .revival-documents-page .revival-setting-card { padding:18px; }
+ html body .revival-dashboard .revival-personal-page .revival-profile-section input { width:160px; }
+}
 html body .revival-dashboard main.settings-page [role=heading][aria-level="2"] { font-size:20px; }
 html body .revival-dashboard main.settings-page .revival-setting-card :is(p,[class*="text-[13px]"],[class*="text-[14px]"]) { font-size:15px; line-height:1.55; }
 html body .revival-dashboard [role=switch] { width:52px; height:32px; border:3px solid transparent; border-radius:999px!important; background:#dadce0!important; }

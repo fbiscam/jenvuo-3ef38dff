@@ -209,11 +209,11 @@ function Profile() {
   ];
 
   return (
-    <div className="mx-auto w-full max-w-[880px] pb-2 pt-0 text-foreground">
+    <div className="revival-personal-page mx-auto w-full max-w-[880px] pb-2 pt-0 text-foreground">
       <h1 className="text-[28px] font-normal leading-tight tracking-tight text-gc-ink sm:text-[32px]">Personal</h1>
 
       {/* Photo, name and email */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+      <div className="revival-personal-summary mt-4 flex flex-wrap items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
           <div
             role="button"
@@ -262,7 +262,7 @@ function Profile() {
       </div>
 
       {/* Theme */}
-      <div role="radiogroup" aria-label="Theme" className="mt-4 grid grid-cols-2 gap-2">
+      <div role="radiogroup" aria-label="Theme" className="revival-personal-theme mt-4 grid grid-cols-2 gap-2">
         {themes.map((t) => (
           <button
             key={t.key}
