@@ -15,6 +15,7 @@ import {
   type Capability, type CatalogModel, type ProviderKey,
 } from "@/lib/model-catalog";
 import { cn } from "@/lib/utils";
+import { LOVABLE_DEFAULT_TEXT_MODEL } from "@/lib/lovable-text-models";
 
 const CAP_META: Record<Capability, { label: string; icon: typeof Brain; cls: string }> = {
   reasoning: { label: "Reasoning", icon: Brain, cls: "bg-gc-yellow-soft text-gc-amber" },
@@ -539,7 +540,7 @@ export default function ModelsExplorer({ apiHref = "/dashboard/api", inShell = f
                       <span className="block truncate text-sm font-semibold text-gc-ink">{m.name}</span>
                       <span className="block truncate text-xs text-gc-ink-muted">{PROVIDERS[m.provider].label} · {m.id}</span>
                     </span>
-                    {m.id === "claude-opus-5.5" && <span className="h-1.5 w-1.5 rounded-full bg-gc-blue" aria-label="Default" />}
+                    {m.id === LOVABLE_DEFAULT_TEXT_MODEL && <span className="h-1.5 w-1.5 rounded-full bg-gc-blue" aria-label="Default" />}
                   </button>
                 </li>
               ))}
