@@ -9,3 +9,7 @@ export function chatRelativeDate(value: string, now = new Date()) {
   if (day === new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1).getTime()) return 'Yesterday';
   return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
+
+export function shouldExpandAfterTerminal(previous: string, next: string, viewportWidth: number) {
+  return viewportWidth > 700 && previous === "/dashboard/terminal" && next !== previous;
+}

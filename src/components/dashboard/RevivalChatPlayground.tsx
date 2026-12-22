@@ -75,7 +75,6 @@ import {
   type FrameAsk,
   type FrameState,
   codeRequestKind,
-  shortFileName,
   extractReplyDocument,
   extractReplyFiles,
   looksLikeDocRequest,
@@ -89,7 +88,7 @@ import {
   type ReplyDocument,
   type ReplyFile,
 } from "@/lib/chat-files";
-import { ChatCodeStudio, type StudioTab } from "@/components/dashboard/ChatCodeStudio";
+import { ChatCodeStudio } from "@/components/dashboard/ChatCodeStudio";
 import { ChatDocView, exportDocumentPdf } from "@/components/dashboard/ChatDocView";
 import { useRevivalChat } from "./RevivalChatContext";
 import { RevivalImageOptions, defaultImageOptions } from "./RevivalImageOptions";
@@ -238,6 +237,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
   const [site, setSite] = useState<{ domain: string; report: SiteReport | null } | null>(null);
   const runInspect = useServerFn(inspectSite);
   const [imageView, setImageView] = useState<ImageView | null>(null);
+  const [expandedImage, setExpandedImage] = useState<ImageView | null>(null);
   // What the frame beside the chat holds right now (max 4 items).
   const frameNow: FrameState = { codeFiles: workspace.length, image: !!imageView, doc: !!doc && docOpen, upload: !!uploaded, site: !!site };
   const [imaging, setImaging] = useState(false);
@@ -511,7 +511,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
     setActiveFile((a) => Math.max(0, a > idx || a === workspace.length - 1 ? a - 1 : a));
   };
 
-  // "image banao": the picture is drawn live in the frame on the left (and in the chat on phones).
+  // Image generation streams directly into its conversation turn.
   const makeImage = async (prompt: string) => {
     const userTurn: Turn = { id: crypto.randomUUID(), role: "user", content: prompt, display: prompt };
     const replyId = crypto.randomUUID();
@@ -734,10 +734,8 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
   const docAsked = looksLikeDocRequest(lastAsked?.display ?? "");
   const askedKind = docAsked ? null : codeRequestKind(`${lastAsked?.display ?? ""} ${instructions === CODE_BUILDER ? "code bot" : ""}`);
   const codingNow = busy && !imaging && !docAsked && (askedKind !== null || codePinned !== null);
-  const writingDoc = busy && docAsked;
   const showDoc = !!doc && docOpen;
-  const showImage = !!imageView;
-  const studio = !!site || !!uploaded || workspace.length > 0 || codingNow || showDoc || writingDoc || codePinned !== null || showImage;
+  const studio = workspace.length > 0 || codingNow || codePinned !== null;
   const studioKind = askedKind ?? codePinned ?? (workspace[0]?.lang === "pine" ? "pine" : workspace[0]?.lang === "python" ? "python" : workspace[0]?.lang === "mql5" ? "mql5" : "generic");
   const studioSeed = turns.length;
 
@@ -881,69 +879,21 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
       <h1 className="sr-only">Chat</h1>
 
       <div className={studio ? "flex min-h-0 flex-1 gap-6 pt-2" : "contents"}>
-      {studio && (() => {
-        const hasCode = workspace.length > 0 || codingNow || codePinned !== null;
-        const ids = [
-          ...(hasCode ? ["code" as const] : []),
-          ...(showImage ? ["image" as const] : []),
-          ...(showDoc || writingDoc ? ["doc" as const] : []),
-          ...(uploaded ? ["upload" as const] : []),
-          ...(site ? ["site" as const] : []),
-        ];
-        const front = ids.some((id) => id === pane) ? pane : (ids[0] ?? "code");
-        const twoWords = (t: string) => t.split(/\s+/).filter(Boolean).slice(0, 2).join(" ");
-        const extraTabs: StudioTab[] = [
-          ...(showImage ? [{ id: "image", label: "Image", icon: "image" as const, active: front === "image", onOpen: () => setPane("image"), onClose: () => setImageView(null) }] : []),
-          ...(showDoc || writingDoc ? [{ id: "doc", label: doc && showDoc ? twoWords(doc.title) || "Document" : "Document", icon: "doc" as const, active: front === "doc", onOpen: () => setPane("doc"), onClose: () => setDocOpen(false) }] : []),
-          ...(uploaded ? [{ id: "upload", label: shortFileName(uploaded.name), icon: "file" as const, active: front === "upload", onOpen: () => setPane("upload"), onClose: () => setUploaded(null) }] : []),
-          ...(site ? [{ id: "site", label: site.domain, icon: "site" as const, active: front === "site", onOpen: () => setPane("site"), onClose: () => setSite(null) }] : []),
-        ];
-        return (
-        <div className="hidden min-h-0 min-w-0 flex-1 flex-col lg:flex">
-          <ChatCodeStudio
-            files={workspace}
-            busy={busy}
-            kind={studioKind}
-            seed={studioSeed}
-            active={Math.min(activeFile, Math.max(workspace.length - 1, 0))}
-            onActive={(i) => { setActiveFile(i); setPane("code"); }}
-            onDownload={(f) => downloadFile(f.name, f.code)}
-            onRename={(from, to) => {
-              const problem = renameFile(from, to);
-              if (problem) toast.error(problem);
-            }}
-            onRemove={removeFile}
-            onClose={() => setCodePinned(null)}
-            hasCode={hasCode}
-            codeActive={front === "code"}
-            extraTabs={extraTabs}
-          >
-            {front === "site" && site ? (
-              <ChatSitePanel embedded domain={site.domain} report={site.report} loading={!site.report} onClose={() => setSite(null)} />
-            ) : front === "upload" && uploaded ? (
-              uploaded.kind === "image" ? (
-                <div className="flex min-h-0 flex-1 items-center justify-center p-4">
-                  <img src={uploaded.url} alt={uploaded.name} className="max-h-full max-w-full rounded-lg object-contain" />
-                </div>
-              ) : (
-                <pre className="chat-no-scrollbar min-h-0 flex-1 overflow-auto whitespace-pre-wrap break-words p-4 font-mono text-[13px] leading-relaxed">{uploaded.text}</pre>
-              )
-            ) : front === "image" && imageView ? (
-              <ChatImagePanel watermark={personal.media_watermark} view={imageView} onDownload={(url) => downloadImage(url, imageView.prompt)} />
-            ) : front === "doc" && showDoc && doc ? (
-              <ChatDocView watermark={personal.media_watermark} embedded doc={doc} busy={busy} menuTheme={menuTheme} onClose={() => setDocOpen(false)} />
-            ) : (
-              <div className="flex min-h-0 flex-1 items-center justify-center text-[15px]">
-                <Shimmer>Writing your document…</Shimmer>
-              </div>
-            )}
-          </ChatCodeStudio>
-        </div>
-        );
-      })()}
+      {studio && <div className="hidden min-h-0 min-w-0 flex-1 flex-col lg:flex">
+        <ChatCodeStudio
+          files={workspace} busy={busy} kind={studioKind} seed={studioSeed}
+          active={Math.min(activeFile, Math.max(workspace.length - 1, 0))}
+          onActive={(i) => { setActiveFile(i); setPane("code"); }}
+          onDownload={(f) => downloadFile(f.name, f.code)}
+          onRename={(from, to) => { const problem = renameFile(from, to); if (problem) toast.error(problem); }}
+          onRemove={removeFile} onClose={() => setCodePinned(null)}
+        />
+      </div>}
       <div className={studio ? "flex min-h-0 w-full flex-col lg:w-[480px] lg:shrink-0" : "contents"}>
       {/* Conversation / examples */}
       <div ref={scroller} className={`chat-no-scrollbar mt-1 min-h-0 overflow-y-auto ${turns.length === 0 && !studio ? "flex-1 lg:flex-none" : "flex-1"}`}>
+        {site && <ChatSitePanel embedded domain={site.domain} report={site.report} loading={!site.report} onClose={() => setSite(null)} />}
+        {showDoc && doc && <ChatDocView watermark={personal.media_watermark} doc={doc} busy={busy} menuTheme={menuTheme} onClose={() => setDocOpen(false)} />}
         {turns.length === 0 ? (
           <div className={`revival-chat-welcome ${temporary ? "temporary" : ""}`}>
             {temporary ? <><MessageCircleDashed size={26}/><h2>Just stopping by?</h2><p>This chat won’t appear in your recent conversations. Normal service processing still applies.</p></> : <><h2>Happy holidays, {String(user?.user_metadata?.["full_name"] || user?.email?.split("@")[0] || "there").split(" ")[0]}!</h2><Link className="celebrate-chip" to="/dashboard/images">Celebrate with images</Link></>}
@@ -987,22 +937,15 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
                       <div>
                         {t.image ? (
                           <>
-                            {/* Phones: the picture shows here. Desktop: only in the frame on the left. */}
                             <button
                               type="button"
-                              onClick={() => setImageView({ turnId: t.id, prompt: t.display ?? t.content, url: t.image, final: !!t.imageFinal })}
-                              className="block overflow-hidden rounded-2xl lg:hidden"
+                              onClick={() => setExpandedImage({ turnId: t.id, prompt: t.display ?? t.content, url: t.image, final: !!t.imageFinal })}
+                              className="block max-w-full overflow-hidden rounded-2xl"
                               aria-label="Open image"
                             >
-                              <span className="generated-image-view"><img src={t.image} alt="AI image" className={`max-h-[320px] w-auto max-w-full transition-[filter] duration-500 ${t.imageFinal ? "blur-0" : "blur-2xl"}`} />{personal.media_watermark&&t.imageFinal&&<span className="jenvu-media-watermark"><JenvuMark/>Jenvu</span>}</span>
+                              <span className="generated-image-view"><img src={t.image} alt="AI image" width={512} height={512} className={`max-h-[520px] h-auto w-auto max-w-full object-contain transition-[filter] duration-500 ${t.imageFinal ? "blur-0" : "blur-2xl"}`} />{personal.media_watermark&&t.imageFinal&&<span className="jenvu-media-watermark"><JenvuMark/>Jenvu</span>}</span>
                             </button>
-                            <button
-                              type="button"
-                              onClick={() => { setImageView({ turnId: t.id, prompt: t.display ?? t.content, url: t.image, final: !!t.imageFinal }); setPane("image"); }}
-                              className="hidden items-center gap-2 rounded-full bg-[var(--console-card)] px-3.5 py-2 text-[14px] text-foreground lg:inline-flex"
-                            >
-                              <ImageIcon className="h-4 w-4 text-muted-foreground" /> {t.imageFinal ? "Image is open in the frame" : "Creating image in the frame…"}
-                            </button>
+                            {t.imageFinal && <button type="button" onClick={() => void downloadImage(t.image ?? "", t.display ?? t.content)} className="ring-btn mt-3 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium"><Download className="h-3.5 w-3.5" /> Download image</button>}
                           </>
                         ) : busy && imaging ? (
                           <div className="text-[16px]"><Shimmer>Creating your image…</Shimmer></div>
@@ -1246,6 +1189,13 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
       </div>
       </div>
 
+      <Dialog open={!!expandedImage} onOpenChange={(open) => { if (!open) setExpandedImage(null); }}>
+        <DialogContent className="flex max-h-[90vh] max-w-3xl flex-col">
+          <DialogTitle>Image preview</DialogTitle>
+          {expandedImage && <ChatImagePanel watermark={personal.media_watermark} view={expandedImage} onDownload={(url) => void downloadImage(url, expandedImage.prompt)} />}
+        </DialogContent>
+      </Dialog>
+
       {/* View code */}
       <Dialog open={codeOpen} onOpenChange={setCodeOpen}>
         <DialogContent className="max-w-2xl">
@@ -1274,7 +1224,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
   );
 }
 
-/** Left frame: the picture being created (blurred until it's finished). Its tab sits in the frame's tab row. */
+/** Larger image preview, opened explicitly from an inline chat image. */
 function ChatImagePanel({ view, onDownload, watermark }: { view: ImageView; onDownload: (url: string) => void; watermark: boolean }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">

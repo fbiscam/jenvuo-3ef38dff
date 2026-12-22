@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Code2, KeyRound, Download, Funnel, Images, Menu, MessageCircleDashed, MoreHorizontal, MoreVertical, MessageSquare, Share2, Pin, Pencil, Trash2, Newspaper, Check, Flag, RotateCw, PanelLeft, PanelLeftOpen, Settings2, Plus, Search, Terminal, X } from "lucide-react";
 import { RevivalShortcuts } from "./RevivalShortcuts";
 import { shortcutAction } from "@/lib/assistant-preferences";
@@ -10,7 +10,7 @@ import { RevivalNewChatIcon } from "./RevivalNewChatIcon";
 import JenvuMark from "@/components/JenvuMark";
 import RevivalAccountMenu from "./RevivalAccountMenu";
 import SubscriptionAccessBoundary from "./SubscriptionAccessBoundary";
-import { chatRelativeDate, shouldStartNewChat } from "@/lib/chat-navigation";
+import { chatRelativeDate, shouldStartNewChat, shouldExpandAfterTerminal } from "@/lib/chat-navigation";
 import { readConversation, listConversations, changeConversation, historyKey } from "@/lib/chat-history";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { PLAYGROUND_DEFAULT_MODEL } from "@/lib/playground";
@@ -39,7 +39,12 @@ export default function RevivalShell({ pathname, name, email, avatar, userId, pl
   const [uploads, setUploads] = useState<File[]>([]);
   const newChat = (temp = false) => { if(!shouldStartNewChat(pathname,hasChatContent||chats.some(c=>c.id===activeId),temporary,temp))return; setHasChatContent(false); setActiveId(crypto.randomUUID()); setTemporary(temp); setEpoch((n) => n + 1); setUploads([]); if (pathname !== "/dashboard/chat") void navigate({ to: "/dashboard/chat", state: prev => ({ ...prev, dashboardDraft: "" }) }); };
   const [sidebar, setSidebar] = useState(pathname!=="/dashboard/terminal");
-  useLayoutEffect(() => { if (pathname === "/dashboard/terminal") setSidebar(false); }, [pathname]);
+  const previousPath = useRef(pathname);
+  useLayoutEffect(() => {
+    if (pathname === "/dashboard/terminal") setSidebar(false);
+    else if (shouldExpandAfterTerminal(previousPath.current, pathname, window.innerWidth)) setSidebar(true);
+    previousPath.current = pathname;
+  }, [pathname]);
   const [compact, setCompact] = useState(false);
   const [search, setSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);

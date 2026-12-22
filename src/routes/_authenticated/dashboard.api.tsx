@@ -350,8 +350,8 @@ function ExtensionPage() {
           />
         </label>
 
-        <div className="api-key-list mt-4 overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left text-[14px]">
+        <div className="api-key-list mt-4">
+          <table className="w-full table-fixed text-left text-[14px]">
             <thead>
               <tr className="text-[13px] text-muted-foreground">
                 <th className="py-3 pr-4 font-normal">Name</th>
@@ -359,7 +359,7 @@ function ExtensionPage() {
                 <th className="py-3 pr-4 font-normal">Created</th>
                 <th className="py-3 pr-4 font-normal">Last used</th>
                 <th className="py-3 pr-4 font-normal">Status</th>
-                <th className="w-12 py-3" />
+                <th className="w-8 py-3" aria-label="Actions" />
               </tr>
             </thead>
             <tbody>
@@ -376,10 +376,10 @@ function ExtensionPage() {
               ) : (
                 displayedKeys.map((k) => (
                   <tr key={k.id} className="console-row">
-                    <td className="py-3.5 pr-4 font-medium text-foreground">{k.name || "Untitled key"}</td>
-                    <td className="py-3.5 pr-4">
-                      <span className="inline-flex items-center gap-1.5">
-                        <code className={`${MONO} text-[13px] text-foreground`}>{k.key_prefix}••••••••</code>
+                    <td data-label="Name" className="py-3.5 pr-4 font-medium text-foreground">{k.name || "Untitled key"}</td>
+                    <td data-label="Key" className="py-3.5 pr-4">
+                      <span className="flex min-w-0 items-center gap-1.5">
+                        <code className={`${MONO} min-w-0 truncate text-[13px] text-foreground`}>{k.key_prefix}••••••••</code>
                         <button
                           type="button"
                           title="Copy full API key"
@@ -391,19 +391,19 @@ function ExtensionPage() {
                         </button>
                       </span>
                     </td>
-                    <td className="py-3.5 pr-4 text-foreground">
+                    <td data-label="Created" className="py-3.5 pr-4 text-foreground">
                       {new Date(k.created_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
                       <div className="mt-1 text-xs text-muted-foreground">{k.expires_at ? `Expires ${new Date(k.expires_at).toLocaleString()}` : "No expiry"}</div>
                       {k.token_limit != null || k.rpm_limit != null ? <div className="mt-1 text-xs text-muted-foreground">{k.token_limit != null ? `${Number(k.tokens_used ?? 0).toLocaleString()} / ${k.token_limit.toLocaleString()} tokens` : ""}{k.token_limit != null && k.rpm_limit != null ? " · " : ""}{k.rpm_limit != null ? `${k.rpm_limit} req/min` : ""}</div> : null}
                     </td>
-                    <td className="py-3.5 pr-4 text-muted-foreground">
+                    <td data-label="Last used" className="py-3.5 pr-4 text-muted-foreground">
                       {k.last_used_at ? new Date(k.last_used_at).toLocaleDateString() : "Never"}
                     </td>
-                    <td className="py-3.5 pr-4">
+                    <td data-label="Status" className="py-3.5 pr-4">
                       <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-medium ${k.revoked_at ? "bg-red-500/10 text-red-600 dark:text-red-400" : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"}`}><span className={`h-1.5 w-1.5 rounded-full ${k.revoked_at ? "bg-red-500" : "bg-emerald-500"}`} />{k.revoked_at ? "Disabled" : apiKeyExpired(k.expires_at) ? "Expired" : "Active"}</span>
                       {!k.revoked_at && apiKeyTokensExhausted(k.token_limit, k.tokens_used) ? <span className="ml-1.5 inline-flex items-center rounded-full bg-red-500/10 px-2.5 py-0.5 text-[12px] font-medium text-red-600 dark:text-red-400">Token limit reached</span> : null}
                     </td>
-                    <td className="py-3.5 text-right">
+                    <td data-label="Actions" className="py-3.5 text-right">
                       <KeyActionsMenu
                         keyName={k.name || "Untitled key"}
                         revoked={Boolean(k.revoked_at)}
