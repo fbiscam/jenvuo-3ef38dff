@@ -48,8 +48,8 @@ describe("playground images", () => {
     const last = msgs[2].content as { type: string }[];
     expect(last.map((p) => p.type)).toEqual(["text", "image_url"]);
   });
-  it("opens on Claude Opus 5.5", () => {
-    expect(PLAYGROUND_DEFAULT_MODEL).toBe("claude-opus-5.5");
+  it("opens on the cheapest verified Lovable tier", () => {
+    expect(PLAYGROUND_DEFAULT_MODEL).toBe("gpt-6-luna");
   });
   it("chat tries OmniRoute first, then the chosen model's own routes", () => {
     expect(gatewayChainFor("claude-opus-5.5", { viaLovable: true })).toEqual([

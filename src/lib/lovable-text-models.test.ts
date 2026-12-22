@@ -1,6 +1,6 @@
 import { it } from "node:test";
 import assert from "node:assert/strict";
-import { LOVABLE_TEXT_MODELS } from "./lovable-text-models";
+import { LOVABLE_TEXT_MODELS, LOVABLE_DEFAULT_TEXT_MODEL, LOVABLE_DEFAULT_TEXT_SDK_MODEL } from "./lovable-text-models";
 import { gatewayChainFor, resolvePublicModel, publicIdForRoute } from "./public-api-models";
 import { getCatalogModel } from "./model-catalog";
 for (const m of LOVABLE_TEXT_MODELS) {
@@ -21,4 +21,11 @@ it("current-model failures prevent fallback replay after the SDK boundary", asyn
     assert.equal((error as { noReplay?: boolean }).noReplay, true);
     return true;
   });
+});
+
+it("the default is a selectable Lovable model and preserves an explicit user choice", () => {
+  assert.equal(LOVABLE_DEFAULT_TEXT_MODEL, "gpt-6-luna");
+  assert.equal(LOVABLE_TEXT_MODELS.find(m => m.id === LOVABLE_DEFAULT_TEXT_MODEL)?.sdkId, LOVABLE_DEFAULT_TEXT_SDK_MODEL);
+  assert.equal(resolvePublicModel("gpt-5.4-mini"), "gpt-5.4-mini");
+  assert.deepEqual(gatewayChainFor(LOVABLE_DEFAULT_TEXT_MODEL, { viaLovable: true }), ["lovable/openai/gpt-6-luna"]);
 });

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { CalendarDays, ChevronDown, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { MODEL_CATALOG, PROVIDERS } from "@/lib/model-catalog";
+import { DISPLAY_MODEL_CATALOG as MODEL_CATALOG, PROVIDERS } from "@/lib/model-catalog";
 import { ProviderLogo } from "@/components/models/ModelsExplorer";
 import type { ApiKeyOptions } from "@/lib/api-key-policy";
 

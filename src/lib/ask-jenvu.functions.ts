@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { LOVABLE_DEFAULT_TEXT_SDK_MODEL } from "./lovable-text-models";
 
 const Input = z.object({
   messages: z
@@ -57,7 +58,7 @@ export const askJenvu = createServerFn({ method: "POST" })
     try {
       // Website replies deliberately bypass the shared provider-first chain.
       const stream = await streamResponse({
-        model: "openai/gpt-6-luna",
+        model: LOVABLE_DEFAULT_TEXT_SDK_MODEL,
         instructions: SYSTEM(getRelevantJenvuKnowledge(history.slice(-3).filter((m) => m.role === "user").map((m) => m.content).join(" "))),
         input: [toServerOwnedMessage(history)],
         max_output_tokens: 4000,

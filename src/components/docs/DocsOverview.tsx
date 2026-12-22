@@ -2,10 +2,11 @@ import * as React from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Check, ChevronRight, Copy, DollarSign, Eye, Code2, MessageSquare, Waves } from "lucide-react";
 import { highlight } from "@/components/dashboard/CodeHighlight";
-import { MODEL_CATALOG, PRICE_PER_MILLION, formatContext } from "@/lib/model-catalog";
+import { DISPLAY_MODEL_CATALOG as MODEL_CATALOG, PRICE_PER_MILLION, formatContext } from "@/lib/model-catalog";
 
 export const API_BASE = "https://jenvu.com/api/public/v1";
-const DEFAULT_MODEL = "deepseek-v3.2";
+import { LOVABLE_DEFAULT_TEXT_MODEL } from "@/lib/lovable-text-models";
+const DEFAULT_MODEL = LOVABLE_DEFAULT_TEXT_MODEL;
 
 export type CodeSample = { label: string; code: string };
 
@@ -100,7 +101,7 @@ function Pill({ to, children, solid }: { to: string; children: React.ReactNode; 
 }
 
 const FLAGSHIP = MODEL_CATALOG.find((m) => m.id === DEFAULT_MODEL) ?? MODEL_CATALOG[0];
-const CODER = MODEL_CATALOG.find((m) => m.id === "qwen3-coder-480b") ?? MODEL_CATALOG[1];
+const CODER = MODEL_CATALOG.find((m) => m.id === "gpt-5.4-mini") ?? MODEL_CATALOG[1];
 const VISION = MODEL_CATALOG.find((m) => m.capabilities.includes("vision")) ?? MODEL_CATALOG[2];
 const price = `$${PRICE_PER_MILLION.toFixed(2)} / 1M tokens`;
 

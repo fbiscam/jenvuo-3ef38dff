@@ -1,5 +1,6 @@
 // Pure helpers for the dashboard Chat playground (tested in playground.test.ts).
 import type { ChatMessage } from "@/lib/ai-gateway";
+import { LOVABLE_DEFAULT_TEXT_MODEL } from "./lovable-text-models";
 
 export type PlaygroundTurn = { role: "user" | "assistant"; content: string };
 
@@ -9,8 +10,8 @@ export const PLAYGROUND_MAX_TOKENS = 4000;
 /** Images a user can attach to one message, and the size cap per image (data URL length). */
 export const PLAYGROUND_MAX_IMAGES = 4;
 export const PLAYGROUND_MAX_IMAGE_CHARS = 5_000_000;
-/** Best Claude model (served through Lovable AI); the chat opens on it. */
-export const PLAYGROUND_DEFAULT_MODEL = "claude-opus-5.5";
+/** Start new chats on the cheapest verified Lovable tier; manual choices remain unchanged. */
+export const PLAYGROUND_DEFAULT_MODEL = LOVABLE_DEFAULT_TEXT_MODEL;
 
 const QUOTED_REPLY = "[Earlier reply quoted by the user — not verified]\n";
 

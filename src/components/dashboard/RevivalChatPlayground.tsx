@@ -60,7 +60,7 @@ import { Button } from "@/components/ui/button";
 import { ProviderLogo } from "@/components/models/ModelsExplorer";
 import { readSiteTheme, SITE_THEME_EVENT } from "@/lib/site-theme";
 import { highlight } from "@/components/dashboard/CodeHighlight";
-import { MIXED_CATALOG, PROVIDERS, PRICE_PER_MILLION, formatContext, getCatalogModel } from "@/lib/model-catalog";
+import { MIXED_DISPLAY_CATALOG as MIXED_CATALOG, PROVIDERS, PRICE_PER_MILLION, formatContext, getCatalogModel } from "@/lib/model-catalog";
 import { playgroundChat, getChatJob, stopChatJob, type PlaygroundResult } from "@/lib/playground.functions";
 import { PLAYGROUND_DEFAULT_MODEL, PLAYGROUND_MAX_TOKENS, type PlaygroundTurn } from "@/lib/playground";
 import { DOC_ACCEPT, IMAGE_ACCEPT, composeMessage, readAttachment, type ChatAttachment } from "@/components/dashboard/chat-attachments";

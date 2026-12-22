@@ -4259,8 +4259,9 @@ html body .revival-dashboard .nova-sidebar { font-family:"Google Sans Flex","DM 
 html body .revival-dashboard .notebook-section { flex-shrink:0; }
 html body .revival-dashboard .code-example-tab[aria-selected="true"] { background:var(--background); box-shadow:0 1px 3px #0001; }
 html body .revival-dashboard:not(.dark) .code-example-tab[aria-selected="true"] { background:#fff; color:#000; }
-html body .revival-dashboard.revival-terminal { --terminal-section-border:var(--console-line,var(--border)); }
-html body .revival-dashboard.revival-terminal .nova-sidebar { border-right-color:var(--terminal-section-border); }
+html body .revival-dashboard.revival-terminal { --terminal-section-border:var(--color-terminal-line); }
+html body .revival-dashboard.revival-terminal:has(.terminal-dark) { --terminal-section-border:#333333; }
+html body .revival-dashboard.revival-terminal .nova-sidebar { border-right:4px solid var(--terminal-section-border); }
 html body .revival-dashboard.revival-terminal [aria-label="Drawing tools"] { border-color:var(--terminal-section-border); }
 .revival-response-menu { min-width:220px; border-radius:24px; padding:8px; }
 html body .revival-dashboard .profile-button strong { font-size:15px; }
