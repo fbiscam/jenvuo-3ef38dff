@@ -1,11 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, CircleHelp, Globe2, Keyboard, Link2, LogOut, Moon, Settings, Settings2, Smile, Sun } from "lucide-react";
+import { CircleHelp, FileCheck2, Globe2, Keyboard, Link2, LogOut, Moon, Settings, Settings2, SlidersHorizontal, Smile, Sun, UserRound } from "lucide-react";
 import { useAuthUser } from "@/hooks/useAuthUser";
 import { useAssistantPreferences } from "./useAssistantPreferences";
 import { toast } from "sonner";
 import { Check, Clock3, Circle, CircleUserRound, Info, Sparkles, Images } from "lucide-react";
-import { SETTINGS_PAGES } from "@/components/settings/SettingsNav";
 import { saveSiteTheme } from "@/lib/site-theme";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 export default function RevivalAccountMenu({ name, email, avatar, plan, dark, onSignOut, onNavigate, onShortcuts = () => window.dispatchEvent(new Event("jenvu:shortcuts")) }: { name: string; email: string; avatar: string; plan: string; dark: boolean; onSignOut: () => void; onNavigate: () => void; onShortcuts?: () => void }) {
@@ -20,9 +19,11 @@ export default function RevivalAccountMenu({ name, email, avatar, plan, dark, on
  <DropdownMenu modal={false}><DropdownMenuTrigger asChild><button className="icon-button" aria-label="Open account settings" title="Settings"><Settings size={22}/></button></DropdownMenuTrigger>
  <DropdownMenuContent side={compact ? "top" : "right"} align="end" sideOffset={12} avoidCollisions={compact} className={menuClass}>
  <DropdownMenuLabel>Account</DropdownMenuLabel>
+ <DropdownMenuItem asChild><Link to="/dashboard/profile" onClick={onNavigate}><UserRound/>Personal</Link></DropdownMenuItem>
  <DropdownMenuItem asChild><Link to="/dashboard/usage" onClick={onNavigate}><Clock3/>Usage limits</Link></DropdownMenuItem>
  <DropdownMenuItem asChild><Link to="/dashboard/billing" onClick={onNavigate}><Info/>Manage subscription</Link></DropdownMenuItem>
  <DropdownMenuLabel>Preferences</DropdownMenuLabel>
+ <DropdownMenuItem asChild><Link to="/dashboard/settings" onClick={onNavigate}><SlidersHorizontal/>General</Link></DropdownMenuItem>
  <DropdownMenuItem asChild><Link to="/dashboard/personal-intelligence" onClick={onNavigate}><CircleUserRound/>Personal Intelligence</Link></DropdownMenuItem>
  <DropdownMenuItem asChild><Link to="/dashboard/profile" onClick={onNavigate}><Smile/>Avatar</Link></DropdownMenuItem>
  <DropdownMenuSub><DropdownMenuSubTrigger>{dark ? <Moon/> : <Sun/>}Theme</DropdownMenuSubTrigger><DropdownMenuSubContent className={menuClass}><DropdownMenuItem onSelect={() => saveSiteTheme("light")}><Sun/>Light</DropdownMenuItem><DropdownMenuItem onSelect={() => saveSiteTheme("dark")}><Moon/>Dark</DropdownMenuItem></DropdownMenuSubContent></DropdownMenuSub>
@@ -32,8 +33,9 @@ export default function RevivalAccountMenu({ name, email, avatar, plan, dark, on
 
  <DropdownMenuItem onSelect={onShortcuts}><Keyboard/>Keyboard shortcuts<span className="shortcut">Ctrl+/</span></DropdownMenuItem>
  <DropdownMenuLabel>Data &amp; privacy</DropdownMenuLabel>
+ <DropdownMenuItem asChild><Link to="/dashboard/documents" onClick={onNavigate}><FileCheck2/>Documents</Link></DropdownMenuItem>
  <DropdownMenuItem asChild><Link to="/dashboard/public-links" onClick={onNavigate}><Link2/>Your public links</Link></DropdownMenuItem>
  <DropdownMenuSub><DropdownMenuSubTrigger><CircleHelp/>Help</DropdownMenuSubTrigger><DropdownMenuSubContent className={menuClass}><DropdownMenuItem asChild><Link to="/dashboard/assistant-help" onClick={onNavigate}><CircleHelp/>Help Center</Link></DropdownMenuItem><DropdownMenuItem asChild><Link to="/privacy" onClick={onNavigate}><Settings2/>Privacy</Link></DropdownMenuItem></DropdownMenuSubContent></DropdownMenuSub>
- <DropdownMenuSub><DropdownMenuSubTrigger><Settings2/>All Jenvu settings</DropdownMenuSubTrigger><DropdownMenuSubContent className={menuClass}>{SETTINGS_PAGES.map(({to,label,icon:Icon}) => <DropdownMenuItem key={to} asChild><Link to={to as "/dashboard"} onClick={onNavigate}><Icon/>{label}</Link></DropdownMenuItem>)}<DropdownMenuItem asChild><Link to="/help" onClick={onNavigate}><CircleHelp/>Help<ArrowUpRight/></Link></DropdownMenuItem><DropdownMenuItem onSelect={onSignOut}><LogOut/>Sign out</DropdownMenuItem></DropdownMenuSubContent></DropdownMenuSub>
+ <DropdownMenuItem onSelect={onSignOut}><LogOut/>Sign out</DropdownMenuItem>
  </DropdownMenuContent></DropdownMenu></div></div>;
 }
