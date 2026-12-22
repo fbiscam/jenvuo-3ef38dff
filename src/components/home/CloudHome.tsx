@@ -247,8 +247,8 @@ const AUDIENCES: Array<{ key: string; label: string; cards: AudienceCard[] }> = 
     key: "programs",
     label: "Special programs",
     cards: [
-      { tag: "FOUNDING PROGRAM", text: "Apply to the invite-only Founding Program for 1 month of Pro or Elite with API credit", to: "/founding", img: progFounding },
-      { tag: "PLANS", text: "Pro $29, Elite $49 or Ultra $79, chart AI included in every paid plan", to: "/pricing", img: progPlans },
+      { tag: "FOUNDING PROGRAM", text: "Founding applications are closed; verified approved members get 30 days of Terminal with $47 API credit", to: "/founding", img: progFounding },
+      { tag: "PLANS", text: "The Terminal plan costs $199 monthly with all indicators and $47 API credit", to: "/pricing", img: progPlans },
       { tag: "SUPPORT", text: "Questions about plans, billing or Chart AI? Ask our support team", to: "/contact", img: progSupport },
     ],
   },

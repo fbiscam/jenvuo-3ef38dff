@@ -30,6 +30,24 @@ export function confirmationTrade(
   closed: SwingHistoryBar[], anchors: ConfirmationAnchor[], shown: ShownPivot[],
   forming: SwingHistoryBar | null = null, radius = FRACTAL_RADIUS, breakeven = false,
 ): SwingEntryTrade | null {
+  // Select entries using the original strategy, never a shortened BE exit.
+  if (breakeven) {
+    const baseline = confirmationTrade(closed, anchors, shown, forming, radius, false);
+    if (!baseline) return null;
+    const guided: SwingEntryTrade = { t: baseline.t, entryT: baseline.entryT, side: baseline.side, entry: baseline.entry, sl: baseline.sl };
+    for (const bar of closed) {
+      if (baseline.exitT !== undefined && bar.t > baseline.exitT) break;
+      advanceBreakeven(guided, bar);
+      if (guided.exitT !== undefined) break;
+    }
+    if (guided.exitT === undefined && forming && (baseline.exitT === undefined || forming.t <= baseline.exitT)) advanceBreakeven(guided, forming, true);
+    if (guided.exitT === undefined && baseline.exitT !== undefined) {
+      guided.exitT = baseline.exitT; guided.exit = baseline.exit;
+      guided.exitReason = baseline.exitReason; guided.exitTurn = baseline.exitTurn;
+      guided.exitOnForming = baseline.exitOnForming;
+    }
+    return guided;
+  }
   let trade: SwingEntryTrade | null = null;
   const recent = [...anchors].sort((a, b) => a.confirmedT - b.confirmedT).slice(-RECENT_ANCHORS);
   for (const a of recent) {
@@ -54,9 +72,8 @@ export function confirmationTrade(
     for (let k = index + 1; k < closed.length; k++) {
       const c = closed[k];
       if (!c) continue;
-      if(breakeven){advanceBreakeven(next,c);if(next.exitT!==undefined)break;}
       // Stops come first: OHLC cannot prove the order inside one candle.
-      if (side === "BUY" ? c.l <= next.sl : c.h >= next.sl) {
+      if ((side === "BUY" ? c.l <= next.sl : c.h >= next.sl)) {
         next.exitT = c.t; next.exit = side === "BUY" ? Math.min(c.o, next.sl) : Math.max(c.o, next.sl); next.exitReason = "SL";
         break;
       }
@@ -75,11 +92,10 @@ export function confirmationTrade(
     }
     trade = next;
   }
-  if(trade && trade.exitT===undefined && forming && breakeven)advanceBreakeven(trade,forming,true);
   if (trade && trade.exitT === undefined && forming) {
     const exitKind = trade.side === "BUY" ? "high" : "low";
     const entryT = trade.entryT;
-    if (trade.side === "BUY" ? forming.l <= trade.sl : forming.h >= trade.sl) {
+    if ((trade.side === "BUY" ? forming.l <= trade.sl : forming.h >= trade.sl)) {
       trade.exitT = forming.t; trade.exit = trade.sl; trade.exitReason = "SL"; trade.exitOnForming = true;
     } else if (shown.some(p => p.kind === exitKind && p.t >= entryT)) {
       trade.exitT = forming.t; trade.exit = forming.c; trade.exitReason = "Fresh swing"; trade.exitOnForming = true;

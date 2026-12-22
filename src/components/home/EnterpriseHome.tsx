@@ -454,7 +454,7 @@ export function EntFacts() {
   const facts: [React.ComponentType<{ className?: string }>, string, string, string][] = [
     [Bell, "Jenvu Terminal", "24/5", "live Gold market coverage"],
     [Code2, "Jenvu API", "$9.57", "per 1M tokens, in and out"],
-    [Sparkles, "Founding Program", "30 days", "of Pro or Elite with API credit for approved members"],
+    [Sparkles, "Founding Program", "30 days", "of the Terminal plan with $47 API credit for verified approved members"],
   ];
   return (
     <section className="px-5 py-24">

@@ -81,7 +81,7 @@ export const collections: Collection[] = [
         summary: "Jenvu is invite-only. Apply through the Founding Program, or sign in to an existing account.",
         updatedAt: "2026-11-16",
         body: [
-          { type: "p", content: `${ACCOUNT_POLICY} Every new account starts on the Free plan: $35 API credit every month, 1 API key and 2 hours a day of the Terminal's paid indicators (Fresh sweep, price action, Zone + FVG). Pro gives 10 hours a day and 5 API keys, Elite 18 hours and 7 keys, Ultra all day and 9 keys. The Terminal itself is open on every plan. News pairs are paid: Pro Gold, Elite Gold + Bitcoin, Ultra all three. Profit is not guaranteed.` },
+          { type: "p", content: `${ACCOUNT_POLICY} Every new account starts on the Free plan: $35 API credit every month, 1 API key and 2 hours a day of the Terminal's paid indicators (Fresh sweep, price action, Zone + FVG). The single Terminal plan costs $199 monthly, with all indicators, 24/7 access, 9 API keys and $47 API credit. The Terminal itself is open on every plan. The Terminal plan includes all three News pairs. Profit is not guaranteed.` },
 
           { type: "h2", content: "Sign in or apply" },
           { type: "ol", items: [

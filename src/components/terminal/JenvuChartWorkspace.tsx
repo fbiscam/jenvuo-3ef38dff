@@ -532,9 +532,9 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
     const last = shownBars[shownBars.length - 1]!;
     const lastClosedT = closed.at(-1)?.time ?? -Infinity;
     const forming = last.time > lastClosedT ? last : null;
-    const result=computeSmcOverlay(closed, last.close, forming, { useVolume: asset === "BTCUSD", seriesKey: `${asset}:${stepSeconds}`, strict30m: STRICT_SWING_CONFIRMATION_SECONDS.has(stepSeconds) });
+    const result=computeSmcOverlay(closed, last.close, forming, { useVolume: asset === "BTCUSD", seriesKey: replayIndex===null?`${asset}:${stepSeconds}`:undefined, strict30m: STRICT_SWING_CONFIRMATION_SECONDS.has(stepSeconds) });
     const series=`${asset}:${stepSeconds}`, candidate=result.swingBreak, previous=observedRisk.current;
-    if(stepSeconds===1800 && candidate){
+    if(replayIndex===null && stepSeconds===1800 && candidate){
       if(previous?.series===series && previous.trade.entryT===candidate.entryT){
         if(previous.trade.exitT!==undefined) result.swingBreak={...previous.trade};
         else if(previous.trade.breakevenT!==undefined){

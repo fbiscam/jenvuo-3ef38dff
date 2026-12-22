@@ -673,6 +673,13 @@
       "when": 1797915199206,
       "tag": "0095_single_founding_terminal_plan",
       "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "7",
+      "when": 1797915646380,
+      "tag": "0096_single_founding_credit_preserve_paid_members",
+      "breakpoints": true
     }
   ]
 }

@@ -61,11 +61,11 @@ describe("fast exit chart integration", () => {
       values.push([100.5,104,99.5,100],[100,100.5,99.5,99.9],[99.9,100,97,97.5],[97.5,98,92,93],[98.1,99,92.5,98.2]);
       const bars = values.map((v, i) => ({ time: 1700000000 + i * step, open: v[0]!, high: v[1]!, low: v[2]!, close: v[3]!, volume: 0 }));
       const waiting = computeSmcOverlay(bars.slice(0,-1),93,bars.at(-1)!,{strict30m:true});
-      assert.equal(waiting.swingBreak?.exitT, undefined);
+      if(step===1800){assert.equal(waiting.swingBreak?.exitReason,"Breakeven");assert.equal(waiting.swingBreak?.sl,97.5);assert.equal(waiting.swingBreak?.exit,97.5);}else assert.equal(waiting.swingBreak?.exitT, undefined);
       const exited = computeSmcOverlay(bars,98.2,null,{strict30m:true});
-      assert.equal(exited.swingBreak?.entry,97.5); assert.equal(exited.swingBreak?.sl,100.5);
+      assert.equal(exited.swingBreak?.entry,97.5); assert.equal(exited.swingBreak?.sl,step===1800?97.5:100.5);
       assert.equal(exited.swingBreak?.exitT,bars[30]!.time*1000);
-      assert.ok(exited.livePivots.some(p=>p.t===bars[29]!.time*1000 && p.kind==="low" && p.confirmIn>0));
+      if(step===1800){assert.equal(exited.swingBreak?.exitReason,"Breakeven");assert.equal(exited.swingBreak?.exitTurn,undefined);}else assert.ok(exited.livePivots.some(p=>p.t===bars[29]!.time*1000 && p.kind==="low" && p.confirmIn>0));
       assert.ok(!exited.confirmationAnchors?.some(a=>a.t===bars[29]!.time*1000));
       assert.ok(exited.swingBreak && !swingLevelsVisible(exited.swingBreak));
       const weak = {time:1700000000+31*step,open:98.2,high:101,low:98,close:100.5,volume:0};
@@ -145,4 +145,17 @@ describe("one closed candle exit only", () => {
     assert.equal(entered?.side, "BUY"); assert.equal(entered?.entry, 100);
     assert.equal(entered?.sl, 91); assert.ok(entered && swingLevelsVisible(entered));
   });
+});
+it('breakeven guidance never selects an extra same-side entry', () => {
+  const history = [...rows,
+    {t:4000,o:98,h:99,l:90,c:90},
+    {t:5000,o:90,h:99,l:89,c:98},
+    {t:6000,o:98,h:99,l:89,c:97}];
+  const later: ConfirmationAnchor={t:4000,swingT:4000,confirmedT:6000,price:99,kind:'high'};
+  const baseline=confirmationTrade(history,[anchor,later],[]);
+  const guided=confirmationTrade(history,[anchor,later],[],null,10,true);
+  assert.equal(baseline?.entryT,3000);
+  assert.equal(guided?.entryT,baseline?.entryT);
+  assert.equal(guided?.entry,baseline?.entry);
+  assert.equal(guided?.exitReason,'Breakeven');
 });
