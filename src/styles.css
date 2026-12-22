@@ -3899,7 +3899,7 @@ html body .revival-dashboard .sidebar-links :is(.nav-item,.new-chat) svg { width
 html body .revival-dashboard .profile-row { border:0; background:transparent; padding:0 6px; gap:8px; }
 html body .revival-dashboard .profile-button { gap:11px; }
 html body .revival-dashboard .profile-button .avatar { width:36px; height:36px; object-fit:cover; }
-html body .revival-dashboard .profile-button strong { font-size:14px; font-weight:650; }
+html body .revival-dashboard .profile-button strong { font-size:14px; font-weight:400; }
 html body .revival-dashboard .profile-button small { font-size:12px; margin-top:3px; }
 html body .revival-dashboard .sidebar-logo-toggle { position:relative; cursor:pointer; }
 html body .revival-dashboard .logo-open-icon { display:none; }
