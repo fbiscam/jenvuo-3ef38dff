@@ -4252,3 +4252,19 @@ html body .revival-dashboard .sidebar-links :is(.nav-item,.new-chat) svg { width
 html body .revival-dashboard .profile-button strong { font-size:15px; }
 .revival-search-close { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; width:30px; height:30px; border-radius:50%; color:inherit; }
 .revival-search-close:hover { background:#f0f0f0; }
+
+/* On phones the prompt and its controls have separate, fully contained rows. */
+@media (max-width:700px) {
+ html body .revival-dashboard :is(.study-composer,.chat-composer) { display:grid!important; grid-template-columns:minmax(0,1fr)!important; align-items:center; flex-shrink:0; height:auto; min-height:100px; gap:8px; padding:12px 14px 14px!important; border-radius:28px!important; }
+ html body .revival-dashboard :is(.study-composer,.chat-composer) > textarea { grid-column:1/-1; min-width:0; width:100%; padding:3px 0 3px 34px; box-sizing:border-box; }
+ html body .revival-dashboard :is(.study-composer,.chat-composer) button[aria-label='Attach files'] { top:12px!important; left:14px!important; transform:none!important; }
+ html body .revival-dashboard .study-composer .composer-tools,
+ html body .revival-dashboard .chat-composer > div:last-child { grid-column:1/-1; justify-self:stretch!important; display:flex; align-items:center; justify-content:flex-end; min-width:0; width:100%; min-height:36px; margin:0; gap:8px; }
+ html body .revival-dashboard .chat-composer > div:last-child > div { min-width:0; margin-left:0; }
+ html body .revival-dashboard :is(.study-composer,.chat-composer) button[aria-label='Choose a model'] { min-width:0; max-width:calc(100% - 44px); }
+ html body .revival-dashboard :is(.study-composer,.chat-composer) button[aria-label='Choose a model'] span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+ html body .revival-dashboard :is(.study-composer,.chat-composer) :is(.voice-query,.send-button,button[aria-label=Send],button[aria-label='Stop reply']) { flex-shrink:0; }
+ html body .revival-dashboard .chat-composer.has-attachments > div:first-child { grid-column:1/-1; min-width:0; padding-left:34px; }
+ html body .revival-dashboard .study-attachments { min-width:0; }
+ html body .revival-dashboard .study-attachments .attachment-chip { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+}
