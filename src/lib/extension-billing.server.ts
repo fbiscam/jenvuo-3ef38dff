@@ -1,3 +1,4 @@
+import { accountAccessFor, PLAN_EXPIRED_MESSAGE } from './account-access'
 import { estimateCostUsd, logAiCost } from '@/lib/ai-cost-log.server'
 import { getEffectiveDailyTokenLimit, getPlanCapabilities, planRateBlock, tokensToUsd, TOKEN_RATE_USD_PER_MILLION } from '@/lib/plan-entitlements'
 
@@ -55,11 +56,13 @@ export async function getExtensionEntitlement(userId: string) {
 
 /** Shared server decision, injectable for quota regression tests. */
 export async function readExtensionEntitlement(admin: any, userId: string) {
-  const [{ data: sub }, { data: bal }] = await Promise.all([
-    admin.from('user_subscriptions').select('plan_id,status,is_trial,trial_ends_at,current_period_end').eq('user_id', userId).maybeSingle(),
+  const [{ data: sub, error: subError }, { data: bal }] = await Promise.all([
+    admin.from('user_subscriptions').select('plan_id,status,is_trial,trial_ends_at,current_period_end,lapsed_plan_id,lapsed_at').eq('user_id', userId).maybeSingle(),
     admin.from('credit_balances').select('balance').eq('user_id', userId).maybeSingle(),
   ])
-  const expiry = sub?.trial_ends_at || sub?.current_period_end
+  if (subError) throw new Error("Subscription access could not be checked. Please try again.")
+  const access = accountAccessFor(sub)
+  const expiry = sub?.is_trial ? sub.trial_ends_at : sub?.current_period_end
   const trialValid = !sub?.is_trial || (Boolean(expiry) && new Date(expiry).getTime() > Date.now())
   const active = Boolean(sub && (sub.status === 'active' || sub.status === 'trialing') && trialValid)
   const planId = active ? String(sub.plan_id || 'free') : 'free'
@@ -85,9 +88,9 @@ export async function readExtensionEntitlement(admin: any, userId: string) {
     rateBlock = planRateBlock({ planId, requestsLastMinute: Number(count ?? 0) })
   }
   const result = {
-    allowed: planOk && balance > 0 && !overDailyTokens && !rateBlock,
-    status: !planOk ? 403 : balance <= 0 ? 402 : overDailyTokens || rateBlock ? 429 : 200,
-    rateLimited: !!rateBlock && planOk && balance > 0 && !overDailyTokens,
+    allowed: !access.expired && planOk && balance > 0 && !overDailyTokens && !rateBlock,
+    status: access.expired || !planOk ? 403 : balance <= 0 ? 402 : overDailyTokens || rateBlock ? 429 : 200,
+    rateLimited: !access.expired && !!rateBlock && planOk && balance > 0 && !overDailyTokens,
     plan: planId,
     keyLimit,
     balance,
@@ -102,6 +105,7 @@ export async function readExtensionEntitlement(admin: any, userId: string) {
   return {
     ...result,
     error: result.allowed ? undefined
+      : access.expired ? PLAN_EXPIRED_MESSAGE
       : result.rateLimited
         ? rateBlock!
       : result.status === 429

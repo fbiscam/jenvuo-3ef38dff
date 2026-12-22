@@ -52,6 +52,7 @@ export type PromotionRedemption = {
 };
 
 export type CreditState = {
+  accountAccess?: import("./account-access").AccountAccess;
   plan: { id: string; name: string; price_usd: number; wallet_usd: number };
   features: PlanFeatures;
   balance: number;      // USD wallet balance

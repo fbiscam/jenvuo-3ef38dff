@@ -1,3 +1,4 @@
+import { accountAccessFor } from "./account-access";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import type { CreditState } from "./credits.functions";
@@ -12,7 +13,7 @@ export async function readCreditState(supabase: SupabaseClient<Database>, userId
     const [{ data: sub }, { data: bal }, { data: ledger }, { data: positiveLedger }, { data: promoRedemptions }] = await Promise.all([
       supabase
         .from("user_subscriptions")
-        .select("plan_id, status, is_trial, trial_ends_at, current_period_end, renewal_due_at")
+        .select("plan_id, status, is_trial, trial_ends_at, current_period_end, renewal_due_at, lapsed_plan_id, lapsed_at")
         .eq("user_id", userId)
         .maybeSingle(),
 
@@ -30,7 +31,9 @@ export async function readCreditState(supabase: SupabaseClient<Database>, userId
 
     // Fetch plan row separately to avoid PostgREST embed edge-cases
     // (array vs object, null on join). Falls back to Free defaults.
-    const subscriptionActive = sub?.status === "active" || sub?.status === "trialing";
+    const rawAccess = accountAccessFor(sub);
+    const accountAccess = rawAccess.expired && !rawAccess.endsAt ? { ...rawAccess, endsAt: sub?.lapsed_at ?? sub?.current_period_end ?? null } : rawAccess;
+    const subscriptionActive = !accountAccess.expired && (sub?.status === "active" || sub?.status === "trialing");
     const planId = subscriptionActive ? ((sub?.plan_id as string | null) ?? "free") : "free";
     const { data: planRow } = await supabase
       .from("plans")
@@ -76,6 +79,7 @@ export async function readCreditState(supabase: SupabaseClient<Database>, userId
     };
 
     return {
+      accountAccess,
       trial,
       plan: { id: plan.id, name: plan.name, price_usd: Number(plan.price_usd ?? 0), wallet_usd: walletUsd },
 
@@ -90,7 +94,7 @@ export async function readCreditState(supabase: SupabaseClient<Database>, userId
       periodResetsAt: bal?.period_resets_at ?? null,
       nextBillingDate:
         planId !== "free" && !(sub as any)?.is_trial
-          ? (((sub as any)?.renewal_due_at as string | null) ?? ((sub as any)?.current_period_end as string | null) ?? null)
+          ? (((sub as any)?.current_period_end as string | null) ?? ((sub as any)?.renewal_due_at as string | null) ?? null)
           : null,
       grants: (positiveLedger ?? [])
         .filter((r: any) => !["promo_bonus", "topup_crypto", "refund"].includes(String(r.reason)))

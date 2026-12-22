@@ -3985,7 +3985,7 @@ html body .revival-dashboard .assistant-divider { border-top:1px solid var(--bor
 .assistant-pill:disabled { opacity:.5; cursor:not-allowed; }
 html body .revival-dashboard .assistant-settings [role=switch] { width:52px; height:32px; border:3px solid transparent; }
 html body .revival-dashboard .assistant-settings [role=switch] span { height:26px; width:26px; }
-html body .revival-dashboard .assistant-settings [role=switch][data-state=checked] span { transform:translateX(20px); }
+html body .revival-dashboard .assistant-settings [role=switch][data-state=checked] span { translate:20px!important; transform:none!important; }
 html body .revival-dashboard .assistant-settings [role=switch][data-state=checked] { background:#3287ff; }
 html body .revival-dashboard .assistant-settings [data-slot=select-trigger] { width:max-content; max-width:100%; border-radius:26px; margin-top:12px; }
 html body .revival-dashboard .browser-setting-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:32px; align-items:start; margin:28px 0 42px; }
@@ -4198,8 +4198,8 @@ html body .revival-dashboard.sidebar-collapsed .sidebar-logo-toggle:is(:hover,:f
 @media(max-width:700px) {
  html body .revival-dashboard.revival-terminal .nova-sidebar { z-index:50; }
  html body .revival-dashboard.revival-terminal .sidebar-scrim { z-index:45; }
- html body .revival-dashboard.revival-terminal.sidebar-collapsed .nova-sidebar { display:flex; width:60px; }
- html body .revival-dashboard.revival-terminal .nova-main { margin-left:60px; width:calc(100% - 60px); }
+ html body .revival-dashboard.revival-terminal.sidebar-collapsed .nova-sidebar { display:none; }
+ html body .revival-dashboard.revival-terminal .nova-main { margin-left:0; width:100%; }
 }
 
 /* Dec 22: restore Revival typography without changing public XVF. */
@@ -4220,7 +4220,7 @@ html body .revival-dashboard main.settings-page .revival-setting-card :is(p,[cla
 html body .revival-dashboard [role=switch] { width:52px; height:32px; border:3px solid transparent; border-radius:999px!important; background:#dadce0!important; }
 html body .revival-dashboard [role=switch] span { width:26px; height:26px; border-radius:999px!important; background:#fff!important; }
 html body .revival-dashboard [role=switch][data-state=checked] { background:#1a73e8!important; }
-html body .revival-dashboard [role=switch][data-state=checked] span { transform:translateX(20px); }
+html body .revival-dashboard [role=switch][data-state=checked] span { translate:20px!important; transform:none!important; }
 html body .revival-dashboard .voice-language-value { display:inline-block; padding:12px 20px; border-radius:999px; color:var(--foreground); background:var(--background); }
 .shortcut-group-title { font-size:16px; font-weight:500; margin:12px 0; }
 html body .revival-dashboard .public-links-settings header p { font-size:15px; line-height:1.6; }
@@ -4247,8 +4247,8 @@ html body .revival-dashboard .public-links-settings header .primary { background
 /* Slightly larger workspace navigation; Terminal keeps its original divider. */
 html body .revival-dashboard .wordmark { font-size:22px; }
 html body .revival-dashboard .nova-mark { width:26px; height:26px; }
-html body .revival-dashboard :is(.sidebar-links,.notebook-section) :is(.nav-item,.new-chat) { font-size:16px; font-weight:500; height:39px; min-height:39px; }
-html body .revival-dashboard :is(.sidebar-links,.notebook-section) :is(.nav-item,.new-chat) svg { width:24px; height:24px; flex-shrink:0; stroke-width:1.6; }
+html body .revival-dashboard :is(.sidebar-links,.notebook-section) :is(.nav-item,.new-chat) { font-size:16px; font-weight:400; height:39px; min-height:39px; }
+html body .revival-dashboard :is(.sidebar-links,.notebook-section) :is(.nav-item,.new-chat) svg { width:24px; height:24px; flex-shrink:0; stroke-width:1.4; }
 html body .revival-dashboard .nova-sidebar { font-family:"Google Sans Flex","DM Sans",Arial,sans-serif; }
 html body .revival-dashboard .notebook-section { flex-shrink:0; }
 html body .revival-dashboard .code-example-tab[aria-selected="true"] { background:var(--background); box-shadow:0 1px 3px #0001; }
@@ -4276,3 +4276,5 @@ html body .revival-dashboard .profile-button strong { font-size:15px; }
  html body .revival-dashboard .study-attachments { min-width:0; }
  html body .revival-dashboard .study-attachments .attachment-chip { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 }
+
+html body .revival-dashboard [role=switch][data-state=unchecked] span { translate:0!important; transform:none!important; }

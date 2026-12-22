@@ -4,6 +4,9 @@ import { ID_ACTION_MESSAGE, ID_LOCK_APPLICATION_STATUSES, idActionsLocked } from
 export async function idActionBlock(userId: string): Promise<string | null> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const db = supabaseAdmin as any;
+  const { readAccountAccess } = await import("./account-access.server");
+  const { PLAN_EXPIRED_MESSAGE } = await import("./account-access");
+  if ((await readAccountAccess(db, userId)).expired) return PLAN_EXPIRED_MESSAGE;
   const { data: isAdmin } = await db.rpc("has_role", { _user_id: userId, _role: "admin" });
   if (isAdmin) return null;
   let { data: app } = await db

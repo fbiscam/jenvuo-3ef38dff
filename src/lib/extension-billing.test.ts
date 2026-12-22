@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readDailyTokenUsage, readExtensionEntitlement, startOfUtcDay } from "./extension-billing.server";
 
 type LedgerRow = { user_id: string; reason: string; created_at: string; prompt_tokens: number; completion_tokens: number; metadata: { api_key_id: string } };
-function clientFor(planId: string, rows: LedgerRow[], fail = false) {
+function clientFor(planId: string, rows: LedgerRow[], fail = false, subscription: Record<string, unknown> = {}) {
   return { from(table: string) {
     const filters: Array<(row: LedgerRow) => boolean> = [];
     let head = false;
@@ -15,7 +15,7 @@ function clientFor(planId: string, rows: LedgerRow[], fail = false) {
       order() { return query; },
       range(from: number, to: number) { range = [from, to]; return query; },
       maybeSingle() {
-        return Promise.resolve({ data: table === "user_subscriptions" ? { plan_id: planId, status: "active" }
+        return Promise.resolve({ data: table === "user_subscriptions" ? { plan_id: planId, status: "active", ...subscription }
           : table === "credit_balances" ? { balance: 100 }
           : { wallet_usd: 35, extension_key_limit: 3 } });
       },
@@ -69,3 +69,17 @@ describe("shared API quota enforcement", () => {
     await assert.rejects(readExtensionEntitlement(clientFor("pro", [], true), "account"), /usage could not be checked/);
   });
 });
+ describe("expired subscription API guard", () => {
+  it("refuses expired paid plans even with API credit left", async () => {
+    const result = await readExtensionEntitlement(clientFor("ultra", [], false, { current_period_end: new Date(Date.now() - 1000).toISOString() }), "account");
+    assert.equal(result.allowed, false); assert.equal(result.status, 403); assert.equal(result.balance, 100); assert.match(result.error!, /Your plan has ended/);
+  });
+  it("refuses a lapsed plan already changed to Free", async () => {
+    const result = await readExtensionEntitlement(clientFor("free", [], false, { lapsed_plan_id: "ultra", lapsed_at: new Date().toISOString() }), "account");
+    assert.equal(result.allowed, false); assert.equal(result.status, 403);
+  });
+  it("approved renewal restores API use without changing credit", async () => {
+    const result = await readExtensionEntitlement(clientFor("ultra", [], false, { current_period_end: new Date(Date.now() + 60000).toISOString(), lapsed_plan_id: "ultra", lapsed_at: new Date().toISOString() }), "account");
+    assert.equal(result.allowed, true); assert.equal(result.balance, 100);
+  });
+ });

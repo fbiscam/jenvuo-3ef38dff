@@ -153,5 +153,7 @@ export async function checkTerminalAccess(
   userId: string,
   email: string | null | undefined,
 ): Promise<TerminalAccess> {
+  const { readAccountAccess } = await import("./account-access.server");
+  if ((await readAccountAccess(supabase, userId)).expired) return { allowed: false, reason: "no_plan", idDeadline: null, idSubmitted: false };
   return evaluateTerminalAccess(await checkPlanAccess(supabase, userId, email));
 }

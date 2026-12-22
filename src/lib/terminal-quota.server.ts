@@ -2,6 +2,8 @@ import { evaluateStrategyAccess, type StrategyAccess } from "./strategy-access";
 
 export async function readTerminalAccess(context: { supabase: unknown; userId: string; claims?: unknown }, add: boolean): Promise<StrategyAccess> {
   const client = context.supabase as any;
+  const { readAccountAccess } = await import("./account-access.server");
+  if ((await readAccountAccess(client, context.userId)).expired) return { allowed: false, reason: "time_used", tier: "free", secondsLeft: 0 };
   // Only a confirmed mailbox may match a Founding application by email.
   const { data: authUser } = await client.auth.getUser();
   const u = authUser?.user;

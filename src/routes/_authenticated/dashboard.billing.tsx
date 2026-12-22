@@ -152,7 +152,9 @@ function Billing() {
   // Use the same resolved, cached response as the balance. An independent
   // subscription request started at null on every visit and flashed the CTA.
   const plan = credits.plan && credits.plan.id !== "free" ? credits.plan.id : null;
-  const planLabel = trial.active ? "Pay as you go" : plan ? "Pay as you go" : "Pay as you go";
+  const planLabel = "Terminal";
+  const access = credits.state?.accountAccess;
+  const endDate = access?.endsAt ?? credits.state?.nextBillingDate ?? null;
   const remaining = credits.balance;
 
   void allRows;
@@ -168,6 +170,12 @@ function Billing() {
     <div className="mx-auto w-full max-w-[930px] pb-10 pt-2 text-foreground">
       <h1 className="text-[28px] font-normal leading-tight tracking-tight text-gc-ink sm:text-[32px]">Billing</h1>
 
+      <section className="mt-6 rounded-[28px] bg-gc-surface p-6" aria-label="Manage subscription">
+        <h2 className="text-[20px] font-normal">Manage subscription</h2>
+        <p className="mt-4 text-[16px]">{!credits.state ? "Checking subscription…" : access?.expired ? "Plan ended" : access?.planActive || plan ? "Terminal plan active" : "No active subscription"}</p>
+        {endDate && <p className="mt-2 text-[15px]">Ends <time dateTime={endDate}>{new Date(endDate).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "long" })}</time></p>}
+        {access?.expired && <><p className="mt-2 text-[14px]">Terminal, Chat, Images and API use are locked. Your saved data is kept.</p><Link to="/dashboard/pay" className={`${pillSolid} mt-4`}>Renew subscription</Link></>}
+      </section>
       {/* Spend management */}
       <section className="mt-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -193,7 +201,7 @@ function Billing() {
               ) : (
                 <Link to="/pricing" className={pill}>Choose a plan</Link>
               )}
-              <Link to="/dashboard/pay" className={pillSolid}>Upgrade plan</Link>
+
             </div>
           </div>
 
@@ -213,7 +221,7 @@ function Billing() {
                 {redeemingPromo ? "Applying…" : "Apply"}
               </button>
             </div>
-            <p className="mt-2 text-[13px] text-gc-ink-muted">Redeem promo codes for Pro, Elite, Ultra, Premium or VIP plans, or API credits. Plan codes activate immediately—no payment needed.</p>
+            <p className="mt-2 text-[13px] text-gc-ink-muted">Redeem promo codes for the Terminal plan or API credits. Plan codes activate immediately—no payment needed.</p>
             </div>
           )}
 
@@ -241,7 +249,7 @@ function Billing() {
             })()}
             {trial.active && (
               <p className="pl-4 text-[13px]">
-                30-day Pro access ends {trial.endsAtLabel} · {trial.daysLeft > 1 ? `${trial.daysLeft}d left` : trial.hoursLeft > 1 ? `${trial.hoursLeft}h left` : "ends today"} · remaining credit becomes $0.00
+                30-day Terminal access ends {trial.endsAtLabel} · {trial.daysLeft > 1 ? `${trial.daysLeft}d left` : trial.hoursLeft > 1 ? `${trial.hoursLeft}h left` : "ends today"} · remaining credit becomes $0.00
               </p>
             )}
           </div>

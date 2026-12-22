@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, CircleHelp, Code2, Gauge, Gem, Globe2, ImageIcon, Keyboard, Link2, LogOut, Moon, Settings, Settings2, Smile, Sparkles, Sun, Upload, UserRoundPen, Wand2 } from "lucide-react";
+import { ArrowUpRight, CircleHelp, Code2, Gauge, Gem, Globe2, ImageIcon, Keyboard, Link2, LogOut, Moon, Settings, Settings2, Smile, Sun, Upload, UserRoundPen, Wand2 } from "lucide-react";
 import { SETTINGS_PAGES } from "@/components/settings/SettingsNav";
 import { saveSiteTheme } from "@/lib/site-theme";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -15,7 +15,6 @@ export default function RevivalAccountMenu({ name, email, avatar, plan, dark, on
  <DropdownMenuLabel>Account</DropdownMenuLabel>
  <DropdownMenuItem asChild><Link to="/dashboard/usage" onClick={onNavigate}><Gauge/>Usage limits</Link></DropdownMenuItem>
  <DropdownMenuItem asChild><Link to="/dashboard/billing" onClick={onNavigate}><Settings2/>Manage subscription</Link></DropdownMenuItem>
- <DropdownMenuItem asChild><Link to="/dashboard/pay" onClick={onNavigate}><Sparkles/>Upgrade to Jenvu Pro</Link></DropdownMenuItem>
  <DropdownMenuLabel>Preferences</DropdownMenuLabel>
  <DropdownMenuItem asChild><Link to="/dashboard/personal-intelligence" onClick={onNavigate}><UserRoundPen/>Personal Intelligence</Link></DropdownMenuItem>
  <DropdownMenuItem asChild><Link to="/dashboard/profile" onClick={onNavigate}><Smile/>Avatar</Link></DropdownMenuItem>
