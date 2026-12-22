@@ -282,9 +282,9 @@ function RelatedArticles({ slug }: { slug: string }) {
               <span className="text-gc-ink-muted">·</span>
               <span>{fmtDate(a.published_at)}</span>
             </div>
-            <h3 className="mt-2 text-[16px] leading-[1.35] text-gc-ink">
-              <span className="group-hover:underline group-hover:underline-offset-4">{a.title}</span>
-              <ChevronRight className="ml-1 inline h-3.5 w-3.5 text-gc-ink-muted" />
+            <h3 title={a.title} className="mt-2 flex min-w-0 items-center text-[16px] leading-[1.35] text-gc-ink">
+              <span className="truncate group-hover:underline group-hover:underline-offset-4">{a.title}</span>
+              <ChevronRight className="ml-1 h-3.5 w-3.5 shrink-0 text-gc-ink-muted" />
             </h3>
           </Link>
         ))}

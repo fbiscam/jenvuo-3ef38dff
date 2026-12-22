@@ -96,7 +96,7 @@ function CodePage() {
       <div className="mt-4 flex flex-wrap gap-1" role="tablist" aria-label="API usage examples">
         {TABS.map((t) => {
           const Icon = EXAMPLES[t].icon;
-          return <Button key={t} type="button" role="tab" id={`tab-${t.replaceAll(' ', '-')}`} aria-controls="code-example" aria-selected={t === tab} variant={t === tab ? "secondary" : "ghost"} className={`rounded-full text-sm font-normal ${t === tab ? "text-foreground" : "text-muted-foreground"}`} onClick={() => { setTab(t); setCopied(false); }}><Icon />{t}</Button>;
+          return <Button key={t} type="button" role="tab" id={`tab-${t.replaceAll(' ', '-')}`} aria-controls="code-example" aria-selected={t === tab} variant="ghost" className={`code-example-tab rounded-full text-sm font-normal ${t === tab ? "text-foreground" : "text-muted-foreground"}`} onClick={() => { setTab(t); setCopied(false); }}><Icon />{t}</Button>;
         })}
       </div>
       <div id="code-example" role="tabpanel" aria-labelledby={`tab-${tab.replaceAll(' ', '-')}`} className="code-api-workspace mt-4 grid min-w-0 grid-cols-1 gap-2 p-2">

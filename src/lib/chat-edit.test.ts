@@ -1,6 +1,14 @@
 import { it } from "node:test";
 import assert from "node:assert/strict";
-import { editedChatHistory } from "./chat-edit";
+import { branchedChatHistory, editedChatHistory } from "./chat-edit";
+
+it("branching keeps the selected reply and earlier history without changing the original", () => {
+  const turns = [{id:"u",role:"user"}, {id:"a",role:"assistant"}, {id:"later",role:"user"}];
+  assert.deepEqual(branchedChatHistory(turns,"a"), turns.slice(0,2));
+  assert.equal(turns.length,3);
+  assert.equal(branchedChatHistory(turns,"u"),null);
+  assert.equal(branchedChatHistory(turns,"missing"),null);
+});
 
 it("editing replaces the prompt and discards its later reply branch", () => {
   const turns = [{id:"first",role:"user",content:"Earlier question"}, {id:"answer",role:"assistant",content:"Earlier reply"}, {id:"edit",role:"user",content:"Original"}, {id:"later",role:"assistant",content:"Old answer"}];

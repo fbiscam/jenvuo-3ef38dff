@@ -342,7 +342,7 @@ export default function DashboardTopBar({
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              hidden={pinned}
+              hidden={pinned || onTerminal}
               aria-label="Account menu"
               className={cn("ml-1 inline-flex items-center justify-center overflow-hidden rounded-full ring-1 ring-gc-line hover:ring-2 hover:ring-gc-blue-soft", onTerminal ? "h-[26px] w-[26px]" : "h-8 w-8")}
             >
