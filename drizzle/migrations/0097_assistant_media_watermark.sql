@@ -1,0 +1,1 @@
+ALTER TABLE public.assistant_preferences ADD COLUMN media_watermark boolean NOT NULL DEFAULT false;

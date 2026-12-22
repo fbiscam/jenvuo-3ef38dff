@@ -237,6 +237,7 @@ export type Database = {
         Row: {
           browser_permission: string
           instructions: string
+          media_watermark: boolean
           memory_enabled: boolean
           memory_summary: string
           task_enabled: boolean
@@ -249,6 +250,7 @@ export type Database = {
         Insert: {
           browser_permission?: string
           instructions?: string
+          media_watermark?: boolean
           memory_enabled?: boolean
           memory_summary?: string
           task_enabled?: boolean
@@ -260,6 +262,7 @@ export type Database = {
         Update: {
           browser_permission?: string
           instructions?: string
+          media_watermark?: boolean
           memory_enabled?: boolean
           memory_summary?: string
           task_enabled?: boolean
