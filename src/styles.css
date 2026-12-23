@@ -4508,3 +4508,28 @@ html body .revival-dashboard .image-gallery-page .style-card { height:428px; }
  html body .revival-dashboard .study-images-card .get-app { grid-column:1/-1; justify-self:start; }
  html body .revival-dashboard .image-gallery-page .style-card { height:min(55dvh,428px); }
 }
+
+/* Lightweight study illustrations: no generated media or playback downloads. */
+html body .revival-dashboard .study-card-visual { position:relative; height:136px; border-radius:38px; overflow:hidden; isolation:isolate; }
+html body .revival-dashboard .study-card-visual img { display:block; opacity:.48; }
+html body .revival-dashboard .study-motion-art { position:absolute; inset:0; width:100%; height:100%; color:#fff; filter:drop-shadow(0 2px 7px #0005); pointer-events:none; }
+.study-motion-art g { transform-box:fill-box; transform-origin:center; }
+.study-scan { animation:study-float 4s ease-in-out infinite; }
+.study-orbit { animation:study-orbit 14s linear infinite; }
+.study-check { animation:study-float 3.5s ease-in-out infinite; }
+.study-flip { animation:study-flip 5s ease-in-out infinite; }
+.study-wave-bar { transform-origin:center; animation:study-wave 1.8s ease-in-out infinite alternate; }
+.study-wave-bar-1,.study-wave-bar-5 { animation-delay:-.3s; }
+.study-wave-bar-2,.study-wave-bar-4 { animation-delay:-.6s; }
+.study-wave-bar-3 { animation-delay:-.9s; }
+html body .revival-dashboard .study-motion-toggle { display:block; margin:0 0 10px auto; font-size:12px; color:var(--muted-foreground); border:1px solid var(--border); border-radius:20px; padding:5px 12px; }
+html body .revival-dashboard .study-motion-toggle:focus-visible { outline:2px solid var(--foreground); outline-offset:3px; }
+.study-motion-paused .study-motion-art * { animation-play-state:paused!important; }
+@keyframes study-float { 0%,100% { transform:translateY(4px); } 50% { transform:translateY(-5px); } }
+@keyframes study-orbit { to { transform:rotate(360deg); } }
+@keyframes study-flip { 0%,100% { transform:perspective(300px) rotateY(-12deg) translateY(3px); } 50% { transform:perspective(300px) rotateY(12deg) translateY(-4px); } }
+@keyframes study-wave { from { transform:scaleY(.3); } to { transform:scaleY(1); } }
+@media(prefers-reduced-motion:reduce) {
+ .study-motion-art * { animation:none!important; }
+ html body .revival-dashboard .study-motion-toggle { display:none; }
+}

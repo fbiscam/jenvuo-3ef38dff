@@ -30,5 +30,13 @@
 # Latest composer and Images request
 - [x] Six-line growing composer, 100-word limit, contained bottom controls and reversible three-newline Studio hide.
 - [x] Slightly shorter image cards and dark branded Studio card.
-- [ ] Animated study cards: user choice pending (five AI clips exceed available media credits).
+- [x] Five lightweight study-card animations, pause control and reduced-motion support; desktop/mobile and existing card-to-chat action verified.
 - [x] Desktop/mobile New Chat, active Chat and Images inputs verified using a temporary test account; six-line scroll, 100-word paste limit, Studio hide/restore and toolbar containment pass. Four rule tests and latest build pass.
+
+# Final audit
+- [x] Animated cards and existing composer verified on desktop/mobile with a temporary test user; eight tests pass and latest build OK.
+- [x] Basic security scan: no issues found; existing deep scan still running, final report pending.
+- [x] Published app health: no current episodes or events in the last seven days.
+- [x] Published-site SEO checks complete: 18 sitemap entries, robots 200 and unknown-path 404; omissions and scanner domain mismatch documented in .lovable/reviews/seo.md.
+- [ ] SEO fixes await owner approval: preserve jenvu.com, address missing entries/share-page URLs and redirect entry; do not blindly follow scanner domain replacement.
+- [ ] Final deep-security result awaits the existing scan; no full security-clean claim.
