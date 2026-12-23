@@ -639,9 +639,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   }));
 
   const hovered = hoverIndex != null && hoverIndex >= 0 && hoverIndex < bars.length ? bars[hoverIndex] : bars.at(-1);
-  const change = hovered ? candleChange(hovered.open, hovered.close) : null;
   const priceDigits = asset === "EURUSD" ? 5 : asset === "XAUUSD" ? 3 : 2;
-  const formatPrice = (value: number) => value.toLocaleString("en-US", { minimumFractionDigits: priceDigits, maximumFractionDigits: priceDigits });
   const hoveredIdx = hovered ? bars.indexOf(hovered) : -1;
 
   const legendIndicators = useMemo(
@@ -1094,40 +1092,6 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
                 "text-foreground",
               )}
             >
-              <div data-testid="chart-status-line" style={{ scrollbarWidth: "none" }} className="pointer-events-auto mb-1 hidden max-w-full flex-nowrap overflow-x-auto items-center gap-x-1.5 whitespace-nowrap text-[13px] leading-5 md:flex">
-                <AssetLogo asset={asset} size={16} className="shrink-0" />
-                <span className="font-normal">{asset === "XAUUSD" ? "Gold Spot / U.S. Dollar" : assetInfo(asset).title}</span>
-                <span className="text-muted-foreground">· {timeframe.label} · {payload?.provider ?? "Loading feed"}</span>
-                <span className={cn("inline-flex items-center gap-1 rounded-full px-1.5 text-[11px]", goldClosed ? "terminal-market-closed" : "terminal-market-open")}>
-                  <span className={cn("h-1.5 w-1.5 rounded-full", goldClosed ? "bg-current" : "bg-[#089981]")} />
-                  {goldClosed ? "Closed" : "Open"}
-                </span>
-                <span className="terminal-data-badges inline-flex shrink-0 items-center border-0 text-[11px]" title="Indicative proxy feed; not OANDA market data">
-                  <span className="terminal-indicative inline-flex items-center gap-1 px-1.5"><span aria-hidden>≈</span>Indicative data</span>
-                  <span className="terminal-realtime rounded-full px-1.5">Real-time</span>
-                </span>
-                {hovered && (
-                  <>
-                    <span>
-                      O<span className={hovered.close >= hovered.open ? "text-[#089981]" : "text-[#f23645]"}>{formatPrice(hovered.open)}</span>
-                    </span>
-                    <span>
-                      H<span className={hovered.close >= hovered.open ? "text-[#089981]" : "text-[#f23645]"}>{formatPrice(hovered.high)}</span>
-                    </span>
-                    <span>
-                      L<span className={hovered.close >= hovered.open ? "text-[#089981]" : "text-[#f23645]"}>{formatPrice(hovered.low)}</span>
-                    </span>
-                    <span>
-                      C<span className={hovered.close >= hovered.open ? "text-[#089981]" : "text-[#f23645]"}>{formatPrice(hovered.close)}</span>
-                    </span>
-                    {change != null && (
-                      <span className={change.amount >= 0 ? "text-[#089981]" : "text-[#f23645]"}>
-                        {change.amount >= 0 ? "+" : ""}{formatPrice(change.amount)} ({change.percent >= 0 ? "+" : ""}{change.percent.toFixed(2)}%)
-                      </span>
-                    )}
-                  </>
-                )}
-              </div>
               {demoTradingEnabled && chartQuickButtons && (
                 <div className="mb-1.5">
                   <QuickTradeButtons price={currentPrice} onPick={setTicketSide} />

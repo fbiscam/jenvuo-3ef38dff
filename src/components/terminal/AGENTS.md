@@ -30,7 +30,7 @@
 - Timeframe scroll chrome appears on hover/focus and remains visible on touch; OHLC and indicator legend rows never wrap, and the indicator library permits horizontal scrolling for full names.
 - Terminal allowance uses the last server answer when a refresh fails (`cachedAccessAllowed`, tested): a network blip must not wipe indicators or lock Ask Jenvu mid-trade.
 
-- Chart status and OHLC share a non-wrapping row, hidden below md, with a borderless indicative badge joined to a rounded Real-time pill; label the actual payload provider, never the reference broker. Why: keep phone candles clear without falsely claiming OANDA data.
+- The chart has no top status/OHLC row (pair, feed, Open, Indicative/Real-time badges removed at owner request) and keeps its native grid visible in both looks. Why: owner wants background blocks without the status line.
 
 - Expanded Terminal navigation is full-height at mobile/tablet widths and compact on desktop; use the chart menu as opener and portal the existing appearance control into the top header. Why: keep phone navigation reachable without duplicate menu or theme controls.
 

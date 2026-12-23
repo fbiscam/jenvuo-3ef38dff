@@ -234,8 +234,8 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
         panes: { separatorColor: themeColors.border, enableResize: true },
       },
       grid: {
-        vertLines: { visible: false, color: themeColors.grid },
-        horzLines: { visible: false, color: themeColors.grid },
+        vertLines: { visible: true, color: themeColors.grid },
+        horzLines: { visible: true, color: themeColors.grid },
       },
       crosshair: { mode: CrosshairMode.Normal, horzLine: { visible: false } },
       // Room above and below the candles absorbs ordinary spikes without a rescale.
@@ -368,7 +368,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
         textColor: t.text,
         panes: { separatorColor: t.border, enableResize: true },
       },
-      grid: { vertLines: { visible: false, color: t.grid }, horzLines: { visible: false, color: t.grid } },
+      grid: { vertLines: { visible: true, color: t.grid }, horzLines: { visible: true, color: t.grid } },
       rightPriceScale: { borderColor: t.border },
       timeScale: { borderColor: t.border },
     });
