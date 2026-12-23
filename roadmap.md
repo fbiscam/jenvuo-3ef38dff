@@ -42,3 +42,8 @@
 - [ ] Deep security scan finished: 1 high finding (saved API keys can be revealed without the second sign-in check) and 15 warnings; fixes await owner approval.
 - [x] Google Search Console linked; jenvu.com already verified with its page list accepted (0 errors). Resubmit the page list after the next publish.
 - [x] New Chat restored to plain cards, white Images Studio card and one-row pill that grows to six lines with contained controls; desktop/mobile verified.
+
+# Current approved visual fixes
+- [x] Remove both chart grid directions, including theme changes; loaded chart checked in light/dark.
+- [x] Slightly enlarge Indicators; desktop/mobile dialog size and readable title checked.
+- [x] Explicit bottom row; desktop/mobile New Chat and active Chat checks pass for 1–3 newlines, six-line scroll and compact-pill restoration. Six composer tests pass.
