@@ -899,7 +899,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
         {showDoc && doc && <ChatDocView watermark={personal.media_watermark} doc={doc} busy={busy} menuTheme={menuTheme} onClose={() => setDocOpen(false)} />}
         {turns.length === 0 ? (
           <div className={`revival-chat-welcome ${temporary ? "temporary" : ""}`}>
-            {temporary ? <><MessageCircleDashed size={26}/><h2>Just stopping by?</h2><p>This chat won’t appear in your recent conversations. Normal service processing still applies.</p></> : <><h2>Happy holidays, {String(user?.user_metadata?.["full_name"] || user?.email?.split("@")[0] || "there").split(" ")[0]}!</h2><Link className="celebrate-chip" to="/dashboard/images">Celebrate with images</Link></>}
+            {temporary ? <><MessageCircleDashed size={26}/><h2>Just stopping by?</h2><p>This chat won’t appear in your recent conversations. Normal service process still applies.</p></> : <><h2>Happy holidays, {String(user?.user_metadata?.["full_name"] || user?.email?.split("@")[0] || "there").split(" ")[0]}!</h2><Link className="celebrate-chip" to="/dashboard/images">Celebrate with images</Link></>}
           </div>
         ) : (
           <div className="space-y-9 pb-6 pt-2">
