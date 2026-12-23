@@ -708,6 +708,13 @@
       "when": 1798022445068,
       "tag": "0100_security_role_check_and_journal_id_gate",
       "breakpoints": true
+    },
+    {
+      "idx": 101,
+      "version": "7",
+      "when": 1798026553152,
+      "tag": "0101_lg_admin_role_bound_to_account",
+      "breakpoints": true
     }
   ]
 }
