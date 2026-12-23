@@ -69,7 +69,7 @@ function GeneralSettings() {
         <div className="mt-8 space-y-6">
           <SettingsCard
             id="account"
-            title="Main"
+            title="  Main"
             action={<Link to="/dashboard/profile" className={pillBtn}>Edit profile</Link>}
           >
             <SettingsRow label="Account owner">
