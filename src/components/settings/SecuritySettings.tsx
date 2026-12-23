@@ -116,7 +116,7 @@ export function DangerZoneSettings() {
   };
 
   return (
-    <SettingsCard id="danger" tone="danger" title="Danger zone">
+    <SettingsCard id="danger" tone="danger" title="  Danger zone">
       <SettingsRow label="Delete account" hint="Deleting your account is permanent and cannot be undone.">
         {!confirmDelete ? (
           <button
