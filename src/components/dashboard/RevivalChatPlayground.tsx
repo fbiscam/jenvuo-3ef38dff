@@ -1135,7 +1135,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
                     <ChevronDown className="h-4 w-4 shrink-0 text-foreground opacity-70" />
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent align="end" side="top" sideOffset={10} className={`${menuTheme} max-h-[360px] w-[min(340px,90vw)] overflow-y-auto rounded-xl border-border bg-background p-2 text-foreground shadow-lg`}>
+                <PopoverContent align="end" side="top" sideOffset={10} className={`revival-model-menu ${menuTheme} max-h-[360px] w-[min(340px,90vw)] overflow-y-auto rounded-xl border-border bg-background p-2 text-foreground shadow-lg`}>
                   {MIXED_CATALOG.map((m) => (
                     <Button
                       variant="ghost"

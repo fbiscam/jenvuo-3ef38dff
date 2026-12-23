@@ -15,16 +15,16 @@ const anchor: ConfirmationAnchor = { t: 1000, swingT: 1000, confirmedT: 3000, pr
 const mirror = (bars: SwingHistoryBar[]) => bars.map(b => ({ ...b, o: 200-b.o, h: 200-b.l, l: 200-b.h, c: 200-b.c }));
 const buy: ConfirmationAnchor = { ...anchor, price: 90, kind: "low" };
 
-describe("confirmation entry Candle 2 stop", () => {
-  it("SELL uses the candle immediately after High, not the swing or confirming candle", () => {
+describe("confirmation entry-candle stop", () => {
+  it("SELL uses the entry-confirming candle high, not the swing or Candle 2", () => {
     const trade = confirmationTrade(rows, [anchor], []);
     assert.equal(trade?.entry, 98);
-    assert.equal(trade?.sl, 106);
+    assert.equal(trade?.sl, 103);
   });
-  it("BUY uses the candle immediately after Low", () => {
+  it("BUY uses the entry-confirming candle low", () => {
     const trade = confirmationTrade(mirror(rows), [buy], []);
     assert.equal(trade?.entry, 102);
-    assert.equal(trade?.sl, 94);
+    assert.equal(trade?.sl, 97);
   });
   it("first-reaction confirmation uses that same Candle 2 wick", () => {
     const trade = confirmationTrade(rows.slice(0, 2), [{ ...anchor, confirmedT: 2000 }], []);
@@ -36,16 +36,16 @@ describe("confirmation entry Candle 2 stop", () => {
     assert.equal(confirmationTrade(rows, [{ ...anchor, t: 500 }], []), null);
   });
   it("rejects a stop on the wrong side of entry", () => {
-    const bad = rows.map(b => b.t === 3000 ? { ...b, h: 108, c: 107 } : b);
+    const bad = rows.map(b => b.t === 3000 ? { ...b, h: 108, c: 108 } : b);
     assert.equal(confirmationTrade(bad, [anchor], []), null);
     assert.equal(confirmationTrade(mirror(bad), [buy], []), null);
   });
-  it("hits the frozen Candle 2 stop before a later swing or new entry", () => {
+  it("hits the frozen entry candle stop before a later swing or new entry", () => {
     const later = { t: 4000, o: 100, h: 107, l: 99, c: 103 };
     const sell = confirmationTrade([...rows, later], [anchor], []);
     const long = confirmationTrade(mirror([...rows, later]), [buy], []);
-    assert.equal(sell?.exitReason, "SL"); assert.equal(sell?.exit, 106);
-    assert.equal(long?.exitReason, "SL"); assert.equal(long?.exit, 94);
+    assert.equal(sell?.exitReason, "SL"); assert.equal(sell?.exit, 103);
+    assert.equal(long?.exitReason, "SL"); assert.equal(long?.exit, 97);
   });
   it("hides risk levels at a newly displayed opposite swing", () => {
     const forming = { t: 4000, o: 98, h: 100, l: 96, c: 99 };
@@ -63,7 +63,7 @@ describe("fast exit chart integration", () => {
       const waiting = computeSmcOverlay(bars.slice(0,-1),93,bars.at(-1)!,{strict30m:true});
       if(step===1800){assert.equal(waiting.swingBreak?.exitReason,"Breakeven");assert.equal(waiting.swingBreak?.sl,97.5);assert.equal(waiting.swingBreak?.exit,97.5);}else assert.equal(waiting.swingBreak?.exitT, undefined);
       const exited = computeSmcOverlay(bars,98.2,null,{strict30m:true});
-      assert.equal(exited.swingBreak?.entry,97.5); assert.equal(exited.swingBreak?.sl,step===1800?97.5:100.5);
+      assert.equal(exited.swingBreak?.entry,97.5); assert.equal(exited.swingBreak?.sl,step===1800?97.5:100);
       assert.equal(exited.swingBreak?.exitT,bars[30]!.time*1000);
       if(step===1800){assert.equal(exited.swingBreak?.exitReason,"Breakeven");assert.equal(exited.swingBreak?.exitTurn,undefined);}else assert.ok(exited.livePivots.some(p=>p.t===bars[29]!.time*1000 && p.kind==="low" && p.confirmIn>0));
       assert.ok(!exited.confirmationAnchors?.some(a=>a.t===bars[29]!.time*1000));
@@ -77,7 +77,7 @@ describe("fast exit chart integration", () => {
       const restored = computeSmcOverlay([...bars,next],100.9,null,{strict30m:true});
       assert.ok(restored.confirmationAnchors?.some(a=>a.t===bars[29]!.time*1000 && a.confirmedT===next.time*1000));
       assert.equal(restored.swingBreak?.side,"BUY"); assert.equal(restored.swingBreak?.entry,100.9);
-      assert.equal(restored.swingBreak?.sl,92.5);
+      assert.equal(restored.swingBreak?.sl,98);
       assert.ok(restored.swingBreak && swingLevelsVisible(restored.swingBreak));
       const mirrored = [...bars,next].map(b=>({...b,open:200-b.open,high:200-b.low,low:200-b.high,close:200-b.close}));
       const mirroredExit = computeSmcOverlay(mirrored.slice(0,-1),101.8,null,{strict30m:true});
@@ -87,7 +87,7 @@ describe("fast exit chart integration", () => {
       const mirroredEntry = computeSmcOverlay(mirrored,99.1,null,{strict30m:true});
       assert.equal(mirroredEntry.swingBreak?.side,"SELL");
       assert.equal(mirroredEntry.swingBreak?.entry,99.1);
-      assert.equal(mirroredEntry.swingBreak?.sl,107.5);
+      assert.equal(mirroredEntry.swingBreak?.sl,102);
       assert.ok(mirroredEntry.swingBreak && swingLevelsVisible(mirroredEntry.swingBreak));
     });
   }
@@ -127,7 +127,7 @@ describe("one closed candle exit only", () => {
   it("stop wins on the same candle as a fast turn", () => {
     const stopped = [...falling.slice(0, -1), { ...falling[4]!, h: 107 }];
     const trade = confirmationTrade(stopped, [anchor], []);
-    assert.equal(trade?.exitReason, "SL"); assert.equal(trade?.exit, 106);
+    assert.equal(trade?.exitReason, "SL"); assert.equal(trade?.exit, 103);
     assert.equal(trade?.exitTurn, undefined);
   });
   it("does not borrow a pre-entry extreme", () => {

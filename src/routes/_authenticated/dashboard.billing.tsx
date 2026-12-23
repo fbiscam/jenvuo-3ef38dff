@@ -174,7 +174,7 @@ function Billing() {
         <h2 className="text-[20px] font-normal">Manage subscription</h2>
         <p className="mt-4 text-[16px]">{!credits.state ? "Checking subscription…" : access?.expired ? "Plan ended" : access?.planActive || plan ? "Terminal plan active" : "No active subscription"}</p>
         {endDate && <p className="mt-2 text-[15px]">Ends <time dateTime={endDate}>{new Date(endDate).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "long" })}</time></p>}
-        {access?.expired && <><p className="mt-2 text-[14px]">Terminal, Chat, Images and API use are locked. Your saved data is kept.</p><Link to="/dashboard/pay" className={`${pillSolid} mt-4`}>Renew subscription</Link></>}
+        {access?.expired && <><p className="mt-2 text-[14px]">Terminal, Chat, Images and API use are locked. Your saved data is kept.</p><Link to="/dashboard/pay" search={{ renew: "ultra" }} className={`${pillSolid} mt-4`}>Renew plan</Link></>}
       </section>
       {/* Spend management */}
       <section className="mt-8">
@@ -196,7 +196,9 @@ function Billing() {
               <p className="mt-5 text-[24px] tabular-nums text-gc-ink">${Number(remaining).toFixed(2)}</p>
             </div>
             <div className="flex shrink-0 flex-wrap gap-2">
-              {plan ? (
+              {access?.expired ? (
+                <Link to="/dashboard/pay" search={{ renew: "ultra" }} className={pill}>Renew plan</Link>
+              ) : plan ? (
                 <button type="button" onClick={() => setCancelDialogOpen(true)} className={pill}>Cancel plan</button>
               ) : (
                 <Link to="/pricing" className={pill}>Choose a plan</Link>

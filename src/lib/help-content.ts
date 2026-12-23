@@ -252,6 +252,17 @@ export const collections: Collection[] = [
     description: "How signals are generated, scored and narrated.",
     icon: "LineChart",
     articles: [
+      { slug: "chat-images-and-terminal-updates", title: "Images, Chat and current Terminal guidance", summary: "Image generation, chat controls, 30M risk guidance and email updates.", updatedAt: "2026-12-23", body: [
+        { type: "h2", content: "Create images" },
+        { type: "p", content: "Images Studio and Chat use Gemini 3.1 Flash Lite Image by default, a cost-efficient model. The composer does not show its model name. Describe your image, select a style if desired and send. Generated images appear inline; only code opens a side editor. Image usage is charged using actual reported tokens, at $9.57 per million tokens. Sufficient account credit and active product access are required." },
+        { type: "h2", content: "Chat and settings" },
+        { type: "p", content: "Replies use regular text rather than bold. The composer grows up to four visible lines, then scrolls inside; model and voice controls stay contained. Model menus still scroll with wheel or touch without a visible scrollbar. General and Personal use consistent rounded sections. Documents verification keeps the heading and status stable. Keyboard shortcuts scroll within their compact dialog." },
+        { type: "h2", content: "30M risk guidance" },
+        { type: "p", content: "Strict Price Action or held Sweep confirms on a closed reaction candle. Entry is its close; the initial stop uses that entry candle's high for SELL or low for BUY. At +1R manually close 70% of the initial position, keep 30% running and move its SL to Entry. The green Breakeven notice is guidance only; Jenvu does not execute broker orders. Costs, gaps and slippage may still produce losses." },
+        { type: "h2", content: "30M Entry/SL emails" },
+        { type: "p", content: "Eligible active accounts receive confirmed XAU/USD 30M PA/Sweep Entry/SL email updates by default. Turn them off in Personal Intelligence. Expired and Free accounts do not receive them. News/session/WhatsApp alerts are not restored. Emails can arrive after the chart close and are not broker fills or guaranteed entry prices." },
+      ] },
+
       {
         slug: "how-signals-are-generated",
         title: "How are signals generated?",
@@ -588,9 +599,9 @@ export const collections: Collection[] = [
 
       {
         slug: "upgrade-cancel",
-        title: "Upgrade or cancel",
+        title: "Buy, renew or cancel",
         summary: "Manage your plan from the Dashboard → Billing tab.",
-        updatedAt: "2026-06-30",
+        updatedAt: "2026-12-23",
         body: [
           { type: "p", content: "All plan changes happen from one place. There's no email back-and-forth and no waiting on support." },
 
@@ -599,18 +610,13 @@ export const collections: Collection[] = [
             "Open your Dashboard.",
             "Switch to the Billing tab.",
             "Pick the Terminal plan and confirm payment.",
-            "Your new credits are available immediately.",
+            "Your plan and included API credit activate after payment is verified.",
           ]},
 
-          { type: "h2", content: "Downgrade or cancel" },
-          { type: "ol", items: [
-            "Dashboard → Billing → 'Change plan'.",
-            "Pick a lower tier or 'Cancel subscription'.",
-            "Access continues until the end of your current billing period.",
-            "On the next renewal date you drop to the new plan (or Free, if cancelled).",
-          ]},
-
-          { type: "note", tone: "warn", content: "Cancelling does not delete your account or your saved signals — it only stops the renewal. To remove your account entirely, see 'Delete your account'." },
+          { type: "h2", content: "Renew an ended plan" },
+          { type: "ol", items: ["Open Dashboard → Billing and choose Renew plan.", "Choose USDT on Tron (TRC-20), BNB Smart Chain or Ethereum in the compact payment view.", "Choose Pay now to get the exact amount and deposit address; send only on the selected network.", "Submit the transaction ID. Access resumes after verified payment. Plan selection and payment history are omitted from this renewal view."] },
+          { type: "h2", content: "Cancel" },
+          { type: "p", content: "An active plan shows Cancel plan in Billing. Read the confirmation before cancelling. Existing chats, keys and billing records are not deleted. Expired product access stays locked until renewal; settings and payment remain available." },
         ],
       },
     ],

@@ -1,6 +1,6 @@
 import type { SwingEntryTrade } from "./chart/swing-entry-history";
 
-export const ENTRY_STEP_MS = 15 * 60_000;
+export const ENTRY_STEP_MS = 30 * 60_000;
 
 /** Only newly closed entries since opt-in; never mail a backtest on activation. */
 export function entryEmailEligible(trade: SwingEntryTrade, enabled: boolean, enabledAt: string | null, now: number): boolean {
@@ -28,7 +28,7 @@ export function exitEmail(trade: SwingEntryTrade) {
   const fmt = (price: number) => price.toFixed(2);
   const exit = trade.exit ?? trade.entry;
   return {
-    side: trade.side, entry: fmt(trade.entry), sl: fmt(trade.sl), exit: fmt(exit),
+    side: trade.side, entry: fmt(trade.entry), sl: fmt(trade.initialSl ?? trade.sl), exit: fmt(exit),
     swing: trade.side === "BUY" ? "fresh swing high (HH / LH)" : "fresh swing low (LL / HL)",
     exitAt: new Date((trade.exitT ?? trade.entryT) + (trade.exitOnForming ? 0 : ENTRY_STEP_MS)).toISOString(),
     points: ((exit - trade.entry) * (trade.side === "BUY" ? 1 : -1)).toFixed(2),
@@ -44,9 +44,10 @@ export function combinedEntryEmail(trade: SwingEntryTrade, previous?: SwingEntry
     points: ((previous.exit - previous.entry) * (previous.side === "BUY" ? 1 : -1)).toFixed(2),
   } : null;
   return {
-    side: trade.side, entry: fmt(trade.entry), sl: fmt(trade.sl),
+    side: trade.side, entry: fmt(trade.entry), sl: fmt(trade.initialSl ?? trade.sl),
     confirmedAt: new Date(trade.entryT + ENTRY_STEP_MS).toISOString(),
     tp: EXIT_RULE_TEXT,
+    management: "At +1R, manually close 70% and move the remaining 30% stop to Entry. Costs and slippage still apply.",
     previous: previousExit,
   };
 }

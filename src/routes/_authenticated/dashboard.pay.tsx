@@ -31,7 +31,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/pay")({
   head: () => ({
     meta: [
       { title: "Add Funds · Crypto Top-Up · Jenvu" },
-      { name: "description", content: "Buy the $199 Jenvu Ultra plan with USDT on Tron, BNB Smart Chain or Ethereum. Instant on-chain verification." },
+      { name: "description", content: "Buy or renew the $199 Jenvu Terminal plan with USDT on Tron, BNB Smart Chain or Ethereum. Instant on-chain verification." },
       { property: "og:title", content: "Add Funds · Crypto Top-Up · Jenvu" },
       { property: "og:description", content: "Buy a Jenvu plan with USDT. Instant on-chain verification." },
       { property: "og:type", content: "website" },
@@ -73,6 +73,7 @@ function PayPage() {
   const cancelFn = useServerFn(cancelOrder);
 
   const { amount: presetFromUrl, renew } = Route.useSearch();
+  const directRenewal = !!renew;
   const credits = useCredits();
   const currentPlan = credits.plan && typeof credits.plan === 'object' ? (credits.plan as any).id : credits.plan;
   const trial = useTrial();
@@ -160,7 +161,7 @@ function PayPage() {
     } catch { /* ignore */ }
   }, [listFn]);
 
-  useEffect(() => { void loadOrders(); }, [loadOrders]);
+  useEffect(() => { if (!directRenewal) void loadOrders(); }, [loadOrders, directRenewal]);
 
   useEffect(() => {
     const seq = ++qSeq.current;
@@ -246,7 +247,7 @@ function PayPage() {
           <h1 className="text-[28px] font-normal leading-tight tracking-tight text-gc-ink sm:text-[32px]">Payments</h1>
           <p className="mt-1 max-w-[560px] text-[14px] text-gc-ink-muted">
             {mode === "upgrade"
-              ? "Pick a plan and pay with USDT on Tron, BNB Smart Chain or Ethereum."
+              ? directRenewal ? "Renew your Terminal plan with USDT on Tron, BNB Smart Chain or Ethereum." : "Pick a plan and pay with USDT on Tron, BNB Smart Chain or Ethereum."
               : "Send USDT on Tron, BNB Smart Chain or Ethereum. Credit lands in your wallet after on-chain verification."}
           </p>
         </div>
@@ -280,7 +281,7 @@ function PayPage() {
       {!order || order.status === "expired" ? (
         <>
           {/* What to buy */}
-          <section className="mt-8">
+          {!directRenewal && <section className="mt-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-[20px] font-normal text-gc-ink">{mode === "upgrade" ? "Choose a plan" : "Choose an amount"}</h2>
             </div>
@@ -344,7 +345,7 @@ function PayPage() {
                 />
               </div>
             )}
-          </section>
+          </section>}
 
           {/* Network */}
           <section className="mt-12">
@@ -379,7 +380,7 @@ function PayPage() {
                   <p className="mt-1 text-[13px] text-gc-ink-muted">
                     {mode === "upgrade" ? (
                       <>
-                        Upgrade to <span className="text-gc-ink">{PLANS.find((p) => p.id === selectedPlanId)?.name}</span> plan
+                        {directRenewal ? "Renew Terminal plan" : "Terminal plan"}
                         {isPaidPlanId(selectedPlanId) && <> · includes <span className="text-gc-ink">${PLAN_API_CREDIT[selectedPlanId]}</span> API credit</>}
                       </>
                     ) : (
@@ -396,7 +397,7 @@ function PayPage() {
                   disabled={!canBuy || busy || !quote || !!quote.error || (mode === "upgrade" && !selectedPlanId)}
                   className={pillSolid}
                 >
-                  {mode === "upgrade" ? "Upgrade now" : "Continue to payment"}
+                  {directRenewal ? "Pay now" : mode === "upgrade" ? "Upgrade now" : "Continue to payment"}
                 </button>
               </div>
             </div>
@@ -487,8 +488,8 @@ function PayPage() {
         </section>
       )}
 
-      {/* History */}
-      <section className="mt-12">
+      {/* History stays on the regular Payments page. */}
+      {!directRenewal && <section className="mt-12">
         <h2 className="text-[20px] font-normal text-gc-ink">Payment history</h2>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[520px] text-left text-[14px]">
@@ -528,7 +529,7 @@ function PayPage() {
             </tbody>
           </table>
         </div>
-      </section>
+      </section>}
     </div>
   );
 }

@@ -18,6 +18,7 @@ export function advanceBreakeven(trade: SwingEntryTrade, bar: SwingHistoryBar, l
   const risk=Math.abs(trade.entry-initial);
   if(!wasArmed && risk>0 && (buy?bar.h>=trade.entry+risk:bar.l<=trade.entry-risk)){
     trade.breakevenT=bar.t;trade.sl=trade.entry;
+    trade.partialClosePercent=70;trade.remainingPercent=30;
     // The close follows both extrema; earlier entry-touch wicks are ambiguous.
     if(buy?bar.c<=trade.entry:bar.c>=trade.entry){
       trade.exitT=bar.t;trade.exit=trade.entry;trade.exitReason='Breakeven';

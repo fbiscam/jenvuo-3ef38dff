@@ -5,7 +5,6 @@ import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { SettingsCard, SettingsFlat, SettingsRow } from "@/components/settings/SettingsCard";
 import { PreferencesSettings } from "@/components/settings/PreferencesSettings";
-import { TerminalEntryEmailSettings } from "@/components/settings/TerminalEntryEmailSettings";
 import { DangerZoneSettings } from "@/components/settings/SecuritySettings";
 import { SETTINGS_PAGES } from "@/components/settings/SettingsNav";
 
@@ -63,10 +62,10 @@ function GeneralSettings() {
 
   return (
     <SettingsFlat>
-      <div className="mx-auto w-full max-w-[930px] pb-10 pt-2 text-foreground">
+      <div className="revival-general-page mx-auto w-full max-w-[930px] pb-10 pt-2 text-foreground">
         <h1 className="px-1 text-[28px] font-normal leading-tight tracking-tight text-gc-ink sm:px-2 sm:text-[32px]">General</h1>
 
-        <div className="mt-8 space-y-10">
+        <div className="mt-8 space-y-6">
           <SettingsCard
             id="account"
             title="Main"
@@ -103,7 +102,6 @@ function GeneralSettings() {
 
           <PreferencesSettings />
 
-          <TerminalEntryEmailSettings />
 
           <DangerZoneSettings />
         </div>

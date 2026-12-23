@@ -13,6 +13,7 @@ const renderedText = (children: ReactNode): string => Children.toArray(children)
 
 // The reference's bold-led lists become steps; ordinary lists stay ordinary.
 const components: Components = {
+  strong: ({ node: _node, children }) => <span>{children}</span>,
   li: ({ node, children, ...props }) => {
     const first = firstNode(node);
     const bold = first?.tagName === "strong" || (first?.tagName === "p" && firstNode(first)?.tagName === "strong");

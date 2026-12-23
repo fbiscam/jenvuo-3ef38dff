@@ -8,7 +8,7 @@ export const getTerminalEntryEmailPreference = createServerFn({ method: "GET" })
     const { data, error } = await context.supabase.from("terminal_entry_email_preferences")
       .select("enabled").eq("user_id", context.userId).maybeSingle();
     if (error) throw new Error("Unable to load email preference");
-    return { enabled: data?.enabled === true };
+    return { enabled: data?.enabled !== false };
   });
 
 export const saveTerminalEntryEmailPreference = createServerFn({ method: "POST" })

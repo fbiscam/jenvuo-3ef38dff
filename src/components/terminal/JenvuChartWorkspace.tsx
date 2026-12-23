@@ -527,7 +527,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
       if(previous?.series===series && previous.trade.entryT===candidate.entryT){
         if(previous.trade.exitT!==undefined) result.swingBreak={...previous.trade};
         else if(previous.trade.breakevenT!==undefined){
-          const retained={...candidate,initialSl:previous.trade.initialSl??candidate.initialSl??candidate.sl,sl:candidate.entry,breakevenT:previous.trade.breakevenT};
+          const retained={...candidate,initialSl:previous.trade.initialSl??candidate.initialSl??candidate.sl,sl:candidate.entry,breakevenT:previous.trade.breakevenT,partialClosePercent:70,remainingPercent:30};
           if(forming && retained.exitT===undefined)advanceBreakeven(retained,{t:forming.time*1000,o:forming.open,h:forming.high,l:forming.low,c:forming.close},true);
           result.swingBreak=retained;
         }
@@ -842,7 +842,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
 
   return (
     <div ref={workspaceRef} data-testid="chart-workspace" className={cn("relative flex h-full min-h-0 w-full bg-background", fullscreen ? "terminal-zen" : toolbarHost ? "" : "md:pt-[38px]")}>
-      {stepSeconds===1800 && strategiesUnlocked && smc?.swingBreak?.breakevenT!==undefined && smc.swingBreak.exitT===undefined && <div role="status" className="vela-breakeven-notice">+1R reached · SL → Entry {smc.swingBreak.entry.toFixed(2)}. Update your broker stop manually.</div>}
+      {stepSeconds===1800 && strategiesUnlocked && smc?.swingBreak?.breakevenT!==undefined && smc.swingBreak.exitT===undefined && <div role="status" className="vela-breakeven-notice"><span className="vela-breakeven-title">Breakeven</span><span>Close 70% of the position; keep 30% running with SL at Entry {smc.swingBreak.entry.toFixed(2)}. Update your broker manually.</span></div>}
       {fullscreen && (
         <FullscreenNotice onExit={() => setFullscreen(false)} />
       )}

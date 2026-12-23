@@ -23,7 +23,7 @@ export function oneCandleExitTurn(closed: SwingHistoryBar[], index: number, side
 /**
  * Swing-to-swing trade from strict closed-candle evidence: enter at the close
  * of the candle that confirmed Price Action / Sweep on a fresh High or Low,
- * stop at the next candle's low (BUY) or high (SELL), exit the moment the next opposite High/Low is
+ * stop at the confirming entry candle's low (BUY) or high (SELL), exit the moment the next opposite High/Low is
  * displayed. Display guidance only; never a fixed target.
  */
 export function confirmationTrade(
@@ -58,7 +58,7 @@ export function confirmationTrade(
     const pivotIndex = closed.findIndex(c => c.t === a.t);
     const reference = pivotIndex >= 0 ? closed[pivotIndex + 1] : undefined;
     if (!reference || pivotIndex + 1 > index) continue;
-    const sl = side === "BUY" ? reference.l : reference.h;
+    const sl = side === "BUY" ? bar.l : bar.h;
     // Never draw a stop on the wrong side of the confirming entry close.
     if (side === "BUY" ? bar.c <= sl : bar.c >= sl) continue;
     if (trade) {

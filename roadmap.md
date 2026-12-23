@@ -1,10 +1,13 @@
-# Current work — image default
-- [x] Set Gemini 3.1 Flash Lite Image as the displayed and requested image default, without removing billing safeguards.
-- [x] Verify image request default (4 tests passed) and code check. Browser presentation check blocked by the sandbox's missing Chromium executable; live generation remains disabled pending actual-usage billing.
-
-# Previous work — right-edge strip
-- [x] Remove reserved document scrollbar space without disabling scrolling.
-- [x] Check dashboard/public pages, both themes, phone and popup alignment.
-- [x] Confirm code check and save changes.
-
-Verified: nine dashboard pages at desktop/phone widths in light/dark themes reach the viewport right edge; Search popup preserves page width in both themes. Homepage scrolling works without a reserved gutter. Latest code check passed. Further public-page checks did not finish and are not claimed.
+# Approved dashboard work
+- [ ] Hide Images model label; enable actual-usage-metered image generation.
+- [ ] General/Personal redesign; remove General email card; stable Documents verification view.
+- [ ] Expired Billing Renew plan and compact direct payment flow.
+- [ ] Professional shared Ops admin styling.
+- [ ] Readable dark code blocks and clean scrollbars.
+- [ ] Regular AI replies; growing composers with contained centered controls; hidden model scrollbars.
+- [ ] Mobile 10% smaller outside Terminal; synchronized Terminal sidebar theme.
+- [ ] Desktop Terminal hint and separate green Breakeven notice.
+- [ ] Confirmation entry-candle SL and 70% +1R partial-close guidance with tests.
+- [ ] All eligible users receive 30M PA/Sweep Entry/SL emails by default (retain opt-out) with durable delivery/consent.
+- [ ] Accurate support/FAQ/AI information.
+- [ ] Verify typecheck, tests, affected browser flows and save.

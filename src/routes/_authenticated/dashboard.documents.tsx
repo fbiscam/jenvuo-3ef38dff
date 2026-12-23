@@ -190,10 +190,10 @@ function DocumentsPage() {
       <div className="revival-documents-page mx-auto w-full max-w-[930px] pb-10 pt-2 text-foreground">
         <h1 className="px-1 text-[28px] font-normal leading-tight tracking-tight text-gc-ink sm:px-2 sm:text-[32px]">Documents</h1>
         <p className="mt-2 max-w-2xl px-1 text-[14px] leading-relaxed text-gc-ink-muted sm:px-2">
-          Submit your ID and driving license. Signals and account changes unlock as soon as ID Approved
+          Submit your ID and driving license. Identity-restricted account actions unlock after approval.
         </p>
 
-        <div className="revival-documents-sections mt-8 space-y-10">
+        <div className="revival-documents-sections mt-8 space-y-6">
           {isLoading ? (
             <p className="px-2 text-[14px] text-gc-ink-muted">Loading…</p>
           ) : !row ? (
@@ -205,7 +205,7 @@ function DocumentsPage() {
           ) : (
             <>
               <SettingsCard
-                id="status"
+                id="verification-status"
                 title="Verification status"
                 action={row.document_status === "verified" ? (
                   <span className="inline-flex items-center gap-1.5 text-[14px] font-medium text-gc-success">

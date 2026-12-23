@@ -28,15 +28,16 @@ export const Route = createFileRoute("/api/chat-image")({
         const prompt = typeof body.prompt === "string" ? body.prompt.trim().slice(0, 4000) : "";
         if (!prompt) return json({ error: { message: "Describe the image you want." } }, 400);
 
-        const { getExtensionEntitlement } = await import("@/lib/extension-billing.server");
-        const entitlement = await getExtensionEntitlement(userId);
-        if (!entitlement.allowed) {
-          return json({ error: { message: String(entitlement.error || "Your plan doesn't include AI images.") } }, 403);
+        try {
+          const { createMeteredImage } = await import("@/lib/image-gateway.server");
+          const result = await createMeteredImage(userId, prompt);
+          if (!result.ok) return json({ error: { message: result.error } }, result.status);
+          const data = { type: "image_generation.completed", b64_json: result.image, model: DEFAULT_IMAGE_MODEL, usage: result.usage, cost: result.cost };
+          return new Response(`event: image_generation.completed\ndata: ${JSON.stringify(data)}\n\n`, { headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-store" } });
+        } catch (error) {
+          console.error("Image generation failed", error instanceof Error ? error.name : "unknown");
+          return json({ error: { message: "Image generation could not finish. Your prompt is kept; please try again later." } }, 502);
         }
-
-        // Images previously forwarded an unmetered stream. Never spend upstream credit
-        // before actual media usage can be safely settled against the user's wallet.
-        return json({ model: DEFAULT_IMAGE_MODEL, error: { message: "Image generation is temporarily unavailable while actual-token billing is connected. Text chat remains available." } }, 503);
       },
     },
   },

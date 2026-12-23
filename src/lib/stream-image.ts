@@ -88,14 +88,6 @@ export async function streamImage(
   }
   signal?.throwIfAborted();
   if (streamError) throw new ImageStreamError(streamError);
-  if (!sawAnyEvent) {
-    const replay = await send(false);
-    if (!replay.ok) throw await failure(replay);
-    const json = (await replay.json()) as { data?: { b64_json?: string }[] };
-    const b64 = json.data?.[0]?.b64_json;
-    if (!b64) throw new ImageStreamError("Image generation returned no image");
-    onFrame(`data:image/png;base64,${b64}`, true);
-    return;
-  }
+  if (!sawAnyEvent) throw new ImageStreamError("Image service ended without a result; no automatic second generation was started.");
   if (!sawCompleted) throw new ImageStreamError("Image stream ended without a completed event");
 }

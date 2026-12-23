@@ -53,7 +53,7 @@ describe("optional combined Terminal entry emails", () => {
     assert.match(html, /Previous signal trade/);
     assert.match(html, /15\.00.*price points/);
     assert.match(html, /No fixed TP price/);
-    assert.match(html, /Turn entry and exit emails off in General Settings/);
+    assert.match(html, /Turn entry and exit emails off in Personal Intelligence/);
   });
   it("exit email goes only for a fresh-swing exit that closed after opt-in", () => {
     const exited: SwingEntryTrade = { ...trade, exitT: at + 2 * ENTRY_STEP_MS, exit: 121.5, exitReason: "Fresh swing" };
@@ -101,3 +101,4 @@ describe("optional combined Terminal entry emails", () => {
     assert.equal(shouldSoundExit(key, null), false);
   });
 });
+it("30M entry time and original SL survive breakeven",()=>{assert.equal(ENTRY_STEP_MS,1800000);assert.equal(combinedEntryEmail({...trade,initialSl:92,sl:105}).sl,"92.00");assert.equal(combinedEntryEmail(trade).confirmedAt,new Date(at+1800000).toISOString());});

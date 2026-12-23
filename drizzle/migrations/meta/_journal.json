@@ -687,6 +687,13 @@
       "when": 1797921276524,
       "tag": "0097_assistant_media_watermark",
       "breakpoints": true
+    },
+    {
+      "idx": 98,
+      "version": "7",
+      "when": 1798015736899,
+      "tag": "0098_terminal_30m_email_eligibility",
+      "breakpoints": true
     }
   ]
 }

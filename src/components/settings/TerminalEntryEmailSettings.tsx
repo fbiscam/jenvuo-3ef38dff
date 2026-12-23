@@ -21,7 +21,7 @@ export function TerminalEntryEmailSettings() {
     onError: () => toast.error("Email preference could not be saved"),
   });
   return (
-    <SettingsCard id="entry-emails" title="Terminal entry emails" description="Optional XAU/USD 15-minute strategy updates. Off by default. Email delivery is not active yet: sender setup is pending.">
+    <SettingsCard id="entry-emails" title="Terminal entry emails" description="XAU/USD 30-minute confirmed Price Action / Sweep updates. Enabled by default for active eligible accounts; you can turn them off.">
       <SettingsRow label="Entry and exit emails" hint="One email for each new Entry with its SL, and one when a fresh opposite swing shows and the strategy exits. No fixed TP. Analysis only, not a broker execution report.">
         <div className="flex items-center justify-end gap-3">
           <span className="text-[13px] text-gc-ink-muted">{pref.data?.enabled ? "On" : "Off"}</span>
