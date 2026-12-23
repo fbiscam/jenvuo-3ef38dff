@@ -18,7 +18,7 @@ export const Route = createFileRoute("/killzones")({
     { name: "description", content: "Live activity windows for Gold, EUR/USD, Bitcoin, Nifty 50, GBP/USD and Nasdaq, with UTC and local clocks." },
     { property: "og:title", content: "Live Killzones & Market Sessions — Jenvu" },
     { property: "og:description", content: "Six markets. One clear view of trading activity windows, UTC and your local time." },
-    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
+    { property: "og:type", content: "website" }, { property: "og:url", content: "https://jenvu.com/killzones" }, { name: "twitter:card", content: "summary_large_image" },
   ], links: [{ rel: "canonical", href: "https://jenvu.com/killzones" }] }),
   component: KillzonesPage,
 });

@@ -11,7 +11,7 @@ export const Route = createFileRoute("/scam-check")({
     { name: "description", content: "Investigate companies, brokers, websites, payment requests and messages with pattern checks, AI review and opt-in public web evidence." },
     { property: "og:title", content: "Scam Check — AI & Public Evidence | Jenvu" },
     { property: "og:description", content: "Check warning signs, compare live sources and see practical verification steps before sending money." },
-    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
+    { property: "og:type", content: "website" }, { property: "og:url", content: "https://jenvu.com/scam-check" }, { name: "twitter:card", content: "summary_large_image" },
   ], links: [{ rel: "canonical", href: "https://jenvu.com/scam-check" }] }),
   component: ScamCheckPage,
 });

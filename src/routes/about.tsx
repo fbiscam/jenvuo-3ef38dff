@@ -38,7 +38,7 @@ export const Route = createFileRoute("/about")({
       { name: "description", content: "Explore Jenvu: Gold chart analysis, conversational AI, model APIs and free News Trading in one workspace." },
       { property: "og:title", content: "About Jenvu — Your AI Trading Workspace" },
       { property: "og:description", content: "A chart-first Terminal, conversational AI and API access in one connected trading workspace." },
-      { property: "og:type", content: "website" },
+      { property: "og:type", content: "website" }, { property: "og:url", content: "https://jenvu.com/about" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: "https://jenvu.com/about" }],

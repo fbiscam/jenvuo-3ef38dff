@@ -32,7 +32,7 @@ export const Route = createFileRoute("/pricing")({
       { name: "description", content: "One $199 monthly Jenvu plan: 24/7 Terminal access, all indicators and $47 API credit. Clear limits, real tools and no profit guarantees." },
       { property: "og:title", content: "Jenvu — One plan. Your whole trading desk." },
       { property: "og:description", content: "$199 per month. All indicators, 24/7 Terminal access and $47 API credit." },
-      { property: "og:type", content: "website" },
+      { property: "og:type", content: "website" }, { property: "og:url", content: "https://jenvu.com/pricing" },
       { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: "https://jenvu.com/pricing" }],

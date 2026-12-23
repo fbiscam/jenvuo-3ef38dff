@@ -6,7 +6,7 @@ export const Route = createFileRoute('/products')({
     { name: 'description', content: 'Explore Jenvu Terminal, free News Trading and the developer API in one workspace.' },
     { property: 'og:title', content: 'Products — Jenvu' },
     { property: 'og:description', content: 'Jenvu Terminal, News Trading and the developer API.' },
-    { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' },
+    { property: 'og:type', content: 'website' }, { property: 'og:url', content: 'https://jenvu.com/products' }, { name: 'twitter:card', content: 'summary_large_image' },
   ], links: [{ rel: 'canonical', href: 'https://jenvu.com/products' }] }),
   component: () => <ProductsPage />,
 });

@@ -38,5 +38,7 @@
 - [x] Basic security scan: no issues found; existing deep scan still running, final report pending.
 - [x] Published app health: no current episodes or events in the last seven days.
 - [x] Published-site SEO checks complete: 18 sitemap entries, robots 200 and unknown-path 404; omissions and scanner domain mismatch documented in .lovable/reviews/seo.md.
-- [ ] SEO fixes await owner approval: preserve jenvu.com, address missing entries/share-page URLs and redirect entry; do not blindly follow scanner domain replacement.
-- [ ] Final deep-security result awaits the existing scan; no full security-clean claim.
+- [x] SEO fixes approved and applied: Platform, Scam Check and Founder listed, redirected strategy entry removed, share-page URLs added on five pages; jenvu.com preserved.
+- [ ] Deep security scan finished: 1 high finding (saved API keys can be revealed without the second sign-in check) and 15 warnings; fixes await owner approval.
+- [x] Google Search Console linked; jenvu.com already verified with its page list accepted (0 errors). Resubmit the page list after the next publish.
+- [x] New Chat restored to plain cards, white Images Studio card and one-row pill that grows to six lines with contained controls; desktop/mobile verified.
