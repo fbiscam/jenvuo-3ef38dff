@@ -15,7 +15,7 @@ function TerminalEntryEmail({ side, entry, sl, tp, confirmedAt, previous, manage
       {previous ? <Text>{previous.side} · Entry {previous.entry}<br />Exit {previous.exit} ({previous.reason})<br />Exit time: {previous.time}<br />Result: {previous.points} price points, before costs</Text>
         : null}
       <Link href="https://dash.jenvu.com/terminal" style={s.button}>Open Terminal</Link>
-      <Text><Link href="https://dash.jenvu.com/personal-intelligence" style={{ color: "#202124" }}>Turn entry and exit emails off in Personal Intelligence</Link></Text>
+      <Text><Link href="https://dash.jenvu.com/settings" style={{ color: "#202124" }}>Turn trade emails off in General</Link></Text>
       <EmailNotice tone="warning">Indicative chart analysis, not a broker fill or financial advice. Your actual execution, spread and fees may differ. No automatic trade is placed.</EmailNotice>
       <EmailFooter />
     </Section></Container></Body></Html>;

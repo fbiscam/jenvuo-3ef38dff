@@ -237,7 +237,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
         vertLines: { visible: true, color: themeColors.grid },
         horzLines: { visible: true, color: themeColors.grid },
       },
-      crosshair: { mode: CrosshairMode.Normal },
+      crosshair: { mode: CrosshairMode.Normal, horzLine: { visible: false } },
       // Room above and below the candles absorbs ordinary spikes without a rescale.
       rightPriceScale: { borderColor: themeColors.border, scaleMargins: { top: 0.18, bottom: 0.18 } },
       timeScale: {

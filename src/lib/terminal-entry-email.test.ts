@@ -53,7 +53,7 @@ describe("optional combined Terminal entry emails", () => {
     assert.match(html, /Previous signal trade/);
     assert.match(html, /15\.00.*price points/);
     assert.match(html, /No fixed TP price/);
-    assert.match(html, /Turn entry and exit emails off in Personal Intelligence/);
+    assert.match(html, /Turn trade emails off in General/);
   });
   it("exit email goes only for a fresh-swing exit that closed after opt-in", () => {
     const exited: SwingEntryTrade = { ...trade, exitT: at + 2 * ENTRY_STEP_MS, exit: 121.5, exitReason: "Fresh swing" };

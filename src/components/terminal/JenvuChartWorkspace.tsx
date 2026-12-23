@@ -1,4 +1,5 @@
 import { advanceBreakeven } from "@/lib/chart/breakeven";
+import { BreakevenNotice } from "./BreakevenNotice";
 import { bidAsk } from "@/lib/chart/demo-trading";
 import { createPortal } from "react-dom";
 import {
@@ -842,7 +843,6 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
 
   return (
     <div ref={workspaceRef} data-testid="chart-workspace" className={cn("relative flex h-full min-h-0 w-full bg-background", fullscreen ? "terminal-zen" : toolbarHost ? "" : "md:pt-[38px]")}>
-      {stepSeconds===1800 && strategiesUnlocked && smc?.swingBreak?.breakevenT!==undefined && smc.swingBreak.exitT===undefined && <div role="status" className="vela-breakeven-notice"><span className="vela-breakeven-title">Breakeven</span><span>Close 70% of the position; keep 30% running with SL at Entry {smc.swingBreak.entry.toFixed(2)}. Update your broker manually.</span></div>}
       {fullscreen && (
         <FullscreenNotice onExit={() => setFullscreen(false)} />
       )}
@@ -1085,6 +1085,8 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
                 {CONFIRMATION_ENTRY_HINT}
               </div>
             )}
+            {stepSeconds === 1800 && strategiesUnlocked && smc?.swingBreak?.breakevenT !== undefined && smc.swingBreak.exitT === undefined &&
+              <BreakevenNotice key={`${asset}:${timeframe.key}:${smc.swingBreak.entryT}`} entry={smc.swingBreak.entry} />}
             {/* Legend */}
             <div
               className={cn(

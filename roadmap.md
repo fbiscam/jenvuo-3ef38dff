@@ -16,3 +16,9 @@
 - [ ] Confirm first actual 30M strategy email after publishing updated server code and a new qualifying live setup. Sender domain and authenticated five-minute schedule are verified; templates/audience rules pass tests.
 - No broker trades are executed: 70% partial close and breakeven are chart guidance only.
 - Unknown image outcomes keep the credit reservation pending for reconciliation; no automatic replay.
+
+# Latest approved Terminal finish
+- [ ] One Breakeven chart label; compact aligned dismissible green notice.
+- [ ] Remove horizontal crosshair line and fix mobile sidebar bottom gap.
+- [ ] General trade-email switch and 30M Entry / +1R / opposite-swing lifecycle emails.
+- [ ] Verify affected UI, lifecycle tests, previous settings/renewal/image presentation, and save.

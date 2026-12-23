@@ -29,11 +29,14 @@ export function oneCandleExitTurn(closed: SwingHistoryBar[], index: number, side
 export function confirmationTrade(
   closed: SwingHistoryBar[], anchors: ConfirmationAnchor[], shown: ShownPivot[],
   forming: SwingHistoryBar | null = null, radius = FRACTAL_RADIUS, breakeven = false,
+  history?: SwingEntryTrade[],
 ): SwingEntryTrade | null {
   // Select entries using the original strategy, never a shortened BE exit.
   if (breakeven) {
-    const baseline = confirmationTrade(closed, anchors, shown, forming, radius, false);
+    const baselines: SwingEntryTrade[] = [];
+    const baseline = confirmationTrade(closed, anchors, shown, forming, radius, false, baselines);
     if (!baseline) return null;
+    const guidedTrades = baselines.map(baseline => {
     const guided: SwingEntryTrade = { t: baseline.t, entryT: baseline.entryT, side: baseline.side, entry: baseline.entry, sl: baseline.sl };
     for (const bar of closed) {
       if (baseline.exitT !== undefined && bar.t > baseline.exitT) break;
@@ -47,6 +50,9 @@ export function confirmationTrade(
       guided.exitOnForming = baseline.exitOnForming;
     }
     return guided;
+    });
+    history?.push(...guidedTrades);
+    return guidedTrades.at(-1) ?? null;
   }
   let trade: SwingEntryTrade | null = null;
   const recent = [...anchors].sort((a, b) => a.confirmedT - b.confirmedT).slice(-RECENT_ANCHORS);
@@ -91,6 +97,7 @@ export function confirmationTrade(
       }
     }
     trade = next;
+    history?.push(next);
   }
   if (trade && trade.exitT === undefined && forming) {
     const exitKind = trade.side === "BUY" ? "high" : "low";

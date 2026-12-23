@@ -28,6 +28,7 @@ import { classifySwingPriceAction, type SwingPriceAction } from "./swing-price-a
 import { strongSwingKeys } from "./swing-strength";
 import { computeSwingTradePlan, type SwingTradePlan } from "./swing-trade-plan";
 import { confirmationTrade } from "./confirmation-trade";
+import { swingRiskLabels } from "./swing-risk-labels";
 import { replaySwingEntries, swingLevelsVisible, type SwingEntryTrade } from "./swing-entry-history";
 import { computeEarlyEntry, type EarlyEntry } from "./early-entry";
 import {
@@ -110,6 +111,8 @@ export const SMC_WINDOW = 150;
 export const FRACTAL_WINDOW = 400;
 
 export type SmcOverlay = {
+  /** Bounded recent strategy history, requested only by the email job. */
+  confirmationTrades?: SwingEntryTrade[];
   pivots: StructurePivot[];
   livePivots: LivePivot[];
   breaks: Array<StructureBreak & { fromT: number }>;
@@ -484,7 +487,7 @@ export function computeSmcOverlay(
   bars: OhlcvBar[],
   currentPrice: number | null,
   forming: OhlcvBar | null = null,
-  opts: { useVolume?: boolean; seriesKey?: string; fractalRadius?: number; strict30m?: boolean } = {},
+  opts: { useVolume?: boolean; seriesKey?: string; fractalRadius?: number; strict30m?: boolean; includeTradeHistory?: boolean } = {},
 ): SmcOverlay {
   const R = opts.fractalRadius ?? FRACTAL_RADIUS;
   // Gold spot has no central volume; different feeds report different (or zero)
@@ -926,7 +929,8 @@ export function computeSmcOverlay(
   }
   // Entry at the confirming close, SL at the entry-confirming candle's extreme, exit at the first
   // displayed opposite High/Low. No estimated target on these intervals.
-  if (confirmation) swingBreak = confirmationTrade(fractalBars, confirmation.anchors, [...displayed.confirmed, ...livePivots], forming ? toCandle(forming) : null, R, bars.length>1 && Math.round((bars[1]!.time-bars[0]!.time))===1800);
+  const confirmationTrades = opts.includeTradeHistory ? [] as SwingEntryTrade[] : undefined;
+  if (confirmation) swingBreak = confirmationTrade(fractalBars, confirmation.anchors, [...displayed.confirmed, ...livePivots], forming ? toCandle(forming) : null, R, bars.length>1 && Math.round((bars[1]!.time-bars[0]!.time))===1800, confirmationTrades);
   // Exit-only turn is added AFTER entry evidence. It must not manufacture PA,
   // Sweep or a new entry, and historical ten-fractal pivots remain untouched.
   const exitTurn = swingBreak?.exitTurn;
@@ -940,6 +944,7 @@ export function computeSmcOverlay(
   const estimatedTp1 = confirmation ? null : estimatedSwingTarget(swingBreak, displayed.confirmed, fractalBars);
   return {
     earlyEntry,
+    ...(confirmationTrades ? { confirmationTrades } : {}),
     swingPlan,
     swingBreak,
     swingWatches,
@@ -1659,10 +1664,7 @@ export function renderSmcOverlay(
     ctx.save();
     ctx.font = "11px 'JetBrains Mono', ui-monospace, monospace";
     ctx.lineWidth = 1.25;
-    const rows: Array<[string, number, string]> = [
-      [`${b.side} ENTRY`, b.entry, "#FD5510"],
-      [b.breakevenT!==undefined ? "SL → Breakeven" : "SL", b.sl, "rgb(239,68,68)"],
-    ];
+    const rows = swingRiskLabels(b);
     if (smc.estimatedTp1 != null) rows.push(["Estimated TP1", smc.estimatedTp1, "#089981"]);
     for (const [name, price, color] of rows) {
       const y = pr.y(price);
@@ -1671,7 +1673,7 @@ export function renderSmcOverlay(
       ctx.strokeStyle = color; ctx.fillStyle = color;
       ctx.setLineDash(name.startsWith("SL") || name === "Estimated TP1" ? [4, 3] : []);
       ctx.beginPath(); ctx.moveTo(start, y); ctx.lineTo(end, y); ctx.stroke();
-      const text = `${name} ${price.toFixed(price < 10 ? 5 : 2)}`;
+      const text = name === "Breakeven" ? name : `${name} ${price.toFixed(price < 10 ? 5 : 2)}`;
       const labelX = Math.max(4, Math.min(end - ctx.measureText(text).width - 4, pr.width - ctx.measureText(text).width - 4));
       ctx.fillText(text, labelX, y - 5);
     }

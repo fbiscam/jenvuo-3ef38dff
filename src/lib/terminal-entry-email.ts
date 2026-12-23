@@ -2,6 +2,25 @@ import type { SwingEntryTrade } from "./chart/swing-entry-history";
 
 export const ENTRY_STEP_MS = 30 * 60_000;
 
+/** Live +1R can notify during its forming candle; closed evidence uses its close time. */
+export function breakevenEmailEligible(trade: SwingEntryTrade, enabled: boolean, enabledAt: string | null, now: number, formingT?: number): boolean {
+  if (trade.breakevenT === undefined) return false;
+  const observedAt = trade.breakevenT + (trade.breakevenT === formingT ? 0 : ENTRY_STEP_MS);
+  const since = enabledAt ? Date.parse(enabledAt) : NaN;
+  return enabled && Number.isFinite(since) && observedAt >= since && observedAt <= now && now - observedAt < 2 * ENTRY_STEP_MS;
+}
+
+/** Distinct from candle-open entry and +1 second exit claims, stable across refreshes. */
+export function breakevenClaimAt(trade: SwingEntryTrade): string {
+  return new Date(trade.entryT + 2000).toISOString();
+}
+
+export function breakevenEmail(trade: SwingEntryTrade) {
+  return { side: trade.side, entry: trade.entry.toFixed(2), sl: trade.entry.toFixed(2),
+    initialSl: (trade.initialSl ?? trade.sl).toFixed(2), partialClosePercent: 70, remainingPercent: 30,
+    exited: trade.exitT !== undefined, exitReason: trade.exitReason ?? null };
+}
+
 /** Only newly closed entries since opt-in; never mail a backtest on activation. */
 export function entryEmailEligible(trade: SwingEntryTrade, enabled: boolean, enabledAt: string | null, now: number): boolean {
   const closedAt = trade.entryT + ENTRY_STEP_MS;

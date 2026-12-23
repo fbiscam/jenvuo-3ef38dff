@@ -16,16 +16,16 @@ export function TerminalEntryEmailSettings() {
     onSuccess: async (result) => {
       client.setQueryData(key, result);
       await client.invalidateQueries({ queryKey: key });
-      toast.success(result.enabled ? "Entry emails enabled" : "Entry emails disabled");
+      toast.success(result.enabled ? "Trade emails enabled" : "Trade emails disabled");
     },
     onError: () => toast.error("Email preference could not be saved"),
   });
   return (
-    <SettingsCard id="entry-emails" title="Terminal entry emails" description="XAU/USD 30-minute confirmed Price Action / Sweep updates. Enabled by default for active eligible accounts; you can turn them off.">
-      <SettingsRow label="Entry and exit emails" hint="One email for each new Entry with its SL, and one when a fresh opposite swing shows and the strategy exits. No fixed TP. Analysis only, not a broker execution report.">
+    <SettingsCard id="entry-emails" title="Terminal trade emails" description="XAU/USD 30-minute Price Action / Sweep updates. Enabled by default for active eligible accounts; turn off to stop all trade emails.">
+      <SettingsRow label="Entry, Breakeven and exit emails" hint="Entry with SL, +1R guidance to close 70% and move the remaining 30% SL to Entry, and the chart’s opposite-swing exit. No fixed TP or automatic broker execution.">
         <div className="flex items-center justify-end gap-3">
           <span className="text-[13px] text-gc-ink-muted">{pref.data?.enabled ? "On" : "Off"}</span>
-          <Switch aria-label="Terminal entry emails" checked={pref.data?.enabled === true}
+          <Switch aria-label="Terminal trade emails" checked={pref.data?.enabled === true}
             disabled={!pref.data || mutation.isPending} onCheckedChange={(enabled) => mutation.mutate(enabled)} />
         </div>
         {pref.isError && <p role="alert" className="mt-2 text-[13px] text-destructive">Unable to load preference. Please reload.</p>}

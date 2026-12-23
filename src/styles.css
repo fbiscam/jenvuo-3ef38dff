@@ -4401,8 +4401,10 @@ html body .revival-dashboard.revival-terminal:has(.terminal-dark) .nova-sidebar 
  --sidebar-accent:#222; --accent:#222; --border:#333; background:#000; color:#fff;
 }
 html body .revival-dashboard.revival-terminal:has(.terminal-dark) .nova-sidebar .sidebar-logo-toggle:is(:hover,:focus-visible) .logo-open-icon { background:#222; color:#fff; }
-.vela-breakeven-notice { bottom:94px; color:#16803c; border-color:#16803c; max-width:min(560px,calc(100% - 100px)); }
-.vela-breakeven-title { display:block; margin-bottom:4px; font-weight:400; font-size:15px; }
+.vela-breakeven-notice { bottom:60px; left:8px; display:flex; align-items:center; gap:8px; padding:6px 8px; white-space:nowrap; color:#16803c; border-color:#16803c; max-width:calc(100% - 16px); font-size:11px; border-radius:8px; }
+.vela-breakeven-title { font-weight:400; font-size:11px; }
+.vela-breakeven-notice button { display:flex; align-items:center; justify-content:center; flex-shrink:0; width:24px; height:24px; color:inherit; border-radius:4px; }
+.vela-breakeven-notice button:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
 @media(min-width:1024px) { [data-testid='confirmation-entry-hint'] { font-size:13px!important; line-height:20px!important; } }
 /* Dark code remains independent of public light-page ink. */
 html body .site-public .docs-code,html body .site-public .docs-code pre,html body .site-public .docs-code code { color:#e6edf3!important; }
@@ -4428,12 +4430,15 @@ html body .site-public .docs-code :is(.tok-type,.tok-var) { color:#ffa657!import
 .ops-console .ops-zoom { --ops-scale:1; }
 @media(max-width:700px) {
  html body .revival-dashboard:not(.revival-terminal) { zoom:0.9!important; height:calc(100dvh / .9); min-height:calc(100dvh / .9); }
+ html body .revival-dashboard:not(.revival-terminal) .nova-sidebar { height:calc(100dvh / .9); bottom:0; }
+ html body .revival-dashboard.revival-terminal .nova-sidebar { height:100dvh; bottom:0; }
  html body :is(.site-public,.public-cloudflare) { zoom:.99; }
  html body .ops-zoom,html body .ops-shell-zoom { zoom:.9; }
  html body .revival-dashboard :is(.chat-composer,.study-composer):not(.has-attachments):not(.image-tool-active) { gap:6px; padding-right:12px!important; }
  html body .revival-dashboard :is(.chat-composer,.study-composer) button[aria-label='Choose a model'] { max-width:130px; }
  html body .revival-dashboard :is(.chat-composer,.study-composer) .composer-tools { gap:4px; }
- .vela-breakeven-notice { left:56px; font-size:11px; bottom:94px; }
+ .vela-breakeven-notice { left:8px; gap:5px; font-size:10px; bottom:60px; }
+ .vela-breakeven-title { font-size:10px; }
 }
 
 html body .jenvu-ai-response :is(strong,b,h1,h2,h3,h4,h5,h6) { font-weight:400!important; }

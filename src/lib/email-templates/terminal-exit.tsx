@@ -11,7 +11,7 @@ function TerminalExitEmail({ side, entry, sl, exit, swing, exitAt, points }: Pro
       <Text>A {swing} has shown on the chart, so the strategy exits this {side} trade.</Text>
       <Text>Exit: {exit}<br />Exit time: {exitAt}<br />Entry: {entry}<br />SL: {sl}<br />Result: {points} price points, before costs</Text>
       <Link href="https://dash.jenvu.com/terminal" style={s.button}>Open Terminal</Link>
-      <Text><Link href="https://dash.jenvu.com/personal-intelligence" style={{ color: "#202124" }}>Turn entry and exit emails off in Personal Intelligence</Link></Text>
+      <Text><Link href="https://dash.jenvu.com/settings" style={{ color: "#202124" }}>Turn trade emails off in General</Link></Text>
       <EmailNotice tone="warning">Indicative chart analysis, not a broker fill or financial advice. Your actual execution, spread and fees may differ. No automatic trade is closed.</EmailNotice>
       <EmailFooter />
     </Section></Container></Body></Html>;

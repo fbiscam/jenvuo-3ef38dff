@@ -1,5 +1,5 @@
 import { computeSmcOverlay } from './chart/smc-overlay';
-import { combinedEntryEmail, entryEmailEligible, exitClaimAt, exitEmail, exitEmailEligible } from './terminal-entry-email';
+import { breakevenClaimAt, breakevenEmail, breakevenEmailEligible, combinedEntryEmail, entryEmailEligible, exitClaimAt, exitEmail, exitEmailEligible } from './terminal-entry-email';
 import { terminalEmailAudience, TERMINAL_EMAILS_STARTED_AT } from './terminal-email-audience';
 
 /** One shared 30M chart snapshot; active eligible accounts default on, explicit off is respected. */
@@ -13,8 +13,8 @@ export async function processTerminalEntryEmails() {
   const open = payload.bars.filter(b => !isMarketClosed(new Date(b.time * 1000)));
   const current = open.at(-1);
   const forming = current && (current.time + payload.stepSeconds) * 1000 > now ? current : null;
-  const overlay = computeSmcOverlay(open.filter(b => (b.time + payload.stepSeconds) * 1000 <= now), current?.close ?? 0, forming, { useVolume: false, strict30m: true });
-  const trades = overlay.swingBreak ? [overlay.swingBreak] : [];
+  const overlay = computeSmcOverlay(open.filter(b => (b.time + payload.stepSeconds) * 1000 <= now), current?.close ?? 0, forming, { useVolume: false, strict30m: true, includeTradeHistory: true });
+  const trades = overlay.confirmationTrades ?? (overlay.swingBreak ? [overlay.swingBreak] : []);
   if (!trades.length) return { sent: 0 };
   const { sendTemplateEmail } = await import('./email-templates/send-email');
   let sent = 0;
@@ -33,6 +33,10 @@ export async function processTerminalEntryEmails() {
         ...trades.filter(t => entryEmailEligible(t, true, since, now)).map(trade => ({
           claimAt: new Date(trade.entryT).toISOString(), template: 'terminal-entry',
           data: () => combinedEntryEmail(trade), key: `terminal-xau-30m-${sub.user_id}-${trade.entryT}`,
+        })),
+        ...trades.filter(t => breakevenEmailEligible(t, true, since, now, forming ? forming.time * 1000 : undefined)).map(trade => ({
+          claimAt: breakevenClaimAt(trade), template: 'terminal-breakeven',
+          data: () => breakevenEmail(trade), key: `terminal-xau-30m-be-${sub.user_id}-${trade.entryT}`,
         })),
         ...trades.filter(t => exitEmailEligible(t, true, since, now)).map(trade => ({
           claimAt: exitClaimAt(trade), template: 'terminal-exit',

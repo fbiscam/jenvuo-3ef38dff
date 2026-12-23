@@ -7,6 +7,7 @@ import { SettingsCard, SettingsFlat, SettingsRow } from "@/components/settings/S
 import { PreferencesSettings } from "@/components/settings/PreferencesSettings";
 import { DangerZoneSettings } from "@/components/settings/SecuritySettings";
 import { SETTINGS_PAGES } from "@/components/settings/SettingsNav";
+import { TerminalEntryEmailSettings } from "@/components/settings/TerminalEntryEmailSettings";
 
 export const Route = createFileRoute("/_authenticated/dashboard/settings")({
   head: () => ({
@@ -101,8 +102,7 @@ function GeneralSettings() {
           </SettingsCard>
 
           <PreferencesSettings />
-
-
+          <TerminalEntryEmailSettings />
           <DangerZoneSettings />
         </div>
       </div>
