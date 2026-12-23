@@ -2,7 +2,7 @@ import { AttachmentPreviews } from "./AttachmentPreviews";
 import { imageDownloadBlob } from "@/lib/media-watermark";
 import RevivalStudents from "./RevivalStudents";
 import { useComposerHeight } from "./useComposerHeight";
-import { limitComposerWords } from "./composer-rules";
+import { isCompactComposer, limitComposerWords } from "./composer-rules";
 import { VoiceQueryButton } from "./VoiceQueryButton";
 import { useAssistantPreferences } from "./useAssistantPreferences";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
@@ -1074,7 +1074,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
             e.preventDefault();
             void submit();
           }}
-          className={`chat-composer ${files.length ? "has-attachments" : ""} ${imageTool ? "image-tool-active" : ""}`}
+          className={`chat-composer ${files.length ? "has-attachments" : ""} ${imageTool ? "image-tool-active" : ""} ${!imageTool && isCompactComposer(input, files.length) ? "composer-compact" : ""}`}
         >
           {!!files.length && <AttachmentPreviews items={files.map(f=>({id:f.id,name:f.name,...(f.kind==="image"?{url:f.url}:{})}))} onRemove={id=>setFiles(current=>current.filter(f=>f.id!==id))}/>}
           <textarea
