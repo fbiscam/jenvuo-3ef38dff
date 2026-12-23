@@ -440,7 +440,7 @@ function PayPage() {
               </div>
               <p className="mt-2 text-[13px] text-gc-ink-muted">
                 {order.is_upgrade ? (
-                  <>Upgrade to <span className="uppercase text-gc-ink">{order.target_plan_id}</span> plan</>
+                  <>{directRenewal ? "Renew Terminal plan" : "Terminal plan"}</>
                 ) : (
                   <>Credit on approval: <span className="text-gc-ink">${Number(order.credit_usd).toFixed(2)}</span>
                   {Number(order.bonus_usd) > 0 && <> · bonus ${Number(order.bonus_usd).toFixed(2)}</>}</>

@@ -512,7 +512,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
   };
 
   // Image generation streams directly into its conversation turn.
-  const makeImage = async (prompt: string) => {
+  const makeImage = async (prompt: string, images: string[] = []) => {
     const userTurn: Turn = { id: crypto.randomUUID(), role: "user", content: prompt, display: prompt };
     const replyId = crypto.randomUUID();
     setTurns((t) => [...t, userTurn, { id: replyId, role: "assistant", content: `Image created for: "${prompt}"`, model: "image" }]);
@@ -528,7 +528,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
       const token = data.session?.access_token;
       await streamImage(
         "/api/chat-image",
-        imageGenerationRequest(prompt),
+        imageGenerationRequest(prompt, images),
         (url, final) => {
           setImageView((v) => (v && v.turnId === replyId ? { ...v, url, final } : v));
           setTurns((t) => t.map((x) => (x.id === replyId ? { ...x, image: url, imageFinal: final } : x)));
@@ -565,7 +565,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
     if ((!typed && !files.length) || busy || reading) return;
     // Frame full (4 files, or 2 code files): say so and ask to remove one first, no AI call.
     const mentioned = findMentionedFile(typed, workspace.map((f) => f.name));
-    const isImage = useImageTool(imageTool, files.length, looksLikeImageRequest(typed));
+    const isImage = useImageTool(imageTool, files.length, looksLikeImageRequest(typed), files.length > 0 && files.every(f => f.kind === "image"));
     const isDoc = looksLikeDocRequest(typed);
     const siteAsk = personal.web_access && !files.length ? siteInspectTarget(typed) : null;
     const codeAsk = !isDoc && codeRequestKind(`${typed} ${instructions === CODE_BUILDER ? "code bot" : ""}`) !== null;
@@ -599,7 +599,9 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
     } else if (!isImage && imageView && /\b(image|picture|pic|photo|tasveer|tasvir)\b/i.test(typed)) setPane("image");
     else if (!isDoc && doc && docOpen && /\b(document|doc|pdf|report|proposal|leads?)\b/i.test(typed)) setPane("doc");
     if (isImage) {
-      await makeImage(imageTool ? imagePreferencePrompt(typed, imageOptions) : typed);
+      const images = files.flatMap(f => f.kind === "image" ? [f.url] : []);
+      setFiles([]);
+      await makeImage(imageTool ? imagePreferencePrompt(typed, imageOptions) : typed, images);
       return;
     }
     const kindAsked = looksLikeDocRequest(typed) ? null : codeRequestKind(`${typed} ${instructions === CODE_BUILDER ? "code bot" : ""}`);

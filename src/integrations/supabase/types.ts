@@ -1733,6 +1733,45 @@ export type Database = {
         }
         Relationships: []
       }
+      image_credit_reservations: {
+        Row: {
+          charged: number | null
+          created_at: string
+          draws: NonNullable<Json>
+          id: string
+          reserved: number
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          charged?: number | null
+          created_at?: string
+          draws: NonNullable<Json>
+          id: string
+          reserved: number
+          status?: string
+          user_id: string
+        }
+        Update: {
+          charged?: number | null
+          created_at?: string
+          draws?: NonNullable<Json>
+          id?: string
+          reserved?: number
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "image_credit_reservations_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       insight_generation_jobs: {
         Row: {
           article_parts: NonNullable<Json>
@@ -4944,6 +4983,10 @@ export type Database = {
         Args: { _plan_id: string; _user_id: string }
         Returns: undefined
       }
+      reserve_image_credit: {
+        Args: { _id: string; _user_id: string }
+        Returns: boolean
+      }
       resync_all_credit_lots: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -4964,6 +5007,16 @@ export type Database = {
       set_user_plan: {
         Args: { _billing_interval?: string; _plan_id: string; _user_id: string }
         Returns: undefined
+      }
+      settle_image_credit: {
+        Args: {
+          _id: string
+          _input: number
+          _metadata: Json
+          _output: number
+          _user_id: string
+        }
+        Returns: number
       }
       spend_credits: {
         Args: {

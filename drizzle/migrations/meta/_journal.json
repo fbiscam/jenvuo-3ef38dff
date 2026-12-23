@@ -694,6 +694,13 @@
       "when": 1798015736899,
       "tag": "0098_terminal_30m_email_eligibility",
       "breakpoints": true
+    },
+    {
+      "idx": 99,
+      "version": "7",
+      "when": 1798017547334,
+      "tag": "0099_image_generation_credit_reservations",
+      "breakpoints": true
     }
   ]
 }

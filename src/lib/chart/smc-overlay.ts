@@ -924,7 +924,7 @@ export function computeSmcOverlay(
     if (sw && !isHighProbabilitySweep(sweepShown[a.t])) sweepShown[a.t] = sw;
     if (confirmation && !confirmation.anchors.some(q => q.t === a.t && q.kind === a.kind)) confirmation.anchors.push(a);
   }
-  // Entry at the confirming close, SL at Candle 2's wick, exit at the first
+  // Entry at the confirming close, SL at the entry-confirming candle's extreme, exit at the first
   // displayed opposite High/Low. No estimated target on these intervals.
   if (confirmation) swingBreak = confirmationTrade(fractalBars, confirmation.anchors, [...displayed.confirmed, ...livePivots], forming ? toCandle(forming) : null, R, bars.length>1 && Math.round((bars[1]!.time-bars[0]!.time))===1800);
   // Exit-only turn is added AFTER entry evidence. It must not manufacture PA,

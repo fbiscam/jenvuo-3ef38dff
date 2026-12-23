@@ -17,3 +17,4 @@ it("photo attachments retain the existing attachment-aware chat flow", () => {
 it("image request keeps selected aspect ratio and format preferences", () => {
   assert.equal(imagePreferencePrompt("A mountain", { ratio: "3:4", format: "WebP" }), "A mountain\nPreferred aspect ratio: 3:4. Preferred format: WebP.");
 });
+it('image requests with only photos use image generation; mixed documents stay in text chat',()=>{assert.equal(useImageTool(true,1,true,true),true);assert.equal(useImageTool(true,2,true,false),false);assert.deepEqual(imageGenerationRequest('Restyle',['data:image/png;base64,AA==']).images,['data:image/png;base64,AA==']);});

@@ -4375,10 +4375,10 @@ html body .revival-dashboard :is(.chat-composer,.study-composer):not(.has-attach
  height:auto!important; min-height:64px; padding:12px 16px 12px 54px!important; gap:12px;
 }
 html body .revival-dashboard :is(.chat-composer,.study-composer):not(.has-attachments):not(.image-tool-active) > textarea {
- box-sizing:border-box; min-width:0; width:100%; align-self:center; padding:3px 0!important; margin:0;
+ box-sizing:border-box; min-width:0; width:100%; grid-column:1; grid-row:1; align-self:center; padding:3px 0!important; margin:0;
 }
 html body .revival-dashboard :is(.chat-composer,.study-composer):not(.has-attachments):not(.image-tool-active) > .composer-bottom-row {
- margin:0!important; padding:0; width:auto; min-width:0; grid-column:2; justify-self:end; align-items:center;
+ margin:0!important; padding:0; width:auto; min-width:0; grid-column:2; grid-row:1; justify-self:end; align-self:center; align-items:center;
 }
 html body .revival-dashboard :is(.chat-composer,.study-composer):not(.has-attachments):not(.image-tool-active) button[aria-label='Attach files'] {
  position:absolute!important; top:50%!important; left:14px!important; transform:translateY(-50%)!important;
@@ -4427,7 +4427,7 @@ html body .site-public .docs-code :is(.tok-type,.tok-var) { color:#ffa657!import
 .ops-console .ops-input { border-radius:16px; }
 .ops-console .ops-zoom { --ops-scale:1; }
 @media(max-width:700px) {
- html body .revival-dashboard:not(.revival-terminal) { zoom:0.9; height:calc(100dvh / .9); min-height:calc(100dvh / .9); }
+ html body .revival-dashboard:not(.revival-terminal) { zoom:0.9!important; height:calc(100dvh / .9); min-height:calc(100dvh / .9); }
  html body :is(.site-public,.public-cloudflare) { zoom:.99; }
  html body .ops-zoom,html body .ops-shell-zoom { zoom:.9; }
  html body .revival-dashboard :is(.chat-composer,.study-composer):not(.has-attachments):not(.image-tool-active) { gap:6px; padding-right:12px!important; }
@@ -4435,3 +4435,5 @@ html body .site-public .docs-code :is(.tok-type,.tok-var) { color:#ffa657!import
  html body .revival-dashboard :is(.chat-composer,.study-composer) .composer-tools { gap:4px; }
  .vela-breakeven-notice { left:56px; font-size:11px; bottom:94px; }
 }
+
+html body .jenvu-ai-response :is(strong,b,h1,h2,h3,h4,h5,h6) { font-weight:400!important; }
