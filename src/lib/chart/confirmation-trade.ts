@@ -36,7 +36,7 @@ export function confirmationTrade(
     const baselines: SwingEntryTrade[] = [];
     const baseline = confirmationTrade(closed, anchors, shown, forming, radius, false, baselines);
     if (!baseline) return null;
-    const guidedTrades = baselines.map(baseline => {
+    const guidedTrades = (history ? baselines : [baseline]).map(baseline => {
     const guided: SwingEntryTrade = { t: baseline.t, entryT: baseline.entryT, side: baseline.side, entry: baseline.entry, sl: baseline.sl };
     for (const bar of closed) {
       if (baseline.exitT !== undefined && bar.t > baseline.exitT) break;

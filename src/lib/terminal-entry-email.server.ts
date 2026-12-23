@@ -32,14 +32,17 @@ export async function processTerminalEntryEmails() {
       const jobs = [
         ...trades.filter(t => entryEmailEligible(t, true, since, now)).map(trade => ({
           claimAt: new Date(trade.entryT).toISOString(), template: 'terminal-entry',
+          eligible: (since: string, now: number) => entryEmailEligible(trade, true, since, now),
           data: () => combinedEntryEmail(trade), key: `terminal-xau-30m-${sub.user_id}-${trade.entryT}`,
         })),
         ...trades.filter(t => breakevenEmailEligible(t, true, since, now, forming ? forming.time * 1000 : undefined)).map(trade => ({
           claimAt: breakevenClaimAt(trade), template: 'terminal-breakeven',
+          eligible: (since: string, now: number) => breakevenEmailEligible(trade, true, since, now, forming ? forming.time * 1000 : undefined),
           data: () => breakevenEmail(trade), key: `terminal-xau-30m-be-${sub.user_id}-${trade.entryT}`,
         })),
         ...trades.filter(t => exitEmailEligible(t, true, since, now)).map(trade => ({
           claimAt: exitClaimAt(trade), template: 'terminal-exit',
+          eligible: (since: string, now: number) => exitEmailEligible(trade, true, since, now),
           data: () => exitEmail(trade), key: `terminal-xau-30m-exit-${sub.user_id}-${trade.exitT}`,
         })),
       ];
@@ -56,7 +59,8 @@ export async function processTerminalEntryEmails() {
           db.from('user_subscriptions').select('plan_id,status,is_trial,trial_ends_at,current_period_end').eq('user_id',sub.user_id).maybeSingle(),
         ]);
         if (prefNow.error || subNow.error) throw new Error('Terminal email eligibility recheck failed');
-        if (!terminalEmailAudience(subNow.data, prefNow.data, Date.now())) continue;
+        const sendNow = Date.now();
+        if (!terminalEmailAudience(subNow.data, prefNow.data, sendNow) || !job.eligible(prefNow.data?.enabled_at ?? since, sendNow)) continue;
         let status: 'sent' | 'suppressed' | 'failed' = 'failed';
         try {
           const result = await sendTemplateEmail(job.template, email, { templateData: job.data(), idempotencyKey: job.key });

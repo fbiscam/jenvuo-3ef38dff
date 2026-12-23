@@ -159,3 +159,17 @@ it('breakeven guidance never selects an extra same-side entry', () => {
   assert.equal(guided?.entry,baseline?.entry);
   assert.equal(guided?.exitReason,'Breakeven');
 });
+
+
+it("email history retains an earlier trade milestone after a new opposite entry", () => {
+  const extended = [...rows, {t:4000,o:98,h:99,l:92,c:93}, {t:5000,o:93,h:99,l:93,c:98}, {t:6000,o:98,h:101,l:97,c:100}];
+  const next: ConfirmationAnchor = {t:4000,swingT:4000,confirmedT:6000,price:92,kind:"low"};
+  const history: import("./swing-entry-history").SwingEntryTrade[] = [];
+  const latest = confirmationTrade(extended,[anchor,next],[],null,10,true,history);
+  assert.equal(history.length,2);
+  assert.equal(history[0]?.entry,98);
+  assert.equal(history[0]?.breakevenT,4000);
+  assert.equal(history[0]?.partialClosePercent,70);
+  assert.equal(latest?.entry,100);
+  assert.deepEqual(latest,confirmationTrade(extended,[anchor,next],[],null,10,true));
+});

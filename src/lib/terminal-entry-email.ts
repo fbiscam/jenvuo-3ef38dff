@@ -10,9 +10,9 @@ export function breakevenEmailEligible(trade: SwingEntryTrade, enabled: boolean,
   return enabled && Number.isFinite(since) && observedAt >= since && observedAt <= now && now - observedAt < 2 * ENTRY_STEP_MS;
 }
 
-/** Distinct from candle-open entry and +1 second exit claims, stable across refreshes. */
+/** Use the milestone candle for consent; distinct from entry and +1 second exit claims. */
 export function breakevenClaimAt(trade: SwingEntryTrade): string {
-  return new Date(trade.entryT + 2000).toISOString();
+  return new Date((trade.breakevenT ?? trade.entryT) + 2000).toISOString();
 }
 
 export function breakevenEmail(trade: SwingEntryTrade) {
@@ -30,9 +30,9 @@ export function entryEmailEligible(trade: SwingEntryTrade, enabled: boolean, ena
 
 export const EXIT_RULE_TEXT = "Exit immediately when a fresh opposite swing first appears after a proper closed pullback (HH/LH for a BUY, LL/HL for a SELL), unless SL is hit first. No fixed TP price. Estimated TP is a reference, not guaranteed.";
 
-/** Exit emails cover fresh-swing exits only, with the same opt-in and no-backfill window as entries. */
+/** Both a fresh-swing exit and a newly confirmed opposite entry end the strategy trade. */
 export function exitEmailEligible(trade: SwingEntryTrade, enabled: boolean, enabledAt: string | null, now: number): boolean {
-  if (trade.exitReason !== "Fresh swing" || trade.exitT === undefined) return false;
+  if ((trade.exitReason !== "Fresh swing" && trade.exitReason !== "Opposite entry") || trade.exitT === undefined) return false;
   const observedAt = trade.exitT + (trade.exitOnForming ? 0 : ENTRY_STEP_MS);
   const since = enabledAt ? Date.parse(enabledAt) : NaN;
   return enabled && Number.isFinite(since) && observedAt >= since && observedAt <= now && now - observedAt < 2 * ENTRY_STEP_MS;
@@ -48,7 +48,7 @@ export function exitEmail(trade: SwingEntryTrade) {
   const exit = trade.exit ?? trade.entry;
   return {
     side: trade.side, entry: fmt(trade.entry), sl: fmt(trade.initialSl ?? trade.sl), exit: fmt(exit),
-    swing: trade.side === "BUY" ? "fresh swing high (HH / LH)" : "fresh swing low (LL / HL)",
+    swing: trade.exitReason === "Opposite entry" ? "confirmed opposite PA/Sweep entry" : trade.side === "BUY" ? "fresh swing high (HH / LH)" : "fresh swing low (LL / HL)",
     exitAt: new Date((trade.exitT ?? trade.entryT) + (trade.exitOnForming ? 0 : ENTRY_STEP_MS)).toISOString(),
     points: ((exit - trade.entry) * (trade.side === "BUY" ? 1 : -1)).toFixed(2),
   };

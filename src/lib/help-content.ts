@@ -259,8 +259,8 @@ export const collections: Collection[] = [
         { type: "p", content: "Replies use regular text rather than bold. The composer grows up to four visible lines, then scrolls inside; model and voice controls stay contained. Model menus still scroll with wheel or touch without a visible scrollbar. General and Personal use consistent rounded sections. Documents verification keeps the heading and status stable. Keyboard shortcuts scroll within their compact dialog." },
         { type: "h2", content: "30M risk guidance" },
         { type: "p", content: "Strict Price Action or held Sweep confirms on a closed reaction candle. Entry is its close; the initial stop uses that entry candle's high for SELL or low for BUY. At +1R manually close 70% of the initial position, keep 30% running and move its SL to Entry. The green Breakeven notice is guidance only; Jenvu does not execute broker orders. Costs, gaps and slippage may still produce losses." },
-        { type: "h2", content: "30M Entry/SL emails" },
-        { type: "p", content: "Eligible active accounts receive confirmed XAU/USD 30M PA/Sweep Entry/SL email updates by default. Turn them off in Personal Intelligence. Expired and Free accounts do not receive them. News/session/WhatsApp alerts are not restored. Emails can arrive after the chart close and are not broker fills or guaranteed entry prices." },
+        { type: "h2", content: "30M trade emails" },
+        { type: "p", content: "Eligible active accounts receive confirmed XAU/USD 30M PA/Sweep Entry/SL, +1R Breakeven (70% close / 30% running) and the chart’s opposite-swing exit email updates by default. Turn all three on or off in General → Terminal trade emails. There is no fixed TP or automatic broker execution. Expired and Free accounts do not receive them. News/session/WhatsApp alerts are not restored. Emails can arrive after the chart close and are not broker fills or guaranteed entry prices." },
       ] },
 
       {

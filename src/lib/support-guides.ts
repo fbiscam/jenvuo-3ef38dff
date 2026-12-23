@@ -10,7 +10,7 @@ export const SUPPORT_GUIDES: SupportGuide[] = [
   { id: "images-studio", title: "Images Studio", text: "Create images with Gemini 3.1 Flash Lite Image by default. Actual reported tokens use your API credit; images appear inside your chat." },
   { id: "renew-plan", title: "Renew your plan", text: "When your plan ends, Billing shows Renew plan. Choose a USDT network, get the exact address and submit your transaction ID." },
   { id: "breakeven", title: "30M Breakeven", text: "At +1R, manually close 70% and keep 30% with SL at Entry. Initial SL uses the entry candle extreme; costs and slippage still apply." },
-  { id: "terminal-email", title: "30M entry emails", text: "Active eligible accounts receive confirmed XAU/USD PA/Sweep Entry and SL emails. Opt out in Personal Intelligence; no news or session mail." },
+  { id: "terminal-email", title: "30M trade emails", text: "Active eligible accounts receive confirmed XAU/USD PA/Sweep Entry/SL, +1R Breakeven (70% close / 30% running) and the chart’s opposite-swing exit emails. General → Terminal trade emails turns all three on or off; no news or session mail." },
   { id: "rvol", title: "RVOL spike colours", text: "Each volume bar is compared with the 20-candle average. Bright colours mark spikes; the buy/sell split is an estimate." },
   { id: "api-keys", title: "API keys", text: "Create a key in your dashboard and use Jenvu models in your own apps and bots at $9.57 per million tokens." },
   { id: "browser-extension", title: "Browser extension", text: "Add the Jenvu side panel to TradingView so it can read your chart. Install it from the Download page." },

@@ -19,7 +19,7 @@ function TerminalExitEmail({ side, entry, sl, exit, swing, exitAt, points }: Pro
 
 export const template = {
   component: TerminalExitEmail,
-  subject: (data: Record<string, any>) => `XAU/USD 30M · Exit ${data["side"]} at ${data["exit"]} · fresh swing`,
+  subject: (data: Record<string, any>) => `XAU/USD 30M · Exit ${data["side"]} at ${data["exit"]} · opposite swing`,
   displayName: "Terminal fresh-swing exit",
   previewData: { side: "BUY", entry: "3725.50", sl: "3695.20", exit: "3741.80", swing: "fresh swing high (HH / LH)", exitAt: "2026-12-11T17:15:00Z", points: "16.30" },
 } satisfies TemplateEntry;

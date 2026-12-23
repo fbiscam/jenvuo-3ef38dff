@@ -102,3 +102,9 @@ describe("optional combined Terminal entry emails", () => {
   });
 });
 it("30M entry time and original SL survive breakeven",()=>{assert.equal(ENTRY_STEP_MS,1800000);assert.equal(combinedEntryEmail({...trade,initialSl:92,sl:105}).sl,"92.00");assert.equal(combinedEntryEmail(trade).confirmedAt,new Date(at+1800000).toISOString());});
+it("a newly confirmed opposite entry emails the previous trade exit, never a fixed TP",()=>{
+  const exited: SwingEntryTrade = {...trade,exitT:at+ENTRY_STEP_MS,exit:110,exitReason:"Opposite entry"};
+  assert.equal(exitEmailEligible(exited,true,new Date(at).toISOString(),at+2*ENTRY_STEP_MS),true);
+  assert.equal(exitEmailEligible(exited,false,new Date(at).toISOString(),at+2*ENTRY_STEP_MS),false);
+  assert.equal(exitEmail(exited).swing,"confirmed opposite PA/Sweep entry");
+});

@@ -26,7 +26,15 @@ it("+1R email observes closed/live evidence and never backfills before opt-in",(
 it("Breakeven claim stays unique and stable per trade",()=>{
   assert.notEqual(breakevenClaimAt(trade),new Date(trade.entryT).toISOString());
   assert.notEqual(breakevenClaimAt(trade),exitClaimAt({...trade,exitT:trade.entryT}));
-  assert.equal(breakevenClaimAt({...trade,breakevenT:at+2*ENTRY_STEP_MS}),breakevenClaimAt(trade));
+  assert.equal(breakevenClaimAt({...trade,sl:trade.entry,partialClosePercent:70}),breakevenClaimAt(trade));
+  assert.equal(breakevenClaimAt(trade),new Date(trade.breakevenT!+2000).toISOString());
+});
+it("switching ON during a long-running trade can receive a later +1R, not an earlier milestone",()=>{
+  const later={...trade,breakevenT:at+4*ENTRY_STEP_MS};
+  const enabledAt=new Date(at+3*ENTRY_STEP_MS).toISOString();
+  assert.equal(breakevenEmailEligible(later,true,enabledAt,at+5*ENTRY_STEP_MS),true);
+  assert.ok(Date.parse(breakevenClaimAt(later))>Date.parse(enabledAt));
+  assert.equal(breakevenEmailEligible(trade,true,enabledAt,at+3*ENTRY_STEP_MS),false);
 });
 it("email contains exactly the 70/30 guidance, Entry SL and General opt-out",async()=>{
   const data=breakevenEmail(trade);
