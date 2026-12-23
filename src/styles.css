@@ -4490,6 +4490,8 @@ html body .revival-dashboard.revival-dashboard :is(.study-composer,.chat-compose
 }
 html body .revival-dashboard .study-composer .composer-tools { display:flex; align-items:center; min-width:0; margin-left:auto; }
 html body .revival-dashboard .chat-composer > .composer-bottom-row > div { margin:0; align-items:center; }
+/* Typed text always starts to the right of the plus button, never under or left of it. */
+html body .revival-dashboard.revival-dashboard :is(.study-composer,.chat-composer):is(.study-composer,.chat-composer):not(.has-attachments) > textarea { padding-left:44px!important; }
 html body .revival-dashboard .gallery-composer textarea { max-height:150px!important; scrollbar-width:thin!important; }
 html body .revival-dashboard .gallery-composer textarea::-webkit-scrollbar { display:block!important; width:4px; }
 html body .revival-dashboard .image-gallery-page .style-card { height:428px; }
@@ -4505,7 +4507,7 @@ html body .revival-dashboard .image-gallery-page .style-card { height:428px; }
   min-height:64px; padding:12px 16px!important; gap:10px!important; border-radius:36px!important;
  }
  html body .revival-dashboard.revival-dashboard .study-composer.study-composer.composer-compact > .composer-bottom-row { display:contents!important; }
- html body .revival-dashboard.revival-dashboard .study-composer.study-composer.composer-compact > textarea { grid-column:2!important; grid-row:1!important; }
+ html body .revival-dashboard.revival-dashboard .study-composer.study-composer.composer-compact > textarea { grid-column:2!important; grid-row:1!important; align-self:center!important; padding-left:0!important; }
  html body .revival-dashboard.revival-dashboard .study-composer.study-composer.composer-compact .composer-plus { grid-column:1; grid-row:1; }
  html body .revival-dashboard.revival-dashboard .study-composer.study-composer.composer-compact .composer-tools { grid-column:3; grid-row:1; margin:0; }
 }
