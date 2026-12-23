@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Toaster as SonnerToaster } from "sonner";
+import { useInterfaceTheme } from "@/hooks/useInterfaceTheme";
 import { AskJenvuWidget } from "@/components/AskJenvuWidget";
 import { PwaTabBar } from "@/components/PwaTabBar";
 
@@ -300,6 +301,7 @@ function RootShell({ children }: { children: ReactNode }) {
 const JENVU_HOSTS = ["jenvu.com", "auth.jenvu.com", "dash.jenvu.com", "support.jenvu.com", "leads.jenvu.com", "blogs.jenvu.com", "status.jenvu.com"];
 
 function RootComponent() {
+  const interfaceTheme = useInterfaceTheme();
   // Share the auth session across jenvu.com subdomains so a signed-in user
   // stays signed in on dash/support/blogs/leads.
   useEffect(() => {
@@ -445,7 +447,9 @@ function RootComponent() {
       </div>
 
       <SonnerToaster
-        theme="light"
+        theme={interfaceTheme}
+        className={`jenvu-notifications ${interfaceTheme === "dark" ? "dark" : ""}`}
+        closeButton
         duration={2000}
         icons={{
           success: (
@@ -467,14 +471,14 @@ function RootComponent() {
             background: "var(--background)",
             color: "var(--foreground)",
             border: "1px solid var(--border)",
-            borderRadius: "999px",
+            borderRadius: "18px",
             boxShadow: "0 4px 14px rgba(0,0,0,0.08)",
-            padding: "8px 14px",
+            padding: "14px 18px",
             fontSize: "13px",
             minHeight: "0",
             gap: "8px",
-            whiteSpace: "nowrap",
-            width: "max-content",
+            whiteSpace: "normal",
+            width: "min(92vw, 380px)",
             maxWidth: "min(92vw, 520px)",
           },
         }}

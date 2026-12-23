@@ -1,6 +1,7 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useId, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Trash2 } from "lucide-react";
+import { useInterfaceTheme } from "@/hooks/useInterfaceTheme";
 
 /**
  * Small centred confirm box shared by every delete question.
@@ -28,6 +29,9 @@ export function ConfirmDialog({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  const theme = useInterfaceTheme();
+  const titleId = useId();
+  const descriptionId = useId();
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -41,21 +45,23 @@ export function ConfirmDialog({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-foreground/25 p-4 animate-in fade-in-0 duration-150"
+      className={`jenvu-confirm-backdrop ${theme === "dark" ? "dark" : ""} fixed inset-0 z-[100] flex items-center justify-center p-4 animate-in fade-in-0 duration-150`}
       onClick={() => !busy && onCancel()}
     >
       <div
         role="alertdialog"
         aria-modal="true"
-        className="w-full max-w-[320px] rounded-2xl border border-border bg-background p-5 text-center shadow-2xl animate-in zoom-in-95 fade-in-0 duration-150"
+        aria-labelledby={titleId}
+        aria-describedby={description ? descriptionId : undefined}
+        className="jenvu-confirm-panel w-full text-center animate-in zoom-in-95 fade-in-0 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+        <div className="jenvu-confirm-icon mx-auto flex h-11 w-11 items-center justify-center rounded-full">
           {icon ?? <Trash2 className="h-[18px] w-[18px]" />}
         </div>
-        <div className="mt-3 text-[15px] font-semibold text-foreground">{title}</div>
+        <div id={titleId} className="jenvu-confirm-title">{title}</div>
         {description ? (
-          <div className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">{description}</div>
+          <div id={descriptionId} className="jenvu-confirm-description">{description}</div>
         ) : null}
         <div className="mt-5 grid grid-cols-2 gap-2">
           <button
@@ -63,7 +69,7 @@ export function ConfirmDialog({
             autoFocus
             onClick={onCancel}
             disabled={busy}
-            className="rounded-full border border-border px-4 py-2 text-[13px] font-medium text-foreground hover:bg-muted disabled:opacity-60"
+            className="jenvu-confirm-cancel disabled:opacity-60"
           >
             Cancel
           </button>
@@ -71,7 +77,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={busy}
-            className="rounded-full bg-destructive px-4 py-2 text-[13px] font-medium text-destructive-foreground hover:bg-destructive/90 disabled:opacity-60"
+            className="jenvu-confirm-action disabled:opacity-60"
           >
             {busy ? busyLabel : confirmLabel}
           </button>

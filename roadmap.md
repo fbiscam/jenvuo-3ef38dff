@@ -1,4 +1,7 @@
 # Approved dashboard work
+- [x] Theme-aligned shared confirmation dialogs and notifications; desktop/mobile checks passed.
+- [x] General AI coding/reasoning guidance, escaped lead tables and explicit live-source failures; Firecrawl/Google Maps linked. Actual coding/table replies and Firecrawl website read verified; Maps live testing unavailable in sandbox.
+- [x] Audit 30M delivery rules and send marked Entry/Breakeven/exit tests to approved recipient; all three managed sent events confirmed.
 - [x] Hide Images model label; enable actual-usage-metered image generation.
 - [x] General/Personal redesign and stable Documents verification view; latest request restores trade-email controls in General.
 - [x] Expired Billing Renew plan and compact direct payment flow.
@@ -13,6 +16,7 @@
 - [x] Verify typecheck, tests, affected browser flows and save.
 
 # Verification limits
+- Latest request: 40 relevant tests and code checks passed. Confirmation/light-dark notifications, coding/table replies, mobile table containment, Personal/Documents/Personal Intelligence, renewal and Images presentation checked in browser. Three approved test emails have managed sent events; inbox receipt and scheduled live-trade delivery still require recipient confirmation and qualifying published setups.
 - [ ] Confirm actual 30M Entry, Breakeven and opposite-swing email delivery after publishing updated server code and qualifying live setups. Sender domain and authenticated five-minute schedule are verified; templates/audience rules pass tests.
 - No broker trades are executed: 70% partial close and breakeven are chart guidance only.
 - Unknown image outcomes keep the credit reservation pending for reconciliation; no automatic replay.

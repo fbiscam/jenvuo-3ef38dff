@@ -6,7 +6,7 @@ export const LEADS_DEFAULT = 20;
 export const LEADS_MAX = 60;
 
 const LEADS_RE = /\b(leads?|google ?maps|businesses|business list|companies|shops|stores|clinics|agencies|restaurants)\b/i;
-const PLACE_RE = /\b(in|near|around|at)\s+[a-z]/i;
+const PLACE_RE = /\b(in|near|around|at|mein|mai|ma|se)\s+[a-z]/i;
 const WEB_RE = /\b(search (the )?(web|internet|online|google)|latest|news about|look up|research|find (info|information|details) (on|about)|what'?s new)\b/i;
 
 export type LeadsAsk = { query: string; count: number; emails: boolean };
@@ -63,4 +63,24 @@ export function extractEmails(text: string, limit = 3): string[] {
     if (out.size >= limit) break;
   }
   return [...out];
+}
+
+export type LiveLead = {
+  name: string; category: string; address: string; phone: string; website: string;
+  rating: number | null; reviews: number | null; maps: string; status: string; emails?: string[];
+};
+
+/** Escape provider fields so a business name cannot create extra table rows/columns. */
+export function leadTable(leads: LiveLead[], emails: boolean): string {
+  const cell = (value: unknown) => String(value ?? "—").replace(/\r?\n/g, " ").replace(/\|/g, "&#124;").replace(/[<>]/g, c => c === "<" ? "&lt;" : "&gt;").trim() || "—";
+  const link = (value: string, label: string) => {
+    try {
+      const url = new URL(value);
+      if (!/^https?:$/.test(url.protocol)) return "—";
+      return `[${label}](<${url.href.replace(/[<>|]/g, c => encodeURIComponent(c))}>)`;
+    } catch { return "—"; }
+  };
+  const headers = ["Business", "Category", "Address", "Phone", "Website", "Rating", "Reviews", ...(emails ? ["Public email"] : []), "Google Maps"];
+  const rows = leads.map(l => [cell(l.name), cell(l.category), cell(l.address), cell(l.phone), link(l.website, "Website"), cell(l.rating), cell(l.reviews), ...(emails ? [cell(l.emails?.join(", "))] : []), link(l.maps, "Maps")]);
+  return [headers, headers.map(() => "---"), ...rows].map(row => `| ${row.join(" | ")} |`).join("\n");
 }
