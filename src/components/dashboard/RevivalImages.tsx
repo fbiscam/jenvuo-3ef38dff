@@ -1,5 +1,6 @@
 import ChatPlayground from "./RevivalChatPlayground";
 import { useComposerHeight } from "./useComposerHeight";
+import { limitComposerWords } from "./composer-rules";
 import { VoiceQueryButton } from "./VoiceQueryButton";
 import {useAssistantPreferences} from "./useAssistantPreferences";
 import {useAuthUser} from "@/hooks/useAuthUser";
@@ -15,7 +16,7 @@ import { RevivalImageOptions, defaultImageOptions } from "./RevivalImageOptions"
 export default function RevivalImages() {
  const {user}=useAuthUser();const {preferences}=useAssistantPreferences(user?.id??"");
  const [started,setStarted]=useState<{prompt:string;files:File[]}|null>(null); const {setUploads,newChat,setActiveId,setHasChatContent}=useRevivalChat();
- const [category,setCategory]=useState("Featured"); const [active,setActive]=useState(1); const [prompt,setPrompt]=useState(""); const [photo,setPhoto]=useState<File|null>(null);
+ const [category,setCategory]=useState("Featured"); const [active,setActive]=useState(1); const [prompt,setRawPrompt]=useState(""); const setPrompt=(value:string)=>setRawPrompt(limitComposerWords(value)); const [photo,setPhoto]=useState<File|null>(null);
  const [options,setOptions]=useState(defaultImageOptions);
  const carousel=useRef<HTMLDivElement>(null); const picker=useRef<HTMLInputElement>(null); const drag=useRef({x:0,left:0,moved:false});
  const styles=categoryStyles(category); const selected=styles[active] ?? styles[0]!;

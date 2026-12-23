@@ -26,3 +26,9 @@
 - [x] Remove horizontal crosshair line and fix mobile sidebar bottom gap.
 - [x] General trade-email switch and 30M Entry / +1R / opposite-swing lifecycle emails.
 - [x] Browser-verified live Breakeven label/close/alignment, mobile full-height drawer, persisted General switch, settings/renewal/image presentation; 138 regression tests and build checks pass.
+
+# Latest composer and Images request
+- [x] Six-line growing composer, 100-word limit, contained bottom controls and reversible three-newline Studio hide.
+- [x] Slightly shorter image cards and dark branded Studio card.
+- [ ] Animated study cards: user choice pending (five AI clips exceed available media credits).
+- [x] Desktop/mobile New Chat, active Chat and Images inputs verified using a temporary test account; six-line scroll, 100-word paste limit, Studio hide/restore and toolbar containment pass. Four rule tests and latest build pass.

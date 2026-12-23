@@ -2,6 +2,7 @@ import { AttachmentPreviews } from "./AttachmentPreviews";
 import { imageDownloadBlob } from "@/lib/media-watermark";
 import RevivalStudents from "./RevivalStudents";
 import { useComposerHeight } from "./useComposerHeight";
+import { limitComposerWords } from "./composer-rules";
 import { VoiceQueryButton } from "./VoiceQueryButton";
 import { useAssistantPreferences } from "./useAssistantPreferences";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
@@ -1079,7 +1080,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
           <textarea
             ref={box}
             value={input}
-            onChange={(e) => setInput(e.target.value)}
+            onChange={(e) => setInput(limitComposerWords(e.target.value))}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
@@ -1172,7 +1173,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
                 >
                   <Square className="h-3.5 w-3.5 fill-current" />
                 </button>
-              ) : !input.trim()&&!files.length ? <VoiceQueryButton language="en-US" onText={setInput} disabled={reading}/> : (
+              ) : !input.trim()&&!files.length ? <VoiceQueryButton language="en-US" onText={text=>setInput(limitComposerWords(text))} disabled={reading}/> : (
                 <button
                   type="submit"
                   disabled={(!input.trim() && !files.length) || reading}

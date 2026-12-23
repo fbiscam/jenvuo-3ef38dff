@@ -4467,3 +4467,44 @@ html body .revival-markdown table { border-collapse:collapse; border-spacing:0; 
 html body .revival-markdown :is(th,td) { min-width:110px; padding:12px 16px; font-weight:400; overflow-wrap:anywhere; }
 html body .revival-markdown th { background:var(--secondary); }
 html body .revival-markdown td:first-child { font-weight:400; }
+
+/* Gemini-style six-line composer: text above a permanently contained toolbar. */
+html body .revival-dashboard.revival-dashboard :is(.study-composer,.chat-composer):is(.study-composer,.chat-composer) {
+ display:grid!important; grid-template-columns:minmax(0,1fr)!important; grid-template-rows:auto auto;
+ height:auto!important; min-height:100px; padding:14px 18px!important; gap:10px!important; border-radius:30px!important;
+}
+html body .revival-dashboard.revival-dashboard :is(.study-composer,.chat-composer):is(.study-composer,.chat-composer) > textarea {
+ grid-column:1/-1!important; grid-row:auto!important; width:100%; min-width:0; min-height:30px;
+ padding:3px 0!important; margin:0; max-height:150px!important; line-height:24px;
+ scrollbar-width:thin!important; scrollbar-color:var(--muted-foreground) transparent; overscroll-behavior:contain;
+}
+html body .revival-dashboard.revival-dashboard :is(.study-composer,.chat-composer):is(.study-composer,.chat-composer) > textarea::-webkit-scrollbar { display:block!important; width:4px; }
+html body .revival-dashboard.revival-dashboard :is(.study-composer,.chat-composer):is(.study-composer,.chat-composer) > .composer-bottom-row {
+ display:flex!important; grid-column:1/-1!important; grid-row:auto!important; align-items:center!important;
+ justify-content:space-between!important; justify-self:stretch!important; width:100%!important; min-width:0; min-height:36px;
+ margin:0!important; padding:0!important; gap:8px;
+}
+html body .revival-dashboard.revival-dashboard :is(.study-composer,.chat-composer):is(.study-composer,.chat-composer) button[aria-label='Attach files'] {
+ position:static!important; top:auto!important; left:auto!important; transform:none!important; flex-shrink:0;
+}
+html body .revival-dashboard .study-composer .composer-tools { display:flex; align-items:center; min-width:0; margin-left:auto; }
+html body .revival-dashboard .chat-composer > .composer-bottom-row > div { margin:0; align-items:center; }
+html body .revival-dashboard .gallery-composer textarea { max-height:150px!important; scrollbar-width:thin!important; }
+html body .revival-dashboard .gallery-composer textarea::-webkit-scrollbar { display:block!important; width:4px; }
+html body .revival-dashboard .study-images-card {
+ background:linear-gradient(125deg,#25232d,#15151b 65%,#303441); color:#f9f9fa;
+ display:grid; grid-template-columns:64px minmax(0,1fr) auto; gap:18px; padding:22px; border:1px solid #ffffff12;
+}
+html body .revival-dashboard .study-images-card p { color:#c3c3cc; }
+html body .revival-dashboard .study-images-card .get-app { background:#f6f6f8; color:#17171c; white-space:nowrap; }
+.studio-brand-mark { display:grid; place-items:center; width:64px; height:64px; border-radius:20px; background:linear-gradient(145deg,#ffffff1c,#ffffff06); }
+.studio-jenvu-mark { width:38px; height:38px; }
+html body .revival-dashboard .image-gallery-page .style-card { height:428px; }
+@media(max-width:700px) {
+ html body .revival-dashboard.revival-dashboard :is(.study-composer,.chat-composer):is(.study-composer,.chat-composer) { padding:12px 14px!important; }
+ html body .revival-dashboard .study-images-card { grid-template-columns:48px minmax(0,1fr); gap:14px; padding:20px; }
+ .studio-brand-mark { width:48px; height:48px; border-radius:16px; }
+ .studio-jenvu-mark { width:30px; height:30px; }
+ html body .revival-dashboard .study-images-card .get-app { grid-column:1/-1; justify-self:start; }
+ html body .revival-dashboard .image-gallery-page .style-card { height:min(55dvh,428px); }
+}
