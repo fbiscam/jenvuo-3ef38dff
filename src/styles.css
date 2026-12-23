@@ -4223,7 +4223,7 @@ html body .revival-dashboard .study-images-feature h2 { font-size:15px; margin-b
 html body .revival-dashboard .study-images-card { display:flex; align-items:center; gap:20px; justify-content:space-between; padding:18px 20px; border-radius:28px; background:var(--card); }
 html body .revival-dashboard .study-images-card strong { font-size:15px; font-weight:500; }
 html body .revival-dashboard .study-images-card p { margin-top:4px; font-size:15px; line-height:1.5; color:var(--muted-foreground); }
-html body .revival-dashboard .study-images-card .get-app { flex-shrink:0; white-space:nowrap; gap:8px; padding:14px 18px; font-size:15px; font-weight:500; }
+html body .revival-dashboard .study-images-card .get-app { flex-shrink:0; white-space:nowrap; gap:8px; padding:11px 16px; font-size:14px; font-weight:500; }
 html body .revival-dashboard:not(.revival-terminal) main.settings-page :is(.revival-setting-card,.console-card,.assistant-card,.public-link-row,.browser-setting-row) { border-radius:28px!important; background:var(--assistant-surface,var(--card)); padding:24px; border:0; }
 html body .revival-dashboard main.settings-page .revival-setting-card { margin-bottom:24px; }
 /* White settings surfaces, scoped to Personal, Documents and Browser controls. */
