@@ -245,7 +245,8 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
         timeVisible: true,
         secondsVisible: false,
         rightOffset: 48,
-        barSpacing: 6,
+        // Wider candles with clear gaps, like the owner's reference chart.
+        barSpacing: 11,
         // HH:mm labels need less space than the default eight-character budget.
         // Native ticks keep the vertical grid aligned while zooming/resizing.
         tickMarkMaxCharacterLength: 5,
