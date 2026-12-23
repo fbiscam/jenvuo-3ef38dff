@@ -24,8 +24,10 @@ export const getTwoStepStatus = createServerFn({ method: 'GET' })
 export const startEmailTwoStep = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const email = String((context.claims as any)?.email || '')
-    if (!email) return { ok: false as const, error: 'Your account has no email address.' }
+    // Only an address the auth service has confirmed for this account, never the token's claim alone.
+    const { verifiedAccountEmail } = await import('./two-factor.server')
+    const email = await verifiedAccountEmail(context.userId)
+    if (!email) return { ok: false as const, error: 'Confirm your account email first, then try again.' }
     try {
       const { sendPurposeCode } = await import('./custom-auth.server')
       const sent = await sendPurposeCode(email, 'email_2fa_setup')
@@ -40,7 +42,9 @@ export const confirmEmailTwoStep = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ code: z.string().regex(/^\d{6}$/, 'Enter the 6-digit code') }).parse(d))
   .handler(async ({ data, context }) => {
-    const email = String((context.claims as any)?.email || '')
+    const { verifiedAccountEmail } = await import('./two-factor.server')
+    const email = await verifiedAccountEmail(context.userId)
+    if (!email) return { ok: false as const, error: 'Confirm your account email first, then try again.' }
     const { usePurposeCode } = await import('./custom-auth.server')
     const checked = await usePurposeCode(email, 'email_2fa_setup', data.code)
     if (!checked.ok) return { ok: false as const, error: checked.error || 'Invalid code. Try again.' }

@@ -66,7 +66,9 @@ export const subscribeToAlerts = createServerFn({ method: 'POST' })
   })
   .handler(async ({ data, context }) => {
     // Alerts can only go to the signed-in account's own (verified) email.
-    const verifiedEmail = (context.claims?.email as string | undefined)?.toLowerCase()
+    // The address must be confirmed by the auth service; a token claim alone is not proof.
+    const { verifiedAccountEmail } = await import('./two-factor.server')
+    const verifiedEmail = await verifiedAccountEmail(context.userId)
     if (!verifiedEmail || verifiedEmail !== data.email) {
       return { ok: false, error: 'Alerts can only be sent to your account email.' }
     }
@@ -81,8 +83,7 @@ export const subscribeToAlerts = createServerFn({ method: 'POST' })
       return { ok: false, error: 'This email is already subscribed by another account.' }
     }
     // An existing unowned row can only be claimed with the caller's own verified account email.
-    const ownEmail = (context.claims?.email as string | undefined)?.toLowerCase()
-    if (existing && !existing.user_id && ownEmail !== data.email) {
+    if (existing && !existing.user_id && verifiedEmail !== data.email) {
       return { ok: false, error: 'This email is already subscribed. Sign in with that email to manage it.' }
     }
     // Upsert by email; attach user_id so this account stays remembered
@@ -95,7 +96,7 @@ export const subscribeToAlerts = createServerFn({ method: 'POST' })
       )
     if (error) return { ok: false, error: error.message }
     // Also stamp user_id on any pre-existing row for the account email
-    const accountEmail = (context.claims?.email as string | undefined)?.toLowerCase()
+    const accountEmail = verifiedEmail
     if (accountEmail && accountEmail !== data.email) {
       await supabaseAdmin
         .from('signal_alert_subscribers')

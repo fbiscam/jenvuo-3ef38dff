@@ -93,11 +93,16 @@ export const createExtensionKey = createServerFn({ method: 'POST' })
 export const revealExtensionKey = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => {
-    const obj = (d ?? {}) as { id?: string }
+    const obj = (d ?? {}) as { id?: string; trustedToken?: unknown }
     if (!obj.id || typeof obj.id !== 'string') throw new Error('Key id is required.')
-    return { id: obj.id }
+    const trustedToken = typeof obj.trustedToken === 'string' && obj.trustedToken.length >= 16 && obj.trustedToken.length <= 200 ? obj.trustedToken : null
+    return { id: obj.id, trustedToken }
   })
   .handler(async ({ data, context }) => {
+    // Showing a saved key needs the same second sign-in step the dashboard asks for.
+    const { secondStepBlock } = await import('./two-factor.server')
+    const blocked = await secondStepBlock({ userId: context.userId, claims: context.claims as Record<string, unknown>, trustedToken: data.trustedToken })
+    if (blocked) return { ok: false as const, error: blocked }
     const { data: row } = await (context.supabase as any)
       .from('extension_api_keys')
       .select('key_ciphertext,revoked_at')

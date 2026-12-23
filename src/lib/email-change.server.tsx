@@ -126,7 +126,9 @@ export async function createEmailChangeRequest(input: {
   if (error) return fail(error.message)
 
   const requestId = (inserted as { id: string }).id
-  const origin = input.siteUrl && /^https?:\/\//i.test(input.siteUrl) ? input.siteUrl : `https://${ROOT_DOMAIN}`
+  // Only our own sites may appear in the emailed link; anything else falls back to jenvu.com.
+  const { safeSiteOrigin } = await import('./site-origin')
+  const origin = safeSiteOrigin(input.siteUrl)
   const confirmationUrl = `${origin}/confirm-email-change?token=${token}`
 
   try {

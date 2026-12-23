@@ -22,6 +22,8 @@ import { getPlanCapabilities } from "@/lib/plan-entitlements";
 import { readPageCache, writePageCache } from "@/lib/page-cache";
 import { apiKeyExpired, apiKeyTokensExhausted, type ApiKeyOptions } from "@/lib/api-key-policy";
 import { useCredits } from "@/hooks/useCredits";
+import { readSessionUser } from "@/lib/session-user";
+import { TRUSTED_DEVICE_KEY } from "@/lib/trusted-devices-local";
 
 const MONO = "font-sans";
 
@@ -254,7 +256,13 @@ function ExtensionPage() {
       return;
     }
     try {
-      const res = await reveal({ data: { id: key.id } });
+      let trustedToken: string | undefined;
+      try {
+        const { data: who } = await readSessionUser();
+        const saved = who.user?.id ? window.localStorage.getItem(TRUSTED_DEVICE_KEY(who.user.id)) : null;
+        if (saved) trustedToken = saved;
+      } catch { /* no saved device */ }
+      const res = await reveal({ data: trustedToken ? { id: key.id, trustedToken } : { id: key.id } });
       if (!res.ok) {
         toast.error(res.error);
         return;

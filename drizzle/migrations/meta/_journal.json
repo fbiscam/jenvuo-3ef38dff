@@ -701,6 +701,13 @@
       "when": 1798017547334,
       "tag": "0099_image_generation_credit_reservations",
       "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "7",
+      "when": 1798022445068,
+      "tag": "0100_security_role_check_and_journal_id_gate",
+      "breakpoints": true
     }
   ]
 }

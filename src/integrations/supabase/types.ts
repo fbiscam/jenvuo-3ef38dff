@@ -4834,6 +4834,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      id_actions_locked: { Args: { _user_id: string }; Returns: boolean }
       is_founding_member: { Args: { _user_id: string }; Returns: boolean }
       journal_stats: { Args: { _from?: string; _to?: string }; Returns: Json }
       jx_bot_seats_taken: { Args: Record<PropertyKey, never>; Returns: number }
