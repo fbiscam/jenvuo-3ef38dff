@@ -9,7 +9,6 @@ import { RevivalChatContext } from "./RevivalChatContext";
 import { RevivalNewChatIcon } from "./RevivalNewChatIcon";
 import JenvuMark from "@/components/JenvuMark";
 import RevivalAccountMenu from "./RevivalAccountMenu";
-import NotebookSidebar from "./NotebookSidebar";
 import SubscriptionAccessBoundary from "./SubscriptionAccessBoundary";
 import { chatRelativeDate, shouldStartNewChat, shouldExpandAfterTerminal } from "@/lib/chat-navigation";
 import { readConversation, listConversations, changeConversation, historyKey } from "@/lib/chat-history";
@@ -101,11 +100,6 @@ export default function RevivalShell({ pathname, name, email, avatar, userId, pl
         <Link to="/dashboard/news" aria-label="News" title="News" className={`nav-item ${pathname === "/dashboard/news" ? "active" : ""}`} onClick={closeMobile}><Newspaper size={20}/><span>News</span></Link>
         <Link to="/dashboard/code" aria-label="Code" title="Code" className={`nav-item ${pathname === "/dashboard/code" ? "active" : ""}`} onClick={closeMobile}><Code2 size={20}/><span>Code</span></Link>
       </nav>
-      <section className="notebook-section" aria-label="Notebooks">
-        <h2>Notebooks</h2>
-        <Link to="/dashboard/notebooks/new" className={`nav-item ${pathname === "/dashboard/notebooks/new" ? "active" : ""}`} aria-label="New notebook" title="New notebook" onClick={closeMobile}><Plus size={24}/><span>New notebook</span></Link>
-        <NotebookSidebar userId={userId} pathname={pathname} onNavigate={closeMobile} dark={dark}/>
-      </section>
       <div className="history"><div className="history-label">{filter}<DropdownMenu modal={false}><DropdownMenuTrigger asChild><button className="icon-button" aria-label="Filter chats"><Funnel size={17}/></button></DropdownMenuTrigger><DropdownMenuContent align="start" className={`revival-account-menu revival-history-filter ${dark?"dark":""}`}>{(["All","Ready","Needs attention","In progress"] as const).map(f=><DropdownMenuItem key={f} onSelect={()=>setFilter(f)}>{f==="Ready"?<span className="filter-ready-dot"/>:f==="Needs attention"?<Flag className="filter-attention"/>:f==="In progress"?<RotateCw/>:<span className="filter-icon-space"/>}<span>{f}</span>{f===filter&&<Check className="filter-check"/>}</DropdownMenuItem>)}</DropdownMenuContent></DropdownMenu></div>
         {chats.map(c=><div key={c.id} className={`chat-row ${activeId===c.id && ["/dashboard", "/dashboard/chat", "/dashboard/overview"].includes(pathname)?"active":""}`}><button className="chat-title" onClick={()=>openChat(c.id)}><span className="chat-title-text">{c.title}</span></button>{c.pinned&&<Pin size={14} aria-label="Pinned"/>}<DropdownMenu modal={false}><DropdownMenuTrigger asChild><button className="icon-button chat-more" aria-label={`Options for ${c.title}`}><MoreVertical size={17}/></button></DropdownMenuTrigger><DropdownMenuContent align="start" sideOffset={6} collisionPadding={12} className={`revival-account-menu revival-chat-menu ${dark?"dark":""}`}>{conversationItems(c)}</DropdownMenuContent></DropdownMenu></div>)}
         {history.isError&&<button onClick={()=>void history.refetch()}>Try loading chats again</button>}
