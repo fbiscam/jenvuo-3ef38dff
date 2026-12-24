@@ -89,16 +89,16 @@ function NewsImpactPage() {
   if (!access.data?.length) return <div className="revival-news console-card mx-auto max-w-[800px] p-6"><h1 className="text-2xl">News Impact</h1><p className="mt-3">News requires an active Pro, Elite or Ultra plan. Pro includes Gold, Elite Gold + Bitcoin, Ultra all three pairs.</p></div>;
 
   return (
-    <div className="revival-news mx-auto w-full max-w-[800px] pb-10 text-foreground">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="revival-news news-redesign mx-auto w-full max-w-[920px] pb-10 text-foreground">
+      <div className="news-page-heading flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-[24px] font-normal tracking-tight sm:text-[26px]">News Impact</h1>
+          <h1 className="text-[26px] font-normal tracking-tight sm:text-[30px]">News Impact</h1>
         </div>
         <Button type="button" variant="ghost" onClick={() => void refetch()} aria-label="Refresh news data" className="console-pill self-start sm:self-auto">
           <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} /> Refresh
         </Button>
       </div>
-      <p className="mt-1 text-[13px] text-muted-foreground sm:text-[14px]">Upcoming high-impact news and Gold outlook.</p>
+      <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground sm:text-[15px]">Upcoming high-impact news and Gold outlook.</p>
 
       {data?.feedError && (
         <div className="console-card mt-4 px-4 py-3 text-[14px] text-muted-foreground">The news feed did not answer this time; showing the last saved results.</div>
@@ -117,7 +117,7 @@ function OutlookCard({ title, outlook, big }: { title: string; outlook: Outlook;
   const word = dir === "up" ? "UP" : dir === "down" ? "DOWN" : dir === "mixed" ? "MIXED" : "NO DATA";
   return (
     <div
-      className="min-w-0 rounded-2xl border border-border p-4"
+      className="news-outlook-card min-w-0 rounded-2xl border border-border p-5"
       style={color ? { borderColor: tint(color, 40), background: tint(color, 7) } : undefined}
     >
       <div className="text-[14px] text-muted-foreground">{title}</div>
@@ -162,7 +162,7 @@ function Hero({ next, releases, now, loading }: { next: UpcomingRelease | null; 
   const allStats = moveStats(all, "t15");
   const overall = outlookFrom(allStats);
   return (
-    <section className="console-card mt-4 p-4 sm:p-5">
+    <section className="news-next-release console-card mt-6 p-5 sm:p-6">
       {preWindow && (
         <div
           className="pl-down mb-5 flex items-center gap-2 border border-border px-4 py-3 text-[14px] font-medium"
@@ -172,18 +172,18 @@ function Hero({ next, releases, now, loading }: { next: UpcomingRelease | null; 
           <Zap className="h-4 w-4 shrink-0" /> Pre-news window: {def.short} in {Math.max(1, Math.ceil((t - now) / 60_000))}m · expectation read is live
         </div>
       )}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
+      <div className="news-release-heading">
+        <div className="min-w-0">
           <div className="flex items-center gap-2 text-[15px] uppercase tracking-wider text-muted-foreground"><Newspaper className="h-4 w-4" /> Next high-impact USD news</div>
           <div className="mt-2 text-[20px] font-medium sm:text-[22px]">{def.label}</div>
           <div className="mt-1 text-[14px] text-muted-foreground">{fmtTime(next.released_at)}</div>
         </div>
-        <div className="text-right">
+        <div className="news-countdown text-right">
           <div className="text-[15px] text-muted-foreground">Starts in</div>
           <div className="mt-1 font-mono text-[22px] tabular-nums sm:text-[24px]">{countdown(t - now)}</div>
         </div>
       </div>
-      <div className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-[14px] tabular-nums">
+      <div className="news-release-stats mt-5 grid gap-3 text-[14px] tabular-nums sm:grid-cols-3">
         <span><span className="text-muted-foreground">Forecast </span><b className="font-medium">{fmtVal(next.forecast, next.unit, next.scale)}</b></span>
         <span><span className="text-muted-foreground">Previous </span><b className="font-medium">{fmtVal(next.previous, next.unit, next.scale)}</b></span>
         <span><span className="text-muted-foreground">Typical Gold move in 15 min </span><b className="font-medium">±${allStats.avgAbsT15.toFixed(2)}</b></span>

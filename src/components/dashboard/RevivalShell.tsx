@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Code2, KeyRound, Download, Funnel, Images, Menu, MessageCircleDashed, MoreHorizontal, MoreVertical, MessageSquare, Share2, Pin, Pencil, Trash2, Newspaper, Check, Flag, RotateCw, PanelLeft, PanelLeftOpen, Settings2, Plus, Search, Terminal, X } from "lucide-react";
+import { Code2, KeyRound, Download, Funnel, Images, Menu, MessageCircleDashed, MoreHorizontal, MoreVertical, MessageSquare, Share2, Pin, Pencil, Trash2, Newspaper, Check, Flag, RotateCw, PanelLeft, PanelLeftOpen, Settings2, Search, Terminal, X } from "lucide-react";
 import { RevivalShortcuts } from "./RevivalShortcuts";
 import { shortcutAction } from "@/lib/assistant-preferences";
 import { saveSiteTheme } from "@/lib/site-theme";

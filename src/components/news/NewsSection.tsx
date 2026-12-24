@@ -10,17 +10,17 @@ export function NewsSection({ icon: Icon, title, sub, id, action, children }: {
   children: ReactNode;
 }) {
   return (
-    <section className="mt-10" aria-labelledby={id}>
-      <div className="mb-4 flex items-end justify-between gap-3">
+    <section className="news-calendar-section mt-8" aria-labelledby={id}>
+      <div className="news-section-heading mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 id={id} className="flex items-center gap-2 text-[20px] font-medium sm:text-[22px]">
-            <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" /> {title}
+          <h2 id={id} className="flex items-center gap-3 text-[20px] font-medium sm:text-[22px]">
+            <span className="news-heading-icon"><Icon className="h-[20px] w-[20px] shrink-0" aria-hidden="true" /></span>{title}
           </h2>
-          <p className="mt-0.5 text-[16px] text-muted-foreground">{sub}</p>
+          <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground sm:text-[15px]">{sub}</p>
         </div>
         {action}
       </div>
-      <div className="console-card overflow-hidden">{children}</div>
+      <div className="news-calendar-surface console-card overflow-hidden">{children}</div>
     </section>
   );
 }
