@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { CircleHelp, FileCheck2, Globe2, Keyboard, Link2, LogOut, Moon, Settings, Settings2, SlidersHorizontal, Smile, Sun, UserRound } from "lucide-react";
+import { CircleHelp, FileCheck2, Globe2, Keyboard, Link2, LogOut, Moon, Settings, Settings2, ShieldCheck, SlidersHorizontal, Sun, UserRound } from "lucide-react";
 import { useAuthUser } from "@/hooks/useAuthUser";
 import { useAssistantPreferences } from "./useAssistantPreferences";
 import { toast } from "sonner";
@@ -25,7 +25,7 @@ export default function RevivalAccountMenu({ name, email, avatar, plan, dark, on
  <DropdownMenuLabel>Preferences</DropdownMenuLabel>
  <DropdownMenuItem asChild><Link to="/dashboard/settings" onClick={onNavigate}><SlidersHorizontal/>General</Link></DropdownMenuItem>
  <DropdownMenuItem asChild><Link to="/dashboard/personal-intelligence" onClick={onNavigate}><CircleUserRound/>Personal Intelligence</Link></DropdownMenuItem>
- <DropdownMenuItem asChild><Link to="/dashboard/profile" onClick={onNavigate}><Smile/>Avatar</Link></DropdownMenuItem>
+ <DropdownMenuItem asChild><Link to="/dashboard/security" onClick={onNavigate}><ShieldCheck/>Security</Link></DropdownMenuItem>
  <DropdownMenuSub><DropdownMenuSubTrigger>{dark ? <Moon/> : <Sun/>}Theme</DropdownMenuSubTrigger><DropdownMenuSubContent className={menuClass}><DropdownMenuItem onSelect={() => saveSiteTheme("light")}><Sun/>Light</DropdownMenuItem><DropdownMenuItem onSelect={() => saveSiteTheme("dark")}><Moon/>Dark</DropdownMenuItem></DropdownMenuSubContent></DropdownMenuSub>
  <DropdownMenuItem asChild><Link to="/dashboard/task-settings" onClick={onNavigate}><Sparkles/>Task settings</Link></DropdownMenuItem>
  <DropdownMenuItem asChild><Link to="/dashboard/browser" onClick={onNavigate}><Globe2/>Browser</Link></DropdownMenuItem>
