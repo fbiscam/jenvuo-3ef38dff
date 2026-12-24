@@ -2,7 +2,7 @@ import JenvuMark from "@/components/JenvuMark";
 import * as React from "react";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { Lock, Loader2, CheckCircle2, Eye, EyeOff } from "lucide-react";
+import { Loader2, CheckCircle2, Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/reset-password")({
@@ -12,6 +12,10 @@ export const Route = createFileRoute("/reset-password")({
       { title: "Reset your password — Jenvu" },
       { name: "robots", content: "noindex, nofollow" },
       { name: "description", content: "Choose a new password for your Jenvu account." },
+      { property: "og:title", content: "Reset your password — Jenvu" },
+      { property: "og:description", content: "Choose a new password for your Jenvu account." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ResetPasswordPage,
@@ -92,22 +96,22 @@ function ResetPasswordPage() {
   };
 
   const MONO = "font-mono";
+  const strength = password ? [password.length >= 8, password.length >= 12, /[a-z]/.test(password) && /[A-Z]/.test(password), /[0-9]/.test(password), /[^a-zA-Z0-9]/.test(password)].filter(Boolean).length : 0;
 
   return (
     <main
-      className="min-h-dvh w-full bg-white text-zinc-900 antialiased selection:bg-zinc-900 selection:text-white"
-      style={{ fontFamily: '"Google Sans Flex", "Google Sans", "Google Sans Text", system-ui, -apple-system, sans-serif' }}
+      className="reset-password-page min-h-dvh w-full antialiased"
     >
       <div className="flex min-h-dvh w-full flex-col">
-        <div className="px-6 pt-6 sm:px-10 sm:pt-8">
-          <Link to="/" aria-label="Jenvu home" className="inline-flex">
-            <JenvuMark className="h-9 w-9 text-foreground" />
+        <div className="flex justify-center px-6 pt-12 sm:pt-16">
+          <Link to="/" aria-label="Jenvu home" className="inline-flex items-center gap-2 text-[28px]">
+            <JenvuMark className="h-9 w-9 text-foreground" /><span>Jenvu</span>
           </Link>
         </div>
 
         <div className="flex flex-1 items-start justify-center px-6 pb-16 pt-10 sm:pt-14">
           <div className="w-full max-w-[354px]">
-            <h1 className="text-center text-[26px] font-semibold tracking-tight text-zinc-900">
+            <h1 className="text-center text-[26px] font-normal tracking-tight text-foreground">
               Reset your password
             </h1>
 
@@ -142,22 +146,19 @@ function ResetPasswordPage() {
               </div>
             ) : (
               <form onSubmit={submit} className="mt-4 space-y-3">
-                <div className={`rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-3 text-[11px] sm:text-[12px] text-zinc-700 ${MONO}`}>
-                  <p className="leading-relaxed whitespace-nowrap overflow-hidden text-ellipsis">Choose a new password for your Jenvu account.</p>
-                </div>
 
                 <div>
-                  <label className="mb-2 block text-[14px] font-medium text-zinc-900">
-                    New Password
+                  <label htmlFor="new-password" className="mb-2 block text-[14px] font-normal text-foreground">
+                    Type your new password
                   </label>
                   <div className="relative">
-                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
                     <input
+                      id="new-password"
                       type={showPassword ? "text" : "password"}
                       autoComplete="new-password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full rounded-xl border border-zinc-200 bg-white pl-11 pr-11 py-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-900 transition placeholder:text-zinc-300"
+                      className="w-full rounded-xl border border-zinc-200 bg-white pl-4 pr-11 py-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-900 transition placeholder:text-zinc-300"
                       placeholder="Min 8 characters..."
                       required
                     />
@@ -172,18 +173,20 @@ function ResetPasswordPage() {
                   </div>
                 </div>
 
+                <div><div className="password-strength" role="meter" aria-label="Password strength" aria-valuemin={0} aria-valuemax={5} aria-valuenow={strength}>{Array.from({length:5},(_,i)=><span key={i} className={i<strength?"filled":""}/>)}</div><p className="mt-2 text-xs text-muted-foreground">{!password ? "Use 8 or more characters." : strength >= 4 ? "Strong password. Keep it private." : strength >= 2 ? "Medium strength. Try a longer password." : "Weak password. Add length and variety."}</p></div>
+
                 <div>
-                  <label className="mb-2 block text-[14px] font-medium text-zinc-900">
-                    Confirm Password
+                  <label htmlFor="confirm-password" className="mb-2 block text-[14px] font-normal text-foreground">
+                    Confirm your new password
                   </label>
                   <div className="relative">
-                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
                     <input
+                      id="confirm-password"
                       type={showConfirm ? "text" : "password"}
                       autoComplete="new-password"
                       value={confirm}
                       onChange={(e) => setConfirm(e.target.value)}
-                      className="w-full rounded-xl border border-zinc-200 bg-white pl-11 pr-11 py-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-900 transition placeholder:text-zinc-300"
+                      className="w-full rounded-xl border border-zinc-200 bg-white pl-4 pr-11 py-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-900 transition placeholder:text-zinc-300"
                       placeholder="Retype the new password..."
                       required
                     />
@@ -211,7 +214,7 @@ function ResetPasswordPage() {
                   className="group w-full rounded-lg bg-zinc-900 px-5 py-3 text-sm font-medium text-white hover:bg-zinc-800 transition inline-flex items-center justify-center gap-2 disabled:opacity-60"
                 >
                   {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                  {saving ? "Updating..." : "Update password"}
+                  {saving ? "Updating..." : "Save password"}
                 </button>
 
                 <p className="pt-1 text-center text-[10px] sm:text-[11px] text-zinc-500 whitespace-nowrap overflow-hidden text-ellipsis">

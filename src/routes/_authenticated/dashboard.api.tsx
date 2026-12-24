@@ -444,12 +444,8 @@ function ExtensionPage() {
         open={!!deleteTarget}
         busy={deleting}
         title="Delete API key?"
-        description={
-          <>
-            <span className="font-medium text-foreground">{deleteTarget?.name}</span> will be removed
-            permanently. This can't be undone.
-          </>
-        }
+        variant="chat"
+        description="This key will be permanently deleted."
         onCancel={() => setDeleteTarget(null)}
         onConfirm={onDelete}
       />

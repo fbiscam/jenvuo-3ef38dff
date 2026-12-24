@@ -24,9 +24,12 @@ describe("New Chat one-row pill", () => {
     assert.equal(isCompactComposer(""), true);
     assert.equal(isCompactComposer("Explain gold sessions"), true);
   });
-  it("moves controls to the bottom row for line breaks, long text or attachments", () => {
+  it("uses available width even after 36 characters", () => {
+    assert.equal(isCompactComposer("x".repeat(37)), true);
+    assert.equal(isCompactComposer("A longer sentence that still fits on a desktop screen"), true);
+  });
+  it("keeps explicit line breaks and attachments in expanded mode", () => {
     assert.equal(isCompactComposer("one\ntwo"), false);
-    assert.equal(isCompactComposer("x".repeat(37)), false);
     assert.equal(isCompactComposer("", 1), false);
   });
 });

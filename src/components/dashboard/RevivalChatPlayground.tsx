@@ -21,6 +21,7 @@ import {
   CandlestickChart,
   Check,
   ChevronDown,
+  ChevronUp,
   Code2,
   Copy,
   Download,
@@ -1135,7 +1136,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
                   <Button variant="ghost" size="sm" type="button" aria-label="Choose a model" className="min-w-0 gap-2 rounded-full px-2.5 text-[14px] text-foreground hover:bg-background">
                     {info && <ProviderLogo provider={info.provider} size="sm" bare />}
                     <span className="max-w-[150px] truncate">{info?.name ?? model}</span>
-                    <ChevronDown className="h-4 w-4 shrink-0 text-foreground opacity-70" />
+                    <ChevronUp className="h-4 w-4 shrink-0 text-foreground opacity-70" />
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent align="end" side="top" sideOffset={10} className={`revival-model-menu ${menuTheme} max-h-[360px] w-[min(340px,90vw)] overflow-y-auto rounded-xl border-border bg-background p-2 text-foreground shadow-lg`}>

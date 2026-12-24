@@ -1,6 +1,6 @@
 import { useEffect, useId, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { Trash2 } from "lucide-react";
+import { Trash2, X } from "lucide-react";
 import { useInterfaceTheme } from "@/hooks/useInterfaceTheme";
 
 /**
@@ -15,6 +15,7 @@ export function ConfirmDialog({
   busyLabel = "Deleting…",
   busy = false,
   icon,
+  variant = "default",
   onConfirm,
   onCancel,
 }: {
@@ -26,6 +27,7 @@ export function ConfirmDialog({
   busy?: boolean;
   /** Icon in the red circle; defaults to a bin. */
   icon?: ReactNode;
+  variant?: "default" | "chat";
   onConfirm: () => void;
   onCancel: () => void;
 }) {
@@ -53,17 +55,17 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
-        className="jenvu-confirm-panel w-full text-center animate-in zoom-in-95 fade-in-0 duration-150"
+        className={`jenvu-confirm-panel w-full animate-in zoom-in-95 fade-in-0 duration-150 ${variant === "chat" ? "jenvu-confirm-chat" : "text-center"}`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="jenvu-confirm-icon mx-auto flex h-11 w-11 items-center justify-center rounded-full">
+        {variant === "chat" ? <button type="button" className="jenvu-confirm-close" aria-label="Close confirmation" disabled={busy} onClick={onCancel}><X size={20}/></button> : <div className="jenvu-confirm-icon mx-auto flex h-11 w-11 items-center justify-center rounded-full">
           {icon ?? <Trash2 className="h-[18px] w-[18px]" />}
-        </div>
+        </div>}
         <div id={titleId} className="jenvu-confirm-title">{title}</div>
         {description ? (
           <div id={descriptionId} className="jenvu-confirm-description">{description}</div>
         ) : null}
-        <div className="mt-5 grid grid-cols-2 gap-2">
+        <div className={variant === "chat" ? "jenvu-confirm-chat-actions" : "mt-5 grid grid-cols-2 gap-2"}>
           <button
             type="button"
             autoFocus

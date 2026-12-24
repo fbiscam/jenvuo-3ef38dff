@@ -12,9 +12,7 @@ export function hideImagesStudio(value: string): boolean {
   return (value.match(/\n/g)?.length ?? 0) >= 3;
 }
 
-export const COMPOSER_COMPACT_CHARS = 36;
-
-/** New Chat keeps its one-row pill only for a short single-line prompt without attachments. */
+/** Width, not character count, determines wrapping in the shared pill. */
 export function isCompactComposer(value: string, attachments = 0): boolean {
-  return attachments === 0 && !value.includes("\n") && value.length <= COMPOSER_COMPACT_CHARS;
+  return attachments === 0 && !value.includes("\n");
 }
