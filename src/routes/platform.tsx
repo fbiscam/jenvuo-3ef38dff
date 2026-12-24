@@ -18,11 +18,8 @@ import {
 
 import { InternalActionLink, type PublicRoute } from "@/components/site/action-link";
 import {
-  BiosecurityArtwork,
   FieldWave,
   FunnelArtwork,
-  LoopArtwork,
-  TunnelArtwork,
 } from "@/components/site/dotted-graphics";
 import { CheckList, NOTCH, SectionLabel, SitePage, WaveHero } from "@/components/site/page-primitives";
 import { Reveal } from "@/components/site/reveal";
@@ -294,11 +291,8 @@ function PlatformPage() {
           <SectionLabel icon={<Waypoints className="size-2.5" />}>Use cases</SectionLabel>
           <h2 className="mt-2 text-[28px] font-normal tracking-[-0.045em] sm:text-[32px]" id="api-use-cases-title">From trading research to production code.</h2>
           <div className={`relative mt-5 grid gap-px border bg-border sm:grid-cols-2 lg:grid-cols-4 ${NOTCH}`}>
-            {useCases.map((useCase, index) => (
+            {useCases.map((useCase) => (
               <article className="group relative flex min-h-[240px] flex-col overflow-hidden bg-card p-6 transition-colors duration-300 hover:bg-secondary/60" data-testid="api-use-case" key={useCase.title}>
-                {index === 0 ? <TunnelArtwork /> : null}
-                {index === 1 ? <LoopArtwork /> : null}
-                {index === 2 ? <BiosecurityArtwork /> : null}
                 <div className="relative z-10 flex flex-1 flex-col items-start">
                   <useCase.icon className="mb-4 size-5" strokeWidth={1.4} />
                   <h3 className="text-[15px] font-medium tracking-[-0.02em]">{useCase.title}</h3>

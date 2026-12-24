@@ -48,4 +48,5 @@
 - Assistant preferences use owner RLS; Chat enforces task/web choices and excludes temporary-chat memory. Shared links expose consented text only via UUID lookup and cascade on chat deletion. Why: preserve private data and revocation.
 
 - Server actions that hand out a stored secret call `secondStepBlock` (`two-factor.server.ts`), ownership checks use `verifiedAccountEmail` rather than token email claims, and emailed links take their origin from `safeSiteOrigin` (`site-origin.ts`, tested): page guards and caller-supplied values are bypassable.
+- The authenticated Terminal email cron awaits its scan and returns failure on scan/send errors; log non-personal snapshot and outcome counts so an accepted request cannot mask an unfinished job.
 

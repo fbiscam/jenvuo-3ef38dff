@@ -4403,6 +4403,14 @@ html body .site-public .docs-code :is(.tok-env,.tok-const,.tok-number) { color:#
 html body .site-public .docs-code .tok-keyword { color:#ff7b72!important; }
 html body .site-public .docs-code .tok-func { color:#d2a8ff!important; }
 html body .site-public .docs-code :is(.tok-type,.tok-var) { color:#ffa657!important; }
+/* Platform request examples retain editor colours instead of public-page ink. */
+html:not(.dark) body .site-public [data-testid="platform-code-example"] .tok-comment { color:#6e7781!important; }
+html:not(.dark) body .site-public [data-testid="platform-code-example"] .tok-string { color:#0a3069!important; }
+html:not(.dark) body .site-public [data-testid="platform-code-example"] :is(.tok-env,.tok-const,.tok-number) { color:#0550ae!important; }
+html:not(.dark) body .site-public [data-testid="platform-code-example"] .tok-keyword { color:#cf222e!important; }
+html:not(.dark) body .site-public [data-testid="platform-code-example"] .tok-func { color:#8250df!important; }
+html:not(.dark) body .site-public [data-testid="platform-code-example"] .tok-type { color:#953800!important; }
+html:not(.dark) body .site-public [data-testid="platform-code-example"] .tok-var { color:#116329!important; }
 :is(.docs-code,.code-box,.vsc-studio) pre { scrollbar-width:none; }
 :is(.docs-code,.code-box,.vsc-studio) pre::-webkit-scrollbar { display:none; }
 /* One professional treatment across every Ops tool. */
