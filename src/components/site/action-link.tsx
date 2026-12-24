@@ -54,7 +54,7 @@ const variants = {
 
 const actionClass = (variant: ActionVariant, className?: string) =>
   cn(
-    "inline-flex min-h-8 shrink-0 items-center justify-center gap-1.5 px-3 py-2 text-[13px] font-medium tracking-[-0.01em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+    "inline-flex min-h-8 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-3 py-2 text-[13px] font-medium tracking-[-0.01em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
     variants[variant],
     className,
   );
@@ -68,8 +68,8 @@ export function ActionLink({
 }: ActionLinkProps) {
   return (
     <a className={actionClass(variant, className)} target="_blank" rel="noreferrer" {...props}>
-      <span>{children}</span>
-      {showArrow ? <ChevronRight aria-hidden="true" className="size-3.5" strokeWidth={1.6} /> : null}
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">{children}</span>
+      {showArrow ? <ChevronRight aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={1.6} /> : null}
     </a>
   );
 }
@@ -84,8 +84,8 @@ export function InternalActionLink({
 }: InternalActionLinkProps) {
   return (
     <Link aria-label={ariaLabel} className={actionClass(variant, className)} to={to}>
-      <span>{children}</span>
-      {showArrow ? <ChevronRight aria-hidden="true" className="size-3.5" strokeWidth={1.6} /> : null}
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">{children}</span>
+      {showArrow ? <ChevronRight aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={1.6} /> : null}
     </Link>
   );
 }

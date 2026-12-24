@@ -256,7 +256,7 @@ function HeroPrimaryCta() {
   if (loading) return <span className={`${pillBlue} invisible`} aria-hidden>Sign in</span>;
   return (
     <InternalActionLink to={user ? "/dashboard" : "/auth"} variant="primary">
-      {user ? "Go dashboard" : "Sign in"} <ArrowUpRight className="h-3.5 w-3.5" />
+      {user ? "Go dashboard" : "Sign in"}
     </InternalActionLink>
   );
 }
