@@ -3908,7 +3908,8 @@ html body .revival-dashboard .study-composer .composer-plus { position:absolute;
 html body .revival-dashboard .study-composer textarea { min-height:26px; padding:3px 0; }
 html body .revival-dashboard .study-composer .model-picker { font-size:14px; max-width:210px; }
 html body .revival-dashboard .study-composer .model-picker>span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.study-model-menu { max-height:360px; overflow-y:auto; }
+/* Short scrolling list that always stays below the top bar. */
+html body .revival-account-menu.study-model-menu { max-height:min(264px,calc(var(--radix-dropdown-menu-content-available-height) - 8px)); overflow-y:auto; }
 html body .revival-dashboard .revival-message { animation:revival-message-in .38s cubic-bezier(.2,.7,.2,1) both; }
 /* Fade only: keep reply glyphs off a translated compositing layer. */
 @keyframes revival-message-in { from { opacity:0; } to { opacity:1; } }

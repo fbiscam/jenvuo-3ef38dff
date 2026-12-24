@@ -8,6 +8,8 @@ export type SwingEntryTrade = {
   exitT?: number; exitOnForming?: boolean; exit?: number; exitReason?: "SL" | "Breakeven" | "Opposite entry" | "Fresh swing";
   /** Exit-only provisional one-candle turn; never new entry evidence. */
   exitTurn?: { t: number; price: number; kind: "high" | "low" };
+  /** Display only: exact label of the opposite swing that ended the trade. */
+  exitSwing?: "HH" | "LH" | "LL" | "HL";
 };
 type Setup = { index: number; side: "BUY" | "SELL"; extreme: number; pullbackWick?: number; ref?: number; refRange?: number };
 export const SWING_HISTORY_DAYS = 30;

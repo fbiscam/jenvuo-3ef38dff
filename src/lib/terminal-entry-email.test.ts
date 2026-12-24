@@ -108,3 +108,13 @@ it("a newly confirmed opposite entry emails the previous trade exit, never a fix
   assert.equal(exitEmailEligible(exited,false,new Date(at).toISOString(),at+2*ENTRY_STEP_MS),false);
   assert.equal(exitEmail(exited).swing,"confirmed opposite PA/Sweep entry");
 });
+
+it("exit email names the exact opposite swing when the chart knows it",()=>{
+  const exited: SwingEntryTrade = {...trade,exitT:at+ENTRY_STEP_MS,exit:110,exitReason:"Fresh swing"};
+  assert.equal(exitEmail({...exited,exitSwing:"LH"}).swing,"fresh LH swing high");
+  assert.equal(exitEmail({...exited,exitSwing:"LH"}).label,"LH swing");
+  assert.equal(exitEmail({...exited,side:"SELL",exitSwing:"HL"}).swing,"fresh HL swing low");
+  assert.equal(exitEmail(exited).swing,"fresh swing high (HH / LH)");
+  assert.equal(exitEmail(exited).label,"opposite swing");
+  assert.equal(exitTemplate.subject({side:"BUY",exit:"110.00",label:"LH swing"}),"XAU/USD 30M · Exit BUY at 110.00 · LH swing");
+});

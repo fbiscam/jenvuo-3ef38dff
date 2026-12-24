@@ -3,7 +3,18 @@ import { FRACTAL_RADIUS, visibleLiveSwings } from "./live-swings";
 import type { ConfirmationAnchor } from "./confirmation-30m";
 import type { SwingEntryTrade, SwingHistoryBar } from "./swing-entry-history";
 
-type ShownPivot = { t: number; kind: "high" | "low" };
+type ShownPivot = { t: number; kind: "high" | "low"; price?: number };
+
+/** Display only: names the opposite swing (HH/LH or LL/HL) against the previous
+ * swing of its kind. Never changes when or where a trade exits. */
+export function exitSwingLabel(pivots: ShownPivot[], kind: "high" | "low", entryT: number, turn?: { t: number; price: number }): SwingEntryTrade["exitSwing"] {
+  const priced = pivots.filter((p): p is ShownPivot & { price: number } => p.kind === kind && typeof p.price === "number").sort((a, b) => a.t - b.t);
+  const exit = turn ?? priced.find(p => p.t >= entryT);
+  if (!exit) return undefined;
+  const previous = priced.filter(p => p.t < exit.t).at(-1);
+  if (!previous) return undefined;
+  return kind === "high" ? (exit.price < previous.price ? "LH" : "HH") : (exit.price > previous.price ? "HL" : "LL");
+}
 /** Only the newest evidence can own the live trade; older ones are history. */
 const RECENT_ANCHORS = 3;
 
@@ -47,6 +58,7 @@ export function confirmationTrade(
     if (guided.exitT === undefined && baseline.exitT !== undefined) {
       guided.exitT = baseline.exitT; guided.exit = baseline.exit;
       guided.exitReason = baseline.exitReason; guided.exitTurn = baseline.exitTurn;
+      if (baseline.exitSwing) guided.exitSwing = baseline.exitSwing;
       guided.exitOnForming = baseline.exitOnForming;
     }
     return guided;
@@ -87,12 +99,17 @@ export function confirmationTrade(
       if (turn) {
         next.exitT = c.t; next.exit = c.c; next.exitReason = "Fresh swing";
         next.exitTurn = turn;
+        const seen = visibleLiveSwings(closed.slice(Math.max(0, k + 1 - 400), k + 1), null, radius, undefined, undefined, true);
+        const label = exitSwingLabel([...seen.confirmed, ...seen.live], exitKind, next.entryT, turn);
+        if (label) next.exitSwing = label;
         break;
       }
       // Same displayed sequence the chart had when this candle closed.
       const seen = visibleLiveSwings(closed.slice(Math.max(0, k + 1 - 400), k + 1), null, radius, undefined, undefined, true);
       if ([...seen.confirmed, ...seen.live].some(p => p.kind === exitKind && p.t >= next.entryT)) {
         next.exitT = c.t; next.exit = c.c; next.exitReason = "Fresh swing";
+        const label = exitSwingLabel([...seen.confirmed, ...seen.live], exitKind, next.entryT);
+        if (label) next.exitSwing = label;
         break;
       }
     }
@@ -106,6 +123,8 @@ export function confirmationTrade(
       trade.exitT = forming.t; trade.exit = trade.sl; trade.exitReason = "SL"; trade.exitOnForming = true;
     } else if (shown.some(p => p.kind === exitKind && p.t >= entryT)) {
       trade.exitT = forming.t; trade.exit = forming.c; trade.exitReason = "Fresh swing"; trade.exitOnForming = true;
+      const label = exitSwingLabel(shown, exitKind, entryT);
+      if (label) trade.exitSwing = label;
     }
   }
   return trade;

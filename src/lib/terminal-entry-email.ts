@@ -48,7 +48,8 @@ export function exitEmail(trade: SwingEntryTrade) {
   const exit = trade.exit ?? trade.entry;
   return {
     side: trade.side, entry: fmt(trade.entry), sl: fmt(trade.initialSl ?? trade.sl), exit: fmt(exit),
-    swing: trade.exitReason === "Opposite entry" ? "confirmed opposite PA/Sweep entry" : trade.side === "BUY" ? "fresh swing high (HH / LH)" : "fresh swing low (LL / HL)",
+    swing: trade.exitReason === "Opposite entry" ? "confirmed opposite PA/Sweep entry" : trade.exitSwing ? `fresh ${trade.exitSwing} swing ${trade.side === "BUY" ? "high" : "low"}` : trade.side === "BUY" ? "fresh swing high (HH / LH)" : "fresh swing low (LL / HL)",
+    label: trade.exitReason === "Opposite entry" ? "opposite entry" : trade.exitSwing ? `${trade.exitSwing} swing` : "opposite swing",
     exitAt: new Date((trade.exitT ?? trade.entryT) + (trade.exitOnForming ? 0 : ENTRY_STEP_MS)).toISOString(),
     points: ((exit - trade.entry) * (trade.side === "BUY" ? 1 : -1)).toFixed(2),
   };

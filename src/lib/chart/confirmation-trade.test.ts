@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { confirmationTrade, oneCandleExitTurn } from "./confirmation-trade";
+import { confirmationTrade, exitSwingLabel, oneCandleExitTurn } from "./confirmation-trade";
 import { swingLevelsVisible } from "./swing-entry-history";
 import { computeSmcOverlay } from "./smc-overlay";
 import type { ConfirmationAnchor } from "./confirmation-30m";
@@ -172,4 +172,19 @@ it("email history retains an earlier trade milestone after a new opposite entry"
   assert.equal(history[0]?.partialClosePercent,70);
   assert.equal(latest?.entry,100);
   assert.deepEqual(latest,confirmationTrade(extended,[anchor,next],[],null,10,true));
+});
+
+describe("exit swing name (display only)", () => {
+  const highs = [{ t: 1000, kind: "high" as const, price: 110 }, { t: 2000, kind: "low" as const, price: 100 }];
+  it("names the opposite swing against the previous swing of its kind", () => {
+    assert.equal(exitSwingLabel([...highs, { t: 5000, kind: "high", price: 112 }], "high", 3000), "HH");
+    assert.equal(exitSwingLabel([...highs, { t: 5000, kind: "high", price: 108 }], "high", 3000), "LH");
+    assert.equal(exitSwingLabel([...highs, { t: 5000, kind: "low", price: 98 }], "low", 3000), "LL");
+    assert.equal(exitSwingLabel([...highs, { t: 5000, kind: "low", price: 101 }], "low", 3000), "HL");
+    assert.equal(exitSwingLabel(highs, "high", 3000, { t: 4000, price: 109 }), "LH");
+  });
+  it("stays unnamed without an earlier swing or a price", () => {
+    assert.equal(exitSwingLabel([{ t: 5000, kind: "high", price: 112 }], "high", 3000), undefined);
+    assert.equal(exitSwingLabel([{ t: 1000, kind: "high" }, { t: 5000, kind: "high" }], "high", 3000), undefined);
+  });
 });
