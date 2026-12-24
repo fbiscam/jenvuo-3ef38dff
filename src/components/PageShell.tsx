@@ -156,7 +156,7 @@ export function NextStep() {
     <section className="hide-in-pwa mx-auto max-w-[1232px] px-6 pb-4 pt-10 sm:pt-16">
       <SectionLabel icon={<ArrowUpRight className="size-2.5" />}>Next step</SectionLabel>
       <h2 className="mt-2 text-[30px] font-normal tracking-[-0.045em] sm:text-[32px]">Take the next step</h2>
-      <div className={`relative mt-6 grid border-t bg-card md:grid-cols-2 ${NOTCH}`}>
+      <div className={`relative mt-6 grid border-l border-t bg-card md:grid-cols-2 ${NOTCH}`}>
         <div className={card}>
           <h3 className="text-2xl font-normal tracking-[-0.035em]">Talk to the Jenvu team</h3>
           {ticks(["Tell us what you trade", "Get help choosing a setup and plan", "Ask about account access and support"])}

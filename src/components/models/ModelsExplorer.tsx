@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { RibbonArtwork, PartnerArtwork, OrbitArtwork, TunnelArtwork } from "@/components/site/dotted-graphics";
-import { NOTCH } from "@/components/site/page-primitives";
+import { NOTCH, SectionLabel } from "@/components/site/page-primitives";
 import {
   MIXED_DISPLAY_CATALOG as MIXED_CATALOG, DISPLAY_MODEL_CATALOG as MODEL_CATALOG, PRICE_PER_MILLION, PROVIDERS, formatContext, mixByProvider,
   type Capability, type CatalogModel, type ProviderKey,
@@ -48,7 +48,7 @@ function StatCard({ label, hint, model, value, unit, className }: {
   label: string; hint: string; model: CatalogModel; value: string; unit: string; className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col justify-between gap-6 rounded-md border border-gc-line bg-background p-4 sm:p-5", className)}>
+    <div className={cn("flex min-w-0 flex-col justify-between gap-6 border-b border-r border-gc-line bg-card p-6 sm:p-7", className)}>
       <div>
         <p className="flex items-center gap-1.5 text-sm text-gc-ink-muted" title={hint}>
           {label} <Info className="h-3.5 w-3.5" aria-hidden />
@@ -71,7 +71,7 @@ function MiniTable({ title, sub, rows, cols, onPick }: {
   onPick: (id: string) => void;
 }) {
   return (
-    <section className="min-w-0 rounded-md border border-gc-line bg-background p-4 sm:p-5">
+    <section className="min-w-0 border-b border-r border-gc-line bg-card p-6 sm:p-7">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="text-base font-medium text-gc-ink">{title}</h3>
@@ -118,9 +118,10 @@ function FilterChip({ active, onClick, children }: { active: boolean; onClick: (
 
 function SectionHead({ title, sub }: { title: string; sub: string }) {
   return (
-    <div className="mx-auto mb-8 max-w-2xl text-center">
-      <h2 className="text-3xl font-medium tracking-tight text-gc-ink sm:text-[2.5rem] sm:leading-tight">{title}</h2>
-      <p className="mt-3 text-[17px] text-gc-ink">{sub}</p>
+    <div className="mb-6 max-w-3xl">
+      <SectionLabel icon={<ArrowRight className="size-2.5" />}>{title}</SectionLabel>
+      <h2 className="mt-3 text-[28px] font-normal tracking-[-0.045em] text-gc-ink sm:text-[32px]">{title}</h2>
+      <p className="mt-3 text-[15px] leading-7 text-gc-ink-muted sm:text-base">{sub}</p>
     </div>
   );
 }
@@ -326,7 +327,7 @@ export default function ModelsExplorer({ apiHref = "/dashboard/api", inShell = f
   }
 
   return (
-    <div className={cn("models-public mx-auto w-full space-y-16 font-sans text-gc-ink", inShell ? "pb-10 pt-0" : "py-8 sm:py-10")}>
+    <div className={cn("models-public mx-auto w-full space-y-12 font-sans text-gc-ink sm:space-y-16", inShell ? "pb-10 pt-0" : "py-8 sm:py-10")}>
       {/* Discover — same look as the Platform page hero */}
       <header className={cn("pb-4 text-center", inShell ? "pt-0" : "pt-12 sm:pt-20")}>
         {!inShell && (
@@ -347,29 +348,31 @@ export default function ModelsExplorer({ apiHref = "/dashboard/api", inShell = f
             API docs <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
-        <dl className={cn("relative grid grid-cols-3 divide-x divide-gc-line border border-gc-line bg-card py-6", inShell ? "mt-0" : "mt-14")}>
+        <dl className={cn("relative grid grid-cols-3 divide-x divide-gc-line border border-gc-line bg-card py-7 sm:py-9", NOTCH, inShell ? "mt-0" : "mt-14")}>
           {[
             [String(MODEL_CATALOG.length), "Models"],
             [String(new Set(MODEL_CATALOG.map((m) => m.provider)).size), "Labs"],
             [price, "Per 1M tokens"],
           ].map(([v, l]) => (
             <div key={l} className="px-3 text-center">
-              <dd className="text-3xl font-medium tabular-nums tracking-tight">{v}</dd>
-              <dt className="mt-1 text-sm text-gc-ink-muted">{l}</dt>
+              <dd className="text-xl font-normal tabular-nums tracking-tight sm:text-3xl">{v}</dd>
+              <dt className="mt-2 text-xs text-gc-ink-muted sm:text-sm">{l}</dt>
             </div>
           ))}
         </dl>
       </header>
 
       {/* Frontier cards — starfield style from the Platform page */}
-      <section className={`relative grid border-l border-t sm:grid-cols-2 lg:grid-cols-4 ${NOTCH}`}>
+      <section>
+        <SectionHead title="Featured models" sub="Explore model capabilities, context and pricing with one Jenvu API key." />
+        <div className={`relative grid border-l border-t sm:grid-cols-2 lg:grid-cols-4 ${NOTCH}`}>
         {byIds(["claude-opus-5.5", "gpt-5.5-pro", "gemini-3.1-pro", "claude-fable-5.1"]).map((m, i) => (
           <button key={m.id} type="button" onClick={() => pick(m.id)}
-            className="public-invert-card relative flex min-h-[340px] flex-col justify-end overflow-hidden border-b border-r bg-card p-6 text-left text-card-foreground">
+            className="public-invert-card relative flex min-h-[300px] flex-col justify-end overflow-hidden border-b border-r bg-card p-6 text-left text-card-foreground sm:min-h-[340px]">
             {[<RibbonArtwork key="ribbon" />, <PartnerArtwork key="partner" />, <OrbitArtwork key="orbit" />, <TunnelArtwork key="tunnel" />][i]}
             <span className="absolute inset-0 bg-linear-to-t from-background via-background/75 to-transparent" aria-hidden />
             <span className="relative block">
-              <span className="block text-[1.6rem] font-medium leading-tight tracking-tight">{m.name}</span>
+              <span className="block text-[1.6rem] font-normal leading-tight tracking-[-0.035em]">{m.name}</span>
               <span className="mt-3 block text-sm font-medium">{PROVIDERS[m.provider].label}</span>
               <span className="mt-1 block text-sm font-medium">Input / Output: {price} per 1M tokens</span>
               <span className="mt-1 block text-sm font-medium">Context: {formatContext(m.context)} tokens</span>
@@ -377,11 +380,12 @@ export default function ModelsExplorer({ apiHref = "/dashboard/api", inShell = f
             </span>
           </button>
         ))}
+        </div>
       </section>
 
-      <div className="grid gap-3 lg:grid-cols-[1.25fr_1fr]">
-        <section className="rounded-md border border-gc-line bg-background p-4 sm:p-6">
-          <div className="text-center">
+      <div className={`grid border-l border-t border-gc-line lg:grid-cols-[1.25fr_1fr] ${NOTCH}`}>
+        <section className="min-w-0 border-b border-r border-gc-line bg-card p-6 sm:p-7">
+          <div>
           <p className="text-sm text-gc-ink-muted">Flagship models</p>
           <h2 className="mt-1 text-balance text-xl font-medium tracking-tight text-gc-ink sm:text-2xl">The top model from each lab, one key</h2>
           <p className="mt-1.5 text-sm text-gc-ink-muted">Switch between Anthropic, OpenAI, Google, Qwen and xAI by changing a single model ID.</p>
@@ -413,7 +417,7 @@ export default function ModelsExplorer({ apiHref = "/dashboard/api", inShell = f
           </ul>
         </section>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2">
           <StatCard label="Default in Chat" hint="The model the dashboard chat opens on" model={getCatalogModel("claude-opus-5.5")!} value={price} unit="/M tokens" />
           <StatCard label="Coding model" hint="A current model for code and agent tasks" model={getCatalogModel("claude-fable-5.1")!} value={price} unit="/M tokens" />
           <StatCard label="Fast replies" hint="Light model for quick answers" model={getCatalogModel("gemini-3.1-flash-lite")!} value={formatContext(getCatalogModel("gemini-3.1-flash-lite")!.context)} unit="context" />
@@ -423,20 +427,21 @@ export default function ModelsExplorer({ apiHref = "/dashboard/api", inShell = f
 
       {/* Families */}
       <section>
-        <div className="mx-auto mb-8 max-w-2xl text-center">
-          <h2 className="text-3xl font-medium tracking-tight text-gc-ink sm:text-[2.5rem] sm:leading-tight">Model families</h2>
+        <div className="mb-6 max-w-3xl">
+          <SectionLabel icon={<ArrowRight className="size-2.5" />}>Providers</SectionLabel>
+          <h2 className="mt-3 text-[28px] font-normal tracking-[-0.045em] text-gc-ink sm:text-[32px]">Model families</h2>
           <p className="mt-3 text-[17px] text-gc-ink">
             Every lab on Jenvu, grouped by provider.{" "}
             <button type="button" onClick={() => { setProvider("all"); scrollToCatalog(); }} className="underline underline-offset-4 hover:text-gc-blue">View all</button>
           </p>
         </div>
-        <div className="flex flex-wrap justify-center gap-3 pb-1">
+        <div className={`grid border-l border-t border-gc-line sm:grid-cols-2 lg:grid-cols-3 ${NOTCH}`}>
           {FAMILY_KEYS.map((key) => {
             const count = MODEL_CATALOG.filter((m) => m.provider === key).length;
             const sample = MODEL_CATALOG.find((m) => m.provider === key)!;
             return (
               <button key={key} type="button" onClick={() => { setProvider(key); setSelected(sample.id); scrollToCatalog(); }}
-                className="flex w-64 shrink-0 snap-start flex-col items-center justify-start rounded-md border border-gc-line bg-background p-4 text-center transition-colors hover:border-gc-blue hover:bg-gc-section">
+                className="public-invert-card flex min-w-0 flex-col items-center justify-start border-b border-r border-gc-line bg-card p-6 text-center transition-colors">
                 <span className="flex w-full flex-wrap items-center justify-center gap-2.5 text-base font-medium text-gc-ink"><ProviderLogo provider={key} size="sm" /><span className="truncate">{PROVIDERS[key].label}</span><span className="rounded-full bg-background px-2 py-0.5 text-xs font-normal tabular-nums text-gc-ink-muted">{count} models</span></span>
                 <span className="mt-3 line-clamp-3 block text-sm text-gc-ink-muted">{PROVIDERS[key].blurb}</span>
               </button>
@@ -445,7 +450,7 @@ export default function ModelsExplorer({ apiHref = "/dashboard/api", inShell = f
         </div>
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className={`grid border-l border-t border-gc-line lg:grid-cols-2 ${NOTCH}`}>
         <MiniTable title="Fastest models" sub="Light models for quick, low-latency replies." rows={FAST} onPick={pick}
           cols={[{ head: "Context", cell: (m) => formatContext(m.context) }, { head: "Price", cell: () => `${price}/M` }]} />
         {OPEN.length > 0 && <MiniTable title="Open-weight models" sub="Open models available through the same key." rows={OPEN} onPick={pick}
@@ -457,7 +462,7 @@ export default function ModelsExplorer({ apiHref = "/dashboard/api", inShell = f
       {/* Capabilities */}
       <section>
         <SectionHead title="Explore every capability" sub="Start with a focused set of models for the job you need to do." />
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className={`grid border-l border-t border-gc-line sm:grid-cols-2 lg:grid-cols-4 ${NOTCH}`}>
           {([
             ["reasoning", "Reasoning", "Multi-step thinking for analysis, maths and planning."],
             ["vision", "Image understanding", "Read screenshots, charts, documents and photos."],
@@ -467,7 +472,7 @@ export default function ModelsExplorer({ apiHref = "/dashboard/api", inShell = f
             const Icon = CAP_META[key].icon;
             return (
               <button key={key} type="button" onClick={() => { setCap(key); setProvider("all"); scrollToCatalog(); }}
-                className="flex flex-col items-start justify-start rounded-md border border-gc-line bg-background p-4 text-left transition-colors hover:border-gc-blue hover:bg-gc-section sm:p-5">
+                className="public-invert-card flex min-w-0 flex-col items-start justify-start border-b border-r border-gc-line bg-card p-6 text-left transition-colors">
                 <span className={cn("grid h-9 w-9 place-items-center rounded-lg", CAP_META[key].cls)}><Icon className="h-4 w-4" /></span>
                 <span className="mt-6 block text-sm font-medium text-gc-ink">{title}</span>
                 <span className="mt-1 block text-sm text-gc-ink-muted">{text}</span>
@@ -483,7 +488,7 @@ export default function ModelsExplorer({ apiHref = "/dashboard/api", inShell = f
       {/* Catalogue browser */}
       <section ref={catalogRef} className="scroll-mt-24">
         <SectionHead title="All models" sub="Search, filter and open any model to see its price, specs and capabilities." />
-        <div className="grid overflow-hidden rounded-md border border-gc-line bg-background md:grid-cols-[340px_1fr]">
+        <div className={`grid overflow-hidden border border-gc-line bg-card md:grid-cols-[minmax(0,340px)_minmax(0,1fr)] ${NOTCH}`}>
           <div className="flex min-h-0 flex-col border-b border-gc-line bg-background md:border-b-0 md:border-r">
             <div className="space-y-4 border-b border-gc-line p-4">
               <label className="flex h-10 items-center gap-2 rounded-lg border border-gc-line bg-background px-3 transition-colors focus-within:border-gc-blue">

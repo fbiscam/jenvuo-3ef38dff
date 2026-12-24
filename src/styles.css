@@ -3536,8 +3536,8 @@ body .public-invert-card:is(:hover, :focus-visible) :is(h2, h3, h4, p, span, div
 .support-page h2, .models-public h2 { font-weight: 400; letter-spacing: -.045em; }
 .support-page h3 { font-weight: 400; letter-spacing: -.025em; }
 .models-public :is(section, button, dl, label, div)[class*="rounded-"] { border-radius: 0; }
-.models-public > section:not(:first-of-type), .models-public > div.grid { position: relative; border-top: 1px solid var(--border); padding-top: 28px; }
-.models-public > section:not(:first-of-type)::before, .models-public > div.grid::before { content: ""; position: absolute; top: -1px; left: 0; width: 8px; height: 1px; background: var(--signal); }
+.models-public > section:not(:first-of-type) { position: relative; border-top: 1px solid var(--border); padding-top: 28px; }
+.models-public > section:not(:first-of-type)::before { content: ""; position: absolute; top: -1px; left: 0; width: 8px; height: 1px; background: var(--signal); }
 .models-public :is(section, button).border { box-shadow: none; }
 .models-public [aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); }
 .models-public [aria-pressed="true"] :is(span, svg) { color: inherit; }
