@@ -59,7 +59,10 @@ export function AuthUserProvider({ children }: { children: ReactNode }) {
       )
         return;
       // Keep auth SDK work outside its synchronous event callback.
-      queueMicrotask(() => { if (alive) void refresh(session); });
+      const eventRevision = ++revision;
+      queueMicrotask(() => {
+        if (alive && revision === eventRevision) void refresh(session);
+      });
     });
     return () => {
       alive = false;

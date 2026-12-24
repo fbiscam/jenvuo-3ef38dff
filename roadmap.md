@@ -11,4 +11,5 @@
 # Navigation performance
 - [x] Measure public page navigation before changes.
 - [x] Load Ask Jenvu only when opened; share public UI session checks and isolate global route subscribers.
-- [ ] Check desktop/mobile navigation, Ask Jenvu and signed-in UI; run code checks.
+- [x] Check desktop/mobile navigation, both mobile themes, Ask Jenvu sales event/reopen and signed-in header/CTA with a temporary test account; 26 related tests passed.
+- [x] Preserve preload freshness and all access gates; keep design, animations, zoom and trading rules unchanged.

@@ -12,10 +12,15 @@ export function useInterfaceTheme(): SiteTheme {
         : readSiteTheme() ?? "dark");
     };
     update();
-    const observer = new MutationObserver(update);
+    // Charts and streamed replies mutate many nodes per frame. Read theme once.
+    let frame: number | null = null;
+    const observer = new MutationObserver(() => {
+      if (frame !== null) return;
+      frame = window.requestAnimationFrame(() => { frame = null; update(); });
+    });
     observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
     window.addEventListener(SITE_THEME_EVENT, update);
-    return () => { observer.disconnect(); window.removeEventListener(SITE_THEME_EVENT, update); };
+    return () => { observer.disconnect(); if (frame !== null) window.cancelAnimationFrame(frame); window.removeEventListener(SITE_THEME_EVENT, update); };
   }, []);
   return theme;
 }

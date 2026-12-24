@@ -425,6 +425,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AuthUserProvider>
       <NavigationTheme />
+      <NavigationProgress />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <div className={isDashboard ? "contents" : "jenvu-public-scale"}>
         <Outlet />
@@ -496,3 +497,14 @@ const GlobalNotifications = memo(function GlobalNotifications() {
       />
   );
 });
+
+function NavigationProgress() {
+  const pending = useRouterState({ select: (s) => s.status === "pending" });
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if (!pending) { setVisible(false); return; }
+    const id = window.setTimeout(() => setVisible(true), 150);
+    return () => window.clearTimeout(id);
+  }, [pending]);
+  return visible ? <div role="progressbar" aria-label="Loading page" className="pointer-events-none fixed inset-x-0 top-0 z-[10000] h-0.5 bg-foreground/70" /> : null;
+}
