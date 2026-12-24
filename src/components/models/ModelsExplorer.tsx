@@ -465,7 +465,7 @@ export default function ModelsExplorer({ apiHref = "/dashboard/api", inShell = f
         <div className={`grid border-l border-t border-gc-line sm:grid-cols-2 lg:grid-cols-4 ${NOTCH}`}>
           {([
             ["reasoning", "Reasoning", "Multi-step thinking for analysis,\nmaths and planning."],
-            ["vision", "Image understanding", "Read screenshots, charts, documents and photos."],
+            ["vision", "Image understanding", "Read screenshots, charts,\ndocuments and photos."],
             ["tools", "Tool calling", "Let the model call your functions\n and APIs."],
             ["json", "Structured output", "Get clean JSON your app can\nparse directly."],
           ] as const).map(([key, title, text]) => {
