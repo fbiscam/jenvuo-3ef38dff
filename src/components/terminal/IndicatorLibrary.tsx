@@ -68,13 +68,13 @@ export function IndicatorLibrary({ open, onOpenChange, theme, indicators, onTogg
             {visible.map((row) => <div key={row.id} className="flex min-h-14 min-w-max items-center gap-1 rounded-md hover:bg-accent/60">
               <Button variant="ghost" size="icon-sm" aria-label={`${favorites.includes(row.id) ? "Unfavorite" : "Favorite"} ${row.name}`} aria-pressed={favorites.includes(row.id)} onClick={() => setFavorites((cur) => cur.includes(row.id) ? cur.filter((id) => id !== row.id) : [...cur, row.id])} className="shrink-0 text-muted-foreground"><Star className={cn(favorites.includes(row.id) && "fill-current text-foreground")} /></Button>
               <Button variant="ghost" aria-pressed={row.active} disabled={row.locked || !row.available} onClick={row.toggle} className="h-auto min-h-14 min-w-0 flex-1 justify-between whitespace-nowrap px-2 py-2 text-left font-normal">
-                <span className="min-w-0"><span className="block whitespace-nowrap text-sm">{row.name}</span><span className="block whitespace-nowrap text-xs text-muted-foreground">{!row.available ? "Available on supported timeframes" : row.locked ? "Daily Terminal hours unavailable" : row.hint}</span></span>
+                <span className="min-w-0"><span className="block whitespace-nowrap text-sm lg:text-base">{row.name}</span><span className="block whitespace-nowrap text-xs text-muted-foreground lg:text-sm">{!row.available ? "Available on supported timeframes" : row.locked ? "Daily Terminal hours unavailable" : row.hint}</span></span>
                 {row.active && <Check className="ml-2 shrink-0" />}
               </Button>
             </div>)}
           </div>
         </div>
-        <div className="flex shrink-0 items-center justify-between gap-2 border-t border-border px-5 py-3 text-xs text-muted-foreground"><span>{indicators.length} selected</span><Button variant="secondary" size="sm" className="font-normal" disabled={locked} onClick={onDefaults}>Restore defaults</Button></div>
+        <div className="flex shrink-0 items-center justify-between gap-2 border-t border-border px-5 py-3 text-xs text-muted-foreground"><span>{indicators.length} selected</span><Button variant="secondary" size="sm" className="font-normal lg:h-9 lg:px-4 lg:text-sm" disabled={locked} onClick={onDefaults}>Restore defaults</Button></div>
       </DialogContent>
     </Dialog>
   );
