@@ -464,7 +464,7 @@ export default function ModelsExplorer({ apiHref = "/dashboard/api", inShell = f
         <SectionHead title="Explore every capability" sub="Start with a focused set of models for the job you need to do." />
         <div className={`grid border-l border-t border-gc-line sm:grid-cols-2 lg:grid-cols-4 ${NOTCH}`}>
           {([
-            ["reasoning", "Reasoning", "Multi-step thinking for analysis, maths and planning."],
+            ["reasoning", "Reasoning", "Multi-step thinking for analysis,\nmaths and planning."],
             ["vision", "Image understanding", "Read screenshots, charts, documents and photos."],
             ["tools", "Tool calling", "Let the model call your functions\n and APIs."],
             ["json", "Structured output", "Get clean JSON your app can\nparse directly."],
