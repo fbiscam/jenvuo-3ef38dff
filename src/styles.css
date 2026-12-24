@@ -4620,3 +4620,12 @@ html body .revival-dashboard .notebook-workspace .empty-chat .revival-conversati
  .notebook-source-tile { width:calc(50% - 6px); }
  .notebook-source-empty { min-height:170px; }
 }
+html body .revival-dashboard .notebook-workspace .revival-chat.empty-chat { height:auto; justify-content:flex-start; }
+html body .revival-dashboard .notebook-workspace .empty-chat:before { display:none; }
+html body .revival-dashboard .notebook-workspace .empty-chat .revival-chat-welcome { align-items:flex-start; }
+@media(max-width:700px) { .notebook-heading h1 { max-width:140px; } .notebook-heading .get-app { padding:9px 10px; } .notebook-heading > div { gap:4px; } }
+html body .revival-dashboard .notebook-heading { display:grid; grid-template-columns:minmax(0,1fr) auto; }
+html body .revival-dashboard .notebook-heading > div:first-child h1 { min-width:0; }
+html body .revival-dashboard .notebook-heading > div:first-child svg { flex-shrink:0; }
+html body .revival-dashboard .notebook-heading > div:last-child { flex-shrink:0; }
+@media(max-width:400px) { html body .revival-dashboard .notebook-heading { gap:6px; } .notebook-heading h1 { font-size:17px; } .notebook-heading .get-app { font-size:11px; padding:8px; gap:3px; } .notebook-heading .get-app svg { width:13px; } }

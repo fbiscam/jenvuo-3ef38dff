@@ -48,3 +48,5 @@
 - Assistant preferences use owner RLS; Chat enforces task/web choices and excludes temporary-chat memory. Shared links expose consented text only via UUID lookup and cascade on chat deletion. Why: preserve private data and revocation.
 
 - Server actions that hand out a stored secret call `secondStepBlock` (`two-factor.server.ts`), ownership checks use `verifiedAccountEmail` rather than token email claims, and emailed links take their origin from `safeSiteOrigin` (`site-origin.ts`, tested): page guards and caller-supplied values are bypassable.
+
+- Private notebooks use owner-scoped notebooks/notebook_sources and an owner-matching conversation foreign key; notebook chat reuses RevivalChatPlayground and reads bounded source excerpts server-side through caller RLS, keeping notebook sources out of unrelated chats. Why: one composer, persistent source grounding and no cross-account notebook attachment.

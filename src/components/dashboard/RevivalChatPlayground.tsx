@@ -261,7 +261,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles,notebookId,notebookTi
     if(!activeId)return;
     let cancelled=false;
     void readConversation(user.id,activeId).then(async saved=>{
-      const legacy=parseSavedSession(localStorage.getItem(chatSessionKey(user.id)));
+      const legacy=notebookId?null:parseSavedSession(localStorage.getItem(chatSessionKey(user.id)));
       if(!notebookId && !saved && epoch===0 && legacy){const existing=await listConversations(user.id,0,"");if(!existing.length){await saveConversation(user.id,activeId,legacy);saved=legacy;void client.invalidateQueries({queryKey:historyKey(user.id)});}}
       if(cancelled)return;
       if(saved){setTurns(saved.turns as Turn[]);setWorkspace(saved.workspace);setActiveFile(saved.activeFile);setDoc(saved.doc);setDocOpen(saved.docOpen);if(saved.workspace.length)setCodePinned("generic");}
