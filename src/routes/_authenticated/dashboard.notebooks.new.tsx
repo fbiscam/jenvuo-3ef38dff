@@ -1,0 +1,3 @@
+import {createFileRoute} from "@tanstack/react-router";
+import {NewNotebook} from "@/components/dashboard/NotebookWorkspace";
+export const Route=createFileRoute("/_authenticated/dashboard/notebooks/new")({head:()=>({meta:[{title:"New notebook · Jenvu"},{name:"description",content:"Organize your ideas or study with private source-based notebooks."},{property:"og:title",content:"New notebook · Jenvu"},{property:"og:description",content:"Organize your ideas or study with private source-based notebooks."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary"},{name:"robots",content:"noindex"}]}),component:()=> <NewNotebook/>});

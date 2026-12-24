@@ -128,6 +128,8 @@ import { Route as AuthenticatedDashboardAdminScanAuditRouteImport } from './rout
 import { Route as AuthenticatedDashboardAdminSubscribersRouteImport } from './routes/_authenticated/dashboard.admin.subscribers'
 import { Route as AuthenticatedDashboardAdminTuningRouteImport } from './routes/_authenticated/dashboard.admin.tuning'
 import { Route as AuthenticatedDashboardAdminTvMismatchRouteImport } from './routes/_authenticated/dashboard.admin.tv-mismatch'
+import { Route as AuthenticatedDashboardNotebooksNotebookIdRouteImport } from './routes/_authenticated/dashboard.notebooks.$notebookId'
+import { Route as AuthenticatedDashboardNotebooksNewRouteImport } from './routes/_authenticated/dashboard.notebooks.new'
 import { Route as ApiPublicExtensionAnalyzeRouteImport } from './routes/api/public/extension/analyze'
 import { Route as ApiPublicExtensionVerifyRouteImport } from './routes/api/public/extension/verify'
 import { Route as ApiPublicHooksAutoScanRouteImport } from './routes/api/public/hooks/auto-scan'
@@ -794,6 +796,18 @@ const AuthenticatedDashboardAdminTvMismatchRoute =
     path: '/admin/tv-mismatch',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
+const AuthenticatedDashboardNotebooksNotebookIdRoute =
+  AuthenticatedDashboardNotebooksNotebookIdRouteImport.update({
+    id: '/notebooks/$notebookId',
+    path: '/notebooks/$notebookId',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardNotebooksNewRoute =
+  AuthenticatedDashboardNotebooksNewRouteImport.update({
+    id: '/notebooks/new',
+    path: '/notebooks/new',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
 const ApiPublicExtensionAnalyzeRoute =
   ApiPublicExtensionAnalyzeRouteImport.update({
     id: '/api/public/extension/analyze',
@@ -1041,6 +1055,8 @@ export interface FileRoutesByFullPath {
   '/dashboard/admin/subscribers': typeof AuthenticatedDashboardAdminSubscribersRoute
   '/dashboard/admin/tuning': typeof AuthenticatedDashboardAdminTuningRoute
   '/dashboard/admin/tv-mismatch': typeof AuthenticatedDashboardAdminTvMismatchRoute
+  '/dashboard/notebooks/$notebookId': typeof AuthenticatedDashboardNotebooksNotebookIdRoute
+  '/dashboard/notebooks/new': typeof AuthenticatedDashboardNotebooksNewRoute
   '/api/public/extension/analyze': typeof ApiPublicExtensionAnalyzeRoute
   '/api/public/extension/verify': typeof ApiPublicExtensionVerifyRoute
   '/api/public/hooks/auto-scan': typeof ApiPublicHooksAutoScanRoute
@@ -1179,6 +1195,8 @@ export interface FileRoutesByTo {
   '/dashboard/admin/subscribers': typeof AuthenticatedDashboardAdminSubscribersRoute
   '/dashboard/admin/tuning': typeof AuthenticatedDashboardAdminTuningRoute
   '/dashboard/admin/tv-mismatch': typeof AuthenticatedDashboardAdminTvMismatchRoute
+  '/dashboard/notebooks/$notebookId': typeof AuthenticatedDashboardNotebooksNotebookIdRoute
+  '/dashboard/notebooks/new': typeof AuthenticatedDashboardNotebooksNewRoute
   '/api/public/extension/analyze': typeof ApiPublicExtensionAnalyzeRoute
   '/api/public/extension/verify': typeof ApiPublicExtensionVerifyRoute
   '/api/public/hooks/auto-scan': typeof ApiPublicHooksAutoScanRoute
@@ -1323,6 +1341,8 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/admin/subscribers': typeof AuthenticatedDashboardAdminSubscribersRoute
   '/_authenticated/dashboard/admin/tuning': typeof AuthenticatedDashboardAdminTuningRoute
   '/_authenticated/dashboard/admin/tv-mismatch': typeof AuthenticatedDashboardAdminTvMismatchRoute
+  '/_authenticated/dashboard/notebooks/$notebookId': typeof AuthenticatedDashboardNotebooksNotebookIdRoute
+  '/_authenticated/dashboard/notebooks/new': typeof AuthenticatedDashboardNotebooksNewRoute
   '/api/public/extension/analyze': typeof ApiPublicExtensionAnalyzeRoute
   '/api/public/extension/verify': typeof ApiPublicExtensionVerifyRoute
   '/api/public/hooks/auto-scan': typeof ApiPublicHooksAutoScanRoute
@@ -1467,6 +1487,8 @@ export interface FileRouteTypes {
     | '/dashboard/admin/subscribers'
     | '/dashboard/admin/tuning'
     | '/dashboard/admin/tv-mismatch'
+    | '/dashboard/notebooks/$notebookId'
+    | '/dashboard/notebooks/new'
     | '/api/public/extension/analyze'
     | '/api/public/extension/verify'
     | '/api/public/hooks/auto-scan'
@@ -1605,6 +1627,8 @@ export interface FileRouteTypes {
     | '/dashboard/admin/subscribers'
     | '/dashboard/admin/tuning'
     | '/dashboard/admin/tv-mismatch'
+    | '/dashboard/notebooks/$notebookId'
+    | '/dashboard/notebooks/new'
     | '/api/public/extension/analyze'
     | '/api/public/extension/verify'
     | '/api/public/hooks/auto-scan'
@@ -1748,6 +1772,8 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/admin/subscribers'
     | '/_authenticated/dashboard/admin/tuning'
     | '/_authenticated/dashboard/admin/tv-mismatch'
+    | '/_authenticated/dashboard/notebooks/$notebookId'
+    | '/_authenticated/dashboard/notebooks/new'
     | '/api/public/extension/analyze'
     | '/api/public/extension/verify'
     | '/api/public/hooks/auto-scan'
@@ -2681,6 +2707,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardAdminTvMismatchRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
+    '/_authenticated/dashboard/notebooks/$notebookId': {
+      id: '/_authenticated/dashboard/notebooks/$notebookId'
+      path: '/notebooks/$notebookId'
+      fullPath: '/dashboard/notebooks/$notebookId'
+      preLoaderRoute: typeof AuthenticatedDashboardNotebooksNotebookIdRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/notebooks/new': {
+      id: '/_authenticated/dashboard/notebooks/new'
+      path: '/notebooks/new'
+      fullPath: '/dashboard/notebooks/new'
+      preLoaderRoute: typeof AuthenticatedDashboardNotebooksNewRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
     '/api/public/extension/analyze': {
       id: '/api/public/extension/analyze'
       path: '/api/public/extension/analyze'
@@ -2885,6 +2925,8 @@ interface AuthenticatedDashboardRouteChildren {
   AuthenticatedDashboardAdminSubscribersRoute: typeof AuthenticatedDashboardAdminSubscribersRoute
   AuthenticatedDashboardAdminTuningRoute: typeof AuthenticatedDashboardAdminTuningRoute
   AuthenticatedDashboardAdminTvMismatchRoute: typeof AuthenticatedDashboardAdminTvMismatchRoute
+  AuthenticatedDashboardNotebooksNotebookIdRoute: typeof AuthenticatedDashboardNotebooksNotebookIdRoute
+  AuthenticatedDashboardNotebooksNewRoute: typeof AuthenticatedDashboardNotebooksNewRoute
 }
 
 const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
@@ -2951,6 +2993,10 @@ const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
       AuthenticatedDashboardAdminTuningRoute,
     AuthenticatedDashboardAdminTvMismatchRoute:
       AuthenticatedDashboardAdminTvMismatchRoute,
+    AuthenticatedDashboardNotebooksNotebookIdRoute:
+      AuthenticatedDashboardNotebooksNotebookIdRoute,
+    AuthenticatedDashboardNotebooksNewRoute:
+      AuthenticatedDashboardNotebooksNewRoute,
   }
 
 const AuthenticatedDashboardRouteWithChildren =

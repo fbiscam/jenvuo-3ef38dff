@@ -156,20 +156,21 @@ function stripChoices(text: string): string {
   return text.replace(new RegExp(CHOICES_RE.source, "gi"), "").trimEnd();
 }
 
-type ChatStart = {initialPrompt?:string;initialFiles?:File[]};
+type ChatStart = {initialPrompt?:string;initialFiles?:File[];notebookId?:string;notebookTitle?:string;notebookPast?:import("react").ReactNode};
 export default function ChatPlayground(props:ChatStart = {}) {
   const { epoch, temporary, activeId } = useRevivalChat();
   return <ChatPlaygroundSession key={`${activeId}:${epoch}:${temporary}`} {...props} />;
 }
 
-function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
+function ChatPlaygroundSession({initialPrompt,initialFiles,notebookId,notebookTitle,notebookPast}:ChatStart) {
   const navigate = useNavigate();
   const [branching, setBranching] = useState(false);
   const [listening, setListening] = useState<string | null>(null);
   useEffect(() => () => { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); }, []);
-  const { setHasChatContent, requestShare, taskMode, setTaskMode, temporary, epoch, activeId, setActiveId, selectedModel, setSelectedModel, uploads, setUploads } = useRevivalChat();
+  const { setHasChatContent, requestShare, taskMode, setTaskMode, temporary:globalTemporary, epoch, activeId, setActiveId, selectedModel, setSelectedModel, uploads, setUploads } = useRevivalChat();
+  const temporary=notebookId?false:globalTemporary;
   const client=useQueryClient();
-  const save=useMutation({mutationFn:(v:{uid:string;id:string;snapshot:import("@/lib/chat-session").ChatSession})=>saveConversation(v.uid,v.id,v.snapshot),onSuccess:(_r,v)=>{void client.invalidateQueries({queryKey:historyKey(v.uid)});},onError:e=>toast.error(e.message)});
+  const save=useMutation({mutationFn:(v:{uid:string;id:string;snapshot:import("@/lib/chat-session").ChatSession})=>saveConversation(v.uid,v.id,v.snapshot,notebookId),onSuccess:(_r,v)=>{void client.invalidateQueries({queryKey:historyKey(v.uid)});if(notebookId)void client.invalidateQueries({queryKey:["notebook-chats",notebookId]});},onError:e=>toast.error(e.message)});
   const savingQueue=useRef(Promise.resolve());
   const send = useServerFn(playgroundChat);
   const readJob = useServerFn(getChatJob);
@@ -261,7 +262,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
     let cancelled=false;
     void readConversation(user.id,activeId).then(async saved=>{
       const legacy=parseSavedSession(localStorage.getItem(chatSessionKey(user.id)));
-      if(!saved && epoch===0 && legacy){const existing=await listConversations(user.id,0,"");if(!existing.length){await saveConversation(user.id,activeId,legacy);saved=legacy;void client.invalidateQueries({queryKey:historyKey(user.id)});}}
+      if(!notebookId && !saved && epoch===0 && legacy){const existing=await listConversations(user.id,0,"");if(!existing.length){await saveConversation(user.id,activeId,legacy);saved=legacy;void client.invalidateQueries({queryKey:historyKey(user.id)});}}
       if(cancelled)return;
       if(saved){setTurns(saved.turns as Turn[]);setWorkspace(saved.workspace);setActiveFile(saved.activeFile);setDoc(saved.doc);setDocOpen(saved.docOpen);if(saved.workspace.length)setCodePinned("generic");}
       setRestored(true);
@@ -413,6 +414,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
         data: {
           model,
           taskMode,
+          notebookId,
           temporary,
           instructions: [JENVU_BRAIN, instructions.trim()].filter(Boolean).join("\n\n"),
           maxTokens,
@@ -876,7 +878,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
     </div>
   );
 
-  if(!initialPrompt&&!starter&&!turns.length&&!busy&&!studio&&!temporary) return <RevivalStudents onStart={(prompt,picked)=>{setStarter({prompt,files:picked});setInput(prompt);}}/>;
+  if(!notebookId&&!initialPrompt&&!starter&&!turns.length&&!busy&&!studio&&!temporary) return <RevivalStudents onStart={(prompt,picked)=>{setStarter({prompt,files:picked});setInput(prompt);}}/>;
 
   return (
     <section onClickCapture={e=>{const a=(e.target as HTMLElement).closest?.("a[href]");const href=a?.getAttribute("href");if(!href||!/^https?:/i.test(href))return;const url=new URL(href,window.location.href);if(url.origin!==window.location.origin&&personal.browser_permission==="ask"&&!window.confirm(`Open this website?\n${url.hostname}`)){e.preventDefault();e.stopPropagation();}}} className={`chat-shell revival-chat ${turns.length === 0 && !studio ? "empty-chat" : "conversation-chat"} flex min-h-0 w-full flex-col`}>
@@ -900,7 +902,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
         {showDoc && doc && <ChatDocView watermark={personal.media_watermark} doc={doc} busy={busy} menuTheme={menuTheme} onClose={() => setDocOpen(false)} />}
         {turns.length === 0 ? (
           <div className={`revival-chat-welcome ${temporary ? "temporary" : ""}`}>
-            {temporary ? <><MessageCircleDashed size={26}/><h2>Just stopping by?</h2><p>This chat won’t appear in your recent conversations. Normal service process still applies.</p></> : <><h2>Happy holidays, {String(user?.user_metadata?.["full_name"] || user?.email?.split("@")[0] || "there").split(" ")[0]}!</h2><Link className="celebrate-chip" to="/dashboard/images">Celebrate with images</Link></>}
+            {notebookId ? <p>Ask about your sources in {notebookTitle}.</p> : temporary ? <><MessageCircleDashed size={26}/><h2>Just stopping by?</h2><p>This chat won’t appear in your recent conversations. Normal service process still applies.</p></> : <><h2>Happy holidays, {String(user?.user_metadata?.["full_name"] || user?.email?.split("@")[0] || "there").split(" ")[0]}!</h2><Link className="celebrate-chip" to="/dashboard/images">Celebrate with images</Link></>}
           </div>
         ) : (
           <div className="space-y-9 pb-6 pt-2">
@@ -1192,6 +1194,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
       </div>
       </div>
       </div>
+      {notebookId && !turns.length && notebookPast}
 
       <Dialog open={!!expandedImage} onOpenChange={(open) => { if (!open) setExpandedImage(null); }}>
         <DialogContent className="flex max-h-[90vh] max-w-3xl flex-col">

@@ -2638,6 +2638,76 @@ export type Database = {
         }
         Relationships: []
       }
+      notebook_sources: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          kind: string
+          notebook_id: string
+          title: string
+          url: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          kind: string
+          notebook_id: string
+          title: string
+          url?: string | null
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          notebook_id?: string
+          title?: string
+          url?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notebook_sources_notebook_id_user_id_fkey"
+            columns: ["notebook_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "notebooks"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      notebooks: {
+        Row: {
+          created_at: string
+          id: string
+          mode: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          mode?: string
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          mode?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       payment_orders: {
         Row: {
           auto_result: Json | null
@@ -2862,6 +2932,7 @@ export type Database = {
           created_at: string
           data: NonNullable<Json>
           id: string
+          notebook_id: string | null
           pinned: boolean
           title: string
           updated_at: string
@@ -2872,6 +2943,7 @@ export type Database = {
           created_at?: string
           data?: NonNullable<Json>
           id?: string
+          notebook_id?: string | null
           pinned?: boolean
           title?: string
           updated_at?: string
@@ -2881,12 +2953,21 @@ export type Database = {
           created_at?: string
           data?: NonNullable<Json>
           id?: string
+          notebook_id?: string | null
           pinned?: boolean
           title?: string
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "playground_notebook_owner_fk"
+            columns: ["notebook_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "notebooks"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
       }
       profiles: {
         Row: {

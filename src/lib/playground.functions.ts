@@ -7,7 +7,7 @@ import { PLAYGROUND_DEFAULT_MODEL, buildPlaygroundMessages, clampMaxTokens, sani
 export const playgroundChat = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => {
-    const obj = (d ?? {}) as { model?: unknown; turns?: unknown; instructions?: unknown; maxTokens?: unknown; images?: unknown; jobId?: unknown; taskMode?:unknown; temporary?:unknown };
+    const obj = (d ?? {}) as { model?: unknown; turns?: unknown; instructions?: unknown; maxTokens?: unknown; images?: unknown; jobId?: unknown; taskMode?:unknown; temporary?:unknown; notebookId?:unknown };
     const turns: PlaygroundTurn[] = Array.isArray(obj.turns)
       ? obj.turns
           .map((t) => t as { role?: unknown; content?: unknown })
@@ -15,6 +15,7 @@ export const playgroundChat = createServerFn({ method: "POST" })
           .map((t) => ({ role: t.role as PlaygroundTurn["role"], content: String(t.content) }))
       : [];
     return {
+      notebookId: typeof obj.notebookId === "string" && UUID_RE.test(obj.notebookId) ? obj.notebookId : null,
       taskMode: obj.taskMode===true,
       temporary: obj.temporary===true,
       model: typeof obj.model === "string" ? obj.model : "",
@@ -36,7 +37,9 @@ export const playgroundChat = createServerFn({ method: "POST" })
     if(data.taskMode&&!p.task_enabled)return {ok:false as const,error:'Task mode is turned off. Enable it in Task settings.'};
     let recent:string[]=[];
     if(p.memory_enabled&&!data.temporary){const {data:rows}=await context.supabase.from('playground_conversations').select('data').eq('user_id',context.userId).order('updated_at',{ascending:false}).order('id').limit(3);recent=(rows??[]).flatMap(row=>{const value=row.data as {turns?:{role:string;display?:string;content?:string}[]};return (Array.isArray(value?.turns)?value.turns:[]).filter(t=>t&&t.role==='user').slice(-3).map(t=>String(t.display??t.content??'').slice(0,300));});}
-    const request={...data,webAccess:p.web_access,instructions:[data.instructions,personalContext(p,data.temporary,recent),taskInstructions(data.taskMode&&p.task_enabled),!p.web_access?'Live web research is turned off. Do not claim to have visited websites or retrieved current facts.':''].filter(Boolean).join('\n\n')};
+    let notebookContext={instructions:"",images:[] as string[]};
+    if(data.notebookId){const {readNotebookContext}=await import("./notebooks.server");notebookContext=await readNotebookContext(context.supabase,context.userId,data.notebookId);}
+    const request={...data,images:sanitizePlaygroundImages([...data.images,...notebookContext.images]),webAccess:p.web_access,instructions:[data.instructions,notebookContext.instructions,personalContext(p,data.temporary,recent),taskInstructions(data.taskMode&&p.task_enabled),!p.web_access?'Live web research is turned off. Do not claim to have visited websites or retrieved current facts.':''].filter(Boolean).join('\n\n')};
     if (!data.jobId) return runPlaygroundChat(request, context.userId, async () => true);
     // The reply keeps being written (and saved) even if the user leaves the page or closes the site.
     const jobId = data.jobId;

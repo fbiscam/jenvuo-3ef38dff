@@ -1,0 +1,2 @@
+CREATE INDEX notebook_sources_notebook_owner_idx ON public.notebook_sources(notebook_id,user_id);
+CREATE INDEX playground_conversations_notebook_owner_idx ON public.playground_conversations(notebook_id,user_id);

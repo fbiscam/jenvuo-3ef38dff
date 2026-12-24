@@ -4552,3 +4552,71 @@ html body .shortcuts-dialog .shortcuts-list { overflow:visible; }
 .password-strength { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; margin-top:12px; }
 .password-strength span { height:4px; border-radius:4px; background:var(--border); }
 .password-strength span.filled { background:var(--foreground); }
+
+/* Private notebook workspace; shared Jenvu composer remains unchanged. */
+html body .revival-dashboard .notebook-create { width:min(630px,calc(100% - 40px)); margin:clamp(80px,18vh,260px) auto 40px; color:var(--foreground); }
+html body .revival-dashboard .notebook-create h1 { font-size:18px; font-weight:400; margin:20px 0 6px; }
+.notebook-name-line { display:flex; align-items:center; gap:16px; }
+.notebook-name-line input { width:100%; min-width:0; border:0; outline:none; background:transparent; font-size:36px; padding:0; color:var(--foreground); }
+.notebook-name-line input::placeholder { color:var(--muted-foreground); opacity:.55; }
+.notebook-create-arrow { width:42px; height:42px; display:grid; place-items:center; border-radius:50%; background:var(--foreground); color:var(--background); flex-shrink:0; }
+.notebook-mode-cards { display:flex; gap:14px; margin-top:30px; }
+.notebook-mode-cards button { position:relative; width:190px; min-height:145px; text-align:left; padding:18px; border-radius:12px; background:var(--muted); border:1px solid transparent; }
+.notebook-mode-cards button[aria-pressed=true] { border-color:var(--foreground); background:var(--card); }
+.notebook-mode-cards h2 { font-size:16px; font-weight:400; max-width:135px; margin:14px 0 6px; }
+.notebook-mode-cards p { font-size:13px; color:var(--muted-foreground); line-height:1.5; }
+.notebook-mode-check { position:absolute; top:15px; right:15px; }
+html body .revival-dashboard .notebook-sidebar-list { max-height:26dvh; overflow:auto; scrollbar-width:none; }
+html body .revival-dashboard .notebook-sidebar-list .chat-row { display:flex; align-items:center; gap:0; padding:0; }
+html body .revival-dashboard .notebook-sidebar-list .nav-item { flex:1; min-width:0; width:100%; }
+html body .revival-dashboard .notebook-sidebar-list .nav-item span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+html body .revival-dashboard .notebook-sidebar-list .nav-item.active { background:var(--muted); }
+html body .revival-dashboard .notebook-workspace { width:100%; max-width:1100px; margin:auto; min-height:0; height:100%; display:flex; flex-direction:column; padding:clamp(25px,5vh,80px) 24px 20px; overflow:auto; }
+html body .revival-dashboard .notebook-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; width:min(750px,100%); margin:0 auto 28px; }
+.notebook-heading > div { display:flex; align-items:center; gap:12px; min-width:0; }
+.notebook-heading h1 { font-size:25px; font-weight:400; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.notebook-heading .get-app { white-space:nowrap; font-size:13px; }
+html body .revival-dashboard .notebook-workspace .revival-chat.empty-chat { flex:initial; padding:0; margin:0 auto; min-height:0; display:flex; max-width:750px; }
+html body .revival-dashboard .notebook-workspace .empty-chat .chat-no-scrollbar { flex:initial; }
+html body .revival-dashboard .notebook-workspace .empty-chat .revival-chat-welcome { margin:0; padding:0 0 20px; min-height:0; text-align:left; }
+html body .revival-dashboard .notebook-workspace .empty-chat .revival-chat-welcome p { font-size:14px; color:var(--muted-foreground); }
+html body .revival-dashboard .notebook-workspace .empty-chat .revival-conversation-composer { margin:0; }
+.notebook-past { margin-top:44px; }
+.notebook-past h2 { font-size:15px; font-weight:400; margin-bottom:16px; }
+.notebook-past p { display:flex; align-items:center; gap:10px; color:var(--muted-foreground); font-size:13px; }
+.notebook-past > button { display:block; padding:12px 0; width:100%; text-align:left; border-bottom:1px solid var(--border); }
+.notebook-dialog { background:var(--background); color:var(--foreground); border-radius:22px; padding:28px; gap:10px; max-width:500px; }
+.notebook-dialog h2 { font-size:18px; font-weight:400; }
+.notebook-dialog p,.notebook-dialog small { color:var(--muted-foreground); font-size:13px; line-height:1.5; }
+.notebook-dialog input,.notebook-dialog textarea { background:transparent; color:var(--foreground); padding:12px 14px; border:1px solid var(--border); border-radius:12px; width:100%; }
+.notebook-dialog textarea { height:190px; resize:vertical; }
+.notebook-dialog-actions { display:flex; justify-content:flex-end; align-items:center; gap:14px; margin-top:14px; }
+.notebook-dialog-actions button { padding:10px 16px; font-size:13px; border-radius:30px; }
+.notebook-dialog .get-app { background:var(--muted); color:var(--foreground); }
+.notebook-dialog button:disabled { opacity:.5; cursor:default; }
+.notebook-sources-dialog { max-width:780px; min-height:430px; max-height:85dvh; overflow:auto; }
+.notebook-sources-body { display:grid; grid-template-columns:155px minmax(0,1fr); gap:22px; min-height:290px; margin:12px 0; }
+.notebook-source-actions { display:flex; flex-direction:column; gap:12px; }
+.notebook-source-actions button { display:flex; align-items:center; gap:9px; font-size:13px; padding:12px; background:var(--muted); border-radius:22px; text-align:left; }
+.notebook-source-tiles { display:flex; flex-wrap:wrap; align-content:flex-start; gap:12px; }
+.notebook-source-tile { position:relative; width:115px; min-height:130px; padding:16px 12px 28px; border-radius:14px; background:var(--muted); display:flex; flex-direction:column; gap:8px; }
+.notebook-source-tile span { font-size:12px; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow-wrap:anywhere; }
+.notebook-source-tile small { font-size:10px; }
+.notebook-source-tile button { position:absolute; bottom:4px; right:6px; }
+.notebook-source-empty { width:100%; min-height:230px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:16px; text-align:center; }
+.notebook-loading { padding:40px; }
+@media(max-width:700px) {
+ html body .revival-dashboard .notebook-create { margin-top:90px; }
+ .notebook-name-line input { font-size:28px; }
+ .notebook-mode-cards button { width:50%; padding:16px; }
+ html body .revival-dashboard .notebook-workspace { padding:35px 16px 20px; }
+ .notebook-heading h1 { font-size:20px; }
+ .notebook-heading > div { gap:7px; }
+ .notebook-heading .get-app { padding:9px 12px; }
+ .notebook-dialog { padding:24px 18px; width:calc(100% - 24px); }
+ .notebook-sources-body { grid-template-columns:1fr; }
+ .notebook-source-actions { flex-direction:row; flex-wrap:wrap; gap:8px; }
+ .notebook-source-actions button { font-size:12px; padding:10px; }
+ .notebook-source-tile { width:calc(50% - 6px); }
+ .notebook-source-empty { min-height:170px; }
+}

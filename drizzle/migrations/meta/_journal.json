@@ -715,6 +715,20 @@
       "when": 1798026553152,
       "tag": "0101_lg_admin_role_bound_to_account",
       "breakpoints": true
+    },
+    {
+      "idx": 102,
+      "version": "7",
+      "when": 1798105813032,
+      "tag": "0102_private_study_notebooks",
+      "breakpoints": true
+    },
+    {
+      "idx": 103,
+      "version": "7",
+      "when": 1798105850486,
+      "tag": "0103_notebook_owner_reference_indexes",
+      "breakpoints": true
     }
   ]
 }
