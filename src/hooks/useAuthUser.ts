@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode, createElement } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -11,16 +11,20 @@ async function checkMfaPending(): Promise<boolean> {
   }
 }
 
-export function useAuthUser() {
+const AuthUserContext = createContext<{ user: User | null; loading: boolean; mfaPending: boolean; rawUser: User | null }>({ user: null, loading: true, mfaPending: false, rawUser: null });
+
+export function AuthUserProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [mfaPending, setMfaPending] = useState(false);
 
   useEffect(() => {
     let alive = true;
+    let revision = 0;
 
     async function refresh(session: { user: User } | null) {
       if (!alive) return;
+      const current = ++revision;
       if (!session?.user) {
         setUser(null);
         setMfaPending(false);
@@ -28,18 +32,19 @@ export function useAuthUser() {
         return;
       }
       const pending = await checkMfaPending();
-      if (!alive) return;
+      if (!alive || current !== revision) return;
       setMfaPending(pending);
       setUser(session.user);
       setLoading(false);
     }
 
     supabase.auth.getSession().then(({ data }) => {
-      refresh(data.session as any);
+      if (revision === 0) void refresh(data.session);
     });
     const { data: sub } = supabase.auth.onAuthStateChange((evt, session) => {
       if (evt === "SIGNED_OUT") {
         if (!alive) return;
+        ++revision;
         setUser(null);
         setMfaPending(false);
         setLoading(false);
@@ -53,7 +58,8 @@ export function useAuthUser() {
         evt !== "MFA_CHALLENGE_VERIFIED"
       )
         return;
-      refresh(session as any);
+      // Keep auth SDK work outside its synchronous event callback.
+      queueMicrotask(() => { if (alive) void refresh(session); });
     });
     return () => {
       alive = false;
@@ -64,5 +70,10 @@ export function useAuthUser() {
   // Treat MFA-pending sessions as signed-out for UI purposes: the user
   // hasn't completed the 2FA step yet, so header should not show Dashboard/Launch.
   const effectiveUser = mfaPending ? null : user;
-  return { user: effectiveUser, loading, mfaPending, rawUser: user };
+  const value = useMemo(() => ({ user: effectiveUser, loading, mfaPending, rawUser: user }), [effectiveUser, loading, mfaPending, user]);
+  return createElement(AuthUserContext.Provider, { value }, children);
+}
+
+export function useAuthUser() {
+  return useContext(AuthUserContext);
 }

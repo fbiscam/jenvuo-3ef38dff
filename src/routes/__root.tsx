@@ -8,11 +8,11 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { Toaster as SonnerToaster } from "sonner";
 import { useInterfaceTheme } from "@/hooks/useInterfaceTheme";
 import { AskJenvuWidget } from "@/components/AskJenvuWidget";
-import { PwaTabBar } from "@/components/PwaTabBar";
+import { AuthUserProvider } from "@/hooks/useAuthUser";
 
 import appCss from "../styles.css?url";
 import xvfFont from "@/assets/fonts/xvf-variable.woff2.asset.json";
@@ -301,18 +301,13 @@ function RootShell({ children }: { children: ReactNode }) {
 const JENVU_HOSTS = ["jenvu.com", "auth.jenvu.com", "dash.jenvu.com", "support.jenvu.com", "leads.jenvu.com", "blogs.jenvu.com", "status.jenvu.com"];
 
 function RootComponent() {
-  const interfaceTheme = useInterfaceTheme();
   // Share the auth session across jenvu.com subdomains so a signed-in user
   // stays signed in on dash/support/blogs/leads.
   useEffect(() => {
     initCrossDomainSession();
   }, []);
 
-  // Black/white site theme: re-apply on every page change (dashboard handles its own).
-  const themePath = useRouterState({ select: (s) => s.location.pathname });
-  useEffect(() => {
-    applyHtmlTheme(themePath);
-  }, [themePath]);
+  const isDashboard = useRouterState({ select: (s) => s.location.pathname.startsWith("/dashboard") });
 
   // Fast cross-subdomain navigation: warm connections, prefetch on hover,
   // and skip the in-app router for links to another jenvu host.
@@ -362,7 +357,6 @@ function RootComponent() {
     };
   }, []);
   const { queryClient } = Route.useRouteContext();
-  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     // Native (Capacitor) bootstrap: status bar + hide splash. No-op on web.
@@ -427,18 +421,12 @@ function RootComponent() {
     };
   }, []);
 
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 640px)");
-    const update = () => setIsMobile(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-
   return (
     <QueryClientProvider client={queryClient}>
+      <AuthUserProvider>
+      <NavigationTheme />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <div className={themePath.startsWith("/dashboard") ? "contents" : "jenvu-public-scale"}>
+      <div className={isDashboard ? "contents" : "jenvu-public-scale"}>
         <Outlet />
       </div>
       {/* <PwaTabBar /> disabled */}
@@ -446,6 +434,29 @@ function RootComponent() {
         <AskJenvuWidget />
       </div>
 
+      <GlobalNotifications />
+      </AuthUserProvider>
+    </QueryClientProvider>
+  );
+}
+
+function NavigationTheme() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  useEffect(() => { applyHtmlTheme(pathname); }, [pathname]);
+  return null;
+}
+
+const GlobalNotifications = memo(function GlobalNotifications() {
+  const interfaceTheme = useInterfaceTheme();
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 640px)");
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return (
       <SonnerToaster
         theme={interfaceTheme}
         className={`jenvu-notifications ${interfaceTheme === "dark" ? "dark" : ""}`}
@@ -483,6 +494,5 @@ function RootComponent() {
           },
         }}
       />
-    </QueryClientProvider>
   );
-}
+});

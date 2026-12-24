@@ -7,3 +7,8 @@
 - [ ] Create subhanjamil99@gmail.com and activate Ultra: blocked because no real-user admin invitation access is available to this session; owner invitation is required.
 - [ ] Approval and reset emails wait on real account creation/approval; do not claim to send them before completion.
 - [ ] Document verification waits on actual documents and authorized review; never fabricate verification.
+
+# Navigation performance
+- [x] Measure public page navigation before changes.
+- [x] Load Ask Jenvu only when opened; share public UI session checks and isolate global route subscribers.
+- [ ] Check desktop/mobile navigation, Ask Jenvu and signed-in UI; run code checks.
