@@ -65,7 +65,9 @@ export const recordLogin = createServerFn({ method: 'POST' })
       body: `New sign-in from ${location} (IP ${ip || 'unknown'}) on ${agent.browser}, ${agent.os}. Not you? Change your password now.`,
       data: { ip, location, browser: agent.browser, os: agent.os },
     })
-    const email = (context.claims as any)?.email as string | undefined
+    // Token claims are not proof of ownership: email only a confirmed account address.
+    const { verifiedAccountEmail } = await import('./two-factor.server')
+    const email = await verifiedAccountEmail(context.userId)
     if (email) {
       try {
         const { sendTemplateEmail } = await import('@/lib/email-templates/send-email')

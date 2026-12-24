@@ -54,3 +54,10 @@ test("lead data stays in one escaped table row and rejects unsafe links", () => 
   assert.ok(!table.includes("javascript:"));
   assert.ok(table.includes("| 0 | 0 |"));
 });
+
+test("website lookups are limited to public sites", () => {
+  assert.equal(websiteAsk("check website dash.jenvu.com"), null);
+  assert.equal(websiteAsk("check website foo.internal"), null);
+  assert.equal(websiteAsk("check website abc.supabase.co"), null);
+  assert.equal(websiteAsk("check website nytimes.com"), "nytimes.com");
+});

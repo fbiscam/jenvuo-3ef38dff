@@ -1,6 +1,6 @@
 // Pure rules for when the dashboard Chat fetches live data before the AI answers:
 // Google Maps business leads, a website's real content, or a web search.
-import { siteInspectTarget } from "./site-inspect";
+import { isInspectableUrl, siteInspectTarget } from "./site-inspect";
 
 export const LEADS_DEFAULT = 20;
 export const LEADS_MAX = 60;
@@ -43,7 +43,9 @@ export function leadsAsk(last: string, previous = ""): LeadsAsk | null {
 
 /** Domain to read with Firecrawl when the user asks about a website / SEO. */
 export function websiteAsk(text: string): string | null {
-  return siteInspectTarget(text);
+  const domain = siteInspectTarget(text);
+  // Same bound as the website inspector: public sites only, never internal or own-service hosts.
+  return domain && (domain === "jenvu.com" || isInspectableUrl(`https://${domain}`)) ? domain : null;
 }
 
 /** Web search query when the user asks for fresh info from the internet. */

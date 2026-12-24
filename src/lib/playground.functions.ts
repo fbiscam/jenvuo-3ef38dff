@@ -113,7 +113,13 @@ async function runPlaygroundChat(
     // Leads, website/SEO and web questions get real data (Google Maps, Firecrawl) first.
     const userTurns = data.turns.filter((t) => t.role === "user");
     const { liveDataFor } = await import("@/lib/chat-live-data.server");
-    const live = data.webAccess===false ? null : await liveDataFor(userTurns[userTurns.length - 1]?.content ?? "", userTurns[userTurns.length - 2]?.content ?? "");
+    const live = data.webAccess===false ? null : await liveDataFor(userTurns[userTurns.length - 1]?.content ?? "", userTurns[userTurns.length - 2]?.content ?? "", {
+      websiteAllowed: async () => {
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data: ok, error } = await (supabaseAdmin as any).rpc("bump_site_inspect", { _user_id: userId, _limit: 20 });
+        return !error && !!ok;
+      },
+    });
     if (live) messages.splice(messages.length - 1, 0, { role: "user", content: live.block });
 
     const { callChatCompletion, AiGatewayError } = await import("@/lib/ai-gateway");

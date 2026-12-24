@@ -14,13 +14,16 @@ export const sendWelcomeEmail = createServerFn({ method: "POST" })
     const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
     const { logEmailSend } = await import("@/lib/email/managed.server");
 
-    const { data: userRes } = await supabaseAdmin.auth.admin.getUserById(context.userId);
-    const to = (userRes.user?.email ?? "").toLowerCase().trim();
+    const { verifiedAccountEmail } = await import("@/lib/two-factor.server");
+    const { safeSiteOrigin } = await import("@/lib/site-origin");
+    // Only a confirmed address is emailed; an unproven one may belong to someone else.
+    const to = await verifiedAccountEmail(context.userId);
     if (!to) return { ok: false };
+    const siteUrl = safeSiteOrigin(data.siteUrl);
 
     try {
       const result = await sendTemplateEmail("welcome", to, {
-        templateData: { fullName: data.fullName, siteUrl: data.siteUrl },
+        templateData: { fullName: data.fullName, siteUrl },
         idempotencyKey: `welcome-${to}`,
       });
       await logEmailSend(supabaseAdmin, {

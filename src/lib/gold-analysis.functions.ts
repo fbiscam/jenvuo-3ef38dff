@@ -4569,11 +4569,13 @@ export async function computeSignalPlan(
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { data: sub } = await supabaseAdmin
         .from("user_subscriptions")
-        .select("plan_id, status")
+        .select("plan_id, status, is_trial, current_period_end, trial_ends_at")
         .eq("user_id", __userId)
         .maybeSingle();
       const pid = (sub?.plan_id as string | undefined) ?? "free";
-      const activePlan = sub?.status === "active" ? pid : "free";
+      // "active" alone is not enough: the paid period must still be running.
+      const { accountAccessFor } = await import("./account-access");
+      const activePlan = sub?.status === "active" && accountAccessFor(sub).planActive ? pid : "free";
       if (activePlan === "free") {
         inst = resolveInstrument("XAUUSD");
       }

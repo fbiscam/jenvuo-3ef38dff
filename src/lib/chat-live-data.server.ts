@@ -126,7 +126,7 @@ async function webBlock(query: string) {
 }
 
 /** Returns a context block with real data for the latest message, or null. */
-export async function liveDataFor(last: string, previous: string): Promise<{ block: string; source: string } | null> {
+export async function liveDataFor(last: string, previous: string, opts?: { websiteAllowed?: () => Promise<boolean> }): Promise<{ block: string; source: string } | null> {
   const lead = leadsAsk(last, previous);
   const domain = lead ? null : websiteAsk(last);
   const q = lead || domain ? null : webAsk(last);
@@ -142,6 +142,10 @@ export async function liveDataFor(last: string, previous: string): Promise<{ blo
       return { source: "maps", block: leadsBlock(lead.query, leads, lead.emails) };
     }
     if (domain) {
+      // Per-account daily cap shared with the website inspector.
+      if (opts?.websiteAllowed && !(await opts.websiteAllowed())) {
+        return { source: "website", block: "[Daily website lookup limit reached for this account. Tell the user to try again tomorrow. Do not invent results or claim you visited the website.]" };
+      }
       const block = await websiteBlock(domain);
       return block ? { source: "website", block } : unavailable();
     }

@@ -4836,6 +4836,7 @@ export type Database = {
         Returns: undefined
       }
       community_get_tier: { Args: { _user_id: string }; Returns: string }
+      community_parent_visible: { Args: { _parent: string }; Returns: boolean }
       convert_referral: { Args: { _user_id: string }; Returns: undefined }
       create_chat_session: {
         Args: { _email: string; _name: string; _user_agent?: string }
