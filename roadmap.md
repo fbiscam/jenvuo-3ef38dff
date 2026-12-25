@@ -1,4 +1,10 @@
 # Current request
+- [x] Dec 25 retest: full typecheck passes; isolated runs report 1,120 passing tests and four outdated plan/promo expectations failing. Combined runs also suffer cross-test mock interference; do not report the full suite as passing.
+- [x] Dec 25 browser retest with disposable account: five legal pages, Usage 30-day default, Billing, Payments desktop/phone, Name/Expiry API dialog, chart-style controls, Images mouse drag, New Chat model menu, temporary chat and Christmas holiday badge; no page errors in this run. Holiday chart data was still loading in the captured screenshot, so candle rendering is not verified.
+- [x] Dec 25 account retest: Sign out others retains current browser; Delete account cancellation and confirmed deletion redirect to sign-in pass. Independent monitoring review completed with zero findings.
+- [x] Dec 25 visitor/live retest: Google button corners and Models desktop/phone, published updated refund section and unauthenticated worker rejection pass. This does not verify the entire published deployment.
+- [ ] Audit coverage still pending: real Authenticator enrollment, multi-session revocation, new AI text/image generation, native phone swipe, audible sound, chart rendering and inbox flows were not repeated in this retest. Earlier results are not fresh verification.
+- [ ] Four isolated tests still assert retired sale/Founding/promo terms; update only with the approved single $199/$47 plan rules, preserving historical-order eligibility.
 - [x] Color Platform request examples in both themes; remove decorative backgrounds from the first three Use cases cards.
 - [x] Verify four request tabs and clean Use cases cards on desktop/mobile in both themes.
 - [x] Diagnose trade email delivery: sender active, confirmed paid recipients eligible, authenticated live scan sent an actual 30M Entry to two users; repeated scan sent zero duplicates.
