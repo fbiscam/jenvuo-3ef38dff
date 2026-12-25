@@ -11,6 +11,7 @@ import { Mail, Loader2, Eye, EyeOff, X, Smartphone } from "lucide-react";
 import { lovable } from "@/integrations/lovable/index";
 import { isSocialLogin, SOCIAL_EMAIL_MISMATCH } from "@/lib/social-login";
 import { readTokenClaims, sessionMethods } from "@/lib/two-factor";
+import { checkEmailSecondStep, requestSessionEmailCode, confirmSessionEmailCode } from "@/lib/two-factor.functions";
 import { authenticatorStepPending } from "@/lib/second-step-client";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -148,6 +149,11 @@ function AuthPage() {
   // "app" = authenticator app code after a correct password (accounts with both methods choose one).
   const [codeFor, setCodeFor] = React.useState<"login" | "second" | "app">("login");
   const [secondStepChoice, setSecondStepChoice] = React.useState(false);
+  const [sessionSecondStep, setSessionSecondStep] = React.useState(false);
+  const checkSessionStep = useServerFn(checkEmailSecondStep);
+  const sendSessionCode = useServerFn(requestSessionEmailCode);
+  const confirmSessionCode = useServerFn(confirmSessionEmailCode);
+  const sessionStepOpenRef = React.useRef(false);
   const loadSiteKey = useServerFn(getTurnstileSiteKey);
   const [turnstileSiteKey, setTurnstileSiteKey] = React.useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = React.useState<string | null>(null);
@@ -374,10 +380,39 @@ function AuthPage() {
   // Shared: open the TOTP challenge for a user who's already signed in
   // but stuck at AAL1 (needs to complete MFA). Also handles trusted-device
   // fast path.
-  const openMfaChallengeIfNeeded = React.useCallback(async () => {
+  const openMfaChallengeIfNeeded = React.useCallback(async (forceApp = false) => {
     const { data: sess } = await supabase.auth.getSession();
     const session = sess.session;
     if (!session) return false;
+    const social = isSocialLogin(session.user, sessionMethods(readTokenClaims(session.access_token)));
+    if (social && !forceApp) {
+      if (sessionStepOpenRef.current) return true;
+      sessionStepOpenRef.current = true;
+      try {
+        const step = await checkSessionStep();
+        const { data: assurance } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (step.verified || assurance?.currentLevel === "aal2") { sessionStepOpenRef.current = false; return false; }
+        const { data: factors, error: factorError } = await supabase.auth.mfa.listFactors();
+        if (factorError) throw factorError;
+        const appOn = !!factors?.totp?.some((f) => f.status === "verified");
+        if (step.emailCodeOn) {
+          setSessionSecondStep(true);
+          setEmail(session.user.email || "");
+          setSecondStepChoice(appOn);
+          setCompleting(null);
+          if (appOn) { setSigninStep("choose"); return true; }
+          const sent = await sendSessionCode();
+          if (!sent.ok) { setErrorMsg(sent.error); setSigninStep("choose"); return true; }
+          setCodeFor("second"); setOtpCode(""); setResendCooldown(45); setSigninStep("code");
+          return true;
+        }
+        sessionStepOpenRef.current = false;
+      } catch {
+        sessionStepOpenRef.current = false;
+        setCompleting(null); setErrorMsg("Could not check two-step sign-in. Please try again.");
+        return true;
+      }
+    }
     if (!(await authenticatorStepPending())) return false;
     const { data: fac } = await supabase.auth.mfa.listFactors();
     const totp = fac?.totp?.find((f) => f.status === "verified");
@@ -385,7 +420,7 @@ function AuthPage() {
     try {
       const uid = session.user.id;
       const savedToken = window.localStorage.getItem(TRUSTED_DEVICE_KEY(uid));
-      if (savedToken) {
+      if (savedToken && !social) {
         const res = await verifyTrustedDeviceFn({ data: { token: savedToken } });
         if (res?.valid) {
           await applyPendingReferral();
@@ -407,7 +442,7 @@ function AuthPage() {
     setMfaError(null);
     setMfaResendCooldown(30);
     return true;
-  }, [navigate, redirectTo, applyPendingReferral, verifyTrustedDeviceFn]);
+  }, [navigate, redirectTo, applyPendingReferral, verifyTrustedDeviceFn, checkSessionStep, sendSessionCode]);
 
   // On mount / when arriving with ?mfa=1, if the session is already at AAL1
   // needing AAL2, open the challenge — no SIGNED_IN event fires on plain page
@@ -444,47 +479,14 @@ function AuthPage() {
         // Check if MFA elevation is required before navigating to dashboard
         void (async () => {
           if (!(await socialGate(session.user))) return;
-          if (await authenticatorStepPending()) {
-            const { data: fac } = await supabase.auth.mfa.listFactors();
-            const totp = fac?.totp?.find((f) => f.status === "verified");
-            if (totp) {
-              // Try trusted-device fast path first.
-              try {
-                const uid = session.user.id;
-                const savedToken = window.localStorage.getItem(TRUSTED_DEVICE_KEY(uid));
-                if (savedToken) {
-                  const res = await verifyTrustedDeviceFn({ data: { token: savedToken } });
-                  if (res?.valid) {
-                    await applyPendingReferral();
-                    { const dest = redirectTo; void goAfterSignIn(dest, () => navigate({ to: dest as "/dashboard", replace: true })); }
-                    return;
-                  }
-                  // Stale/expired — clear it so we don't retry every login.
-                  window.localStorage.removeItem(TRUSTED_DEVICE_KEY(uid));
-                }
-              } catch { /* fall through to MFA prompt */ }
-
-              const { data: chal, error } = await supabase.auth.mfa.challenge({ factorId: totp.id });
-              if (error || !chal) {
-                const msg = error?.message || "Could not start MFA challenge";
-                setErrorMsg(msg);
-                toast.error("Two-factor step failed", { description: msg });
-                return;
-              }
-              setMfaChallenge({ factorId: totp.id, challengeId: chal.id, userId: session.user.id });
-              setMfaCode("");
-              setMfaError(null);
-              setMfaResendCooldown(30);
-              return;
-            }
-          }
+          if (await openMfaChallengeIfNeeded()) return;
           await applyPendingReferral();
           { const dest = redirectTo; void goAfterSignIn(dest, () => navigate({ to: dest as "/dashboard", replace: true })); }
         })();
       }
     });
     return () => sub.subscription.unsubscribe();
-  }, [navigate, redirectTo, applyPendingReferral, mfaChallenge, verifyTrustedDeviceFn, socialGate]);
+  }, [navigate, redirectTo, applyPendingReferral, mfaChallenge, verifyTrustedDeviceFn, socialGate, openMfaChallengeIfNeeded]);
 
   // Reset submitted-otp tracker when leaving OTP screens or clearing the code
   React.useEffect(() => {
@@ -639,14 +641,25 @@ function AuthPage() {
     flashInfo("If this email has an account, a 6-digit sign-in code is on its way");
   };
 
+  const sendSecondStepEmail = async () => {
+    if (!sessionSecondStep) { await signIn({ preventDefault: () => {} } as React.FormEvent, "email"); return; }
+    setLoading(true); setErrorMsg(null);
+    const res = await sendSessionCode().catch(() => ({ ok: false as const, error: "Could not send the code. Try again." }));
+    setLoading(false);
+    if (!res.ok) { setErrorMsg(res.error); return; }
+    setCodeFor("second"); setOtpCode(""); setOtpError(null); setResendCooldown(45); setSigninStep("code");
+  };
+
   const resendSigninCode = async () => {
     if (resendCooldown > 0) return;
     if (codeFor === "login") { await sendLoginCode(); return; }
     if (codeFor === "app") return;
+    if (sessionSecondStep) { await sendSecondStepEmail(); return; }
     await signIn({ preventDefault: () => {} } as React.FormEvent, secondStepChoice ? "email" : undefined);
   };
 
   const useAppCode = () => {
+    if (sessionSecondStep) { void openMfaChallengeIfNeeded(true); return; }
     setCodeFor("app");
     setOtpCode("");
     setOtpError(null);
@@ -660,6 +673,15 @@ function AuthPage() {
     setErrorMsg(null);
     if (!/^\d{6}$/.test(otpCode)) { setOtpError(codeFor === "app" ? "Enter the 6-digit code from your authenticator app" : "Enter the 6-digit code from your email"); return; }
     setLoading(true);
+    if (sessionSecondStep) {
+      const checked = await confirmSessionCode({ data: { code: otpCode } }).catch(() => ({ ok: false as const, error: "Could not verify the code. Try again." }));
+      setLoading(false);
+      if (!checked.ok) { setOtpError(checked.error); return; }
+      sessionStepOpenRef.current = false;
+      await applyPendingReferral();
+      void goAfterSignIn(redirectTo, () => navigate({ to: redirectTo as "/dashboard", replace: true }));
+      return;
+    }
     const res = codeFor === "app"
       ? await finishWithAuthenticator({ data: { email: email.trim(), password, code: otpCode } }).catch(() => ({ ok: false as const, error: "Could not sign you in. Try again." }))
       : codeFor === "login"
@@ -781,10 +803,15 @@ function AuthPage() {
   };
 
   const cancelMfa = async () => {
+    sessionStepOpenRef.current = false;
+    setSessionSecondStep(false);
+    setSecondStepChoice(false);
+    setSigninStep("email");
+    setOtpCode("");
     setMfaChallenge(null);
     setMfaCode("");
     setMfaError(null);
-    await supabase.auth.signOut();
+    await endAuthSession();
   };
 
   const resendMfaChallenge = async () => {
@@ -1274,6 +1301,11 @@ function AuthPage() {
               <button type="button" onClick={resendMfaChallenge} disabled={loading || mfaResending || mfaResendCooldown > 0} className={pillLight}>
                 {mfaResending ? "Requesting…" : mfaResendCooldown > 0 ? `New code in ${mfaResendCooldown}s` : "New code"}
               </button>
+              {sessionSecondStep && secondStepChoice && (
+                <button type="button" onClick={() => { setMfaChallenge(null); setMfaCode(""); setMfaError(null); setSigninStep("choose"); }} disabled={loading} className={pillLight}>
+                  Use another way
+                </button>
+              )}
               <button type="button" onClick={cancelMfa} disabled={loading} className="block w-full text-center text-[14px] text-muted-foreground hover:text-foreground">
                 Sign in with a different account
               </button>
@@ -1468,14 +1500,14 @@ function AuthPage() {
               </p>
               {errorBox}
               <div className="space-y-3">
-                <button type="button" onClick={() => void signIn({ preventDefault: () => {} } as React.FormEvent, "email")} disabled={loading} className={pillDark}>
+                <button type="button" onClick={() => void sendSecondStepEmail()} disabled={loading} className={pillDark}>
                   {loading ? btnLoading("Sending code…") : <><Mail className="h-[18px] w-[18px]" aria-hidden="true" /><span>Email me a code</span></>}
                 </button>
                 <button type="button" onClick={useAppCode} disabled={loading} className={pillLight}>
                   <Smartphone className="h-[18px] w-[18px]" aria-hidden="true" />
                   <span>Use authenticator app</span>
                 </button>
-                <button type="button" onClick={() => { setSigninStep("password"); setErrorMsg(null); }} disabled={loading} className="block w-full text-center text-[14px] text-muted-foreground hover:text-foreground">
+                <button type="button" onClick={() => { if (sessionSecondStep) { void cancelMfa(); return; } setSigninStep("password"); setErrorMsg(null); }} disabled={loading} className="block w-full text-center text-[14px] text-muted-foreground hover:text-foreground">
                   Go back
                 </button>
               </div>

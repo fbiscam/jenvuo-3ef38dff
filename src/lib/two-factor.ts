@@ -34,14 +34,13 @@ export function sessionMethods(claims: { amr?: unknown } | null | undefined): st
 }
 
 /**
- * Whether this session still owes the email code: only password sign-ins need it.
- * One-time email-code sign-ins already proved the inbox; Google sign-ins prove the
- * same inbox through Google.
+ * Whether this session still owes the email code. Password and Google sign-ins
+ * need an explicit second step; one-time email-code sign-ins already proved the inbox.
  */
 export function needsEmailSecondStep(input: { emailCodeOn: boolean; methods: string[]; sessionVerified: boolean }): boolean {
   if (!input.emailCodeOn) return false;
   if (input.sessionVerified) return false;
-  return input.methods.includes("password");
+  return !input.methods.includes("otp");
 }
 
 /**
@@ -58,7 +57,7 @@ export function secondStepOwed(input: {
   trustedDevice: boolean;
 }): boolean {
   if (input.authenticatorOn && input.aal2) return false;
-  if (input.emailCodeOn && input.emailVerified && input.methods.includes("password")) return false;
+  if (input.emailCodeOn && input.emailVerified && !input.methods.includes("otp")) return false;
   if (needsEmailSecondStep({ emailCodeOn: input.emailCodeOn, methods: input.methods, sessionVerified: input.emailVerified })) return true;
   return input.authenticatorOn && !input.trustedDevice;
 }

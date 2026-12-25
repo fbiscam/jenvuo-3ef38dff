@@ -106,3 +106,7 @@
 - [x] Published email worker rejects unauthenticated POST with HTTP 401; this confirms access protection, not execution of the newly deployed worker or inbox delivery.
 - [x] 22. Code/Chat AI unavailable diagnosis and repair.
 - [x] 23. Holiday badge and reason below sidebar price.
+
+# Google login two-step (Dec 25)
+- [x] Google also asks an enrolled second step; both methods offer a choice, either passed code finishes the session; owner-address verification and shared gates updated. 17 rule tests pass.
+- [x] Final build OK; browser verifies Google button and existing email navigation without page errors. Real Google account/inbox end-to-end not available.

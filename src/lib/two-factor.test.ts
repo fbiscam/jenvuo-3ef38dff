@@ -25,9 +25,9 @@ describe("email second step", () => {
   it("is done once the session passed the code", () => {
     expect(needsEmailSecondStep({ emailCodeOn: true, methods: ["password"], sessionVerified: true })).toBe(false);
   });
-  it("does not ask after a one-time email code or Google sign-in", () => {
+  it("does not repeat a one-time email code but asks after Google sign-in", () => {
     expect(needsEmailSecondStep({ emailCodeOn: true, methods: ["otp"], sessionVerified: false })).toBe(false);
-    expect(needsEmailSecondStep({ emailCodeOn: true, methods: ["oauth"], sessionVerified: false })).toBe(false);
+    expect(needsEmailSecondStep({ emailCodeOn: true, methods: ["oauth"], sessionVerified: false })).toBe(true);
   });
   it("never asks when email codes are off", () => {
     expect(needsEmailSecondStep({ emailCodeOn: false, methods: ["password"], sessionVerified: false })).toBe(false);
@@ -67,5 +67,26 @@ describe("choice of second step", () => {
     expect(secondStepOwed({ ...base, emailCodeOn: false })).toBe(true);
     expect(secondStepOwed({ ...base, emailCodeOn: false, aal2: true })).toBe(false);
     expect(secondStepOwed({ ...base, emailCodeOn: false, authenticatorOn: false })).toBe(false);
+  });
+});
+
+
+describe("Google second step", () => {
+  const google = { emailCodeOn: true, authenticatorOn: true, methods: ["oauth"], aal2: false, emailVerified: false, trustedDevice: false };
+  it("requires the email code when only email is enabled", () => {
+    expect(secondStepOwed({ ...google, authenticatorOn: false })).toBe(true);
+    expect(secondStepOwed({ ...google, authenticatorOn: false, emailVerified: true })).toBe(false);
+  });
+  it("accepts either enrolled method when both are enabled", () => {
+    expect(secondStepOwed(google)).toBe(true);
+    expect(secondStepOwed({ ...google, emailVerified: true })).toBe(false);
+    expect(secondStepOwed({ ...google, aal2: true })).toBe(false);
+  });
+  it("does not bypass the email step with a remembered device", () => {
+    expect(secondStepOwed({ ...google, trustedDevice: true })).toBe(true);
+  });
+  it("requires authenticator when it is the only enabled method", () => {
+    expect(secondStepOwed({ ...google, emailCodeOn: false })).toBe(true);
+    expect(secondStepOwed({ ...google, emailCodeOn: false, aal2: true })).toBe(false);
   });
 });

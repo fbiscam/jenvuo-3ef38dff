@@ -14,7 +14,7 @@ const settled = new Map<string, "verified" | "clear">();
 export async function emailStepState(session: SessionLike): Promise<"off" | "verified" | "owed"> {
   if (session.user.app_metadata?.["email_2fa"] !== true) return "off";
   const claims = readTokenClaims(session.access_token);
-  if (!sessionMethods(claims).includes("password")) return "off";
+  if (sessionMethods(claims).includes("otp")) return "off";
   const sid = String(claims?.["session_id"] || "");
   const known = sid ? settled.get(sid) : undefined;
   if (known) return known === "verified" ? "verified" : "off";
@@ -24,7 +24,7 @@ export async function emailStepState(session: SessionLike): Promise<"off" | "ver
     if (!res.required) { if (sid) settled.set(sid, "clear"); return "off"; }
     return "owed";
   } catch {
-    return "off";
+    return "owed";
   }
 }
 

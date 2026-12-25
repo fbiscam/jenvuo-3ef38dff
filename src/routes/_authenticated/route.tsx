@@ -121,8 +121,7 @@ export const Route = createFileRoute("/_authenticated")({
     const emailStep = aal?.currentLevel === "aal2" ? "off" : await emailStepState(session);
     if (emailStep === "owed") {
       // Shared sign-out clears this tab and the .jenvu.com copy, then opens sign-in.
-      await signOutAndRedirect(location.href);
-      return;
+      throw redirect({ to: "/auth", search: { mfa: "1", redirect: location.href } as never });
     }
 
     if (emailStep !== "verified" && aal && aal.currentLevel === "aal1" && aal.nextLevel === "aal2") {

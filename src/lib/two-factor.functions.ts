@@ -95,7 +95,7 @@ export const checkEmailSecondStep = createServerFn({ method: 'GET' })
   .handler(async ({ context }) => {
     const { emailCodeOn } = await import('./custom-auth.server')
     const on = await emailCodeOn(context.userId)
-    if (!on) return { required: false, verified: false }
+    if (!on) return { required: false, verified: false, emailCodeOn: false }
     const claims = context.claims as any
     const sessionId = String(claims?.session_id || '')
     let verified = false
@@ -107,5 +107,39 @@ export const checkEmailSecondStep = createServerFn({ method: 'GET' })
     const methods = sessionMethods(claims)
     const required = claims?.aal === 'aal2' ? false : needsEmailSecondStep({ emailCodeOn: on, methods, sessionVerified: verified })
     // `verified` lets a password sign-in that passed the email code skip the app code.
-    return { required, verified: verified && methods.includes('password') }
+    return { required, verified: verified && !methods.includes('otp'), emailCodeOn: true }
+  })
+
+/** OAuth session: send a second-step code only to the verified owner's address. */
+export const requestSessionEmailCode = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { emailCodeOn, sendPurposeCode } = await import('./custom-auth.server')
+    const { verifiedAccountEmail } = await import('./two-factor.server')
+    if (!(await emailCodeOn(context.userId))) return { ok: false as const, error: 'Email two-step sign-in is not enabled.' }
+    const email = await verifiedAccountEmail(context.userId)
+    if (!email) return { ok: false as const, error: 'Confirm your account email first.' }
+    try {
+      await sendPurposeCode(email, 'second_step')
+      return { ok: true as const, email }
+    } catch { return { ok: false as const, error: 'Could not send the code. Try again.' } }
+  })
+
+/** Verify the code against this authenticated account and mark this session only. */
+export const confirmSessionEmailCode = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ code: z.string().regex(/^\d{6}$/) }).parse(d))
+  .handler(async ({ context, data }) => {
+    const { emailCodeOn, usePurposeCode } = await import('./custom-auth.server')
+    const { verifiedAccountEmail } = await import('./two-factor.server')
+    const sessionId = String((context.claims as any)?.session_id || '')
+    if (!sessionId || !(await emailCodeOn(context.userId))) return { ok: false as const, error: 'Sign in again and try again.' }
+    const email = await verifiedAccountEmail(context.userId)
+    if (!email) return { ok: false as const, error: 'Confirm your account email first.' }
+    const checked = await usePurposeCode(email, 'second_step', data.code)
+    if (!checked.ok) return { ok: false as const, error: checked.error || 'Invalid code. Try again.' }
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+    const { error } = await (supabaseAdmin as any).from('email_2fa_sessions').upsert({ session_id: sessionId, user_id: context.userId })
+    if (error) return { ok: false as const, error: 'Could not verify this session. Try again.' }
+    return { ok: true as const }
   })
