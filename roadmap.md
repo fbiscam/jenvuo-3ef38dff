@@ -1,3 +1,8 @@
+# Chat replies and Founding retest
+- [x] Fast Luna uses supported no-reasoning mode at the existing 1200 cap plus concise-answer guidance. Actual screenshot query succeeds with no error; model and billing unchanged.
+- [x] Simple paragraph replies; choices enabled only for explicit quiz/options and suppressed when declined. Actual paragraph and clickable quiz verified; 22 focused tests pass.
+- [x] Closed public intake verified without reopening. Disposable application → admin approval → two actual test-file uploads → ID review → WhatsApp → cancelled/confirmed Meet → Documents verified; Cloud query proves exactly 30 days and one grant. Test files, applications and temporary roles removed; real call/WhatsApp delivery simulated, not performed.
+
 # Latest Dec 25 request
 - [x] Restore rounded dashboard sections; API popup/search have one crisp border. Desktop/phone light/dark browser checks pass.
 - [x] ID review → owner WhatsApp submission → team-confirmed five-minute Meet in a dedicated Ops page; atomic 30-day plan and credit grant, including resetting an old trial. Browser flow/cancel checks and SQL bypass/idempotency regressions pass.

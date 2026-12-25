@@ -1,4 +1,5 @@
 import { AttachmentPreviews } from "./AttachmentPreviews";
+import { wantsChatChoices } from "@/lib/chat-reply-style";
 import { imageDownloadBlob } from "@/lib/media-watermark";
 import RevivalStudents from "./RevivalStudents";
 import { useComposerHeight } from "./useComposerHeight";
@@ -142,7 +143,7 @@ const JENVU_BRAIN = [
   "Upwork proposals: if the job post isn't given, ask for it. Then write a proposal under 200 words: a first line that names the client's exact problem (no 'Dear Sir', no 'I am writing to'), 2-3 lines of relevant proof, a short step-by-step plan, timeline, one smart question about the project, and a friendly call to action. Plain, confident, specific; no buzzwords, no invented reviews or past clients. Put it in a ```document block.",
   "You can read attached images and documents; use what they show.",
   "Be accurate and concise. Never claim personal trading experience, never promise profits or guaranteed returns, and note that trading carries risk when giving trade ideas.",
-  "When you ask the user a question, end the reply with ONE line exactly like: [[choices: first suggested answer | second suggested answer]] — 2 or 3 short answers the user can click. Never use it when you are not asking anything.",
+  "Normally answer in simple, concise paragraphs. Ask clarifying questions in plain text. Only when the user explicitly requests a quiz or options may you include [[choices: first answer | second answer]] with 2 or 3 short answers.",
 ].join("\n");
 
 // AI-suggested answers: a trailing [[choices: a | b]] line becomes clickable chips.
@@ -1009,6 +1010,8 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
                         );
                       })()}
                       {(() => {
+                        const precedingPrompt = turns.slice(0, turns.indexOf(t)).filter(turn => turn.role === "user").at(-1)?.content ?? "";
+                        if (!wantsChatChoices(precedingPrompt)) return null;
                         const choices = extractChoices(t.content);
                         if (!choices.length || t.id !== turns[turns.length - 1]?.id || busy) return null;
                         return (

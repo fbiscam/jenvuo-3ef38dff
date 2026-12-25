@@ -103,6 +103,8 @@ async function runPlaygroundChat(
     if (!messages.length || data.turns[data.turns.length - 1]?.role !== "user") {
       return { ok: false as const, error: "Type a message first." };
     }
+    const { chatReplyStyle } = await import("@/lib/chat-reply-style");
+    messages.splice(1, 0, { role: "system", content: chatReplyStyle(data.turns[data.turns.length - 1]?.content ?? "", data.maxTokens) });
 
     const { getExtensionEntitlement, chargeExtensionUsage } = await import("@/lib/extension-billing.server");
     const entitlement = await getExtensionEntitlement(userId);

@@ -1,7 +1,7 @@
 /** A short Luna reply must leave room for visible text, not spend it all reasoning. */
 export function shortLunaReasoning(model: string, maxTokens?: number) {
   return model === "openai/gpt-6-luna" && maxTokens !== undefined && maxTokens <= 1200
-    ? { reasoning: { effort: "low" as const } }
+    ? { reasoning: { effort: "none" as const } }
     : {};
 }
 
