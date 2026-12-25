@@ -10,10 +10,10 @@ const sub = (o: Partial<{ plan_id: string; status: string; is_trial: boolean; cu
   plan_id: null, status: null, is_trial: null, current_period_end: null, trial_ends_at: null, ...o,
 });
 
-describe("Terminal access (every signed-in account)", () => {
-  it("a Free account opens the Terminal", () => {
+describe("Terminal access (active plans only)", () => {
+  it("a Free account cannot open the Terminal", () => {
     const r = evaluateTerminalAccess(evaluatePlanAccess(null, now));
-    expect(r.allowed).toBe(true);
+    expect(r.allowed).toBe(false);
     expect(r.reason).toBe("no_plan");
   });
   it("a running free trial opens the Terminal with the paid strategies", () => {
@@ -21,9 +21,9 @@ describe("Terminal access (every signed-in account)", () => {
     expect(evaluateTerminalAccess(trial).allowed).toBe(true);
     expect(evaluateStrategyAccess(trial, "pro", 0).allowed).toBe(true);
   });
-  it("an ended free trial keeps the Terminal open but locks the paid strategies", () => {
+  it("an ended trial locks the Terminal and paid strategies", () => {
     const trial = evaluatePlanAccess(sub({ plan_id: "pro", status: "active", is_trial: true, trial_ends_at: iso(now - day) }), now);
-    expect(evaluateTerminalAccess(trial).allowed).toBe(true);
+    expect(evaluateTerminalAccess(trial).allowed).toBe(false);
     expect(evaluateStrategyAccess(trial, "free", 2 * 3600).allowed).toBe(false);
   });
   it("the Founding month runs 30 days from ID verification, not approval", () => {
@@ -36,10 +36,10 @@ describe("Terminal access (every signed-in account)", () => {
     const plan = evaluatePlanAccess(sub({ plan_id: "pro", status: "active", current_period_end: iso(now + day) }), now);
     expect(evaluateTerminalAccess(plan).allowed).toBe(true);
   });
-  it("an approved Founding member without a verified ID still opens the Terminal and keeps the ID reminder", () => {
+  it("an approved Founding member without verified ID remains locked", () => {
     const row = { id: "a", approved_at: iso(now - day), created_at: null, document_status: null };
     const r = evaluateTerminalAccess(evaluateFoundingRow(row, now));
-    expect(r.allowed).toBe(true);
+    expect(r.allowed).toBe(false);
     expect(r.reason).toBe("id_required");
   });
   it("a Founding member with a verified ID opens the Terminal", () => {
@@ -61,7 +61,7 @@ describe("Terminal access (every signed-in account)", () => {
   it("an expired paid plan locks the paid strategies again", () => {
     const plan = evaluatePlanAccess(sub({ plan_id: "pro", status: "active", current_period_end: iso(now - day) }), now);
     expect(evaluateStrategyAccess(plan, "pro", 3 * 3600).allowed).toBe(false);
-    expect(evaluateTerminalAccess(plan).allowed).toBe(true);
+    expect(evaluateTerminalAccess(plan).allowed).toBe(false);
   });
   it("a running Pro trial unlocks them, an ended one does not", () => {
     const running = evaluatePlanAccess(sub({ plan_id: "pro", status: "trialing", is_trial: true, trial_ends_at: iso(now + day) }), now);

@@ -1,10 +1,13 @@
 # Payment tracking, complete Chat replies and Ops redesign
-- [ ] Preserve partial AI output and show explicit continuation only when cut off; complete normal Fast answers, selected models and accurate usage retained.
-- [ ] Team-only payment approval with transaction evidence, decision identity/time and confirmation; no automatic plan activation.
-- [ ] Scalable all-account payment/plan tracking: unpaid, paid, pending, expired and trial distinguished; actual approved revenue only.
-- [ ] Active plan required for Terminal, Chat, Images and API server-side; credit/Free cannot bypass, settings/payment and data preserved.
-- [ ] Dashboard-style Ops sections/typography; desktop/phone, light/dark checks.
-- [ ] Focused regressions, independent review, browser checks and clean build.
+- [x] Preserve partial AI output and show explicit continuation only when cut off; complete normal Fast answers, selected models and accurate usage retained.
+- [x] Team-only payment approval with transaction evidence, decision identity/time and confirmation; no automatic plan activation.
+- [x] Scalable all-account payment/plan tracking: unpaid, paid, pending, expired and trial distinguished; actual approved revenue only.
+- [x] Active plan required for Terminal, Chat, Images and API server-side; credit/Free cannot bypass, settings/payment and data preserved.
+- [x] Dashboard-style Ops sections/typography; desktop/phone, light/dark checks.
+- [x] Focused regressions, independent review, browser checks and clean build.
+
+- [x] 72 focused tests pass (SDK mock suite isolated); rollback SQL checks automatic block, stale hash and duplicate credit/time. Browser checks no-plan locks, settings/payment, team confirm/cancel, exactly 30-day/$47 activation, valid-key expiry denial, actual Luna/Claude replies, fixture continuation and Ops desktop/mobile both themes. Independent review's private-view grant issue fixed and browser verified. Latest build OK.
+- [x] Temporary payment, key, saved chats, jobs and test ledger removed; no real payment was made. Actual WhatsApp/email inbox delivery was not part of this request's verification.
 
 # Chat replies and Founding retest
 - [x] Fast Luna uses supported no-reasoning mode at the existing 1200 cap plus concise-answer guidance. Actual screenshot query succeeds with no error; model and billing unchanged.

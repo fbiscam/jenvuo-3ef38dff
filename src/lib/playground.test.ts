@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import { expect } from "./chart/test-expect";
-import { buildPlaygroundMessages, clampMaxTokens, sanitizePlaygroundImages, PLAYGROUND_MAX_IMAGE_CHARS, PLAYGROUND_DEFAULT_MODEL } from "./playground";
+import { buildPlaygroundMessages, playgroundChargeError, clampMaxTokens, sanitizePlaygroundImages, PLAYGROUND_MAX_IMAGE_CHARS, PLAYGROUND_DEFAULT_MODEL } from "./playground";
 import { gatewayChainFor, publicIdForRoute } from "./public-api-models";
 
 describe("buildPlaygroundMessages", () => {
@@ -70,3 +70,5 @@ describe("playground images", () => {
     expect(publicIdForRoute("openai/gpt-6-luna")).toBe("gpt-6-luna");
   });
 });
+
+it("does not deliver a successful Chat reply when billing fails",()=>{expect(playgroundChargeError(null)).toContain("could not be charged");expect(playgroundChargeError({ok:false,error:"Low balance"})).toBe("Low balance");expect(playgroundChargeError({ok:true})).toBe(null);});

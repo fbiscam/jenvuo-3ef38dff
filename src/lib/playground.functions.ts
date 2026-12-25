@@ -2,7 +2,7 @@
 // Same plan, balance, daily-limit and $9.57/1M-token billing as the public API.
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { PLAYGROUND_DEFAULT_MODEL, buildPlaygroundMessages, clampMaxTokens, sanitizePlaygroundImages, type PlaygroundTurn } from "@/lib/playground";
+import { PLAYGROUND_DEFAULT_MODEL, buildPlaygroundMessages, clampMaxTokens, playgroundChargeError, sanitizePlaygroundImages, type PlaygroundTurn } from "@/lib/playground";
 
 export const playgroundChat = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -153,6 +153,8 @@ async function runPlaygroundChat(
         action: "playground.chat",
         calls: [{ model: result.model, usage: result.usage, stage: "public-api-chat" }],
       }).catch(() => null);
+      const billingError=playgroundChargeError(charge);
+      if(billingError)return {ok:false as const,error:billingError};
       return {
         ok: true as const,
         content: result.content,

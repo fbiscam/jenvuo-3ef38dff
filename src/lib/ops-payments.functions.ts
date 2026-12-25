@@ -21,7 +21,7 @@ export const opsListPayments = createServerFn({ method: "POST" })
     let q = sb.from("payment_orders").select("*", {count:"exact"}).order("created_at", { ascending: false }).order("id",{ascending:false});
     if (data.status === "review") q = q.in("status", ["needs_review", "verifying"]);
     else if (data.status && data.status !== "all") q = q.eq("status", data.status);
-    const needle = data.q.replace(/[^a-zA-Z0-9@._ -]/g, "").trim();
+    const needle = data.q.replace(/[^a-zA-Z0-9@._+ -]/g, "").trim();
     if (needle) q=q.or(`email.ilike.%${needle}%,tx_hash.ilike.%${needle}%,promo_code.ilike.%${needle}%`);
     const from=(data.page-1)*50;
     let rows: Array<Record<string,any>>=[]; let total=0;
@@ -47,7 +47,7 @@ export const opsPaymentOverview = createServerFn({ method: "POST" })
     else if(data.filter==="paid")query=query.gt("approved_orders",0);
     else if(data.filter==="unpaid")query=query.eq("approved_orders",0);
     else if(data.filter==="pending")query=query.gt("pending_orders",0);
-    const needle=data.q.replace(/[^a-zA-Z0-9@._ -]/g,"").trim();
+    const needle=data.q.replace(/[^a-zA-Z0-9@._+ -]/g,"").trim();
     if(needle)query=query.or(`email.ilike.%${needle}%,full_name.ilike.%${needle}%`);
     const from=(data.page-1)*50; let rows:Array<Record<string,any>>=[];let total=0;
     while(rows.length<50){const result=await query.range(from+rows.length,from+49);if(result.error)throw new Error("Could not load account payment history.");total=Number(result.count??0);if(!result.data?.length)break;rows.push(...result.data);if(from+rows.length>=total)break;}

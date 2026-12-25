@@ -98,6 +98,7 @@ function OpsPayments() {
   const [promos, setPromos] = useState<Row[] | null>(null);
   const [cfg, setCfgState] = useState<{ trc20: string; bep20: string; erc20: string }>({ trc20: "", bep20: "", erc20: "" });
   const [busy, setBusy] = useState<string | null>(null);
+  const [summaryError,setSummaryError]=useState<string|null>(null);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({ ...emptyPromo });
   const countsFn = useServerFn(opsPendingCounts);
@@ -113,10 +114,10 @@ function OpsPayments() {
         listFn({ data: { token, status: filter, q:tab==="orders"?query:"",page:tab==="orders"?page:1 } }),
         promosFn({ data: { token } }),
         getCfg({ data: { token } }),
-        overviewFn({data:{token,filter:search.accountStatus,q:tab==="accounts"?query:"",page:tab==="accounts"?page:1}}),
+        overviewFn({data:{token,filter:search.accountStatus,q:tab==="accounts"?query:"",page:tab==="accounts"?page:1}}).catch(()=>null),
       ]);
       if(sequence!==loadSequence.current)return;
-      setRows(o.rows);setTotal(o.total);setAccountRows(overview.rows);setAccountTotal(overview.total);setTotals(overview.totals);
+      setRows(o.rows);setTotal(o.total);if(overview){setAccountRows(overview.rows);setAccountTotal(overview.total);setTotals(overview.totals);setSummaryError(null);}else{setTotals({});setAccountRows([]);setSummaryError("Account totals could not be loaded. Payment review is still available; refresh to retry.");}
       setPromos(p);
       countsFn({ data: { token } }).then((c) => setReviewCount(c.payments)).catch(() => {});
       setCfgState(c as any);
@@ -216,16 +217,17 @@ function OpsPayments() {
         </OpsTab>
       ))}
     >
+        {summaryError && <p role="alert" className="text-sm text-muted-foreground">{summaryError}</p>}
         {error && <div className="mx-4 mt-4 rounded-xl bg-gc-red-soft px-4 py-3 text-sm text-gc-red sm:mx-6">{error}</div>}
 
         {tab === "orders" && (
           <>
-            <OpsStats items={[
+            {!summaryError && <OpsStats items={[
               {label:"Approved revenue · all time",value:`$${Number(totals.approved_revenue??0).toFixed(2)}`},
               {label:"Customers who paid",value:totals.paid_accounts??0},
               {label:"Awaiting payment / review",value:totals.pending_accounts??0},
               {label:"Never paid",value:totals.unpaid_accounts??0},
-            ]}/>
+            ]}/>}
             <p className="text-sm text-muted-foreground">Totals cover every account, not only this page. Pending orders, trials and gifts are not revenue. All payments need team approval.</p>
             <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3 sm:px-6">
               {FILTERS.map((f) => (
@@ -365,13 +367,13 @@ function OpsPayments() {
 
 
         {tab === "accounts" && <>
-          <OpsStats items={[{label:"Active plans",value:totals.active_plans??0},{label:"Founding / trial",value:totals.trial_plans??0},{label:"Expired plans",value:totals.expired_plans??0},{label:"All accounts",value:totals.accounts??0}]}/>
+          {!summaryError && <OpsStats items={[{label:"Active plans",value:totals.active_plans??0},{label:"Founding / trial",value:totals.trial_plans??0},{label:"Expired plans",value:totals.expired_plans??0},{label:"All accounts",value:totals.accounts??0}]}/>}
           <div className="flex flex-wrap gap-3 items-center py-3">
             <label className="text-sm">Account status<select aria-label="Account status" className={`${ops.input} mt-1`} value={search.accountStatus} onChange={e=>void navigate({search:prev=>({...prev,accountStatus:e.target.value,page:1})})}>{[["all","All accounts"],["paid","Has paid"],["unpaid","Never paid"],["pending","Awaiting payment / review"],["active","Active plan"],["trial","Founding / trial"],["expired","Expired plan"],["no_plan","No active plan"]].map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
             <input aria-label="Search accounts" className={`${ops.input} sm:w-80`} placeholder="Search account name or email" value={query} onChange={e=>setQuery(e.target.value)}/>
           </div>
           <div className={ops.tableWrap}><table className={ops.table}><thead className={ops.thead}><tr>{["Account","Payment history","Approved total","Plan access","Plan ends","Last paid"].map(label=><th key={label} className={ops.th}>{label}</th>)}</tr></thead><tbody>{accountRows.map(r=><tr key={r.user_id} className={ops.tr}><td className={ops.td}><div>{r.full_name||"Account"}</div><div className="text-muted-foreground">{r.email}</div></td><td className={ops.td}>{Number(r.approved_orders)>0?`${r.approved_orders} approved`:"Never paid"}{Number(r.pending_orders)>0&&<div className="text-muted-foreground">{r.pending_orders} awaiting payment / review</div>}</td><td className={ops.td}>${Number(r.paid_total).toFixed(2)}</td><td className={ops.td}>{r.access_status==="trial"?"Founding / trial":r.access_status==="no_plan"?"No active plan":r.access_status} · {r.plan_id||"Free"}</td><td className={ops.td}>{r.plan_ends_at?new Date(r.plan_ends_at).toLocaleString():"—"}</td><td className={ops.td}>{r.last_paid_at?new Date(r.last_paid_at).toLocaleString():"—"}</td></tr>)}</tbody></table></div>
-          {!accountRows.length&&<p className="text-center text-sm py-5">No accounts in this view.</p>}
+          {!summaryError&&!accountRows.length&&<p className="text-center text-sm py-5">No accounts in this view.</p>}
           <div className="flex items-center gap-3"><button className={ops.btn} disabled={page<=1} onClick={()=>void navigate({search:prev=>({...prev,page:page-1})})}>Previous page</button><span className="text-sm">Page {page} · {accountTotal} accounts</span><button className={ops.btn} disabled={page*50>=accountTotal} onClick={()=>void navigate({search:prev=>({...prev,page:page+1})})}>Next page</button></div>
         </>}
 

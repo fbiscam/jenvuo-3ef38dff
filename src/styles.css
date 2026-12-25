@@ -4428,6 +4428,16 @@ html:not(.dark) body .site-public [data-testid="platform-code-example"] .tok-var
 html body .ops-console :is(.ops-zoom,.ops-shell-zoom) { zoom:1; min-height:0; }
 .ops-console .ops-input:focus-visible { border-color:var(--foreground)!important; outline:none; box-shadow:none; }
 .ops-console .ops-content { font-size:14px; line-height:1.6; }
+html body .ops-console { --background:#fff; --foreground:#171717; --muted-foreground:#666; --gc-ink:#171717; --gc-ink-muted:#666; --ops-input:#fff; --ops-chip:#fff; color:var(--foreground); }
+html.dark body .ops-console, html body .dash-dark .ops-console { --background:#000; --foreground:#f4f4f4; --muted-foreground:#b6b6b6; --gc-ink:#f4f4f4; --gc-ink-muted:#b6b6b6; --ops-input:#0a0a0a; --ops-chip:#222; color:var(--foreground); }
+html body .ops-console :is(table,input,textarea,select) { color:var(--foreground); }
+html body .ops-console button { white-space:nowrap; }
+html body .ops-console :is(.ops-btn,.ops-input) { background-color:var(--ops-chip)!important; color:var(--foreground)!important; border-color:var(--ops-line)!important; }
+html body .ops-console .ops-tab-active { background-color:var(--ops-chip)!important; color:var(--foreground)!important; }
+html body .ops-console :is(.ops-tabs,.ops-tabs button) { color:var(--foreground); }
+html body .ops-console .ops-input::placeholder { color:var(--muted-foreground); opacity:1; }
+
+
 @media(max-width:700px) {
  html body .revival-dashboard:not(.revival-terminal) { zoom:0.9!important; height:calc(100dvh / .9); min-height:calc(100dvh / .9); }
  html body .revival-dashboard:not(.revival-terminal) .nova-sidebar { height:calc(100dvh / .9); bottom:0; }

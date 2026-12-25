@@ -58,13 +58,12 @@ export function evaluatePlanAccess(sub: Sub | null, now = Date.now()): TerminalA
 }
 
 /**
- * Terminal rule: the Terminal itself is open to every signed-in account, Free included
- * (owner, Nov 17 2026). Only the paid chart strategies are limited, by plan hours
- * (`evaluateStrategyAccess`). The reason is kept so notices (ID deadline, trial) still show.
+ * Terminal rule: only a live paid or authorized Founding/trial plan opens the Terminal.
+ * Keep the server plan decision intact; balance and a Free account cannot replace it.
  */
 export function evaluateTerminalAccess(plan: TerminalAccess | null): TerminalAccess {
   const base = plan ?? { allowed: false, reason: "no_plan", idDeadline: null, idSubmitted: false, trialEndsAt: null };
-  return { ...base, allowed: true };
+  return base;
 }
 
 function escapeLike(v: string) {
@@ -147,7 +146,7 @@ export async function checkPlanAccess(
   return plan;
 }
 
-/** Terminal access: open to every signed-in account; reason tells which plan rule applies. */
+/** Terminal access requires a live subscription and the verified plan decision. */
 export async function checkTerminalAccess(
   supabase: SupabaseClient<any>,
   userId: string,

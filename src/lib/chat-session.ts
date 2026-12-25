@@ -18,6 +18,7 @@ export type SavedTurn = {
   cost?: number;
   ms?: number;
   error?: boolean;
+  truncated?: boolean;
 };
 
 export type ChatSession = {

@@ -67,3 +67,8 @@ export function clampMaxTokens(value: unknown): number {
   if (!Number.isFinite(n)) return 2400;
   return Math.min(PLAYGROUND_MAX_TOKENS, Math.max(16, Math.round(n)));
 }
+
+/** A generated reply is never delivered as an uncharged successful call. */
+export function playgroundChargeError(charge: {ok:boolean;error?:string}|null):string|null {
+  return charge?.ok ? null : charge?.error || "The reply could not be charged. Check your balance before sending another request.";
+}

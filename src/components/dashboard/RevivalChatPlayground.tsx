@@ -187,6 +187,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
     };
   }, []);
   const [model, setModel] = useState<string>(selectedModel || PLAYGROUND_DEFAULT_MODEL);
+  useEffect(() => { if(selectedModel) setModel(selectedModel); }, [selectedModel]);
   const [modelOpen, setModelOpen] = useState(false);
   const [plusOpen,setPlusOpen]=useState(false);
   const [imageTool, setImageTool] = useState(false);
@@ -1044,7 +1045,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
                           </div>
                         );
                       })()}
-                      {t.truncated && <div role="status" className="mt-3 rounded-2xl border border-border p-3 text-sm text-muted-foreground">This reply reached its length limit. Your text is preserved; continuation uses your API credit.<button type="button" className="assistant-pill ml-2" disabled={busy} onClick={() => void submit("Continue your previous reply from exactly where it stopped. Do not repeat it; finish the remaining answer.")}>Continue reply</button></div>}
+                      {t.truncated && <div role="status" className="mt-3 rounded-2xl border border-border p-3 text-sm text-muted-foreground">This reply reached its length limit. Your text is preserved; continuation uses your API credit.<button type="button" className="assistant-pill ml-2" disabled={busy || t.id!==turns[turns.length-1]?.id} onClick={() => void submit("Continue your previous reply from exactly where it stopped. Do not repeat it; finish the remaining answer.")}>Continue reply</button></div>}
                       {replyActions(t)}
                     </>
                     )
