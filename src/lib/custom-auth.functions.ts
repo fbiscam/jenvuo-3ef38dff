@@ -49,6 +49,7 @@ export const signInWithTurnstile = createServerFn({ method: 'POST' })
         email: z.string().trim().email('Enter a valid email').max(255),
         password: z.string().min(1).max(72),
         turnstileToken: turnstileTokenSchema,
+        secondStep: z.enum(['email']).optional(),
       })
       .parse(data),
   )
@@ -56,7 +57,7 @@ export const signInWithTurnstile = createServerFn({ method: 'POST' })
     const check = await passTurnstile(data.turnstileToken, 'password-login')
     if (!check.ok) return { ok: false as const, error: check.error, captcha: true }
     const { passwordSignInWithSecondStep } = await import('./custom-auth.server')
-    const res = await passwordSignInWithSecondStep(data.email, data.password)
+    const res = await passwordSignInWithSecondStep(data.email, data.password, data.secondStep)
     return res.ok ? res : { ...res, captcha: false }
   })
 
@@ -75,6 +76,26 @@ export const finishSignInWithEmailCode = createServerFn({ method: 'POST' })
     try {
       const { finishPasswordSignInWithCode } = await import('./custom-auth.server')
       return await finishPasswordSignInWithCode(data.email, data.password, data.code)
+    } catch {
+      return { ok: false as const, error: 'Could not finish signing in. Try again.' }
+    }
+  })
+
+/** Second step after a correct password when the member picks the authenticator app instead of the email code. */
+export const finishSignInWithAuthenticator = createServerFn({ method: 'POST' })
+  .inputValidator((data) =>
+    z
+      .object({
+        email: z.string().trim().email('Enter a valid email').max(255),
+        password: z.string().min(1).max(72),
+        code: z.string().regex(/^\d{6}$/, 'Enter the 6-digit code from your authenticator app'),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data }) => {
+    try {
+      const { finishPasswordSignInWithAuthenticator } = await import('./custom-auth.server')
+      return await finishPasswordSignInWithAuthenticator(data.email, data.password, data.code)
     } catch {
       return { ok: false as const, error: 'Could not finish signing in. Try again.' }
     }

@@ -37,36 +37,42 @@ export async function secondStepBlock(input: { userId: string; claims: Record<st
   const message = 'Sign in again and finish your second sign-in step, then try again.'
   const claims = input.claims ?? {}
 
-  if (claims['aal'] !== 'aal2') {
+  const aal2 = claims['aal'] === 'aal2'
+  let authenticatorOn = false
+  let trusted = false
+  if (!aal2) {
     const { data, error } = await supabaseAdmin.auth.admin.mfa.listFactors({ userId: input.userId })
     if (error) return message
-    const hasAuthenticator = (data?.factors ?? []).some((f: { status?: string }) => f.status === 'verified')
-    if (hasAuthenticator) {
-      let trusted = false
-      if (input.trustedToken) {
-        const { data: rows } = await admin
-          .from('trusted_devices')
-          .select('expires_at')
-          .eq('user_id', input.userId)
-          .eq('token_hash', await sha256Hex(input.trustedToken))
-          .limit(1)
-        const row = rows?.[0]
-        trusted = !!row && new Date(row.expires_at).getTime() > Date.now()
-      }
-      if (!trusted) return message
+    authenticatorOn = (data?.factors ?? []).some((f: { status?: string }) => f.status === 'verified')
+    if (authenticatorOn && input.trustedToken) {
+      const { data: rows } = await admin
+        .from('trusted_devices')
+        .select('expires_at')
+        .eq('user_id', input.userId)
+        .eq('token_hash', await sha256Hex(input.trustedToken))
+        .limit(1)
+      const row = rows?.[0]
+      trusted = !!row && new Date(row.expires_at).getTime() > Date.now()
     }
   }
 
   const { data: emailOn } = await admin.from('account_email_2fa').select('user_id').eq('user_id', input.userId).maybeSingle()
-  if (emailOn) {
-    const { needsEmailSecondStep, sessionMethods } = await import('./two-factor')
-    const sessionId = String(claims['session_id'] || '')
-    let verified = false
-    if (sessionId) {
-      const { data: row } = await admin.from('email_2fa_sessions').select('session_id').eq('session_id', sessionId).eq('user_id', input.userId).maybeSingle()
-      verified = !!row
-    }
-    if (needsEmailSecondStep({ emailCodeOn: true, methods: sessionMethods(claims as { amr?: unknown }), sessionVerified: verified })) return message
+  let emailVerified = false
+  const sessionId = String(claims['session_id'] || '')
+  if (emailOn && sessionId) {
+    const { data: row } = await admin.from('email_2fa_sessions').select('session_id').eq('session_id', sessionId).eq('user_id', input.userId).maybeSingle()
+    emailVerified = !!row
   }
+  const { secondStepOwed, sessionMethods } = await import('./two-factor')
+  // One passed method is enough when both are on (rule and tests: two-factor.ts).
+  const owed = secondStepOwed({
+    emailCodeOn: !!emailOn,
+    authenticatorOn: aal2 || authenticatorOn,
+    methods: sessionMethods(claims as { amr?: unknown }),
+    aal2,
+    emailVerified,
+    trustedDevice: trusted,
+  })
+  if (owed) return message
   return null
 }

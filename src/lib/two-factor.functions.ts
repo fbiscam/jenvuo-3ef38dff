@@ -89,19 +89,23 @@ export const disableAuthenticator = createServerFn({ method: 'POST' })
     return { ok: true as const }
   })
 
-/** Dashboard guard: does this session still owe the email code? */
+/** Dashboard guard: does this session still owe the email code, and did it pass it? An app-code session owes nothing. */
 export const checkEmailSecondStep = createServerFn({ method: 'GET' })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { emailCodeOn } = await import('./custom-auth.server')
     const on = await emailCodeOn(context.userId)
-    if (!on) return { required: false }
-    const sessionId = String((context.claims as any)?.session_id || '')
+    if (!on) return { required: false, verified: false }
+    const claims = context.claims as any
+    const sessionId = String(claims?.session_id || '')
     let verified = false
     if (sessionId) {
       const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
-      const { data } = await (supabaseAdmin as any).from('email_2fa_sessions').select('session_id').eq('session_id', sessionId).maybeSingle()
+      const { data } = await (supabaseAdmin as any).from('email_2fa_sessions').select('session_id').eq('session_id', sessionId).eq('user_id', context.userId).maybeSingle()
       verified = !!data
     }
-    return { required: needsEmailSecondStep({ emailCodeOn: on, methods: sessionMethods(context.claims as any), sessionVerified: verified }) }
+    const methods = sessionMethods(claims)
+    const required = claims?.aal === 'aal2' ? false : needsEmailSecondStep({ emailCodeOn: on, methods, sessionVerified: verified })
+    // `verified` lets a password sign-in that passed the email code skip the app code.
+    return { required, verified: verified && methods.includes('password') }
   })

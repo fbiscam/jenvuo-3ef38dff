@@ -44,6 +44,32 @@ export function needsEmailSecondStep(input: { emailCodeOn: boolean; methods: str
   return input.methods.includes("password");
 }
 
+/**
+ * Whether a session still owes a second sign-in step. One passed method is enough:
+ * with both methods on, the member picks the email code or the authenticator app.
+ * A one-time-code or Google sign-in never counts as the second step for the authenticator.
+ */
+export function secondStepOwed(input: {
+  emailCodeOn: boolean;
+  authenticatorOn: boolean;
+  methods: string[];
+  aal2: boolean;
+  emailVerified: boolean;
+  trustedDevice: boolean;
+}): boolean {
+  if (input.authenticatorOn && input.aal2) return false;
+  if (input.emailCodeOn && input.emailVerified && input.methods.includes("password")) return false;
+  if (needsEmailSecondStep({ emailCodeOn: input.emailCodeOn, methods: input.methods, sessionVerified: input.emailVerified })) return true;
+  return input.authenticatorOn && !input.trustedDevice;
+}
+
+/** Which second steps a password sign-in offers: none, the single method that is on, or a choice of both. */
+export function secondStepOffer(input: { emailCodeOn: boolean; authenticatorOn: boolean }): "none" | "email" | "authenticator" | "choose" {
+  if (input.emailCodeOn && input.authenticatorOn) return "choose";
+  if (input.emailCodeOn) return "email";
+  return input.authenticatorOn ? "authenticator" : "none";
+}
+
 /** Decodes the (unverified) payload of a session token. Only for routing; servers re-check the token. */
 export function readTokenClaims(token: string | null | undefined): Record<string, unknown> | null {
   if (!token) return null;

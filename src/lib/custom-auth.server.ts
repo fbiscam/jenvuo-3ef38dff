@@ -530,23 +530,60 @@ export async function markSessionEmailVerified(accessToken: string, userId: stri
   await (supabaseAdmin as any).from('email_2fa_sessions').upsert({ session_id: sessionId, user_id: userId })
 }
 
+async function authenticatorOn(userId: string): Promise<boolean> {
+  const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+  const { data, error } = await supabaseAdmin.auth.admin.mfa.listFactors({ userId })
+  if (error) return false
+  return (data?.factors ?? []).some((f: { status?: string }) => f.status === 'verified')
+}
+
 /**
  * Password sign-in on the server. When the account has email codes on, the new
- * session is ended right away and a code is emailed instead; the sign-in only
- * finishes in `finishPasswordSignInWithCode`.
+ * session is ended right away: with the authenticator app also on the member is
+ * asked to choose (`chooseSecondStep`), otherwise (or once they pick email) a code
+ * is emailed. The sign-in only finishes in `finishPasswordSignInWithCode` or
+ * `finishPasswordSignInWithAuthenticator`.
  */
-export async function passwordSignInWithSecondStep(email: string, password: string) {
+export async function passwordSignInWithSecondStep(email: string, password: string, chosen?: 'email') {
   const client = publicAuthClient()
   const { data, error } = await client.auth.signInWithPassword({ email, password })
   if (error || !data.session) return { ok: false as const, error: error?.message || 'Sign-in failed.' }
   if (await emailCodeOn(data.user.id)) {
+    const { secondStepOffer } = await import('./two-factor')
+    const offer = secondStepOffer({ emailCodeOn: true, authenticatorOn: await authenticatorOn(data.user.id) })
     await client.auth.signOut({ scope: 'local' }).catch(() => undefined)
+    if (offer === 'choose' && chosen !== 'email') {
+      return { ok: false as const, chooseSecondStep: true as const, error: 'Choose how to confirm it is you.' }
+    }
     await sendPurposeCode(email, 'second_step')
     return { ok: false as const, needsEmailCode: true as const, error: 'Enter the code we emailed you.' }
   }
   return {
     ok: true as const,
     session: { access_token: data.session.access_token, refresh_token: data.session.refresh_token },
+  }
+}
+
+/** Password + authenticator app code, checked on the server: the session reaches the browser only after the app code passes. */
+export async function finishPasswordSignInWithAuthenticator(email: string, password: string, code: string) {
+  const client = publicAuthClient()
+  const { data, error } = await client.auth.signInWithPassword({ email, password })
+  if (error || !data.session) return { ok: false as const, error: error?.message || 'Sign-in failed.' }
+  const end = () => client.auth.signOut({ scope: 'local' }).catch(() => undefined)
+  const { data: factors } = await client.auth.mfa.listFactors()
+  const totp = factors?.totp?.find((f) => f.status === 'verified')
+  if (!totp) {
+    await end()
+    return { ok: false as const, error: 'No authenticator app is set up on this account. Use the email code instead.' }
+  }
+  const verified = await client.auth.mfa.challengeAndVerify({ factorId: totp.id, code })
+  if (verified.error || !verified.data?.access_token || !verified.data.refresh_token) {
+    await end()
+    return { ok: false as const, error: 'That code is not right. Enter the current code from your authenticator app.' }
+  }
+  return {
+    ok: true as const,
+    session: { access_token: verified.data.access_token, refresh_token: verified.data.refresh_token },
   }
 }
 

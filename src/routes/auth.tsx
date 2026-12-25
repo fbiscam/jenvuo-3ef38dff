@@ -7,10 +7,11 @@ import { createFileRoute, useNavigate, Link, redirect } from "@tanstack/react-ro
 import { authDestination } from "@/lib/oauth-return-path";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Mail, Loader2, Eye, EyeOff, X } from "lucide-react";
+import { Mail, Loader2, Eye, EyeOff, X, Smartphone } from "lucide-react";
 import { lovable } from "@/integrations/lovable/index";
 import { isSocialLogin, SOCIAL_EMAIL_MISMATCH } from "@/lib/social-login";
 import { readTokenClaims, sessionMethods } from "@/lib/two-factor";
+import { authenticatorStepPending } from "@/lib/second-step-client";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -23,6 +24,7 @@ import {
   requestSignupOtp,
   signInWithTurnstile,
   finishSignInWithEmailCode,
+  finishSignInWithAuthenticator,
   requestLoginCode,
   signInWithLoginCode,
 } from "@/lib/custom-auth.functions";
@@ -94,8 +96,7 @@ export const Route = createFileRoute("/auth")({
       // If MFA elevation is required but not yet completed, stay on /auth so
       // the user can enter their 6-digit code — do NOT redirect to /dashboard,
       // which would just bounce back here (redirect loop).
-      const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-      if (aal && aal.currentLevel === "aal1" && aal.nextLevel === "aal2") return;
+      if (await authenticatorStepPending()) return;
       const dest = sanitizeRedirect(search.redirect);
       if (typeof window !== "undefined") {
         if (await goAfterSignInRaw(dest, () => undefined)) return;
@@ -140,10 +141,13 @@ function AuthPage() {
   const verifyRecoveryCode = useServerFn(confirmRecoveryOtp);
   const serverSignIn = useServerFn(signInWithTurnstile);
   const finishWithEmailCode = useServerFn(finishSignInWithEmailCode);
+  const finishWithAuthenticator = useServerFn(finishSignInWithAuthenticator);
   const sendLoginCodeFn = useServerFn(requestLoginCode);
   const loginWithCode = useServerFn(signInWithLoginCode);
-  // "login" = one-time code instead of a password; "second" = code after a correct password.
-  const [codeFor, setCodeFor] = React.useState<"login" | "second">("login");
+  // "login" = one-time code instead of a password; "second" = emailed code after a correct password;
+  // "app" = authenticator app code after a correct password (accounts with both methods choose one).
+  const [codeFor, setCodeFor] = React.useState<"login" | "second" | "app">("login");
+  const [secondStepChoice, setSecondStepChoice] = React.useState(false);
   const loadSiteKey = useServerFn(getTurnstileSiteKey);
   const [turnstileSiteKey, setTurnstileSiteKey] = React.useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = React.useState<string | null>(null);
@@ -165,7 +169,7 @@ function AuthPage() {
   // Both sign-in and sign-up default to Overview.
   const signedUpRef = React.useRef(false);
   const [googleBusy, setGoogleBusy] = React.useState(false);
-  const [signinStep, setSigninStep] = React.useState<"email" | "password" | "code">("email");
+  const [signinStep, setSigninStep] = React.useState<"email" | "password" | "choose" | "code">("email");
   const [signupStep, setSignupStep] = React.useState<"choose" | "form" | "details">("choose");
   // "Completing sign-in / sign-up" screen while the session is checked and the next page opens.
   const [completing, setCompleting] = React.useState<null | "in" | "up">(null);
@@ -374,8 +378,7 @@ function AuthPage() {
     const { data: sess } = await supabase.auth.getSession();
     const session = sess.session;
     if (!session) return false;
-    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-    if (!aal || aal.currentLevel !== "aal1" || aal.nextLevel !== "aal2") return false;
+    if (!(await authenticatorStepPending())) return false;
     const { data: fac } = await supabase.auth.mfa.listFactors();
     const totp = fac?.totp?.find((f) => f.status === "verified");
     if (!totp) return false;
@@ -441,8 +444,7 @@ function AuthPage() {
         // Check if MFA elevation is required before navigating to dashboard
         void (async () => {
           if (!(await socialGate(session.user))) return;
-          const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-          if (data && data.currentLevel === "aal1" && data.nextLevel === "aal2") {
+          if (await authenticatorStepPending()) {
             const { data: fac } = await supabase.auth.mfa.listFactors();
             const totp = fac?.totp?.find((f) => f.status === "verified");
             if (totp) {
@@ -545,7 +547,7 @@ function AuthPage() {
     </>
   );
 
-  const signIn = async (e: React.FormEvent) => {
+  const signIn = async (e: React.FormEvent, secondStep?: "email") => {
     e.preventDefault();
     setErrorMsg(null);
     const parsed = signInSchema.safeParse({ email, password });
@@ -558,13 +560,22 @@ function AuthPage() {
     // Always signed in on the server: it runs the security check and, when the
     // account has email codes on, sends the code instead of opening a session.
     const res = await serverSignIn({
-      data: { email: parsed.data.email, password: parsed.data.password, turnstileToken },
+      data: { email: parsed.data.email, password: parsed.data.password, turnstileToken, ...(secondStep ? { secondStep } : {}) },
     }).catch(() => ({ ok: false as const, error: "Sign-in failed. Please try again.", captcha: false }));
     if (turnstileSiteKey) freshTurnstile();
     if (res.ok) {
       const set = await supabase.auth.setSession(res.session);
       error = set.error ? { message: set.error.message } : null;
+    } else if ("chooseSecondStep" in res && res.chooseSecondStep) {
+      // Both email codes and the authenticator app are on: the member picks one.
+      setLoading(false);
+      setSecondStepChoice(true);
+      setOtpCode("");
+      setOtpError(null);
+      setSigninStep("choose");
+      return;
     } else if ("needsEmailCode" in res && res.needsEmailCode) {
+      if (!secondStep) setSecondStepChoice(false);
       setLoading(false);
       setCodeFor("second");
       setOtpCode("");
@@ -631,16 +642,27 @@ function AuthPage() {
   const resendSigninCode = async () => {
     if (resendCooldown > 0) return;
     if (codeFor === "login") { await sendLoginCode(); return; }
-    await signIn({ preventDefault: () => {} } as React.FormEvent);
+    if (codeFor === "app") return;
+    await signIn({ preventDefault: () => {} } as React.FormEvent, secondStepChoice ? "email" : undefined);
+  };
+
+  const useAppCode = () => {
+    setCodeFor("app");
+    setOtpCode("");
+    setOtpError(null);
+    setErrorMsg(null);
+    setSigninStep("code");
   };
 
   const submitSigninCode = async (e: React.FormEvent) => {
     e.preventDefault();
     setOtpError(null);
     setErrorMsg(null);
-    if (!/^\d{6}$/.test(otpCode)) { setOtpError("Enter the 6-digit code from your email"); return; }
+    if (!/^\d{6}$/.test(otpCode)) { setOtpError(codeFor === "app" ? "Enter the 6-digit code from your authenticator app" : "Enter the 6-digit code from your email"); return; }
     setLoading(true);
-    const res = codeFor === "login"
+    const res = codeFor === "app"
+      ? await finishWithAuthenticator({ data: { email: email.trim(), password, code: otpCode } }).catch(() => ({ ok: false as const, error: "Could not sign you in. Try again." }))
+      : codeFor === "login"
       ? await loginWithCode({ data: { email: email.trim(), code: otpCode } }).catch(() => ({ ok: false as const, error: "Could not sign you in. Try again." }))
       : await finishWithEmailCode({ data: { email: email.trim(), password, code: otpCode } }).catch(() => ({ ok: false as const, error: "Could not sign you in. Try again." }));
     if (!res.ok) {
@@ -1169,7 +1191,8 @@ function AuthPage() {
       ? forgotStep === "code" ? "Check your email" : forgotStep === "reset" ? "Set a new password" : "Reset your password"
       : mode === "signup"
         ? otpStep ? "Verify your email" : signupStep === "details" ? "Complete your sign up" : signupStep === "form" ? "Sign up with your email" : "Create your API account"
-        : signinStep === "code" ? "Check your email" : "Log in with your email";
+        : signinStep === "choose" ? "Confirm it's you"
+          : signinStep === "code" ? (codeFor === "app" ? "Enter your app code" : "Check your email") : "Log in with your email";
 
   if (completing && !mfaChallenge && !errorMsg) {
     return (
@@ -1422,20 +1445,41 @@ function AuthPage() {
               <p className="text-center text-[15px] leading-relaxed text-muted-foreground">
                 {codeFor === "login"
                   ? <>If <span className="text-foreground">{email}</span> has a Jenvu account, we've emailed it a one-time sign-in code. Enter it below:</>
+                  : codeFor === "app"
+                    ? <>Open your authenticator app and enter the current 6-digit code for <span className="text-foreground">{email}</span>:</>
                   : <>Your account asks for email code. We've sent a 6-digit security code to <span className="text-foreground">{email}</span>. Enter it below:</>}
               </p>
               {otpBoxes(otpInputRef, "signin-code-error")}
-              {resendLine(() => void resendSigninCode())}
+              {codeFor !== "app" && resendLine(() => void resendSigninCode())}
               {errorBox}
               <div className="space-y-3">
                 <button type="submit" disabled={loading || otpCode.length !== 6} className={pillDark}>
                   {loading ? btnLoading("Signing in…") : "Continue"}
                 </button>
-                <button type="button" onClick={() => { setSigninStep("password"); setOtpCode(""); setOtpError(null); setErrorMsg(null); }} disabled={loading} className={pillLight}>
-                  Go back
+                <button type="button" onClick={() => { setSigninStep(secondStepChoice && codeFor !== "login" ? "choose" : "password"); setOtpCode(""); setOtpError(null); setErrorMsg(null); }} disabled={loading} className={pillLight}>
+                  {secondStepChoice && codeFor !== "login" ? "Use another way" : "Go back"}
                 </button>
               </div>
             </form>
+          ) : signinStep === "choose" ? (
+            <div className="mt-4 space-y-5">
+              <p className="text-center text-[15px] leading-relaxed text-muted-foreground">
+                Two-step sign-in is on for <span className="text-foreground">{email}</span>. Choose how you want to get your code:
+              </p>
+              {errorBox}
+              <div className="space-y-3">
+                <button type="button" onClick={() => void signIn({ preventDefault: () => {} } as React.FormEvent, "email")} disabled={loading} className={pillDark}>
+                  {loading ? btnLoading("Sending code…") : <><Mail className="h-[18px] w-[18px]" aria-hidden="true" /><span>Email me a code</span></>}
+                </button>
+                <button type="button" onClick={useAppCode} disabled={loading} className={pillLight}>
+                  <Smartphone className="h-[18px] w-[18px]" aria-hidden="true" />
+                  <span>Use authenticator app</span>
+                </button>
+                <button type="button" onClick={() => { setSigninStep("password"); setErrorMsg(null); }} disabled={loading} className="block w-full text-center text-[14px] text-muted-foreground hover:text-foreground">
+                  Go back
+                </button>
+              </div>
+            </div>
           ) : (
             <form onSubmit={signIn} className="mt-6 space-y-4">
               <div>

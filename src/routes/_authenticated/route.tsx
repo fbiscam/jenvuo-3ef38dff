@@ -8,7 +8,7 @@ import { verifyTrustedDevice } from "@/lib/trusted-devices.functions";
 import { restoreSharedSession, authSignInUrl, signOutAndRedirect, endAuthSession } from "@/lib/cross-domain-session";
 import { checkSocialLoginAccess } from "@/lib/custom-auth.functions";
 import { isSocialLogin, SOCIAL_EMAIL_MISMATCH } from "@/lib/social-login";
-import { checkEmailSecondStep } from "@/lib/two-factor.functions";
+import { emailStepState } from "@/lib/second-step-client";
 import { readTokenClaims, sessionMethods } from "@/lib/two-factor";
 
 const TRUSTED_DEVICE_KEY = (uid: string) => `mfa_trusted_device:${uid}`;
@@ -19,27 +19,6 @@ const TRUSTED_DEVICE_KEY = (uid: string) => `mfa_trusted_device:${uid}`;
 let verifiedUserId: string | null = null;
 let trustedDeviceVerified: string | null = null;
 let planCheckedUserId: string | null = null;
-let emailStepCheckedSession: string | null = null;
-
-/**
- * Accounts with email codes on: a password session that skipped the emailed
- * code (e.g. signed in outside the sign-in page) is signed out. Only asks the
- * server when the token says email codes are on and the sign-in used a password.
- */
-async function owesEmailCode(session: { access_token: string; user: { app_metadata?: Record<string, unknown> } }): Promise<boolean> {
-  if (session.user.app_metadata?.email_2fa !== true) return false;
-  const claims = readTokenClaims(session.access_token);
-  if (!sessionMethods(claims).includes("password")) return false;
-  const sid = String(claims?.session_id || "");
-  if (sid && emailStepCheckedSession === sid) return false;
-  try {
-    const res = await checkEmailSecondStep();
-    if (!res.required) emailStepCheckedSession = sid;
-    return res.required;
-  } catch {
-    return false;
-  }
-}
 
 async function hasValidTrustedDevice(uid: string): Promise<boolean> {
   if (typeof window === "undefined") return false;
@@ -135,15 +114,18 @@ export const Route = createFileRoute("/_authenticated")({
       throw redirect({ to: "/auth", search: { verify: "1" } as never });
     }
 
-    if (await owesEmailCode(session)) {
+    // getAuthenticatorAssuranceLevel decodes the current JWT — synchronous, no network.
+    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    // One passed second step is enough: an app-code session owes no email code,
+    // and a password session that passed the email code owes no app code.
+    const emailStep = aal?.currentLevel === "aal2" ? "off" : await emailStepState(session);
+    if (emailStep === "owed") {
       // Shared sign-out clears this tab and the .jenvu.com copy, then opens sign-in.
       await signOutAndRedirect(location.href);
       return;
     }
 
-    // getAuthenticatorAssuranceLevel decodes the current JWT — synchronous, no network.
-    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-    if (aal && aal.currentLevel === "aal1" && aal.nextLevel === "aal2") {
+    if (emailStep !== "verified" && aal && aal.currentLevel === "aal1" && aal.nextLevel === "aal2") {
       if (await hasValidTrustedDevice(user.id)) {
         verifiedUserId = user.id;
         return;

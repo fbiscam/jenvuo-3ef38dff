@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import { expect } from "./chart/test-expect";
-import { needsEmailSecondStep, readTokenClaims, securityHoldUntil, sessionMethods, SECURITY_HOLD_MS } from "./two-factor";
+import { needsEmailSecondStep, secondStepOffer, secondStepOwed, readTokenClaims, securityHoldUntil, sessionMethods, SECURITY_HOLD_MS } from "./two-factor";
 
 const now = Date.parse("2026-11-16T12:00:00Z");
 
@@ -37,5 +37,35 @@ describe("email second step", () => {
     const claims = readTokenClaims(`h.${payload}.sig`);
     expect(sessionMethods(claims)).toEqual(["password"]);
     expect(claims?.session_id).toBe("s1");
+  });
+});
+
+describe("choice of second step", () => {
+  const base = { emailCodeOn: true, authenticatorOn: true, methods: ["password"], aal2: false, emailVerified: false, trustedDevice: false };
+  it("offers only the method that is on, or a choice when both are on", () => {
+    expect(secondStepOffer({ emailCodeOn: false, authenticatorOn: false })).toBe("none");
+    expect(secondStepOffer({ emailCodeOn: true, authenticatorOn: false })).toBe("email");
+    expect(secondStepOffer({ emailCodeOn: false, authenticatorOn: true })).toBe("authenticator");
+    expect(secondStepOffer({ emailCodeOn: true, authenticatorOn: true })).toBe("choose");
+  });
+  it("with both on, a password alone is not enough", () => {
+    expect(secondStepOwed(base)).toBe(true);
+    expect(secondStepOwed({ ...base, trustedDevice: true })).toBe(true);
+  });
+  it("with both on, either the email code or the app code finishes sign-in", () => {
+    expect(secondStepOwed({ ...base, emailVerified: true })).toBe(false);
+    expect(secondStepOwed({ ...base, aal2: true })).toBe(false);
+  });
+  it("still asks the app code after a one-time-code or Google sign-in", () => {
+    expect(secondStepOwed({ ...base, methods: ["otp"], emailVerified: true })).toBe(true);
+    expect(secondStepOwed({ ...base, methods: ["oauth"] })).toBe(true);
+    expect(secondStepOwed({ ...base, methods: ["otp"], trustedDevice: true })).toBe(false);
+  });
+  it("with one method on, only that method is asked", () => {
+    expect(secondStepOwed({ ...base, authenticatorOn: false })).toBe(true);
+    expect(secondStepOwed({ ...base, authenticatorOn: false, emailVerified: true })).toBe(false);
+    expect(secondStepOwed({ ...base, emailCodeOn: false })).toBe(true);
+    expect(secondStepOwed({ ...base, emailCodeOn: false, aal2: true })).toBe(false);
+    expect(secondStepOwed({ ...base, emailCodeOn: false, authenticatorOn: false })).toBe(false);
   });
 });

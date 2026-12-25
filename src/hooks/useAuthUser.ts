@@ -1,11 +1,11 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode, createElement } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { authenticatorStepPending } from "@/lib/second-step-client";
 
 async function checkMfaPending(): Promise<boolean> {
   try {
-    const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-    return !!(data && data.currentLevel === "aal1" && data.nextLevel === "aal2");
+    return await authenticatorStepPending();
   } catch {
     return false;
   }
