@@ -40,5 +40,10 @@
 - [ ] Add later 2027 exceptions when an official instrument schedule is published; never invent exchange hours.
 - [x] 21. Chat image generation successful live; accurate reserve errors and unstarted-credit-release guard.
 - [ ] Reconcile old pending image reservation 899e4170-9ec5-405f-b042-0903ed2b66b0 only with matching provider evidence; do not refund a possibly billed result blindly.
+- [x] Recheck Dec 23 image evidence: pending hold created 11:42:23 UTC; Gateway success at 11:42:27 UTC, but no shared reservation/request identifier proves ownership. Keep hold unchanged pending exact correlation.
+- [x] Recheck official OANDA schedules: no later Gold/FX 2027 exceptions published beyond the dates already covered.
+- [x] Recheck safe schedule metadata: terminal-30m-entry-emails active every minute at /api/public/hooks/terminal-entry-emails.
+- [x] Fresh full typecheck and 20 related account, image and holiday tests pass.
+- [ ] Publish latest changes, explicitly approved by owner on Dec 25; then check live worker access.
 - [x] 22. Code/Chat AI unavailable diagnosis and repair.
 - [x] 23. Holiday badge and reason below sidebar price.
