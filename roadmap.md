@@ -1,4 +1,7 @@
 # Current request
+- [x] Remove control border haze and translated/scaled shared dialog layers; preserve sizing/colors. API dropdown/cancel/Escape and public page pass at 1280/390 in both themes; latest build OK.
+- [x] Latest choice: dashboard sections square; Usage computed corners and screenshots pass in both themes at 1280/390. Button shapes and public sections preserved.
+- [x] Restore Terminal rising candles to original green in both themes; rendered light/dark charts verified, red/trading unchanged.
 - [x] Diagnose recent Chat request: 1200 output tokens all consumed as reasoning. Lower short Luna reasoning effort without raising caps/changing model; explain output-budget exhaustion instead of generic service failure. Fresh actual Chat reply/image and 43 related tests pass; exact screenshot query unavailable.
 - [x] Main Terminal up candles reference blue, red down unchanged; light/dark browser captures pass. Preserve area-chart green and trading rules.
 - [x] Dec 25 retest: full typecheck passes; isolated runs report 1,120 passing tests and four outdated plan/promo expectations failing. Combined runs also suffer cross-test mock interference; do not report the full suite as passing.

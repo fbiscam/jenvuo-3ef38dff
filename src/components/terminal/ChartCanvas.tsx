@@ -50,7 +50,7 @@ export const CHART_THEMES: Record<ChartTheme, { bg: string; text: string; grid: 
     // Darker grid and day blocks so the background blocks stand out (user request).
     dayGrid: "#b0b0b0",
     border: "#dbdbdb",
-    up: "#1f55ef",
+    up: "#089981",
     down: "#f23645",
     insideBar: "#38bdf8",
     insideBarCandle: "#eab308",
@@ -62,7 +62,7 @@ export const CHART_THEMES: Record<ChartTheme, { bg: string; text: string; grid: 
     grid: "#2e2e2e",
     dayGrid: "#4a4a4a",
     border: "#1f1f1f",
-    up: "#1f55ef",
+    up: "#089981",
     down: "#f23645",
     insideBar: "#38bdf8",
     insideBarCandle: "#eab308",

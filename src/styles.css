@@ -4584,3 +4584,16 @@ html body .revival-dashboard .style-carousel:active { cursor:grabbing; }
 html body .revival-account-menu.new-chat-model-menu { max-height:min(328px,var(--radix-dropdown-menu-content-available-height))!important; }
 html body [data-slot='dialog-overlay'].api-create-overlay,html body .api-create-overlay { background:transparent!important; backdrop-filter:blur(4px)!important; }
 html body [role='dialog'].api-create-dialog { border-radius:12px!important; }
+
+/* Centre in normal layout, not a half-pixel translated/scaled layer. */
+.jenvu-dialog-positioner { position:fixed; inset:0; z-index:50; display:grid; place-items:center; pointer-events:none; padding:16px; }
+.jenvu-dialog-positioner > .jenvu-themed-dialog { pointer-events:auto; max-height:calc(100dvh - 32px); overflow-y:auto; }
+/* Keep focus rings, colours and existing control shapes; remove resting edge haze. */
+html body :is(button,a[role='button'],input,select,textarea)[class*='border']:not(:focus-visible) { box-shadow:none; }
+html body .api-create-dialog :is(input,[role='combobox']) { border:1px solid var(--border)!important; box-shadow:none; }
+html body .api-create-dialog input:focus { border-color:var(--foreground)!important; }
+html body [role='dialog'].api-create-dialog { width:min(500px,100%); }
+html body [role='dialog'].api-create-dialog.dark { --border:#454545; }
+html body .api-create-dialog input:focus-visible { outline:1px solid var(--foreground); outline-offset:2px; }
+/* Latest owner choice: section corners only, not buttons, badges or images. */
+html body .revival-dashboard.revival-dashboard.revival-dashboard:not(.revival-terminal) main :is(.console-card,.settings-card,.revival-setting-card,.revival-usage-cards,.revival-usage-card,.assistant-card,.assistant-section,.public-link-row,.browser-setting-row,.revival-profile-section,.revival-personal-summary,.revival-personal-theme,.dash-glass,.dash-hero-card,.news-next-release,.news-calendar-surface,.news-outlook-card,.news-calendar-event) { border-radius:0!important; box-shadow:none!important; }
