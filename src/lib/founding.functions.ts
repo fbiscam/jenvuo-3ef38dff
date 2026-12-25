@@ -7,7 +7,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { canUploadDocuments, submissionBlock, DOCS_LOCKED_MESSAGE } from "@/lib/doc-submission";
 import type { Database } from "@/integrations/supabase/types";
-import { MeetWhatsAppInput, meetSubmissionBlock } from "./founding-meet";
+import { MeetWhatsAppInput, manualActivationBlock, meetSubmissionBlock } from "./founding-meet";
 
 const ApplyInput = z.object({
   full_name: z.string().trim().min(2).max(100),
@@ -83,6 +83,7 @@ type ApplicantEmailKind =
   | "waitlisted"
   | "pending"
   | "funded"
+  | "plan_active"
   | "password_set"
   | "documents_submitted"
   | "documents_received"
@@ -179,6 +180,18 @@ function renderApplicantEmail(kind: ApplicantEmailKind, name: string, plan: stri
         ),
       };
     }
+    case "plan_active":
+      return {
+        subject: "Your Jenvu Founding plan is active",
+        html: wrap(
+          `You're verified, ${n}.`,
+          "Founding Program · Plan active",
+          `<p style="margin:0 0 12px">Your ID review and team Meet are complete. Your <strong>${escapeHtml(meta.label)}</strong> Founding plan is now active for ${FOUNDING_PLAN_DAYS} days.</p>
+           <p style="margin:0"><strong>$${foundingCreditFor(plan)}</strong> of API credit has been added to your account automatically. You can see it on your Billing page.</p>`,
+          { label: "Open my dashboard", href: `${APP_URL}/dashboard` },
+          { label: "View billing", href: `${APP_URL}/dashboard/billing` },
+        ),
+      };
     case "funded":
       return {
         subject: "Your Jenvu account has been funded",
@@ -548,43 +561,18 @@ export const updateFoundingApplication = createServerFn({ method: "POST" })
 
     if (!prior) throw new Error("Application not found.");
     const p = prior as any;
-    // Funding (approved -> active) adds the Founding API credit, and only once the ID is verified.
-    const funding = data.status === "active" && (prior as any)?.status === "approved";
-    if (data.status === "active" && !["approved", "active"].includes(String((prior as any)?.status))) {
-      throw new Error("Approve this application before funding it.");
-    }
-    if (funding && String((prior as any)?.document_status || "") !== "verified") {
-      throw new Error("Verify this member's ID first. Credit can only be funded after ID verification.");
-    }
+    // No manual funding: the plan and its API credit start together when the Meet is confirmed.
+    const manualBlock = manualActivationBlock(String(p.status), data.status);
+    if (manualBlock) throw new Error(manualBlock);
 
     // The Founding Program grants the single Terminal plan (30 days): the admin's pick, else the applicant's.
     if (data.status === "approved" || data.status === "active" || data.plan) {
       data.plan = foundingPlanFor(data.plan ?? (prior as any)?.requested_plan);
     }
 
-    // FUND: approved + ID-verified member gets the Founding API credit now (admin action).
-    if (funding) {
-      const admin = await getServiceClient();
-      let uid: string | null = (prior as any)?.user_id ?? null;
-      if (!uid && p?.email) {
-        const target = String(p.email).toLowerCase();
-        for (let page = 1; page <= 20 && !uid; page++) {
-          const { data: list } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
-          uid = list?.users?.find((u) => u.email?.toLowerCase() === target)?.id ?? null;
-          if (!list?.users?.length || list.users.length < 1000) break;
-        }
-      }
-      if (!uid) throw new Error("This member has no account yet, so no credit was added.");
-      await linkApplicationToUser(admin, data.id, uid);
-      const { error: creditErr } = await admin.rpc("fund_founding_application_atomic", { _application_id: data.id, _user_id: uid });
-      if (creditErr) throw new Error(`credit: ${creditErr.message}`);
-    }
-
-
     const patch: Record<string, any> = { updated_at: new Date().toISOString() };
     if (data.status) {
-      if (!funding) patch.status = data.status;
-      // Funding an approved member keeps their original approval date (the 30-day clock).
+      patch.status = data.status;
       if (data.status === "approved" && p.status !== "approved") {
         patch.approved_at = new Date().toISOString();
         patch.seat_month = new Date().toISOString().slice(0, 7);
@@ -599,8 +587,8 @@ export const updateFoundingApplication = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
 
     // On APPROVED: don't activate the plan yet — just generate a secure
-    // set-password link so the user can sign in. Plan activation happens
-    // separately when the admin marks the application "active" (funded).
+    // set-password link so the user can sign in. The plan and credit start
+    // automatically when the team confirms the Meet (complete_founding_meet).
     let approvedResetUrl: string | null = null;
     if (data.status === "approved" && data.status !== p?.status && p?.email) {
       const url = process.env.SUPABASE_URL;
@@ -975,7 +963,7 @@ export const adminUpdateDocumentStatus = createServerFn({ method: "POST" })
       .eq("id", data.id);
     if (error) throw new Error(error.message);
 
-    // ID verification starts access; only the explicit Fund action releases credit.
+    // Meet-exempt (previously verified) members only: new members activate through the Meet action above.
     if (data.document_status === "verified") {
       let uid: string | null = prior?.user_id ?? null;
       if (!uid && prior?.email) {
@@ -1155,7 +1143,7 @@ export const completeMeetVerification = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     if (changed) {
       const { data: row } = await admin.from("founding_applications").select("full_name,email,requested_plan").eq("id", data.id).single();
-      if (row) await enqueueApplicantEmail(admin, "documents_approved", row.email, row.full_name, row.requested_plan ?? "ultra", `${data.id}-meet-complete`);
+      if (row) await enqueueApplicantEmail(admin, "plan_active", row.email, row.full_name, row.requested_plan ?? "ultra", `${data.id}-meet-complete`);
     }
     return { ok: true };
   });

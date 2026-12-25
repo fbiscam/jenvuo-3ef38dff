@@ -1,3 +1,7 @@
+# Automatic Founding activation (Dec 25)
+- [x] Removed the Ops Fund step; a confirmed Meet alone starts the 30-day plan and credit; manual approved->active refused server-side (tested rule, build OK). Ops page not opened in a browser this turn.
+- [x] Owner approved: Hamza Ali and trendtrade2019 now active to Jan 24, 2027 with exactly one $47 grant each (verified by query).
+
 # Email limit and status check (Dec 25)
 - [x] 30 emails per hour per team member, counted atomically before sending; any valid address still allowed.
 - [x] Gold candle check retries once and tries the provider's second address before Not verified; a day with completed checks is no longer greyed by one missed check, disruptions unchanged.

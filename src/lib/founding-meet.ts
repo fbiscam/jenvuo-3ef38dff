@@ -10,3 +10,11 @@ export function meetSubmissionBlock(row: { meet_required: boolean; id_reviewed_a
   if (row.status !== "approved" || row.document_status !== "pending" || !row.id_reviewed_at) return "Wait for the team to approve your ID review first.";
   return null;
 }
+
+/** The Ops Console has no manual Fund step: only a confirmed Meet moves an application to active. */
+export function manualActivationBlock(priorStatus: string, nextStatus: string | undefined) {
+  if (nextStatus === "active" && priorStatus !== "active") {
+    return "The plan and API credit start automatically when the Meet is confirmed in WhatsApp / Meet Verification.";
+  }
+  return null;
+}

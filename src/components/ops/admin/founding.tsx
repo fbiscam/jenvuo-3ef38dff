@@ -108,24 +108,10 @@ export function AdminFoundingPage() {
     setBusy(id + status);
     try {
       const row = rows.find((r) => r.id === id);
-      const plan = row && (status === "approved" || status === "active") ? planFor(row) : undefined;
+      const plan = row && status === "approved" ? planFor(row) : undefined;
       await update({ data: { id, status: status as any, plan } });
       setRows((prev) => prev.map((r) => (r.id === id ? { ...r, status } : r)));
       toast.success(`Marked ${status}`);
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Update failed");
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  async function markProfit(id: string) {
-    setBusy(id + "profit");
-    try {
-      const row = rows.find((r) => r.id === id);
-      await update({ data: { id, status: "active", plan: row ? planFor(row) : "pro" } });
-      setRows((prev) => prev.map((r) => (r.id === id ? { ...r, status: "active" } : r)));
-      toast.success("Funded: the plan's API credit was added to the member's account");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Update failed");
     } finally {
@@ -349,15 +335,10 @@ export function AdminFoundingPage() {
                         </button>
                       </>
                     )}
-                    {r.status === "approved" && (
-                      <button
-                        disabled={busy === r.id + "profit" || (r as any).document_status !== "verified"}
-                        onClick={() => markProfit(r.id)}
-                        title={(r as any).document_status !== "verified" ? "Verify the member's ID first" : "Add the plan's API credit"}
-                        className="inline-flex items-center gap-1 rounded-lg bg-gc-amber px-2.5 py-1.5 text-[12px] font-medium text-gc-on-blue hover:bg-gc-amber/90 disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        {(r as any).document_status === "verified" ? `Fund $${foundingCreditFor(planFor(r)).toFixed(2)} credit` : "Fund (verify ID first)"}
-                      </button>
+                    {r.status === "approved" && (r as any).document_status !== "verified" && (
+                      <span className="inline-flex items-center rounded-lg border border-border px-2.5 py-1.5 text-[12px] text-muted-foreground">
+                        Plan and credit start after Meet
+                      </span>
                     )}
                     {r.status === "rejected" && (
                       <button
