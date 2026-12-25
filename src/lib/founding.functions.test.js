@@ -15,6 +15,12 @@ mock.module("@tanstack/react-start", () => ({
   },
 }));
 mock.module("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
+const foundingSeats = await import("./founding-seats");
+mock.module("@/lib/founding-seats", () => ({
+  ...foundingSeats,
+  FOUNDING_APPLICATIONS_OPEN: false,
+  FOUNDING_CLOSED_MESSAGE: "Founding applications are closed for now.",
+}));
 const createClient = mock(() => { throw new Error("Closed applications must not access the database"); });
 mock.module("@supabase/supabase-js", () => ({ createClient }));
 afterAll(() => mock.restore());

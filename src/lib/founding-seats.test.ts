@@ -19,7 +19,7 @@ describe("Founding seats", () => {
 import { FOUNDING_APPLICATIONS_OPEN } from "./founding-seats";
 
 describe("Founding applications switch", () => {
-  it("rejects new applications while the owner has closed the program", () => {
-    expect(FOUNDING_APPLICATIONS_OPEN).toBe(false);
+  it("accepts new applications after the owner reopens the program", () => {
+    expect(FOUNDING_APPLICATIONS_OPEN).toBe(true);
   });
 });
