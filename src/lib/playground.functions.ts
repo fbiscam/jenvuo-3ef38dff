@@ -161,6 +161,8 @@ async function runPlaygroundChat(
         ms: Date.now() - started,
       };
     } catch (err) {
+      const { TEXT_BUDGET_ERROR } = await import("@/lib/text-budget");
+      if (err instanceof AiGatewayError && err.message === TEXT_BUDGET_ERROR) return { ok: false as const, error: TEXT_BUDGET_ERROR };
       const status = err instanceof AiGatewayError && err.status >= 400 ? err.status : 503;
       return { ok: false as const, error: jenvuServiceError(status) };
     }

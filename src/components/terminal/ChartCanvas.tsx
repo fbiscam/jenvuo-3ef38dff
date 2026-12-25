@@ -50,7 +50,7 @@ export const CHART_THEMES: Record<ChartTheme, { bg: string; text: string; grid: 
     // Darker grid and day blocks so the background blocks stand out (user request).
     dayGrid: "#b0b0b0",
     border: "#dbdbdb",
-    up: "#089981",
+    up: "#1f55ef",
     down: "#f23645",
     insideBar: "#38bdf8",
     insideBarCandle: "#eab308",
@@ -62,7 +62,7 @@ export const CHART_THEMES: Record<ChartTheme, { bg: string; text: string; grid: 
     grid: "#2e2e2e",
     dayGrid: "#4a4a4a",
     border: "#1f1f1f",
-    up: "#089981",
+    up: "#1f55ef",
     down: "#f23645",
     insideBar: "#38bdf8",
     insideBarCandle: "#eab308",
@@ -503,7 +503,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
       for (let i = bars.length - 1; i >= 0; i -= 1) if (bars[i].time < dayStart) { prevIdx = i; break; }
       const prevClose = prevIdx >= 0 ? bars[prevIdx].close : bars[0].close;
       const up = last.close >= prevClose;
-      const line = up ? CHART_COLORS.up : CHART_COLORS.down;
+      const line = up ? "#089981" : CHART_COLORS.down;
       const dark = props.theme === "dark";
       area.applyOptions({
         visible: true,

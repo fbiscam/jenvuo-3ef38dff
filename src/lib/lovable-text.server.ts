@@ -2,6 +2,7 @@ import { streamResponse, streamMessage, streamChatCompletion, GatewayError } fro
 import type { ChatMessage, CallChatOptions, UsageInfo } from "./ai-gateway";
 import { AiGatewayError } from "./ai-gateway";
 import { jenvuServiceError } from "./jenvu-api-errors";
+import { shortLunaReasoning, TEXT_BUDGET_ERROR } from "./text-budget";
 
 const text = (m: ChatMessage) => typeof m.content === "string" ? m.content : m.content.filter(p => p.type === "text").map(p => p.text).join("\n");
 function finish(content: string, promptTokens: number, completionTokens: number, completed: boolean) {
@@ -39,7 +40,7 @@ async function openai(model: string, opts: CallChatOptions) {
       case "openai/gpt-5.6-sol": return streamResponse({model:"openai/gpt-5.6-sol",...fields});
       case "openai/gpt-5.6-terra": return streamResponse({model:"openai/gpt-5.6-terra",...fields});
       case "openai/gpt-6-astra": return streamResponse({model:"openai/gpt-6-astra",...fields});
-      case "openai/gpt-6-luna": return streamResponse({model:"openai/gpt-6-luna",...fields});
+      case "openai/gpt-6-luna": return streamResponse({model:"openai/gpt-6-luna",...fields,...shortLunaReasoning(model, opts.maxTokens)});
       case "openai/gpt-6-sol": return streamResponse({model:"openai/gpt-6-sol",...fields});
       case "openai/gpt-6.1-sol": return streamResponse({model:"openai/gpt-6.1-sol",...fields});
       case "openai/gpt-6.1-terra": return streamResponse({model:"openai/gpt-6.1-terra",...fields});
@@ -52,7 +53,7 @@ async function openai(model: string, opts: CallChatOptions) {
   for await(const event of stream) {
     if(event.type === "response.output_text.delta") content += event.delta;
     if(event.type === "response.completed") {completed=true;prompt=event.response.usage?.input_tokens ?? 0;completion=event.response.usage?.output_tokens ?? 0;}
-    if(event.type === "response.incomplete") throw new AiGatewayError(jenvuServiceError(502),502,true);
+    if(event.type === "response.incomplete") throw new AiGatewayError(event.response.incomplete_details?.reason === "max_output_tokens" ? TEXT_BUDGET_ERROR : jenvuServiceError(502),502,true);
   }
   return finish(content,prompt,completion,completed);
 }
