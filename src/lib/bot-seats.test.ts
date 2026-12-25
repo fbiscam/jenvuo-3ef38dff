@@ -3,8 +3,8 @@ import { expect } from "./chart/test-expect";
 import { botOffer, holdsBotSeat, priceFor } from "./bot-seats";
 
 describe("Retired bot distribution", () => {
-  it("prices Pro $29, Elite $49, Ultra $79", () => {
-    expect([priceFor("pro"), priceFor("elite"), priceFor("ultra")]).toEqual([29, 49, 79]);
+  it("preserves historical Pro/Elite prices and prices Terminal at $199", () => {
+    expect([priceFor("pro"), priceFor("elite"), priceFor("ultra")]).toEqual([29, 49, 199]);
   });
 
   it("charges the same price with or without the bot flag", () => {

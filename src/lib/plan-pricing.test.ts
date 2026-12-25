@@ -19,8 +19,8 @@ describe("plan pricing", () => {
       expect(planCoveredBy(price)).toBe(id === "ultra" ? id : null);
     });
   }
-  it("Founding uses the corresponding fixed API allocation", () => {
-    expect(FOUNDING_API_CREDIT).toEqual({ pro: 10, elite: 20 });
+  it("Founding uses the single Terminal plan's $47 API allocation", () => {
+    expect(FOUNDING_API_CREDIT).toEqual({ ultra: 47 });
   });
   it("the switch credit cannot be awarded twice", () => {
     expect(orderCreditToAdd({ planId: "elite", topupCreditUsd: 449, gainedFromPlanSwitch: 20 })).toBe(0);
