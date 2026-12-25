@@ -1,10 +1,14 @@
 # Latest Dec 25 request
-- [ ] Restore rounded dashboard sections and single clean input/search/popup borders; browser-check desktop/phone themes.
-- [ ] Add ID review → WhatsApp → team-confirmed five-minute Meet with atomic 30-day activation; preserve verified members.
-- [ ] Remove account-wide pending image lock while protecting each request's reserved credit; test concurrent reservations.
-- [ ] Reconcile old pending image only with matched billed usage; never assume an unknown request was free.
-- [ ] Match future text/image deductions to verified actual Lovable cost; cost/currency source must be established before changing billing.
-- [ ] Verify targeted tests, fresh typecheck and review security changes.
+- [x] Restore rounded dashboard sections; API popup/search have one crisp border. Desktop/phone light/dark browser checks pass.
+- [x] ID review → owner WhatsApp submission → team-confirmed five-minute Meet in a dedicated Ops page; atomic 30-day plan and credit grant, including resetting an old trial. Browser flow/cancel checks and SQL bypass/idempotency regressions pass.
+- [x] Previously verified members preserved: all six existing verified rows remain Meet-exempt. Founding intake remains closed.
+- [x] Remove account-wide pending image function check and unique index; per-request credit holds remain. Two SQL reservations and actual Chat image with a separate pending hold pass. Gateway run ID now matches reservation ID.
+- [x] Owner-approved $0.67 goodwill credit for imgakhar@gmail.com granted once and verified. Original unknown-cost reservation retained for audit; company absorbs the goodwill expense.
+- [ ] Exact Lovable-cost pass-through for future text/images is blocked: SDK responses provide tokens, catalog/log cost is in workspace credits, customer balance is USD; no verified credits-to-USD conversion or runtime cost ledger is available. Existing $9.57/million actual-token charging remains, not claimed exact provider cost.
+- [ ] Old provider reservation reconciliation still needs exact request correlation; timestamps alone do not prove a match. It no longer blocks account generation. The $0.67 per-request safety reserve remains until billing/cost ceilings are established.
+- [x] 17 focused tests pass, fresh platform build OK, browser desktop/phone flows pass. Independent review tool unavailable; SQL access/role/bypass checks performed instead.
+- [x] Disposable fixtures and temporary admin role cleaned up; no real member was marked verified by the test.
+- [ ] Real five-minute calls and WhatsApp delivery are performed by the team, not automated; actual inbox receipt not checked.
 
 # Current request
 - [x] Remove control border haze and translated/scaled shared dialog layers; preserve sizing/colors. API dropdown/cancel/Escape and public page pass at 1280/390 in both themes; latest build OK.

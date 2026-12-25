@@ -27,12 +27,12 @@ export const Route = createFileRoute("/founding")({
       {
         name: "description",
         content:
-          FOUNDING_APPLICATIONS_OPEN ? `Invite-only program for 50 Gold, Bitcoin and EUR/USD traders a month. Approved traders get 30 days of the Terminal plan ($199/month retail value), with $47 API credit released by the team after ID verification.` : "Founding applications are closed for now. Explore Jenvu's single $199/month Terminal plan with $47 API credit instead.",
+          FOUNDING_APPLICATIONS_OPEN ? `Invite-only program for 50 traders a month. New approved members complete ID review and a five-minute team Meet to start 30 days of Terminal access with $47 API credit.` : "Founding applications are closed. Existing unverified members complete ID review and a five-minute team Meet; previously verified members are unchanged.",
       },
       { property: "og:title", content: "Founding Trader Program" },
       {
         property: "og:description",
-        content: FOUNDING_APPLICATIONS_OPEN ? "Verified approved members get 30 days of the Terminal plan with $47 API credit released by the team." : "Founding applications are closed for now. We aren't taking new applications at the moment.",
+        content: FOUNDING_APPLICATIONS_OPEN ? "ID review and a five-minute team Meet activate 30 days of Terminal access with $47 API credit." : "Applications are closed. New verification uses ID review followed by a five-minute team Meet; verified members are unchanged.",
       },
       { property: "og:url", content: "https://jenvu.com/founding" },
       { property: "og:type", content: "website" },

@@ -1,0 +1,1 @@
+DROP INDEX public.image_one_pending_per_user;

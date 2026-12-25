@@ -4595,7 +4595,7 @@ html body .api-create-dialog input:focus { border-color:var(--foreground)!import
 html body [role='dialog'].api-create-dialog { width:min(500px,100%); }
 html body [role='dialog'].api-create-dialog.dark { --border:#454545; }
 /* A darker existing border is the focus indicator: never a second offset line. */
-html body :is(input,select,textarea,[role='combobox'])[class*='border']:focus-visible,
+html body :is(button,a[role='button'],input,select,textarea,[role='combobox'])[class*='border']:focus-visible,
 html body .api-create-dialog :is(input,[role='combobox']):focus-visible { outline:none!important; box-shadow:none!important; border-color:var(--foreground)!important; }
-html body .revival-dashboard .api-key-search { border:1px solid var(--border); border-radius:12px!important; box-shadow:none!important; }
-html body .revival-dashboard .api-key-search:focus-within { border-color:var(--foreground); }
+html body .revival-dashboard:not(.revival-terminal) main .console-card.api-key-search { border:1px solid var(--border)!important; border-radius:12px!important; box-shadow:none!important; }
+html body .revival-dashboard:not(.revival-terminal) main .console-card.api-key-search:focus-within { border-color:var(--foreground)!important; }

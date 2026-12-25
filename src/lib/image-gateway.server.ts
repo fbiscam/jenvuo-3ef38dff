@@ -21,9 +21,11 @@ export async function createMeteredImage(userId: string, prompt: string, images:
     reserve: async () => {
       const reserved = await db.rpc("reserve_image_credit", { _user_id: userId, _id: requestId });
       if (reserved.error) { const failure = imageReserveFailure(reserved.error.message); reserveStatus = failure.status; return failure.error; }
+      if (reserved.data !== true) { reserveStatus = 409; return "This image request is already reserved. No duplicate generation was started."; }
       return null;
     },
-    generate: () => images.length ? generateImage({ model: DEFAULT_IMAGE_MODEL, messages }) : generateImage({ model: DEFAULT_IMAGE_MODEL, prompt }),
+    // The reservation ID follows the paid call into Gateway logs for exact reconciliation.
+    generate: () => images.length ? generateImage({ model: DEFAULT_IMAGE_MODEL, messages }, { runId: requestId }) : generateImage({ model: DEFAULT_IMAGE_MODEL, prompt }, { runId: requestId }),
     settle: async result => {
   const image = result.data.find(item => item.b64_json)?.b64_json;
   const usage = actualImageUsage(result.usage);

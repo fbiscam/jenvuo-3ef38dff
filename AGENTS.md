@@ -49,4 +49,6 @@
 
 - Server actions that hand out a stored secret call `secondStepBlock` (`two-factor.server.ts`), ownership checks use `verifiedAccountEmail` rather than token email claims, and emailed links take their origin from `safeSiteOrigin` (`site-origin.ts`, tested): page guards and caller-supplied values are bypassable.
 - The authenticated Terminal email cron awaits its scan and returns failure on scan/send errors; log non-personal snapshot and outcome counts so an accepted request cannot mask an unfinished job.
+- New Founding verification uses a service-only atomic Meet completion after ID review and owner WhatsApp submission; pre-verified members remain exempt. This prevents early activation and duplicate trial grants.
+- Image calls correlate Gateway run IDs with their independent credit reservation IDs; never infer an old request's cost from timestamps alone. This preserves reconciliation without an account-wide pending lock.
 

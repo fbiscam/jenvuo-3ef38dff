@@ -13,7 +13,9 @@ export function MeetVerificationPage() {
   const complete = useServerFn(completeMeetVerification);
   const queryClient = useQueryClient();
   const [selected, setSelected] = useState<MeetReviewRow | null>(null);
-  const { data: rows = [], isPending, error } = useQuery({ queryKey: ["ops-meet-verifications"], queryFn: () => fetchList() });
+  const [page, setPage] = useState(0);
+  const { data, isPending, error } = useQuery({ queryKey: ["ops-meet-verifications", page], queryFn: () => fetchList({ data: { offset: page * 50 } }) });
+  const rows = data?.rows ?? [];
   const mutation = useMutation({
     mutationFn: (id: string) => complete({ data: { id, call_completed: true } }),
     onSuccess: () => {
@@ -41,6 +43,11 @@ export function MeetVerificationPage() {
             </div>
           </section>
         ))}
+        <div className="flex items-center justify-end gap-3">
+          <Button variant="outline" disabled={page === 0 || isPending} onClick={() => setPage(value => value - 1)}>Previous</Button>
+          <span className="text-sm">Page {page + 1}</span>
+          <Button variant="outline" disabled={!data?.hasMore || isPending} onClick={() => setPage(value => value + 1)}>Next</Button>
+        </div>
       </div>
       <AlertDialog open={selected !== null} onOpenChange={open => { if (!open && !mutation.isPending) setSelected(null); }}>
         <AlertDialogContent>

@@ -102,7 +102,12 @@ function DocumentsPage() {
 
   const rejected = row?.document_status === "rejected";
   const needsInfo = row?.document_status === "needs_info";
-  const currentIdx = rejected || needsInfo ? 0 : statusIndex(row?.document_status);
+  const steps = row?.meet_required ? [
+    ...STEPS.slice(0, 3),
+    { key: "meet", label: "Five-minute Meet", desc: "After ID review, share WhatsApp so the team can arrange your live verification." },
+    { key: "verified", label: "Verified", desc: "Team confirmation starts your 30-day Founding plan." },
+  ] : STEPS;
+  const currentIdx = rejected || needsInfo ? 0 : row?.meet_required && row.document_status === "verified" ? 4 : row?.meet_required && row.id_reviewed_at ? 3 : statusIndex(row?.document_status);
   const canUpload = !!row && canUploadDocuments(row.document_status);
   const locked = !!row && !canUpload && row.document_status !== "verified";
   const hasKind = (k: DocKind) => sent[k] > 0 || pending.some((p) => p.kind === k);
@@ -225,7 +230,7 @@ function DocumentsPage() {
                   </span>
                 ) : undefined}
               >
-                {STEPS.map((step, i) => {
+                {steps.map((step, i) => {
                   const done = i < currentIdx || (i === currentIdx && row.document_status === "verified");
                   const active = i === currentIdx && !rejected && !needsInfo && row.document_status !== "verified";
                   const when =
@@ -262,7 +267,7 @@ function DocumentsPage() {
                 </SettingsCard>
               )}
               {row.document_status === "verified" && row.meet_completed_at && (
-                <SettingsCard id="meet-done" title="ID Verified Done" description="ID review and the five-minute Meet are complete. Your 30-day Founding plan is active from final verification.">
+                <SettingsCard id="meet-done" title="ID Verified Done" description="ID review and the five-minute Meet are complete. Your 30-day Founding period started at final verification; Billing shows your current access.">
                   <SettingsRow label="Meet completed" hint={new Date(row.meet_completed_at).toLocaleString()}><ShieldCheck className="h-5 w-5" /></SettingsRow>
                 </SettingsCard>
               )}

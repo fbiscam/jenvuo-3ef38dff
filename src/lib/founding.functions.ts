@@ -144,7 +144,7 @@ function renderApplicantEmail(kind: ApplicantEmailKind, name: string, plan: stri
           `<p style="margin:0 0 12px">We got your Founding Program application for the <strong>${escapeHtml(meta.label)}</strong> plan. A person on our team reviews every application, usually within <strong>48 hours</strong>.</p>
            <p style="margin:0 0 8px">If you're approved, you get:</p>
            ${perks()}
-           <p style="margin:0">After approval you have <strong>2 days to verify your ID</strong>. Until it's verified, the Terminal closes after 2 days and plans can't be bought.</p>`,
+           <p style="margin:0">After approval, submit your ID within <strong>2 days</strong>. New members then share a WhatsApp number on Documents and complete a five-minute team Meet. Final team confirmation starts the 30-day Founding plan.</p>`,
           { label: "Read about the program", href: `${APP_URL}/founding` },
         ),
       };
@@ -159,7 +159,7 @@ function renderApplicantEmail(kind: ApplicantEmailKind, name: string, plan: stri
            ${perks()}
            <p style="margin:0 0 8px;font-weight:500;color:#09090b">Two steps to start</p>
            <p style="margin:0 0 6px">1. Set your password with the secure link below. It works once and is tied to this email.</p>
-           <p style="margin:0 0 12px">2. Verify your ID on the Documents page within <strong>2 days</strong> to start your Founding plan and unlock its Terminal features.</p>
+           <p style="margin:0 0 12px">2. Submit your ID on Documents within <strong>2 days</strong>. After ID review, share your WhatsApp number there; our team will arrange a five-minute Meet. Final verification starts your 30-day Founding plan.</p>
            <p style="margin:0;color:#71717a">After ${FOUNDING_PLAN_DAYS} days the Founding plan and its credit end. You can buy a paid plan to continue.</p>`,
           { label: "Set my password", href: resetUrl },
           { label: "Verify my ID", href: `${APP_URL}/dashboard/documents` },
@@ -173,7 +173,7 @@ function renderApplicantEmail(kind: ApplicantEmailKind, name: string, plan: stri
           `You're in, ${n}.`,
           "Founding Program · Account ready",
           `<p style="margin:0 0 12px">Your password is set and your Jenvu account is ready.</p>
-           <p style="margin:0">If you haven't yet, verify your ID on the Documents page within 2 days of approval to start your <strong>${escapeHtml(meta.label)}</strong> Founding plan.</p>`,
+           <p style="margin:0">Submit your ID on Documents within 2 days of approval. After ID review, share WhatsApp and complete the five-minute team Meet to start your <strong>${escapeHtml(meta.label)}</strong> Founding plan. Previously verified members do not need the new Meet step.</p>`,
           { label: "Open my dashboard", href: `${APP_URL}/dashboard` },
           { label: "Verify my ID", href: `${APP_URL}/dashboard/documents` },
         ),
@@ -1133,15 +1133,16 @@ export type MeetReviewRow = {
 
 export const listMeetVerifications = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }): Promise<MeetReviewRow[]> => {
+  .inputValidator((data: unknown) => z.object({ offset: z.number().int().min(0).default(0) }).parse(data ?? {}))
+  .handler(async ({ data: input, context }): Promise<{ rows: MeetReviewRow[]; hasMore: boolean }> => {
     await assertAdmin(context.supabase, context.userId);
     const admin = await getServiceClient();
     const { data, error } = await admin.from("founding_applications")
       .select("id,full_name,email,meet_whatsapp_number,meet_whatsapp_submitted_at,meet_completed_at,document_status,status")
       .eq("meet_required", true).not("meet_whatsapp_submitted_at", "is", null)
-      .order("meet_whatsapp_submitted_at", { ascending: false }).order("id").limit(500);
+      .order("meet_whatsapp_submitted_at", { ascending: false }).order("id").range(input.offset, input.offset + 50);
     if (error) throw new Error(error.message);
-    return data ?? [];
+    return { rows: (data ?? []).slice(0, 50), hasMore: (data ?? []).length > 50 };
   });
 
 export const completeMeetVerification = createServerFn({ method: "POST" })
