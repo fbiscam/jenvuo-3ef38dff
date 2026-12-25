@@ -5,9 +5,9 @@ import { jenvuServiceError } from "./jenvu-api-errors";
 import { shortLunaReasoning, TEXT_BUDGET_ERROR } from "./text-budget";
 
 const text = (m: ChatMessage) => typeof m.content === "string" ? m.content : m.content.filter(p => p.type === "text").map(p => p.text).join("\n");
-function finish(content: string, promptTokens: number, completionTokens: number, completed: boolean) {
+function finish(content: string, promptTokens: number, completionTokens: number, completed: boolean, truncated = false) {
   if (!completed || !content.trim() || promptTokens + completionTokens <= 0) throw new AiGatewayError(jenvuServiceError(502),502,true);
-  return { content: content.trim(), usage: { promptTokens,completionTokens,totalTokens:promptTokens+completionTokens } satisfies UsageInfo };
+  return { content: content.trim(), usage: { promptTokens,completionTokens,totalTokens:promptTokens+completionTokens, ...(truncated ? { truncated: true } : {}) } satisfies UsageInfo };
 }
 /** Consume paid streams once and retain actual native usage; SDK controls safe retries. */
 export async function callCurrentLovableText(model: string, opts: CallChatOptions) {
@@ -49,13 +49,18 @@ async function openai(model: string, opts: CallChatOptions) {
       default: throw new AiGatewayError(jenvuServiceError(400),400,true);
     }
   })();
-  let content="", prompt=0, completion=0, completed=false;
+  let content="", prompt=0, completion=0, completed=false, truncated=false;
   for await(const event of stream) {
     if(event.type === "response.output_text.delta") content += event.delta;
     if(event.type === "response.completed") {completed=true;prompt=event.response.usage?.input_tokens ?? 0;completion=event.response.usage?.output_tokens ?? 0;}
-    if(event.type === "response.incomplete") throw new AiGatewayError(event.response.incomplete_details?.reason === "max_output_tokens" ? TEXT_BUDGET_ERROR : jenvuServiceError(502),502,true);
+    if(event.type === "response.incomplete") {
+      const budget = event.response.incomplete_details?.reason === "max_output_tokens";
+      if (!budget || opts.rejectTruncated || opts.jsonMode || !content.trim()) throw new AiGatewayError(budget ? TEXT_BUDGET_ERROR : jenvuServiceError(502),502,true);
+      truncated=true; completed=true;
+      prompt=event.response.usage?.input_tokens ?? 0; completion=event.response.usage?.output_tokens ?? 0;
+    }
   }
-  return finish(content,prompt,completion,completed);
+  return finish(content,prompt,completion,completed,truncated);
 }
 async function claude(model: string, opts: CallChatOptions) {
   const messages=opts.messages.filter(m => m.role!=="system").map(m => ({role:m.role==="assistant" ? "assistant" as const : "user" as const,content: typeof m.content === "string" ? m.content : m.content.map(p => {
@@ -79,17 +84,20 @@ async function claude(model: string, opts: CallChatOptions) {
     case "anthropic/claude-sonnet-5-5":return streamMessage({model:"anthropic/claude-sonnet-5-5",...fields});
     default:throw new AiGatewayError(jenvuServiceError(400),400,true);
   }})();
-  let content="",prompt=0,completion=0,completed=false;
+  let content="",prompt=0,completion=0,completed=false, truncated=false;
   for await(const event of stream) {
     if(event.type==="content_block_delta" && event.delta.type==="text_delta")content+=event.delta.text;
     if(event.type==="message_start")prompt=event.message.usage.input_tokens+(event.message.usage.cache_read_input_tokens ?? 0)+(event.message.usage.cache_creation_input_tokens ?? 0);
     if(event.type==="message_delta") {
       completion=event.usage.output_tokens;
-      if(event.delta.stop_reason==="max_tokens" && opts.rejectTruncated)throw new AiGatewayError(jenvuServiceError(502),502,true);
+      if(event.delta.stop_reason==="max_tokens") {
+        if(opts.rejectTruncated || opts.jsonMode)throw new AiGatewayError(TEXT_BUDGET_ERROR,502,true);
+        truncated=true;
+      }
     }
     if(event.type==="message_stop")completed=true;
   }
-  return finish(content,prompt,completion,completed);
+  return finish(content,prompt,completion,completed,truncated);
 }
 async function google(model: string,opts: CallChatOptions) {
   const messages = opts.messages.map(m => {
@@ -108,13 +116,13 @@ async function google(model: string,opts: CallChatOptions) {
     case "google/gemini-4-neon":return streamChatCompletion({model:"google/gemini-4-neon",...fields});
     default:throw new AiGatewayError(jenvuServiceError(400),400,true);
   }})();
-  let content="",prompt=0,completion=0,completed=false;
+  let content="",prompt=0,completion=0,completed=false, truncated=false;
   for await(const event of stream) {
     for(const choice of event.choices ?? []) {
       if(typeof choice.delta.content === "string")content+=choice.delta.content;
-      if(choice.finish_reason) {completed=true;if(choice.finish_reason==="length" && opts.rejectTruncated)throw new AiGatewayError(jenvuServiceError(502),502,true);}
+      if(choice.finish_reason) {completed=true;if(choice.finish_reason==="length") { if(opts.rejectTruncated || opts.jsonMode)throw new AiGatewayError(TEXT_BUDGET_ERROR,502,true); truncated=true; }}
     }
     if(event.usage){prompt=event.usage.prompt_tokens;completion=event.usage.completion_tokens;}
   }
-  return finish(content,prompt,completion,completed);
+  return finish(content,prompt,completion,completed,truncated);
 }

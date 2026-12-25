@@ -26,10 +26,10 @@ describe("buildPlaygroundMessages", () => {
 });
 
 describe("clampMaxTokens", () => {
-  it("caps replies at 4000 tokens and at least 16", () => {
-    expect(clampMaxTokens(99999)).toBe(4000);
+  it("caps replies at 8000 tokens and at least 16", () => {
+    expect(clampMaxTokens(99999)).toBe(8000);
     expect(clampMaxTokens(1)).toBe(16);
-    expect(clampMaxTokens("x")).toBe(1200);
+    expect(clampMaxTokens("x")).toBe(2400);
   });
 });
 

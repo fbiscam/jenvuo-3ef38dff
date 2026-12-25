@@ -113,6 +113,7 @@ type Turn = PlaygroundTurn & {
   cost?: number;
   ms?: number;
   error?: boolean;
+  truncated?: boolean;
   /** A picture the AI created (not kept in browser storage). */
   image?: string;
   imageFinal?: boolean;
@@ -204,8 +205,8 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
   useEffect(() => { if (dashboardDraft) setInput(dashboardDraft); }, [dashboardDraft]);
   const [busy, setBusy] = useState(false);
   const [instructions, setInstructions] = useState("");
-  const [maxTokens, setMaxTokens] = useState(1200);
-  const effort = EFFORTS.find((e) => e.tokens === maxTokens) ?? (maxTokens <= 1200 ? EFFORTS[0] : maxTokens <= 2400 ? EFFORTS[1] : EFFORTS[2]);
+  const [maxTokens, setMaxTokens] = useState(2400);
+  const effort = EFFORTS.find((e) => e.tokens === maxTokens) ?? (maxTokens <= 2400 ? EFFORTS[0] : maxTokens <= 4000 ? EFFORTS[1] : EFFORTS[2]);
   const [copied, setCopied] = useState<string | null>(null);
   const [votes, setVotes] = useState<Record<string, "up" | "down">>({});
   const vote = (id: string, dir: "up" | "down") => {
@@ -491,6 +492,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
               content: res.content,
               model: res.model,
               tokens: res.usage.totalTokens,
+              truncated: res.usage.truncated === true,
               cost: res.cost,
               ms: res.ms,
             }
@@ -1042,6 +1044,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
                           </div>
                         );
                       })()}
+                      {t.truncated && <div role="status" className="mt-3 rounded-2xl border border-border p-3 text-sm text-muted-foreground">This reply reached its length limit. Your text is preserved; continuation uses your API credit.<button type="button" className="assistant-pill ml-2" disabled={busy} onClick={() => void submit("Continue your previous reply from exactly where it stopped. Do not repeat it; finish the remaining answer.")}>Continue reply</button></div>}
                       {replyActions(t)}
                     </>
                     )
@@ -1271,9 +1274,9 @@ function unwrapDocument(text: string): string {
 }
 
 const EFFORTS = [
-  { id: "fast", label: "Fast", tokens: 1200 },
-  { id: "hard", label: "Hard", tokens: 2400 },
-  { id: "heavy", label: "Heavy", tokens: 4000 },
+  { id: "fast", label: "Fast", tokens: 2400 },
+  { id: "hard", label: "Hard", tokens: 4000 },
+  { id: "heavy", label: "Heavy", tokens: 8000 },
 ] as const;
 
 function ReplyBtn({ label, active, disabled, onClick, children }: { label: string; active?: boolean; disabled?: boolean; onClick: () => void; children: ReactNode }) {

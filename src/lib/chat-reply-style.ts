@@ -5,5 +5,5 @@ export function wantsChatChoices(prompt: string): boolean {
 }
 
 export function chatReplyStyle(prompt: string, maxTokens: number): string {
-  return `Answer normal questions in simple, concise paragraphs. Ask a short plain-text clarification only when necessary. ${wantsChatChoices(prompt) ? "The user requested a quiz or options; you may include a trailing [[choices: answer | answer]] line when useful." : "Do not add clickable choices or [[choices: ...]] markup."} ${maxTokens <= 1200 ? "Keep the answer brief (about 150 words unless code is explicitly required), complete the main point first, and avoid unnecessary preambles." : "Keep explanations focused on the user's request."}`;
+  return `Answer normal questions in simple, concise paragraphs. Ask a short plain-text clarification only when necessary. ${wantsChatChoices(prompt) ? "The user requested a quiz or options; you may include a trailing [[choices: answer | answer]] line when useful." : "Do not add clickable choices or [[choices: ...]] markup."} ${maxTokens <= 2400 ? "Keep the answer brief (about 200 words unless code is explicitly required), complete the main point first, and avoid unnecessary preambles. Finish with a complete sentence. Do not append an optional follow-up or start a new section after your conclusion." : "Keep explanations focused on the user's request."}`;
 }

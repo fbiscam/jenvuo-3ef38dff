@@ -45,7 +45,7 @@ export function evaluatePlanAccess(sub: Sub | null, now = Date.now()): TerminalA
   const base = { idDeadline: null, idSubmitted: false };
   const status = (sub?.status || "").toLowerCase();
   const active = status === "active" || status === "trialing";
-  const periodOk = !sub?.current_period_end || Date.parse(sub.current_period_end) > now;
+  const periodOk = !!sub?.current_period_end && Date.parse(sub.current_period_end) > now;
   const plan = String(sub?.plan_id || "").toLowerCase();
   const paid = active && periodOk && !sub?.is_trial && (PAID_PLANS as readonly string[]).includes(plan);
   if (paid) return { ...base, allowed: true, reason: "paid", trialEndsAt: null };
@@ -154,6 +154,6 @@ export async function checkTerminalAccess(
   email: string | null | undefined,
 ): Promise<TerminalAccess> {
   const { readAccountAccess } = await import("./account-access.server");
-  if ((await readAccountAccess(supabase, userId)).expired) return { allowed: false, reason: "no_plan", idDeadline: null, idSubmitted: false };
+  if (!(await readAccountAccess(supabase, userId)).planActive) return { allowed: false, reason: "no_plan", idDeadline: null, idSubmitted: false };
   return evaluateTerminalAccess(await checkPlanAccess(supabase, userId, email));
 }

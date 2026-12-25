@@ -124,7 +124,6 @@ export const submitTxHash = createServerFn({ method: "POST" })
     const { userId } = context;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { verifyPayment } = await import("@/lib/payments/verify.server");
-    const { approveOrder } = await import("@/lib/payments/core.server");
     const { claimPaymentHash, markPaymentReview } = await import("@/lib/payments/submission.server");
 
     const { data: order } = await supabaseAdmin
@@ -160,16 +159,10 @@ export const submitTxHash = createServerFn({ method: "POST" })
       expectedUsd: Number(order.pay_amount_usd),
     });
 
+    // On-chain verification is evidence only; the team owns every final decision.
     if (result.ok) {
-      await supabaseAdmin.from("payment_orders").update({ auto_result: result as never })
-        .eq("id", order.id).eq("tx_hash", hash).eq("status", "verifying");
-      try {
-        await approveOrder(order.id, "auto-verify", hash);
-      } catch {
-        await markPaymentReview(supabaseAdmin, order.id, hash);
-        return { ok: true as const, status: "needs_review" as const, detail: "Payment received; the plan or offer needs manual review before activation." };
-      }
-      return { ok: true as const, status: "approved" as const, detail: result.reason };
+      await markPaymentReview(supabaseAdmin, order.id, hash, result);
+      return { ok: true as const, status: "needs_review" as const, detail: "Transaction verified. The team must approve your payment before the plan activates." };
     }
 
     await markPaymentReview(supabaseAdmin, order.id, hash, result);

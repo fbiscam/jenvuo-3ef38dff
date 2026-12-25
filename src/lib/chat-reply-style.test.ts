@@ -19,5 +19,5 @@ it("an explicit request without options keeps the quiz in plain text", () => {
 });
 it("Fast asks for a complete concise answer without changing the model or token budget", () => {
   assert.match(chatReplyStyle("Review risk", 1200), /complete the main point first/);
-  assert.doesNotMatch(chatReplyStyle("Review risk", 2400), /150 words/);
+  assert.doesNotMatch(chatReplyStyle("Review risk", 4000), /200 words/);
 });

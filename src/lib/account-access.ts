@@ -1,3 +1,5 @@
+export const PLAN_REQUIRED_MESSAGE = "An active Terminal plan is required to use Terminal, Chat, Images and the API. Choose a plan or complete your Founding verification.";
+
 export const PLAN_EXPIRED_MESSAGE = "Your plan has ended. Renew your subscription to use Terminal, Chat, Images and the API.";
 
 export type SubscriptionAccessRow = {

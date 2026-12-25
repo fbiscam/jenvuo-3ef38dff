@@ -1,3 +1,11 @@
+# Payment tracking, complete Chat replies and Ops redesign
+- [ ] Preserve partial AI output and show explicit continuation only when cut off; complete normal Fast answers, selected models and accurate usage retained.
+- [ ] Team-only payment approval with transaction evidence, decision identity/time and confirmation; no automatic plan activation.
+- [ ] Scalable all-account payment/plan tracking: unpaid, paid, pending, expired and trial distinguished; actual approved revenue only.
+- [ ] Active plan required for Terminal, Chat, Images and API server-side; credit/Free cannot bypass, settings/payment and data preserved.
+- [ ] Dashboard-style Ops sections/typography; desktop/phone, light/dark checks.
+- [ ] Focused regressions, independent review, browser checks and clean build.
+
 # Chat replies and Founding retest
 - [x] Fast Luna uses supported no-reasoning mode at the existing 1200 cap plus concise-answer guidance. Actual screenshot query succeeds with no error; model and billing unchanged.
 - [x] Simple paragraph replies; choices enabled only for explicit quiz/options and suppressed when declined. Actual paragraph and clickable quiz verified; 22 focused tests pass.

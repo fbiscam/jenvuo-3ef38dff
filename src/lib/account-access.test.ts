@@ -30,3 +30,4 @@ describe("plan expiry product lock", () => {
     for (const p of ["chat", "terminal", "images", "api", "models", "code", "news", "students"]) assert.equal(isExpiryOpenPath(`/dashboard/${p}`), false);
   });
 });
+it("credit and Free cannot substitute for an active product plan",()=>{for(const row of [null,{plan_id:"free",status:"active"},{plan_id:"ultra",status:"active"},{plan_id:"ultra",status:"cancelled",current_period_end:live.current_period_end}])assert.equal(accountAccessFor(row,now).planActive,false);});

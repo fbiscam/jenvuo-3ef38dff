@@ -6,7 +6,7 @@ it("Fast Luna reserves budget for the visible answer without raising the token c
   assert.deepEqual(shortLunaReasoning("openai/gpt-6-luna", 1200), { reasoning: { effort: "none" } });
 });
 it("larger budgets and other selected models retain their existing reasoning settings", () => {
-  assert.deepEqual(shortLunaReasoning("openai/gpt-6-luna", 2400), {});
+  assert.deepEqual(shortLunaReasoning("openai/gpt-6-luna", 4000), {});
   assert.deepEqual(shortLunaReasoning("openai/gpt-6-luna"), {});
   assert.deepEqual(shortLunaReasoning("openai/gpt-6-sol", 1200), {});
 });

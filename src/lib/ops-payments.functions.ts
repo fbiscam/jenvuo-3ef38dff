@@ -1,5 +1,6 @@
 // Ops-console-only server functions for crypto payments & promo codes.
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 import { assertCreditPromoType } from "./promo-rules";
 async function db() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -13,37 +14,59 @@ async function gate(token?: string) {
 }
 
 export const opsListPayments = createServerFn({ method: "POST" })
-  .inputValidator((i?: { token?: string; status?: string }) => ({
-    token: i?.token ? String(i.token) : undefined,
-    status: i?.status ? String(i.status) : "all",
-  }))
+  .inputValidator((i: unknown) => z.object({token:z.string().optional(),status:z.string().default("all"),q:z.string().max(200).default(""),page:z.number().int().min(1).max(100000).default(1)}).parse(i ?? {}))
   .handler(async ({ data }) => {
     await gate(data.token);
     const sb = await db();
-    let q = sb.from("payment_orders").select("*").order("created_at", { ascending: false }).limit(300);
+    let q = sb.from("payment_orders").select("*", {count:"exact"}).order("created_at", { ascending: false }).order("id",{ascending:false});
     if (data.status === "review") q = q.in("status", ["needs_review", "verifying"]);
     else if (data.status && data.status !== "all") q = q.eq("status", data.status);
-    const { data: rows, error } = await q;
-    if (error) throw new Error(error.message);
-    return (rows ?? []) as Array<Record<string, any>>;
+    const needle = data.q.replace(/[^a-zA-Z0-9@._ -]/g, "").trim();
+    if (needle) q=q.or(`email.ilike.%${needle}%,tx_hash.ilike.%${needle}%,promo_code.ilike.%${needle}%`);
+    const from=(data.page-1)*50;
+    let rows: Array<Record<string,any>>=[]; let total=0;
+    while(rows.length<50) {
+      const result=await q.range(from+rows.length,from+49);
+      if(result.error)throw new Error("Could not load payments.");
+      total=Number(result.count ?? 0);
+      if(!result.data?.length)break;
+      rows.push(...result.data);
+      if(from+rows.length>=total)break;
+    }
+    return { rows,total };
+  });
+
+export const opsPaymentOverview = createServerFn({ method: "POST" })
+  .inputValidator((i: unknown) => z.object({token:z.string().optional(),filter:z.string().default("all"),q:z.string().max(200).default(""),page:z.number().int().min(1).max(100000).default(1)}).parse(i ?? {}))
+  .handler(async ({data}) => {
+    await gate(data.token); const sb=await db();
+    const {data:totals,error:summaryError}=await sb.rpc("ops_payment_totals");
+    if(summaryError)throw new Error("Could not load payment totals.");
+    let query=sb.from("ops_account_payments").select("*",{count:"exact"}).order("created_at",{ascending:false}).order("user_id",{ascending:false});
+    if(["active","expired","trial","no_plan"].includes(data.filter))query=query.eq("access_status",data.filter);
+    else if(data.filter==="paid")query=query.gt("approved_orders",0);
+    else if(data.filter==="unpaid")query=query.eq("approved_orders",0);
+    else if(data.filter==="pending")query=query.gt("pending_orders",0);
+    const needle=data.q.replace(/[^a-zA-Z0-9@._ -]/g,"").trim();
+    if(needle)query=query.or(`email.ilike.%${needle}%,full_name.ilike.%${needle}%`);
+    const from=(data.page-1)*50; let rows:Array<Record<string,any>>=[];let total=0;
+    while(rows.length<50){const result=await query.range(from+rows.length,from+49);if(result.error)throw new Error("Could not load account payment history.");total=Number(result.count??0);if(!result.data?.length)break;rows.push(...result.data);if(from+rows.length>=total)break;}
+    return {rows,total,totals:totals as Record<string,number>};
   });
 
 export const opsDecidePayment = createServerFn({ method: "POST" })
-  .inputValidator((i: { orderId: string; action: "approve" | "reject"; reason?: string; token?: string }) => ({
-    orderId: String(i?.orderId ?? ""),
-    action: i?.action === "reject" ? ("reject" as const) : ("approve" as const),
-    reason: (i?.reason ?? "").slice(0, 300),
-    token: i?.token ? String(i.token) : undefined,
-  }))
+  .inputValidator((i: unknown) => z.object({orderId:z.uuid(),action:z.enum(["approve","reject"]),reason:z.string().max(300).default(""),txHash:z.string().max(120).default(""),token:z.string().optional()}).parse(i))
   .handler(async ({ data }) => {
     await gate(data.token);
+    const { opsDecisionActor } = await import("./admin-guard.server");
+    const actor = await opsDecisionActor(data.token);
     const { approveOrder, rejectOrder } = await import("@/lib/payments/core.server");
     if (data.action === "approve") {
-      await approveOrder(data.orderId, "ops-console");
+      await approveOrder(data.orderId, actor, null, data.txHash);
       return { ok: true as const };
     }
     if (!data.reason.trim()) throw new Error("A rejection reason is required.");
-    await rejectOrder(data.orderId, data.reason.trim(), "ops-console");
+    await rejectOrder(data.orderId, data.reason.trim(), actor);
     return { ok: true as const };
   });
 

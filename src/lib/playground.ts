@@ -6,7 +6,7 @@ export type PlaygroundTurn = { role: "user" | "assistant"; content: string };
 
 export const PLAYGROUND_MAX_TURNS = 40;
 export const PLAYGROUND_MAX_CHARS = 40_000;
-export const PLAYGROUND_MAX_TOKENS = 4000;
+export const PLAYGROUND_MAX_TOKENS = 8000;
 /** Images a user can attach to one message, and the size cap per image (data URL length). */
 export const PLAYGROUND_MAX_IMAGES = 4;
 export const PLAYGROUND_MAX_IMAGE_CHARS = 5_000_000;
@@ -64,6 +64,6 @@ export function buildPlaygroundMessages(
 
 export function clampMaxTokens(value: unknown): number {
   const n = Number(value);
-  if (!Number.isFinite(n)) return 1200;
+  if (!Number.isFinite(n)) return 2400;
   return Math.min(PLAYGROUND_MAX_TOKENS, Math.max(16, Math.round(n)));
 }

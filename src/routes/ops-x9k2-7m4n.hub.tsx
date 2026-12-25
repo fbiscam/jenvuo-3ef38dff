@@ -67,7 +67,7 @@ const TILES: Tile[] = [
   { key: "tvmm", title: "TV Mismatch Checker", desc: "Signal chart price drift audit", to: "/ops-x9k2-7m4n/tv-mismatch", icon: <Activity />, group: "Signals" },
   
   { key: "promos", title: "Promo Codes", desc: "Email any paid tier's gift codes for 1–12 months", to: "/ops-x9k2-7m4n/promos", icon: <Gift />, group: "Money" },
-  { key: "payments", countKey: "payments", title: "Payments & Promos", desc: "Crypto top-ups, approvals & promo codes", to: "/ops-x9k2-7m4n/payments", icon: <Wallet />, group: "Money" },
+  { key: "payments", countKey: "payments", title: "Payments & Accounts", desc: "Team approvals, payment history & active plans", to: "/ops-x9k2-7m4n/payments", icon: <Wallet />, group: "Money" },
 
 
 ];
@@ -149,7 +149,7 @@ function OpsHub() {
   return (
     <div className={`ops-console min-h-dvh w-full bg-background text-foreground ${SANS} antialiased`}>
       <header className="ops-line sticky top-0 z-30 border-b bg-background">
-        <div className="ops-shell-zoom mx-auto flex h-14 w-full max-w-[1100px] items-center gap-3 px-5 sm:px-8" style={{ minHeight: 0 }}>
+        <div className="ops-shell-zoom mx-auto flex h-14 w-full max-w-[1160px] items-center gap-3 px-5 sm:px-8" style={{ minHeight: 0 }}>
           <JenvuMark className="h-6 w-6 text-foreground" />
           <span className="text-[15px] font-medium text-foreground">Ops Console</span>
           <span className="hidden items-center gap-1.5 text-[12px] text-muted-foreground sm:inline-flex">
@@ -167,7 +167,7 @@ function OpsHub() {
         </div>
       </header>
 
-      <main className="ops-shell-zoom mx-auto w-full max-w-[1100px] px-5 pb-12 pt-8 sm:px-8 lg:pt-10" style={{ minHeight: 0 }}>
+      <main className="ops-shell-zoom mx-auto w-full max-w-[1160px] px-5 pb-12 pt-8 sm:px-8 lg:pt-10" style={{ minHeight: 0 }}>
         <h1 className="text-[30px] font-normal tracking-tight sm:text-[34px]">Overview</h1>
         <p className="mt-1 text-[14px] text-muted-foreground">
           {total > 0 ? `${total} new item${total === 1 ? "" : "s"} waiting for you.` : "Nothing new waiting right now."}
@@ -196,7 +196,7 @@ function OpsHub() {
 
         {GROUPS.map((g) => (
           <section key={g.name} className="mt-10">
-            <h2 className="text-[18px] font-medium text-foreground">{g.name}</h2>
+            <h2 className="text-[20px] font-normal text-foreground">{g.name}</h2>
             <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {TILES.filter((t) => t.group === g.name).map((t) => {
                 const c = countFor(t);
@@ -211,7 +211,7 @@ function OpsHub() {
                       <OpsCount value={c} className="absolute -right-2 -top-2" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[14px] font-medium text-foreground">{t.title}</span>
+                      <span className="block text-[16px] font-normal text-foreground">{t.title}</span>
                       <span className="mt-0.5 block text-[13px] text-muted-foreground">
                         {c ? <span className="font-medium text-foreground">{c} new · </span> : null}
                         {t.desc}

@@ -270,10 +270,12 @@ export async function applyPlanForPayment(userId: string, paidUsd: number, targe
 }
 
 /** One database transaction owns order, renewal, credit and final decision. */
-export async function approveOrder(orderId: string, by: string, expectedHash: string | null = null) {
-  const { data: result, error } = await supabaseAdmin.rpc("approve_payment_order_atomic", {
-    _order_id: orderId, _by: by, ...(expectedHash === null ? {} : { _expected_hash: expectedHash }),
-  });
+export async function approveOrder(orderId: string, by: string, expectedHash: string | null = null, reviewedHash?: string) {
+  const { data: result, error } = reviewedHash !== undefined
+    ? await supabaseAdmin.rpc("approve_reviewed_payment", { _order_id: orderId, _by: by, _reviewed_hash: reviewedHash })
+    : await supabaseAdmin.rpc("approve_payment_order_atomic", {
+      _order_id: orderId, _by: by, ...(expectedHash === null ? {} : { _expected_hash: expectedHash }),
+    });
   if (error || !result || typeof result !== "object" || Array.isArray(result)) {
     throw new Error("The payment could not be approved. Please retry or request manual review.");
   }

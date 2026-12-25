@@ -52,3 +52,6 @@
 - New Founding verification uses a service-only atomic Meet completion after ID review and owner WhatsApp submission; pre-verified members remain exempt. This prevents early activation and duplicate trial grants.
 - Image calls correlate Gateway run IDs with their independent credit reservation IDs; never infer an old request's cost from timestamps alone. This preserves reconciliation without an account-wide pending lock.
 
+
+- Ops payment tracking aggregates all accounts in the service-only ops_account_payments view; approved revenue is separate from pending orders, trials and gifts. Why: page limits must not undercount company records.
+- Team payment approval uses approve_reviewed_payment with the reviewed hash and verified console identity; on-chain submission only queues review. Why: stale evidence and automatic checks must not activate a plan.

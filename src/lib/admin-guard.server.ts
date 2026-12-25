@@ -94,3 +94,18 @@ export async function isOpsUnlockedOrToken(token?: string): Promise<boolean> {
   if (await isOpsUnlocked()) return true;
   return await verifyOpsToken(token);
 }
+
+/** Audit identity comes only from the verified console token or signed cookie. */
+export async function opsDecisionActor(token?: string): Promise<string> {
+  if (await verifyOpsToken(token)) {
+    const payload = token?.split(".")[0];
+    if (payload) {
+      const value = JSON.parse(new TextDecoder().decode(fromB64Url(payload))) as { who?: string };
+      if (value.who) return `ops:${value.who.slice(0,100)}`;
+    }
+  }
+  if (!await isOpsUnlocked()) throw new Error("Locked");
+  const session = await useSession<OpsSession>({ password: process.env.OPS_CONSOLE_SESSION_SECRET!, name:"jenvu-ops", maxAge:60*60*8, cookie:{httpOnly:true,secure:true,sameSite:"none",partitioned:true,path:"/"} });
+  if (!session.data.who) throw new Error("Console identity is unavailable. Unlock it again.");
+  return `ops:${session.data.who.slice(0,100)}`;
+}

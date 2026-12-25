@@ -35,9 +35,9 @@ export function OpsPage({ title, description, icon: _icon, actions, tabs, standa
     // Same frame as the Support inbox: back button, big title, header tools,
     // pill tab bar, then full-width content.
     return (
-      <div className={`ops-console min-h-dvh w-full bg-background text-[13px] text-foreground antialiased ${OPS_FONT}`}>
+      <div className={`ops-console min-h-dvh w-full bg-background text-[14px] text-foreground antialiased ${OPS_FONT}`}>
         <div className="ops-zoom" style={{ minHeight: 0 }}>
-          <header className="mx-auto w-full max-w-[1280px] px-4 pt-5 sm:px-6 lg:pt-6">
+          <header className="mx-auto w-full max-w-[1160px] px-4 pt-5 sm:px-6 lg:pt-6">
             <a
               href={opsHubHref()}
               suppressHydrationWarning
@@ -47,7 +47,7 @@ export function OpsPage({ title, description, icon: _icon, actions, tabs, standa
             </a>
             <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div className="min-w-0">
-                <h1 className="truncate text-[28px] font-normal tracking-tight text-foreground sm:text-[32px]">{title}</h1>
+                <h1 className="truncate text-[30px] font-normal tracking-tight text-foreground sm:text-[32px]">{title}</h1>
                 {description && <p className="mt-1 text-[14px] text-muted-foreground">{description}</p>}
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -57,7 +57,7 @@ export function OpsPage({ title, description, icon: _icon, actions, tabs, standa
             </div>
           </header>
           {tabs && (
-            <div className="mx-auto w-full max-w-[1280px] px-4 pt-5 sm:px-6">
+            <div className="mx-auto w-full max-w-[1160px] px-4 pt-5 sm:px-6">
               <div
                 className="ops-tabs flex max-w-full items-center gap-1 overflow-x-auto rounded-full p-1 text-[13px] [scrollbar-width:none] sm:w-fit"
                 role="tablist"
@@ -66,7 +66,7 @@ export function OpsPage({ title, description, icon: _icon, actions, tabs, standa
               </div>
             </div>
           )}
-          <div className="ops-content mx-auto w-full max-w-[1280px] space-y-2 px-4 pb-10 pt-4 sm:px-6">{children}</div>
+          <div className="ops-content mx-auto w-full max-w-[1160px] space-y-6 px-4 pb-10 pt-4 sm:px-6">{children}</div>
         </div>
       </div>
     );
@@ -80,7 +80,7 @@ export function OpsPage({ title, description, icon: _icon, actions, tabs, standa
         <a
           href={opsHubHref()}
           suppressHydrationWarning
-          className="mb-4 inline-flex items-center gap-1.5 text-[13px] text-muted-foreground transition hover:text-foreground"
+          className="mb-4 inline-flex items-center gap-1.5 text-[14px] text-muted-foreground transition hover:text-foreground"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> Ops Console
         </a>
@@ -96,7 +96,7 @@ export function OpsPage({ title, description, icon: _icon, actions, tabs, standa
             {tabs}
           </div>
         )}
-        <div className="ops-content mt-5 space-y-2">{children}</div>
+        <div className="ops-content mt-5 space-y-6">{children}</div>
       </div>
     </div>
   );
@@ -151,8 +151,8 @@ export function OpsStats({ items }: { items: OpsStat[] }) {
     <section className="grid grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fit,minmax(170px,1fr))]">
       {items.map((s) => (
         <div key={s.label} className="ops-card min-w-0 rounded-2xl p-4 sm:p-5">
-          <div className="text-[13px] text-muted-foreground">{s.label}</div>
-          <div className={`mt-1 truncate text-[22px] font-medium tabular-nums ${s.tone ? TONE_TEXT[s.tone] : "text-foreground"}`}>
+          <div className="text-[14px] text-muted-foreground">{s.label}</div>
+          <div className={`mt-1 truncate text-[26px] font-normal tabular-nums ${s.tone ? TONE_TEXT[s.tone] : "text-foreground"}`}>
             {s.value}
           </div>
           {s.hint && <div className="mt-1 truncate text-[12px] text-muted-foreground">{s.hint}</div>}
@@ -211,11 +211,11 @@ export function OpsState({
     >
       <div className="ops-card rounded-2xl px-8 py-7">
         <p className="text-sm font-medium text-foreground">{title}</p>
-        {description && <p className="mt-2 max-w-sm text-[13px] text-muted-foreground">{description}</p>}
+        {description && <p className="mt-2 max-w-sm text-[14px] text-muted-foreground">{description}</p>}
         {action && <div className="mt-4 flex justify-center">{action}</div>}
       </div>
       {standalone && (
-        <a href={opsHubHref()} suppressHydrationWarning className="mt-4 inline-flex items-center gap-1.5 text-[13px] text-muted-foreground hover:text-foreground">
+        <a href={opsHubHref()} suppressHydrationWarning className="mt-4 inline-flex items-center gap-1.5 text-[14px] text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-3.5 w-3.5" /> Ops Console
         </a>
       )}
@@ -299,7 +299,7 @@ export const ops = {
   tr: "ops-line border-b last:border-b-0 transition hover:bg-foreground/[0.03]",
   td: "whitespace-nowrap px-4 py-3 first:pl-4 sm:first:pl-5 last:pr-4 sm:last:pr-5",
   input:
-    "ops-input h-10 w-full rounded-xl px-3 text-[13px] text-foreground outline-none transition placeholder:text-muted-foreground focus:ring-2 focus:ring-foreground/15",
+    "ops-input h-10 w-full rounded-xl px-3 text-[13px] text-foreground outline-none transition placeholder:text-muted-foreground focus:border-foreground",
   btn: "ops-btn inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-4 text-[13px] font-medium text-foreground transition disabled:cursor-not-allowed disabled:opacity-50",
   btnPrimary:
     "inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-foreground px-4 text-[13px] font-medium text-background transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50",

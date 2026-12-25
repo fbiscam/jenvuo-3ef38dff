@@ -2,7 +2,7 @@ import { newsPairsForPlan } from "./news-entitlements";
 export async function readNewsPairs(context: { supabase: any; userId: string }) {
   const client = context.supabase;
   const { readAccountAccess } = await import("./account-access.server");
-  if ((await readAccountAccess(client, context.userId)).expired) return [];
+  if (!(await readAccountAccess(client, context.userId)).planActive) return [];
   const { data: auth } = await client.auth.getUser();
   const { checkPlanAccess } = await import("./terminal-access.server");
   const access = await checkPlanAccess(client, context.userId, auth?.user?.email);

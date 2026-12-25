@@ -109,7 +109,7 @@ export function isModelUnhealthy(model: string): boolean {
   return true;
 }
 
-export type UsageInfo = { promptTokens: number; completionTokens: number; totalTokens: number };
+export type UsageInfo = { promptTokens: number; completionTokens: number; totalTokens: number; truncated?: boolean };
 
 // -------- OmniRoute request adapter -----------------------------------------
 // Calls the configured OpenAI-compatible OmniRoute endpoint.
@@ -250,7 +250,7 @@ async function singleAttemptInner(
     completionTokens = Math.max(1, Math.round(content.length / 4));
   }
   if (totalTokens === 0) totalTokens = promptTokens + completionTokens;
-  return { content: content.trim(), usage: { promptTokens, completionTokens, totalTokens } };
+  return { content: content.trim(), usage: { promptTokens, completionTokens, totalTokens, ...(json?.choices?.[0]?.finish_reason === "length" ? { truncated: true } : {}) } };
 }
 
 // -------- Backup provider for user-facing chat ------------------------------
@@ -467,7 +467,7 @@ async function callBackupChat(
   if (!u.totalTokens) u.totalTokens = u.promptTokens + u.completionTokens;
   const validation = opts.validateContent?.(content, model) ?? true;
   if (validation !== true) throw new AiGatewayError(validation, 422, true);
-  return { content, model, usage: u };
+  return { content, model, usage: { ...u, ...(incomplete ? { truncated: true } : {}) } };
 }
 
 // Main entrypoint. Returns raw assistant content string plus model/usage.

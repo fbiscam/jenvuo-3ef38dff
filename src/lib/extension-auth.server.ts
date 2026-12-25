@@ -4,7 +4,7 @@
  */
 
 export const EXT_KEY_PREFIX = 'jenvu_ext_'
-import { accountAccessFor, PLAN_EXPIRED_MESSAGE } from './account-access'
+import { accountAccessFor, PLAN_EXPIRED_MESSAGE, PLAN_REQUIRED_MESSAGE } from './account-access'
 import { apiKeyExpired, apiKeyTokensExhausted } from './api-key-policy'
 
 export async function hashExtensionKey(raw: string): Promise<string> {
@@ -81,7 +81,8 @@ export async function authenticateExtensionRequest(request: Request): Promise<Ex
 
   const { data: sub, error: subError } = await admin.from('user_subscriptions').select('plan_id,status,is_trial,trial_ends_at,current_period_end,lapsed_plan_id,lapsed_at').eq('user_id', data.user_id).maybeSingle()
   if (subError) return { ok: false, status: 503, error: "Subscription access could not be checked. Please try again." }
-  if (accountAccessFor(sub).expired) return { ok: false, status: 403, error: PLAN_EXPIRED_MESSAGE }
+  const access = accountAccessFor(sub)
+  if (!access.planActive) return { ok: false, status: 403, error: access.expired ? PLAN_EXPIRED_MESSAGE : PLAN_REQUIRED_MESSAGE }
   const expiry = sub?.is_trial ? sub.trial_ends_at : sub?.current_period_end
   const trialValid = !sub?.is_trial || (Boolean(expiry) && new Date(expiry).getTime() > Date.now())
   const active = Boolean(sub && (sub.status === 'active' || sub.status === 'trialing') && trialValid)

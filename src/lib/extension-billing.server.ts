@@ -1,4 +1,4 @@
-import { accountAccessFor, PLAN_EXPIRED_MESSAGE } from './account-access'
+import { accountAccessFor, PLAN_EXPIRED_MESSAGE, PLAN_REQUIRED_MESSAGE } from './account-access'
 import { estimateCostUsd, logAiCost } from '@/lib/ai-cost-log.server'
 import { getEffectiveDailyTokenLimit, getPlanCapabilities, planRateBlock, tokensToUsd, TOKEN_RATE_USD_PER_MILLION } from '@/lib/plan-entitlements'
 
@@ -88,9 +88,9 @@ export async function readExtensionEntitlement(admin: any, userId: string) {
     rateBlock = planRateBlock({ planId, requestsLastMinute: Number(count ?? 0) })
   }
   const result = {
-    allowed: !access.expired && planOk && balance > 0 && !overDailyTokens && !rateBlock,
-    status: access.expired || !planOk ? 403 : balance <= 0 ? 402 : overDailyTokens || rateBlock ? 429 : 200,
-    rateLimited: !access.expired && !!rateBlock && planOk && balance > 0 && !overDailyTokens,
+    allowed: access.planActive && planOk && balance > 0 && !overDailyTokens && !rateBlock,
+    status: !access.planActive || !planOk ? 403 : balance <= 0 ? 402 : overDailyTokens || rateBlock ? 429 : 200,
+    rateLimited: access.planActive && !!rateBlock && planOk && balance > 0 && !overDailyTokens,
     plan: planId,
     keyLimit,
     balance,
@@ -105,7 +105,7 @@ export async function readExtensionEntitlement(admin: any, userId: string) {
   return {
     ...result,
     error: result.allowed ? undefined
-      : access.expired ? PLAN_EXPIRED_MESSAGE
+      : !access.planActive ? (access.expired ? PLAN_EXPIRED_MESSAGE : PLAN_REQUIRED_MESSAGE)
       : result.rateLimited
         ? rateBlock!
       : result.status === 429

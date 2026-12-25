@@ -1,9 +1,12 @@
+import { z } from "zod";
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from "@/components/ui/alert-dialog";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   opsListPayments,
+  opsPaymentOverview,
   opsDecidePayment,
   opsListPromos,
   opsSavePromo,
@@ -17,6 +20,7 @@ import { OpsCount, OpsPage, OpsStats, OpsTab, ops } from "@/components/ops/OpsPa
 import { opsPendingCounts } from "@/lib/ops-counts.functions";
 
 export const Route = createFileRoute("/ops-x9k2-7m4n/payments")({
+  validateSearch: z.object({ q:z.string().default("").catch(""),status:z.string().default("review").catch("review"),tab:z.string().default("orders").catch("orders"),page:z.number().default(1).catch(1),accountStatus:z.string().default("all").catch("all") }),
   head: () => ({
     meta: [
       { title: "Jenvu Ops Console · Payments" },
@@ -49,6 +53,7 @@ const FILTERS = [
   { id: "pending", label: "Pending" },
   { id: "approved", label: "Approved" },
   { id: "rejected", label: "Rejected" },
+  { id: "expired", label: "Expired" },
   { id: "all", label: "All" },
 ];
 
@@ -65,6 +70,10 @@ const emptyPromo = {
 };
 
 function OpsPayments() {
+  const navigate = Route.useNavigate();
+  const search = Route.useSearch();
+  const page = Math.max(1,Math.floor(search.page));
+  const overviewFn = useServerFn(opsPaymentOverview);
   const listFn = useServerFn(opsListPayments);
   const decideFn = useServerFn(opsDecidePayment);
   const promosFn = useServerFn(opsListPromos);
@@ -73,49 +82,61 @@ function OpsPayments() {
   const getCfg = useServerFn(opsGetPaymentConfig);
   const setCfg = useServerFn(opsSetPaymentConfig);
 
-  const [tab, setTab] = useState<"orders" | "promos" | "config">("orders");
-  const [filter, setFilter] = useState("review");
+  const tab = ["orders","accounts","promos","config"].includes(search.tab) ? search.tab : "orders";
+  const filter = FILTERS.some(f=>f.id===search.status) ? search.status : "review";
+  const setTab = (tab:string) => void navigate({search:prev=>({...prev,tab,page:1,q:""}),replace:true});
+  const setFilter = (status:string) => void navigate({search:prev=>({...prev,status,page:1}),replace:true});
+  const setQuery = (q:string) => void navigate({search:prev=>({...prev,q,page:1}),replace:true});
+  const query=search.q;
+  const [accountRows,setAccountRows]=useState<Row[]>([]);
+  const [total,setTotal]=useState(0);
+  const [accountTotal,setAccountTotal]=useState(0);
+  const [totals,setTotals]=useState<Record<string,number>>({});
+  const [decision,setDecision]=useState<{row:Row;action:"approve"|"reject"}|null>(null);
+  const [rejectReason,setRejectReason]=useState("");
   const [rows, setRows] = useState<Row[] | null>(null);
   const [promos, setPromos] = useState<Row[] | null>(null);
   const [cfg, setCfgState] = useState<{ trc20: string; bep20: string; erc20: string }>({ trc20: "", bep20: "", erc20: "" });
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({ ...emptyPromo });
-  const [query, setQuery] = useState("");
   const countsFn = useServerFn(opsPendingCounts);
   const [reviewCount, setReviewCount] = useState(0);
 
 
+  const loadSequence = useRef(0);
   const load = useCallback(async () => {
+    const sequence=++loadSequence.current;
     try {
       const token = opsToken();
-      const [o, p, c] = await Promise.all([
-        listFn({ data: { token, status: filter } }),
+      const [o, p, c, overview] = await Promise.all([
+        listFn({ data: { token, status: filter, q:tab==="orders"?query:"",page:tab==="orders"?page:1 } }),
         promosFn({ data: { token } }),
         getCfg({ data: { token } }),
+        overviewFn({data:{token,filter:search.accountStatus,q:tab==="accounts"?query:"",page:tab==="accounts"?page:1}}),
       ]);
-      setRows(o);
+      if(sequence!==loadSequence.current)return;
+      setRows(o.rows);setTotal(o.total);setAccountRows(overview.rows);setAccountTotal(overview.total);setTotals(overview.totals);
       setPromos(p);
       countsFn({ data: { token } }).then((c) => setReviewCount(c.payments)).catch(() => {});
       setCfgState(c as any);
       setError(null);
     } catch (e: any) {
+      if(sequence!==loadSequence.current)return;
       setError(String(e?.message ?? "Could not load payments."));
     }
-  }, [filter, listFn, promosFn, getCfg, countsFn]);
+  }, [filter, listFn, promosFn, getCfg, countsFn, overviewFn, query, page, tab, search.accountStatus]);
 
   useEffect(() => { void load(); }, [load]);
 
   async function decide(id: string, action: "approve" | "reject") {
-    let reason = "";
-    if (action === "reject") {
-      reason = window.prompt("Rejection reason (shown to the user):") ?? "";
-      if (!reason.trim()) return;
-    }
+    const reason = rejectReason.trim();
+    if(action==="reject"&&!reason)return;
     setBusy(id);
     try {
-      await decideFn({ data: { orderId: id, action, reason, token: opsToken() } });
+      await decideFn({ data: { orderId: id, action, reason, txHash:String(decision?.row.tx_hash ?? ""), token: opsToken() } });
       toast.success(action === "approve" ? "Approved and credited." : "Rejected.");
+      setDecision(null);setRejectReason("");
       await load();
     } catch (e: any) {
       toast.error(e?.message ?? "Action failed.");
@@ -173,14 +194,7 @@ function OpsPayments() {
     }
   }
 
-  const q = query.trim().toLowerCase();
-  const visible: Row[] = (rows ?? []).filter((r) =>
-    !q
-      ? true
-      : [r.email, r.user_email, r.user_id, r.id, r.tx_hash, r.promo_code, r.deposit_address]
-          .filter(Boolean)
-          .some((v) => String(v).toLowerCase().includes(q)),
-  );
+  const visible = rows ?? [];
 
   const input = ops.input;
 
@@ -188,15 +202,15 @@ function OpsPayments() {
   return (
     <OpsPage
       standalone
-      title="Payments & promos"
-      description="Crypto top-ups, approvals, promo codes and deposit addresses"
+      title="Payments & accounts"
+      description="Team-reviewed payments, customer plan status and payment history"
       icon={<Wallet />}
       actions={
         <button onClick={() => void load()} className={ops.btn}>
           <RefreshCw className="h-3.5 w-3.5" /> Refresh
         </button>
       }
-      tabs={(["orders", "promos", "config"] as const).map((t) => (
+      tabs={(["orders", "accounts", "promos", "config"] as const).map((t) => (
         <OpsTab key={t} active={tab === t} onClick={() => setTab(t)} count={t === "orders" ? reviewCount : undefined}>
           <span className="capitalize">{t === "config" ? "Deposit addresses" : t}</span>
         </OpsTab>
@@ -206,16 +220,13 @@ function OpsPayments() {
 
         {tab === "orders" && (
           <>
-            {rows && rows.length > 0 && (
-              <OpsStats
-                items={[
-                  { label: "Orders", value: visible.length },
-                  { label: "Paid total", value: `$${visible.reduce((s, r) => s + Number(r.pay_amount_usd || 0), 0).toFixed(2)}` },
-                  { label: "Credit total", value: `$${visible.reduce((s, r) => s + Number(r.credit_usd || 0), 0).toFixed(2)}` },
-                  { label: "Awaiting action", value: visible.filter((r) => !["approved", "rejected"].includes(String(r.status))).length, tone: "warning" },
-                ]}
-              />
-            )}
+            <OpsStats items={[
+              {label:"Approved revenue · all time",value:`$${Number(totals.approved_revenue??0).toFixed(2)}`},
+              {label:"Customers who paid",value:totals.paid_accounts??0},
+              {label:"Awaiting payment / review",value:totals.pending_accounts??0},
+              {label:"Never paid",value:totals.unpaid_accounts??0},
+            ]}/>
+            <p className="text-sm text-muted-foreground">Totals cover every account, not only this page. Pending orders, trials and gifts are not revenue. All payments need team approval.</p>
             <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3 sm:px-6">
               {FILTERS.map((f) => (
                 <button
@@ -230,7 +241,7 @@ function OpsPayments() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search email, TX ID, order ID, promo…"
+                aria-label="Search payments" placeholder="Search email, TX ID, promo…"
                 className={`${ops.input} ml-auto sm:w-80`}
               />
             </div>
@@ -248,7 +259,7 @@ function OpsPayments() {
                         ? "bg-gc-panel text-gc-ink-muted"
                         : "bg-gc-yellow-soft text-gc-amber";
                 return (
-                  <div key={r.id} className="rounded-xl border border-border bg-background p-4 transition hover:border-gc-blue-soft hover:shadow-sm">
+                  <div key={r.id} className="ops-card p-5 sm:p-6">
                     <div className="flex flex-wrap items-start gap-3">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
@@ -317,23 +328,24 @@ function OpsPayments() {
                       </div>
                     </div>
 
+                    {r.decided_at && <p className="mt-3 text-sm text-muted-foreground">Reviewed by {r.decided_by??"team"} · {new Date(r.decided_at).toLocaleString()} · credited ${Number(r.credited_usd??0).toFixed(2)}</p>}
                     {r.reject_reason && (
                       <div className="mt-3 rounded-xl bg-gc-red-soft px-3 py-2 text-[12.5px] text-gc-red">Rejected: {r.reject_reason}</div>
                     )}
 
-                    {status !== "approved" && (
+                    {["pending","verifying","needs_review"].includes(status) && (
                       <div className="mt-3 flex gap-2">
                         <button
-                          disabled={busy === r.id}
-                          onClick={() => void decide(r.id, "approve")}
-                          className="rounded-xl bg-gc-success px-3.5 py-2 text-[13px] text-gc-on-blue hover:bg-gc-success/90 disabled:opacity-50"
+                          disabled={busy === r.id || !r.tx_hash}
+                          onClick={() => setDecision({row:r,action:"approve"})}
+                          className={ops.btnPrimary}
                         >
                           Approve & credit
                         </button>
                         {status !== "rejected" && (
                           <button
                             disabled={busy === r.id}
-                            onClick={() => void decide(r.id, "reject")}
+                            onClick={() => setDecision({row:r,action:"reject"})}
                             className="rounded-xl border border-gc-line px-3.5 py-2 text-[13px] text-gc-ink hover:bg-gc-panel disabled:opacity-50"
                           >
                             Reject
@@ -346,10 +358,22 @@ function OpsPayments() {
               })}
               {rows && visible.length === 0 && <p className="py-8 text-center text-sm text-gc-ink-muted">No payments in this view.</p>}
               {!rows && <p className="py-8 text-center text-sm text-gc-ink-muted">Loading…</p>}
+              <div className="flex items-center gap-3"><button className={ops.btn} disabled={page<=1} onClick={()=>void navigate({search:prev=>({...prev,page:page-1})})}>Previous page</button><span className="text-sm">Page {page} · {total} orders</span><button className={ops.btn} disabled={page*50>=total} onClick={()=>void navigate({search:prev=>({...prev,page:page+1})})}>Next page</button></div>
             </div>
           </>
         )}
 
+
+        {tab === "accounts" && <>
+          <OpsStats items={[{label:"Active plans",value:totals.active_plans??0},{label:"Founding / trial",value:totals.trial_plans??0},{label:"Expired plans",value:totals.expired_plans??0},{label:"All accounts",value:totals.accounts??0}]}/>
+          <div className="flex flex-wrap gap-3 items-center py-3">
+            <label className="text-sm">Account status<select aria-label="Account status" className={`${ops.input} mt-1`} value={search.accountStatus} onChange={e=>void navigate({search:prev=>({...prev,accountStatus:e.target.value,page:1})})}>{[["all","All accounts"],["paid","Has paid"],["unpaid","Never paid"],["pending","Awaiting payment / review"],["active","Active plan"],["trial","Founding / trial"],["expired","Expired plan"],["no_plan","No active plan"]].map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
+            <input aria-label="Search accounts" className={`${ops.input} sm:w-80`} placeholder="Search account name or email" value={query} onChange={e=>setQuery(e.target.value)}/>
+          </div>
+          <div className={ops.tableWrap}><table className={ops.table}><thead className={ops.thead}><tr>{["Account","Payment history","Approved total","Plan access","Plan ends","Last paid"].map(label=><th key={label} className={ops.th}>{label}</th>)}</tr></thead><tbody>{accountRows.map(r=><tr key={r.user_id} className={ops.tr}><td className={ops.td}><div>{r.full_name||"Account"}</div><div className="text-muted-foreground">{r.email}</div></td><td className={ops.td}>{Number(r.approved_orders)>0?`${r.approved_orders} approved`:"Never paid"}{Number(r.pending_orders)>0&&<div className="text-muted-foreground">{r.pending_orders} awaiting payment / review</div>}</td><td className={ops.td}>${Number(r.paid_total).toFixed(2)}</td><td className={ops.td}>{r.access_status==="trial"?"Founding / trial":r.access_status==="no_plan"?"No active plan":r.access_status} · {r.plan_id||"Free"}</td><td className={ops.td}>{r.plan_ends_at?new Date(r.plan_ends_at).toLocaleString():"—"}</td><td className={ops.td}>{r.last_paid_at?new Date(r.last_paid_at).toLocaleString():"—"}</td></tr>)}</tbody></table></div>
+          {!accountRows.length&&<p className="text-center text-sm py-5">No accounts in this view.</p>}
+          <div className="flex items-center gap-3"><button className={ops.btn} disabled={page<=1} onClick={()=>void navigate({search:prev=>({...prev,page:page-1})})}>Previous page</button><span className="text-sm">Page {page} · {accountTotal} accounts</span><button className={ops.btn} disabled={page*50>=accountTotal} onClick={()=>void navigate({search:prev=>({...prev,page:page+1})})}>Next page</button></div>
+        </>}
 
         {tab === "promos" && (
           <>
@@ -438,6 +462,7 @@ function OpsPayments() {
             </div>
           </div>
         )}
+      <AlertDialog open={!!decision} onOpenChange={open=>{if(!open&&!busy){setDecision(null);setRejectReason("");}}}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{decision?.action==="approve"?"Confirm payment approval":"Reject payment"}</AlertDialogTitle><AlertDialogDescription>{decision?.row.email} · ${Number(decision?.row.pay_amount_usd??0).toFixed(2)} · {decision?.row.target_plan_id||"API credit"}. Approval activates the recorded plan and credit. Check the transaction in Explorer first.</AlertDialogDescription></AlertDialogHeader><code className="break-all text-sm">{decision?.row.tx_hash||"No transaction submitted"}</code>{decision?.action==="reject"&&<label>Rejection reason<textarea aria-label="Rejection reason" className={ops.input} value={rejectReason} onChange={e=>setRejectReason(e.target.value)}/></label>}<AlertDialogFooter><AlertDialogCancel disabled={!!busy}>Cancel</AlertDialogCancel><button className={ops.btnPrimary} disabled={!!busy||(decision?.action==="reject"&&!rejectReason.trim())} onClick={()=>decision&&void decide(String(decision.row.id),decision.action)}>{decision?.action==="approve"?"Confirm approval":"Confirm rejection"}</button></AlertDialogFooter></AlertDialogContent></AlertDialog>
     </OpsPage>
   );
 }

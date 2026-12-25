@@ -1785,6 +1785,13 @@ export type Database = {
             foreignKeyName: "image_credit_reservations_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
+            referencedRelation: "ops_account_payments"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "image_credit_reservations_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -4099,6 +4106,13 @@ export type Database = {
             foreignKeyName: "terminal_entry_email_deliveries_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
+            referencedRelation: "ops_account_payments"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "terminal_entry_email_deliveries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -4125,6 +4139,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "terminal_entry_email_preferences_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "ops_account_payments"
+            referencedColumns: ["user_id"]
+          },
           {
             foreignKeyName: "terminal_entry_email_preferences_user_id_fkey"
             columns: ["user_id"]
@@ -4735,6 +4756,34 @@ export type Database = {
       }
     }
     Views: {
+      ops_account_payments: {
+        Row: {
+          access_status: string | null
+          approved_orders: number | null
+          created_at: string | null
+          email: string | null
+          full_name: string | null
+          is_trial: boolean | null
+          last_paid_at: string | null
+          paid_total: number | null
+          payment_status: string | null
+          pending_orders: number | null
+          plan_ends_at: string | null
+          plan_id: string | null
+          subscription_status: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "user_subscriptions_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       v_scan_charge_mismatches: {
         Row: {
           callers: string[] | null
@@ -4805,6 +4854,10 @@ export type Database = {
       apply_referral_code: { Args: { _code: string }; Returns: Json }
       approve_payment_order_atomic: {
         Args: { _by: string; _expected_hash?: string; _order_id: string }
+        Returns: Json
+      }
+      approve_reviewed_payment: {
+        Args: { _by: string; _order_id: string; _reviewed_hash: string }
         Returns: Json
       }
       award_founding_referral: {
@@ -5037,6 +5090,7 @@ export type Database = {
         Returns: undefined
       }
       next_first_of_month: { Args: { _t: string }; Returns: string }
+      ops_payment_totals: { Args: Record<PropertyKey, never>; Returns: Json }
       post_admin_message: {
         Args: { _content: string; _session_id: string }
         Returns: string

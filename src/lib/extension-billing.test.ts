@@ -15,7 +15,7 @@ function clientFor(planId: string, rows: LedgerRow[], fail = false, subscription
       order() { return query; },
       range(from: number, to: number) { range = [from, to]; return query; },
       maybeSingle() {
-        return Promise.resolve({ data: table === "user_subscriptions" ? { plan_id: planId, status: "active", ...subscription }
+        return Promise.resolve({ data: table === "user_subscriptions" ? { plan_id: planId, status: "active", current_period_end:new Date(Date.now()+86400000).toISOString(), ...subscription }
           : table === "credit_balances" ? { balance: 100 }
           : { wallet_usd: 35, extension_key_limit: 3 } });
       },
@@ -83,3 +83,7 @@ describe("shared API quota enforcement", () => {
     assert.equal(result.allowed, true); assert.equal(result.balance, 100);
   });
  });
+
+it("Free credit cannot unlock Chat or API without an active plan",async()=>{const r=await readExtensionEntitlement(clientFor("free",[]),"account");assert.equal(r.allowed,false);assert.equal(r.status,403);assert.match(r.error!,/active Terminal plan/);});
+it("a paid row with no deadline cannot unlock API use",async()=>{const r=await readExtensionEntitlement(clientFor("ultra",[],false,{current_period_end:null}),"account");assert.equal(r.allowed,false);assert.equal(r.status,403);});
+it("an authorized active trial can use the API until its deadline",async()=>{const r=await readExtensionEntitlement(clientFor("ultra",[],false,{is_trial:true,trial_ends_at:new Date(Date.now()+86400000).toISOString()}),"account");assert.equal(r.allowed,true);});
