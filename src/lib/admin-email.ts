@@ -29,3 +29,7 @@ export function boxSender(box: EmailBox) {
   const b = EMAIL_BOXES[box];
   return { from: { name: b.label, local: box }, replyTo: b.address, label: b.label };
 }
+
+/** Each team member may send this many emails in any one hour (owner's choice, enforced by DB `reserve_admin_email`). */
+export const ADMIN_EMAIL_HOURLY_LIMIT = 30;
+export const ADMIN_EMAIL_LIMIT_MESSAGE = `You have reached the limit of ${ADMIN_EMAIL_HOURLY_LIMIT} emails per hour. Please try again later.`;

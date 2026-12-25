@@ -74,3 +74,4 @@
 - API daily usage reads bounded, ordered ledger pages across all keys and refuses failed reads; readExtensionEntitlement is the shared injectable server decision for daily/RPM boundary tests. Why: large daily histories must not silently undercount usage.
 
 - Purchased/Founding expiry uses account-access.ts for dashboard and server product checks; keep settings/payment open and preserve stored data to prevent stale Free/API bypasses.
+- Admin Email box sends are counted and recorded first by DB `reserve_admin_email` with `ADMIN_EMAIL_HOURLY_LIMIT` (`admin-email.ts`, tested; `tests/db/admin-email-limit.test.sql`), any valid recipient allowed; the Gold candle status check uses `firstVerifiedState` over `CANDLE_PROBE_URLS` and daily history greys a day only when no check completed: a count after sending can be raced, and one missed check is not an outage.

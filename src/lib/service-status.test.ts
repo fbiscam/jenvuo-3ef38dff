@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { aggregateState, candleFeedState, emailDeliveryState, emailDnsState, goldQuoteState, keyAuthState, statusDays, statusCacheFresh, STATUS_REFRESH_MS, STATUS_GROUPS } from './service-status';
+import { aggregateState, CANDLE_PROBE_URLS, firstVerifiedState, candleFeedState, emailDeliveryState, emailDnsState, goldQuoteState, keyAuthState, statusDays, statusCacheFresh, STATUS_REFRESH_MS, STATUS_GROUPS } from './service-status';
 describe('truthful service availability', () => {
   it('each one-minute poll expires the previous scan', () => {
     const checkedAt = '2026-12-03T02:00:00Z';
@@ -59,5 +59,20 @@ describe('truthful service availability', () => {
     assert.equal(candleFeedState(now / 1000 - 60, '3600', now), 'operational');
     assert.equal(candleFeedState(now / 1000 - 3600, '3600', now), 'degraded');
     assert.equal(candleFeedState(undefined, '3600', now), 'unknown');
+  });
+  it('a slow first candle check is retried and a backup address is tried before Not verified', async () => {
+    let calls = 0;
+    const slow = async () => { calls++; throw new Error('timeout'); };
+    const unknown = async () => { calls++; return 'unknown' as const; };
+    assert.equal(await firstVerifiedState([slow, unknown, async () => { calls++; return 'operational' as const; }]), 'operational');
+    assert.equal(calls, 3);
+    assert.equal(await firstVerifiedState([slow, slow, unknown]), 'unknown');
+    assert.equal(CANDLE_PROBE_URLS.length, 3);
+    assert.equal(new Set(CANDLE_PROBE_URLS.map(u => new URL(u).host)).size, 2);
+  });
+  it('a real stale-feed answer is reported, not retried away', async () => {
+    let later = 0;
+    assert.equal(await firstVerifiedState([async () => 'degraded', async () => { later++; return 'operational'; }]), 'degraded');
+    assert.equal(later, 0);
   });
 });

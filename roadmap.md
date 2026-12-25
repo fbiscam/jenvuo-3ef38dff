@@ -1,9 +1,14 @@
+# Email limit and status check (Dec 25)
+- [x] 30 emails per hour per team member, counted atomically before sending; any valid address still allowed.
+- [x] Gold candle check retries once and tries the provider's second address before Not verified; a day with completed checks is no longer greyed by one missed check, disruptions unchanged.
+- [ ] subhanjamil99@gmail.com: awaits owner invitation and real documents with authorized review.
+
 # Selected security findings
 - [x] Confirmed-owner email matching; pending applications cannot hide identity checks.
 - [x] Service-managed API usage, share timestamps and self-only role checks; private profile reads and reply media revocation.
 - [x] Browser error reports stored separately from authoritative incident groups.
 - [x] 41 focused tests pass; rollback-only database checks verify role privacy, usage reset denial, rename/revoke, share dates, direct application denial, identity lock, hidden replies and profile privacy. Latest build OK. Eight selected findings marked fixed; all others untouched.
-- [ ] Admin email destination restriction awaits owner confirmation; retain existing sending behavior meanwhile.
+- [x] Owner declined a recipient restriction; team may email any valid address.
 
 # Payment tracking, complete Chat replies and Ops redesign
 - [x] Preserve partial AI output and show explicit continuation only when cut off; complete normal Fast answers, selected models and accurate usage retained.

@@ -23,11 +23,28 @@ export const sendAdminEmail = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => adminEmailInput.parse(d))
   .handler(async ({ data, context }): Promise<{ ok: boolean; message: string }> => {
     await assertAdmin(context.supabase, context.userId);
-    const { boxSender } = await import("./admin-email");
+    const { boxSender, ADMIN_EMAIL_HOURLY_LIMIT, ADMIN_EMAIL_LIMIT_MESSAGE } = await import("./admin-email");
     const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const sender = boxSender(data.box);
     const id = crypto.randomUUID();
+
+    // Counts and records the attempt before anything is sent, one sender at a time.
+    const { data: reserved, error: reserveError } = await supabaseAdmin.rpc("reserve_admin_email", {
+      p_id: id,
+      p_sender: context.userId,
+      p_box: data.box,
+      p_to: data.to,
+      p_subject: data.subject,
+      p_body: data.body,
+      p_contact_message_id: (data.contactMessageId ?? null) as string,
+      p_limit: ADMIN_EMAIL_HOURLY_LIMIT,
+    });
+    if (reserveError) {
+      console.error("[admin-email] reserve failed", reserveError.code);
+      return { ok: false, message: "The email could not be sent. Please try again." };
+    }
+    if (reserved !== true) return { ok: false, message: ADMIN_EMAIL_LIMIT_MESSAGE };
 
     let status = "sent";
     let error: string | null = null;
@@ -48,17 +65,7 @@ export const sendAdminEmail = createServerFn({ method: "POST" })
       console.error("[admin-email] send failed", e?.code, e?.status, e?.message);
     }
 
-    await supabaseAdmin.from("admin_sent_emails").insert({
-      id,
-      sent_by: context.userId,
-      from_box: data.box,
-      to_email: data.to,
-      subject: data.subject,
-      body: data.body,
-      status,
-      error,
-      contact_message_id: data.contactMessageId ?? null,
-    });
+    await supabaseAdmin.from("admin_sent_emails").update({ status, error }).eq("id", id);
 
     if (status === "sent" && data.contactMessageId) {
       await supabaseAdmin.from("contact_messages").update({ status: "replied" }).eq("id", data.contactMessageId);

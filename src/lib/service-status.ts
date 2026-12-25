@@ -75,3 +75,18 @@ export function statusDays(samples: StatusSample[], ids: string[], now: string) 
     return { date, state, count: rows.length };
   });
 }
+/** Gold candle check: the main address twice, then the provider's second address. */
+export const CANDLE_PROBE_URLS = [
+  'https://api.gateio.ws/api/v4/futures/usdt/candlesticks?contract=XAU_USDT&interval=1m&limit=1',
+  'https://api.gateio.ws/api/v4/futures/usdt/candlesticks?contract=XAU_USDT&interval=1m&limit=1',
+  'https://fx-api.gateio.ws/api/v4/futures/usdt/candlesticks?contract=XAU_USDT&interval=1m&limit=1',
+] as const;
+/** Runs the attempts in order and stops at the first one that gives a real answer; only when none can be completed is the check unverified. */
+export async function firstVerifiedState(attempts: (() => Promise<ServiceState>)[]): Promise<ServiceState> {
+  for (const attempt of attempts) {
+    let state: ServiceState = 'unknown';
+    try { state = await attempt(); } catch { state = 'unknown'; }
+    if (state !== 'unknown') return state;
+  }
+  return 'unknown';
+}

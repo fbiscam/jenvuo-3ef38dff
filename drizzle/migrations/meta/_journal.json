@@ -799,6 +799,13 @@
       "when": 1798205127135,
       "tag": "0113_selected_security_access_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 114,
+      "version": "7",
+      "when": 1798206216097,
+      "tag": "0114_admin_email_hourly_limit_and_status_day_rule",
+      "breakpoints": true
     }
   ]
 }

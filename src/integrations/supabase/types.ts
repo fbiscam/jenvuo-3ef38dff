@@ -5146,6 +5146,19 @@ export type Database = {
         Args: { _plan_id: string; _user_id: string }
         Returns: undefined
       }
+      reserve_admin_email: {
+        Args: {
+          p_body: string
+          p_box: string
+          p_contact_message_id: string
+          p_id: string
+          p_limit: number
+          p_sender: string
+          p_subject: string
+          p_to: string
+        }
+        Returns: boolean
+      }
       reserve_image_credit: {
         Args: { _id: string; _user_id: string }
         Returns: boolean

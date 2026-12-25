@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import { expect } from "./chart/test-expect";
-import { adminEmailInput, boxSender } from "./admin-email";
+import { ADMIN_EMAIL_HOURLY_LIMIT, ADMIN_EMAIL_LIMIT_MESSAGE, adminEmailInput, boxSender } from "./admin-email";
 
 const base = { box: "support", subject: "Hi", body: "Hello" };
 
@@ -19,5 +19,9 @@ describe("admin email box", () => {
   });
   it("rejects an unknown box", () => {
     expect(adminEmailInput.safeParse({ ...base, box: "billing", to: "a@x.com" }).success).toBe(false);
+  });
+  it("each team member may send 30 emails per hour", () => {
+    expect(ADMIN_EMAIL_HOURLY_LIMIT).toBe(30);
+    expect(ADMIN_EMAIL_LIMIT_MESSAGE.includes("30 emails per hour")).toBe(true);
   });
 });

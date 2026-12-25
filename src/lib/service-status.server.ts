@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import { candleFeedState, emailDnsState, goldQuoteState, keyAuthState, statusCacheFresh, type ServiceCheck, type ServiceId, type StatusSample } from './service-status';
+import { CANDLE_PROBE_URLS, candleFeedState, firstVerifiedState, emailDnsState, goldQuoteState, keyAuthState, statusCacheFresh, type ServiceCheck, type ServiceId, type StatusSample } from './service-status';
 
 const PROBES: { id: ServiceId; url: string }[] = [
   { id: 'website', url: 'https://jenvu.com/' },
@@ -13,7 +13,7 @@ const PROBES: { id: ServiceId; url: string }[] = [
   { id: 'terminal', url: 'https://dash.jenvu.com/terminal' },
   { id: 'chat', url: 'https://dash.jenvu.com/chat' },
   { id: 'payments', url: 'https://dash.jenvu.com/billing' },
-  { id: 'candles', url: 'https://api.gateio.ws/api/v4/futures/usdt/candlesticks?contract=XAU_USDT&interval=1m&limit=1' },
+  { id: 'candles', url: CANDLE_PROBE_URLS[0] },
   { id: 'reports', url: 'https://jenvu.com/api/public/licenses/report' },
   { id: 'keys_console', url: 'https://dash.jenvu.com/api' },
   { id: 'payment_page', url: 'https://dash.jenvu.com/payment' },
@@ -23,8 +23,16 @@ const JSON_PROBES = new Set<ServiceId>(['gold', 'api', 'licensing', 'reports', '
 let cache: { value: Awaited<ReturnType<typeof collectStatus>> } | undefined;
 let pending: Promise<Awaited<ReturnType<typeof collectStatus>>> | undefined;
 
+async function candleAttempt(url: string): Promise<ServiceCheck['state']> {
+  const response = await fetch(url, { signal: AbortSignal.timeout(4000), headers: { Accept: 'application/json' } });
+  if (!response.ok) return 'unknown';
+  const body = await response.json();
+  const last = Array.isArray(body) ? body[body.length - 1] : null;
+  return candleFeedState(last?.t, last?.c, Date.now());
+}
 async function probe({ id, url }: typeof PROBES[number]): Promise<ServiceCheck> {
   try {
+    if (id === 'candles') return { id, state: await firstVerifiedState(CANDLE_PROBE_URLS.map(u => () => candleAttempt(u))) };
     if (id === 'keys') {
       // Keyless request: rejected before any account lookup, usage or model call.
       const response = await fetch(url, { method: 'POST', body: '{}', signal: AbortSignal.timeout(8000), headers: { 'Content-Type': 'application/json' } });
@@ -33,11 +41,10 @@ async function probe({ id, url }: typeof PROBES[number]): Promise<ServiceCheck> 
     const response = await fetch(url, { signal: AbortSignal.timeout(8000), headers: { Accept: id === 'email_dns' ? 'application/dns-json' : JSON_PROBES.has(id) ? 'application/json' : 'text/html' },
       ...(id === 'licensing' || id === 'reports' ? { method: 'POST', body: '{', headers: { 'Content-Type': 'application/json' } } : {}) });
     if (id === 'email_dns') return { id, state: response.ok ? emailDnsState(await response.json().catch(() => null)) : 'unknown' };
-    if (!response.ok) return { id, state: id === 'candles' ? 'unknown' : 'unavailable' };
+    if (!response.ok) return { id, state: 'unavailable' };
     if (JSON_PROBES.has(id)) {
       const body = await response.json();
       if (id === 'gold') return { id, state: goldQuoteState(body.price, body.updatedAt, Date.now()) };
-      if (id === 'candles') { const last = Array.isArray(body) ? body[body.length - 1] : null; return { id, state: candleFeedState(last?.t, last?.c, Date.now()) }; }
       if (id === 'api' && !(body.object === 'list' && Array.isArray(body.data) && body.data.length > 0)) return { id, state: 'degraded' };
       if ((id === 'licensing' || id === 'reports') && !(body.valid === false && body.reason === 'malformed')) return { id, state: 'degraded' };
     } else {
