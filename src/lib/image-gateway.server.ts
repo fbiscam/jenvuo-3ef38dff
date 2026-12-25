@@ -1,8 +1,9 @@
-import { generateImage, type GeminiChatMessage } from "@lovable.dev/ai-gateway";
+import { generateImage, GatewayError, type GeminiChatMessage } from "@lovable.dev/ai-gateway";
 import { DEFAULT_IMAGE_MODEL } from "./chat-image-options";
 import { getExtensionEntitlement } from "./extension-billing.server";
 import { actualImageUsage } from "./image-usage";
 import { reservedImageFlow } from "./image-credit-flow";
+import { imageReserveFailure, imageGatewayFailure } from "./image-errors";
 
 /** Finish one native generation, settle reported tokens, then release the image. */
 export async function createMeteredImage(userId: string, prompt: string, images: string[] = []) {
@@ -14,10 +15,13 @@ export async function createMeteredImage(userId: string, prompt: string, images:
   const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
   const requestId = crypto.randomUUID();
   const messages: GeminiChatMessage[] = [{ role: "user", content: [{ type: "text", text: prompt }, ...images.map(url => ({ type: "image_url" as const, image_url: { url } }))] }];
+  let reserveStatus = 503;
+  try {
   const run = await reservedImageFlow({
     reserve: async () => {
       const reserved = await db.rpc("reserve_image_credit", { _user_id: userId, _id: requestId });
-      return reserved.error ? reserved.error.message.includes("IMAGE_ALREADY_PENDING") ? "An image request is still being reconciled. Please do not submit another." : "Keep at least $0.67 available for an image request. Only actual tokens are charged; unused reserved credit is returned." : null;
+      if (reserved.error) { const failure = imageReserveFailure(reserved.error.message); reserveStatus = failure.status; return failure.error; }
+      return null;
     },
     generate: () => images.length ? generateImage({ model: DEFAULT_IMAGE_MODEL, messages }) : generateImage({ model: DEFAULT_IMAGE_MODEL, prompt }),
     settle: async result => {
@@ -29,5 +33,15 @@ export async function createMeteredImage(userId: string, prompt: string, images:
   return { ok: true as const, image, usage, cost: Number(settled.data) };
     },
   });
-  return run.ok ? run.result : { ok: false as const, status: 402, error: run.error };
+  return run.ok ? run.result : { ok: false as const, status: reserveStatus, error: run.error };
+  } catch (error) {
+    if (!(error instanceof GatewayError)) throw error;
+    console.error("[chat-image] Gateway failure", { code: error.code, status: error.httpStatus, outcome: error.outcome, ids: error.ids });
+    const failure = imageGatewayFailure(error.code, error.outcome);
+    if (failure.release) {
+      const released = await db.rpc("release_unstarted_image_credit", { _user_id: userId, _id: requestId });
+      if (released.error) return { ok: false as const, status: 502, error: "Image generation did not start, but the reservation still needs reconciliation. Please contact support before another request." };
+    }
+    return { ok: false as const, status: failure.status, error: failure.error };
+  }
 }

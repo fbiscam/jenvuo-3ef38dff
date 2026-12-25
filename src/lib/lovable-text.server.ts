@@ -17,6 +17,7 @@ export async function callCurrentLovableText(model: string, opts: CallChatOption
     throw new AiGatewayError(jenvuServiceError(400),400,true);
   } catch (error) {
     if (error instanceof AiGatewayError) { error.noReplay = true; throw error; }
+    if (error instanceof GatewayError) console.error("[text-ai] Gateway failure", { code: error.code, status: error.httpStatus, outcome: error.outcome, ids: error.ids, model });
     const status = error instanceof GatewayError ? error.httpStatus || 503 : 503;
     // The SDK has already exhausted safe retries. Never automatically replay a billed/unknown generation.
     const failure = new AiGatewayError(jenvuServiceError(status),status,true);

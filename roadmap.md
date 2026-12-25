@@ -13,3 +13,32 @@
 - [x] Load Ask Jenvu only when opened; share public UI session checks and isolate global route subscribers.
 - [x] Check desktop/mobile navigation, both mobile themes, Ask Jenvu sales event/reopen and signed-in header/CTA with a temporary test account; 26 related tests passed.
 - [x] Preserve preload freshness and all access gates; keep design, animations, zoom and trading rules unchanged.
+
+# Dec 25 finishing request
+- [x] 1. Delete disposable account; immediate logout and rejected old login.
+- [x] 2. Terminal theme, chart-style and sound preferences.
+- [x] 3. Billing payment-details removal and expired Upgrade plan.
+- [x] 4. Payments plan-chooser removal; methods, summary, history.
+- [x] 5. Three contained, wider USDT network cards.
+- [x] 6. Legal/Support risk and refund copy.
+- [x] 7. New Chat/Chat centered controls and higher New Chat.
+- [x] 8. Desktop-only timeframe menu sizing.
+- [x] 9. Authenticator setup and verification test/fix.
+- [x] 10. Images mouse-drag and phone swipe.
+- [x] 11. Remove temporary-chat blue glow.
+- [x] 12. Slightly round Google sign-in button.
+- [x] 13. Usage defaults to 30 days.
+- [x] 14. Sign-out here/others live tests; email-change owner/revocation guards and tests.
+- [ ] Confirm email-change link with an owned inbox; real inbox access unavailable.
+- [x] 15. New page navigation starts at top.
+- [x] 16. Desktop-only one-line Volume feed note.
+- [x] 17. Desktop-only Seasonals/Technicals labels/notes, headings unchanged.
+- [x] 18. One-minute schedule live; Entry/+1R/Exit deduplication and authenticated hook tests pass.
+- [ ] Verify newly published scheduler and inbox delivery when market reopens; holiday today, latest code needs publishing.
+- [x] 19. Name/Expiry-only Create API key dialog.
+- [x] 20. Verified dated Gold/FX holiday/early-close rules, BTC 24/7 and chart/timer gating.
+- [ ] Add later 2027 exceptions when an official instrument schedule is published; never invent exchange hours.
+- [x] 21. Chat image generation successful live; accurate reserve errors and unstarted-credit-release guard.
+- [ ] Reconcile old pending image reservation 899e4170-9ec5-405f-b042-0903ed2b66b0 only with matching provider evidence; do not refund a possibly billed result blindly.
+- [x] 22. Code/Chat AI unavailable diagnosis and repair.
+- [x] 23. Holiday badge and reason below sidebar price.

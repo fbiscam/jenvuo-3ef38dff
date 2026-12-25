@@ -55,5 +55,7 @@ export const confirmEmailChange = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => {
     const { confirmEmailChangeToken } = await import('./email-change.server')
     const meta = (await import('./request-meta.server')).readRequestMeta()
-    return confirmEmailChangeToken(data.token, meta)
+    const { getRequestHeader } = await import("@tanstack/react-start/server")
+    const accessToken = getRequestHeader("authorization")?.replace(/^Bearer\s+/i, "").trim()
+    return confirmEmailChangeToken(data.token, { ...meta, accessToken })
   })

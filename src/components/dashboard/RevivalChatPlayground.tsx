@@ -542,9 +542,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
       if (ctrl.signal.aborted) return;
       const status = e instanceof ImageStreamError ? e.status : 0;
       const msg =
-        status === 402
-          ? "AI credits are used up, so the image couldn't be made right now."
-          : status === 429
+        status === 429
             ? "Too many image requests. Please wait a moment and try again."
             : e instanceof Error && e.message
               ? e.message

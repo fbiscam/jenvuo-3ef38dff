@@ -27,6 +27,12 @@ function DisclaimerPage() {
       intro="Trading carries substantial risk. Please read this disclosure carefully before using any analysis or signal produced by Jenvu."
     >
       <section className="space-y-3">
+        <H2>Trading risk and payments</H2>
+        <P>Trade at your own risk. Trading can result in the loss of all your capital, and leveraged products can create losses beyond your deposit. Jenvu provides educational research, not financial advice or broker execution. To the fullest extent permitted by law, Jenvu and its affiliates are not responsible for trading losses or decisions made using its tools. No result, profit, entry, exit or email delivery is guaranteed.</P>
+        <P>All plan purchases and renewals are non-refundable, including unused access and credits, cancellation and losses from trading. Nothing in this policy excludes a refund or other remedy required by applicable law. Read the <a href="/disclaimer" className="underline">Risk Disclaimer</a> and <a href="/refund" className="underline">Refund Policy</a> before purchasing.</P>
+      </section>
+
+      <section className="space-y-3">
         <H2>1. Not financial advice</H2>
         <P>Jenvu is an educational and analytical research tool. Nothing on jenvu.com, the TradingView extension, the signal desk or articles constitutes investment advice, a recommendation to buy or sell, or a solicitation. We are not a registered investment adviser, broker-dealer, or financial planner in any jurisdiction.</P>
       </section>

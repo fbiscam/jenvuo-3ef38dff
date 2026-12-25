@@ -43,6 +43,7 @@ export default function RevivalShell({ pathname, name, email, avatar, userId, pl
   useLayoutEffect(() => {
     if (pathname === "/dashboard/terminal") setSidebar(false);
     else if (shouldExpandAfterTerminal(previousPath.current, pathname, window.innerWidth)) setSidebar(true);
+    document.querySelectorAll<HTMLElement>(".nova-main, main.settings-page").forEach(el => el.scrollTo({ top: 0, left: 0, behavior: "instant" }));
     previousPath.current = pathname;
   }, [pathname]);
   const [compact, setCompact] = useState(false);

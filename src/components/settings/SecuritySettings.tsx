@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
+import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { TwoFactorSettings } from "@/components/TwoFactorSettings";
 import { TrustedDevicesSettings } from "@/components/TrustedDevicesSettings";
@@ -98,6 +100,8 @@ export function SecuritySettings({ email }: { email: string }) {
 
 /** Permanent account deletion. */
 export function DangerZoneSettings() {
+  const removeAccount = useServerFn(deleteMyAccount);
+  const queryClient = useQueryClient();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -105,7 +109,9 @@ export function DangerZoneSettings() {
     if (deleting) return;
     setDeleting(true);
     try {
-      await deleteMyAccount();
+      await removeAccount();
+      await queryClient.cancelQueries();
+      queryClient.clear();
       toast.success("Account deleted");
       await signOutAndRedirect("/dashboard");
     } catch (error) {

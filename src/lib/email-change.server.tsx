@@ -208,7 +208,7 @@ async function sendEmailChangeEmail(args: {
 
 export async function confirmEmailChangeToken(
   token: string,
-  meta?: { ip?: string; userAgent?: string },
+  meta?: { ip?: string; userAgent?: string; accessToken?: string },
 ) {
   const ip = meta?.ip
   const userAgent = meta?.userAgent
@@ -257,6 +257,11 @@ export async function confirmEmailChangeToken(
     await writeAudit({ ...ctx, event: 'failed_confirm', errorReason: 'email_already_linked' })
     return { ok: false as const, error: EMAIL_ALREADY_LINKED }
   }
+  // A confirmation opened without the owner's session must not leave old
+  // refresh sessions alive. The token remains unused until this step succeeds.
+  const { revokeEmailChangeSessions } = await import('./email-change-sessions.server')
+  const sessionsRevoked = await revokeEmailChangeSessions(supabaseAdmin.auth, meta?.accessToken, row.user_id)
+  if (!sessionsRevoked) return { ok: false as const, error: 'Sign in to the account requesting this change, then reopen this link. Your email has not changed.' }
   const { error: updErr } = await supabaseAdmin.auth.admin.updateUserById(row.user_id, {
     email: row.new_email,
     email_confirm: true,
@@ -266,28 +271,11 @@ export async function confirmEmailChangeToken(
     return { ok: false as const, error: /already|registered|exists/i.test(updErr.message) ? EMAIL_ALREADY_LINKED : 'Could not change your email. Please request a new link.' }
   }
 
-  // Sign out all sessions across all devices for this user after email change
-  try {
-    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!
-    const url = `${process.env.SUPABASE_URL}/auth/v1/admin/users/${row.user_id}/logout?scope=global`
-    await fetch(url, {
-      method: 'POST',
-      headers: {
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
-        'Content-Type': 'application/json',
-      },
-    })
-  } catch {}
-
-
-
-
   await (supabaseAdmin as any)
     .from('email_change_requests')
     .update({ consumed_at: new Date().toISOString() })
     .eq('id', row.id)
 
   await writeAudit({ ...ctx, event: 'confirmed' })
-  return { ok: true as const, newEmail: row.new_email as string }
+  return { ok: true as const, newEmail: row.new_email as string, sessionsRevoked }
 }

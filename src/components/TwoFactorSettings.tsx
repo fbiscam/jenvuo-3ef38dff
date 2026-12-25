@@ -42,8 +42,8 @@ function AuthenticatorSettings({ holdUntil }: { holdUntil: string | null }) {
 
   const refresh = React.useCallback(async () => {
     setLoading(true);
+    try {
     const { data, error } = await supabase.auth.mfa.listFactors();
-    setLoading(false);
     if (error) {
       toast.error(error.message);
       return;
@@ -52,6 +52,8 @@ function AuthenticatorSettings({ holdUntil }: { holdUntil: string | null }) {
       ...(data?.totp || []).map((f) => ({ ...f, factor_type: "totp" as const })),
     ];
     setFactors(all);
+    } catch { toast.error("Could not load authenticator settings. Please try again."); }
+    finally { setLoading(false); }
   }, []);
 
   React.useEffect(() => {
@@ -62,6 +64,10 @@ function AuthenticatorSettings({ holdUntil }: { holdUntil: string | null }) {
     if (busy) return;
     setCodeError(null);
     setBusy(true);
+    try {
+    // Refresh a real sign-in before MFA, rather than enrolling with an expired token.
+    const { error: sessionError } = await supabase.auth.refreshSession();
+    if (sessionError) throw new Error("Please sign in again before setting up your authenticator.");
     const { data: latest, error: listError } = await supabase.auth.mfa.listFactors();
     if (listError) {
       setBusy(false);
@@ -100,12 +106,15 @@ function AuthenticatorSettings({ holdUntil }: { holdUntil: string | null }) {
       uri: data.totp.uri,
     });
     setCode("");
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Could not start authenticator setup. Please try again."); }
+    finally { setBusy(false); }
   };
 
 
   const cancelEnroll = async () => {
-    if (!enroll) return;
+    if (!enroll || busy) return;
     setBusy(true);
+    try {
     const { error } = await supabase.auth.mfa.unenroll({ factorId: enroll.factorId });
     setBusy(false);
     if (error) {
@@ -116,17 +125,20 @@ function AuthenticatorSettings({ holdUntil }: { holdUntil: string | null }) {
     setCode("");
     setCodeError(null);
     void refresh();
+    } catch { toast.error("Could not cancel setup. Please try again."); }
+    finally { setBusy(false); }
   };
 
   const verifyEnroll = async (e?: React.FormEvent) => {
     e?.preventDefault();
-    if (!enroll) return;
+    if (!enroll || busy) return;
     if (!/^\d{6}$/.test(code)) {
       setCodeError("Enter the 6-digit code from your authenticator app.");
       return;
     }
     setCodeError(null);
     setBusy(true);
+    try {
     const { data: chal, error: chalErr } = await supabase.auth.mfa.challenge({
       factorId: enroll.factorId,
     });
@@ -142,7 +154,7 @@ function AuthenticatorSettings({ holdUntil }: { holdUntil: string | null }) {
     });
     setBusy(false);
     if (verErr) {
-      setCodeError(verErr.message || "Invalid code. Try again.");
+      setCodeError("Code could not be verified. Use the latest code from this setup and enable automatic date and time on your phone.");
       setCode("");
       return;
     }
@@ -151,6 +163,8 @@ function AuthenticatorSettings({ holdUntil }: { holdUntil: string | null }) {
     setCode("");
     toast.success("Two-factor authentication enabled");
     void refresh();
+    } catch { setCodeError("Could not verify the code. Please check your connection and try again."); }
+    finally { setBusy(false); }
   };
 
   const disable = async () => {
@@ -225,8 +239,9 @@ function AuthenticatorSettings({ holdUntil }: { holdUntil: string | null }) {
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-muted-foreground">Verification code</label>
+          <label htmlFor="authenticator-code" className="block text-xs font-medium text-muted-foreground">Verification code</label>
           <input
+            id="authenticator-code"
             type="text"
             inputMode="numeric"
             autoComplete="one-time-code"

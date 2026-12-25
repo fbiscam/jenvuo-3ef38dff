@@ -140,10 +140,12 @@ function SecurityPage() {
 
   const signOutOthers = async () => {
     setBusy(true);
-    const { error } = await supabase.auth.signOut({ scope: "others" });
-    setBusy(false);
-    if (error) toast.error("Could not sign out other sessions");
-    else toast.success("Signed out of all other browsers and devices");
+    try {
+      const { error } = await supabase.auth.signOut({ scope: "others" });
+      if (error) toast.error("Could not sign out other sessions");
+      else toast.success("Signed out of all other browsers and devices");
+    } catch { toast.error("Could not sign out other sessions. Please try again."); }
+    finally { setBusy(false); }
   };
 
   return (

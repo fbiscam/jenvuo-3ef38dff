@@ -4513,16 +4513,16 @@ html body .revival-dashboard .image-gallery-page .style-card { height:428px; }
 
 /* Keep un-attached text to the right of + and before the model at its real width. */
 html body .revival-dashboard.revival-dashboard :is(.study-composer,.chat-composer):is(.study-composer,.chat-composer):not(.has-attachments):not(.image-tool-active) {
- grid-template-columns:32px minmax(0,1fr) auto!important; grid-template-rows:auto; min-height:64px; gap:8px!important; padding:12px 16px!important; border-radius:36px!important; align-items:end;
+ grid-template-columns:32px minmax(0,1fr) auto!important; grid-template-rows:auto; min-height:64px; gap:8px!important; padding:12px 16px!important; border-radius:36px!important; align-items:center;
 }
 html body .revival-dashboard.revival-dashboard :is(.study-composer,.chat-composer):is(.study-composer,.chat-composer):not(.has-attachments):not(.image-tool-active)>textarea {
  grid-column:2!important; grid-row:1!important; padding:3px 0!important; align-self:center!important;
 }
 html body .revival-dashboard.revival-dashboard :is(.study-composer,.chat-composer):is(.study-composer,.chat-composer):not(.has-attachments):not(.image-tool-active)>.composer-bottom-row { display:contents!important; }
 html body .revival-dashboard.revival-dashboard .chat-composer.chat-composer:not(.has-attachments):not(.image-tool-active)>.composer-bottom-row>div:first-child { display:contents; }
-html body .revival-dashboard.revival-dashboard :is(.study-composer,.chat-composer):not(.has-attachments):not(.image-tool-active) button[aria-label='Attach files'] { grid-column:1; grid-row:1; align-self:end; }
+html body .revival-dashboard.revival-dashboard :is(.study-composer,.chat-composer):not(.has-attachments):not(.image-tool-active) button[aria-label='Attach files'] { grid-column:1; grid-row:1; align-self:center; }
 html body .revival-dashboard.revival-dashboard .chat-composer.chat-composer:not(.has-attachments):not(.image-tool-active)>.composer-bottom-row>div:last-child,
-html body .revival-dashboard.revival-dashboard .study-composer.study-composer:not(.has-attachments) .composer-tools { grid-column:3; grid-row:1; align-self:end; margin:0; }
+html body .revival-dashboard.revival-dashboard .study-composer.study-composer:not(.has-attachments) .composer-tools { grid-column:3; grid-row:1; align-self:center; margin:0; }
 @media(max-width:700px) {
  html body .revival-dashboard:not(.revival-terminal) .nova-main { height:calc(100dvh / .9); }
  html body :is(.site-public,.public-cloudflare) { min-height:calc(100dvh / .99); }
@@ -4574,3 +4574,13 @@ html body .revival-dashboard .news-redesign :is(.news-next-release,.news-calenda
  .news-date-label { padding-top:0; }
  .news-section-heading .news-heading-icon { width:30px; height:30px; }
 }
+
+/* Dec 25: scope presentation changes to their requested surfaces. */
+html body .auth-split .auth-right button.auth-google-button { border-radius:10px!important; }
+html body .revival-dashboard .empty-chat:has(.revival-chat-welcome.temporary)::before { content:none; }
+html body .revival-dashboard .students-page { transform:translateY(-12px); }
+html body .revival-dashboard .style-carousel { touch-action:pan-x pan-y; cursor:grab; user-select:none; }
+html body .revival-dashboard .style-carousel:active { cursor:grabbing; }
+html body .revival-account-menu.new-chat-model-menu { max-height:min(328px,var(--radix-dropdown-menu-content-available-height))!important; }
+html body [data-slot='dialog-overlay'].api-create-overlay,html body .api-create-overlay { background:transparent!important; backdrop-filter:blur(4px)!important; }
+html body [role='dialog'].api-create-dialog { border-radius:12px!important; }

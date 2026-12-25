@@ -10,7 +10,7 @@
 <!-- LOVABLE:END -->
 
 - Keep canonical section addresses stable: dashboard home at dash.jenvu.com/overview with child pages at dash.jenvu.com/<page> (usage, api, billing, payment), sign-in at auth.jenvu.com/sign-in, blog at blogs.jenvu.com, help at support.jenvu.com, and global public pages on jenvu.com to avoid section-slug collisions.
-- Centralize sign-out through the cross-domain session helper so local tokens and the shared `.jenvu.com` cookie are cleared before redirecting to `auth.jenvu.com/sign-in`; this prevents session restoration races and blank auth pages.
+- Centralize sign-out through the cross-domain session helper; revoke the current session before clearing its local token, use local scope for Sign out here and explicit global scope for security revocation, then clear local tokens and the shared `.jenvu.com` cookie before redirecting to `auth.jenvu.com/sign-in`; this prevents session restoration races and blank auth pages.
 - Build authenticator 2FA setup from the auth service's returned QR/URI and remove incomplete factors before retrying; this avoids mismatched secrets and duplicate enrollment failures.
 - Subdirectories have their own `AGENTS.md` (chart rules incl. series and gold feed in `src/lib/chart/`, Terminal UI in `src/components/terminal/`, homepage in `src/components/home/`, Solutions/Products in `src/components/industry/`); read them before changing files there.
 - MCP server lives in `src/lib/mcp/` (one tool per file, OAuth via the backend issuer, caller token forwarded so RLS applies): keeps external assistants scoped to the signed-in user's own data.

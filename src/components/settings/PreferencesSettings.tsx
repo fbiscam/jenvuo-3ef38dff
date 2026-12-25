@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ALERT_SOUND_OPTIONS, getAlertSoundPref, setAlertSoundPref, type AlertSoundKey } from "@/lib/alert-sound";
+import { ALERT_SOUND_OPTIONS, getAlertSoundPref, setAlertSoundPref, playAlertSound, type AlertSoundKey } from "@/lib/alert-sound";
 import { cn } from "@/lib/utils";
 import { SettingsCard, SettingsRow } from "./SettingsCard";
 
@@ -32,14 +32,14 @@ function Segmented<T extends string>({ value, options, onChange, label }: { valu
 /** Choices this browser remembers: Terminal theme, chart style and alert sound. */
 export function PreferencesSettings() {
   const [theme, setTheme] = useState<"dark" | "light">("light");
-  const [chartStyle, setChartStyle] = useState<"area" | "candles">("area");
+  const [chartStyle, setChartStyle] = useState<"area" | "candles">("candles");
   const [sound, setSound] = useState<AlertSoundKey>("chime");
 
   useEffect(() => {
     try {
       const s = JSON.parse(localStorage.getItem(TERMINAL_SETTINGS_KEY) || "null");
       if (s?.pickedLook === "dark" || s?.pickedLook === "light") setTheme(s.pickedLook);
-      if (JSON.parse(localStorage.getItem(CHART_STYLE_KEY) || "null") === "candles") setChartStyle("candles");
+      if (JSON.parse(localStorage.getItem(CHART_STYLE_KEY) || "null") === "area") setChartStyle("area");
     } catch { /* keep defaults */ }
     setSound(getAlertSoundPref());
   }, []);
@@ -57,6 +57,7 @@ export function PreferencesSettings() {
     setChartStyle(next);
     try {
       localStorage.setItem(CHART_STYLE_KEY, JSON.stringify(next));
+      window.dispatchEvent(new Event("jenvu:chart-style-changed"));
       toast.success("Chart style saved");
     } catch { /* ignore */ }
   };
@@ -64,6 +65,7 @@ export function PreferencesSettings() {
   const saveSound = (next: AlertSoundKey) => {
     setSound(next);
     setAlertSoundPref(next);
+    playAlertSound(next);
     toast.success("Alert sound saved");
   };
 

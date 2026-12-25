@@ -27,6 +27,12 @@ function TermsPage() {
       intro="These Terms govern your access to and use of Jenvu ('the Service'). By creating an account or using the Service you agree to them in full."
     >
       <section className="space-y-3">
+        <H2>Trading risk and payments</H2>
+        <P>Trade at your own risk. Trading can result in the loss of all your capital, and leveraged products can create losses beyond your deposit. Jenvu provides educational research, not financial advice or broker execution. To the fullest extent permitted by law, Jenvu and its affiliates are not responsible for trading losses or decisions made using its tools. No result, profit, entry, exit or email delivery is guaranteed.</P>
+        <P>All plan purchases and renewals are non-refundable, including unused access and credits, cancellation and losses from trading. Nothing in this policy excludes a refund or other remedy required by applicable law. Read the <a href="/disclaimer" className="underline">Risk Disclaimer</a> and <a href="/refund" className="underline">Refund Policy</a> before purchasing.</P>
+      </section>
+
+      <section className="space-y-3">
         <H2>1. Eligibility</H2>
         <P>You must be at least 18 years old and legally able to enter into a binding contract in your jurisdiction. By using Jenvu you confirm you meet both conditions.</P>
       </section>

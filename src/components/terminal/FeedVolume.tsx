@@ -5,13 +5,13 @@ import type { ChartAsset } from "./terminal-assets";
 import { dailyFeedVolume } from "./feed-volume";
 import { cn } from "@/lib/utils";
 
-export function useDailyMarket(asset: ChartAsset) {
+export function useDailyMarket(asset: ChartAsset, closed = false) {
   const fetchChart = useServerFn(getTerminalChart);
   return useQuery({
     queryKey: ["terminal-info-daily", asset],
     queryFn: () => fetchChart({ data: { timeframe: "1d", asset } }),
     staleTime: 5 * 60_000,
-    refetchInterval: 5 * 60_000,
+    refetchInterval: closed ? false : 5 * 60_000,
     refetchIntervalInBackground: false,
   });
 }

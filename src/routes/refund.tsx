@@ -5,9 +5,9 @@ export const Route = createFileRoute("/refund")({
   head: () => ({
     meta: [
       { title: "Refund Policy — Jenvu" },
-      { name: "description", content: "Jenvu refund rules for plan upgrades and credit top-ups. Once credits are used, that payment is non-refundable." },
+      { name: "description", content: "Jenvu plan purchases and renewals are non-refundable except where applicable law requires a remedy. Trading is at your own risk." },
       { property: "og:title", content: "Refund Policy — Jenvu" },
-      { property: "og:description", content: "Jenvu refund rules for plan upgrades and credit top-ups. Once credits are used, that payment is non-refundable." },
+      { property: "og:description", content: "Jenvu plan purchases and renewals are non-refundable except where applicable law requires a remedy. Trading is at your own risk." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { property: "og:url", content: "https://jenvu.com/refund" },
@@ -19,68 +19,13 @@ export const Route = createFileRoute("/refund")({
 
 function RefundPage() {
   return (
-    <PageShell
-      plain
-      eyebrow="\n"
-      highlight={{ title: 'How refunds work', text: 'Credits and AI compute are delivered instantly. Once credits are used, that payment is non-refundable. The sections below explain when a refund is available.' }}
-      title="Refund Policy"
-      intro="Jenvu is a digital service delivered instantly through credits, AI compute and live signals. This policy explains when refunds are — and are not — available."
-    >
-      <section className="space-y-3">
-        <H2>1. Overview</H2>
-        <P>Because Jenvu delivers digital value the moment you use it (extension queries, signals and AI analysis), refunds are limited by the nature of the service. Please read this policy carefully before purchasing a plan or topping up credits.</P>
-      </section>
-
-      <section className="space-y-3">
-        <H2>2. No refunds after credits are used</H2>
-        <P>This is the core rule of our billing:</P>
-        <UL>
-          <li>Once <strong>any</strong> credits from a top-up or plan upgrade have been consumed — even a single credit — that payment becomes <strong>non-refundable</strong>.</li>
-          <li>This applies whether credits were spent on extension queries, A+ signals, AI Engine queries, journal analysis, or any other feature.</li>
-          <li>Partial usage does not entitle you to a partial refund. Using the service is considered acceptance of the charge in full.</li>
-          <li>Unused credits carry no cash value and are not exchangeable for money.</li>
-        </UL>
-      </section>
-
-      <section className="space-y-3">
-        <H2>3. Plan upgrades</H2>
-        <P>When you upgrade your plan (for example Pro → Elite), the upgraded tier and its credits are activated immediately. Once you have accessed any benefit of the upgraded tier — including its included credits — the upgrade charge is non-refundable.</P>
-      </section>
-
-      <section className="space-y-3">
-        <H2>4. Credit top-ups</H2>
-        <UL>
-          <li>Credit top-ups are no longer sold; these rules cover top-ups bought earlier.</li>
-          <li>Credit top-ups are non-refundable once any credit from that top-up has been used.</li>
-          <li>A <strong>fully unused</strong> top-up may be refunded within 7 days of purchase, at our discretion, on written request.</li>
-          <li>Top-ups do not expire while your account remains active, but they are not transferable between accounts.</li>
-        </UL>
-      </section>
-
-      <section className="space-y-3">
-        <H2>5. Duplicate or accidental charges</H2>
-        <P>If you were charged twice for the same purchase, or a charge was clearly made in error, contact us within 7 days at <a href="mailto:support@jenvu.com" className="underline">support@jenvu.com</a>. If none of the associated credits have been used, we will refund the duplicate/erroneous charge in full.</P>
-      </section>
-
-      <section className="space-y-3">
-        <H2>6. Failed or undelivered service</H2>
-        <P>If we materially fail to deliver a paid feature due to a fault on our side (extended outage, feature permanently removed, etc.), we will issue a pro-rata refund or equivalent account credit — your choice.</P>
-      </section>
-
-      <section className="space-y-3">
-        <H2>7. Chargebacks</H2>
-        <P>Please contact us before opening a chargeback with your bank or card provider. Chargebacks filed without first contacting support may result in your account being suspended pending resolution.</P>
-      </section>
-
-      <section className="space-y-3">
-        <H2>8. Statutory rights</H2>
-        <P>Nothing in this policy limits mandatory consumer-protection rights you may have in your jurisdiction. Where local law grants a stronger right, that law prevails over this policy.</P>
-      </section>
-
-      <section className="space-y-3">
-        <H2>9. How to request a refund</H2>
-        <P>Email <a href="mailto:support@jenvu.com" className="underline">support@jenvu.com</a> within 7 days of purchase with your account email and order ID. We usually respond within 2 business days.</P>
-      </section>
+    <PageShell plain eyebrow="Legal" title="Refund Policy" intro="Please read this policy before buying or renewing Jenvu's digital Terminal service.">
+      <section className="space-y-3"><H2>1. All sales are final</H2><P>All plan purchases and renewals are non-refundable, including unused access and credits, cancellation and losses from trading. Nothing in this policy excludes a refund or other remedy required by applicable law.</P></section>
+      <section className="space-y-3"><H2>2. Unused access and credits</H2><P>Not using the service, unused credits, an early cancellation or an account deletion does not create a right to a refund. Credits are not cash, cannot be withdrawn and remain subject to their stated expiry. Earlier purchases remain subject to the terms accepted at purchase and applicable law.</P></section>
+      <section className="space-y-3"><H2>3. Trading losses</H2><P>Trade at your own risk. Trading can result in the loss of all your capital, and leveraged products can create losses beyond your deposit. Jenvu provides educational research, not financial advice or broker execution. To the fullest extent permitted by law, Jenvu and its affiliates are not responsible for trading losses or decisions made using its tools. No result, profit, entry, exit or email delivery is guaranteed. Trading losses do not qualify for a refund of a Jenvu purchase.</P></section>
+      <section className="space-y-3"><H2>4. Payment mistakes and service issues</H2><P>If you believe a payment was duplicated, sent to the wrong network or not credited, contact support with your order ID and transaction ID. We will investigate; this does not guarantee a refund. Never send a private key, seed phrase or password.</P></section>
+      <section className="space-y-3"><H2>5. Mandatory rights</H2><P>Nothing here limits rights or remedies that cannot legally be excluded. Where mandatory consumer-protection law requires a refund or other remedy, that law takes priority.</P></section>
+      <section className="space-y-3"><H2>6. Contact</H2><P>For payment and service questions, email <a href="mailto:support@jenvu.com" className="underline">support@jenvu.com</a> with your account email and order ID.</P></section>
     </PageShell>
   );
 }

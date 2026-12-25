@@ -56,20 +56,9 @@ function Billing() {
   const redeemPromotion = useServerFn(redeemFreeCode);
 
   const [promoOpen, setPromoOpen] = useState(false);
-  const [detailsOpen, setDetailsOpen] = useState(false);
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [cancellingPlan, setCancellingPlan] = useState(false);
   const [promoCode, setPromoCode] = useState("");
-  const [prefs, setPrefs] = useState(() => {
-    try { return JSON.parse(localStorage.getItem("jenvu-billing-prefs") ?? "{}"); } catch { return {}; }
-  });
-  const updatePref = (key: string, value: string) => {
-    setPrefs((p: Record<string, string>) => {
-      const next = { ...p, [key]: value };
-      try { localStorage.setItem("jenvu-billing-prefs", JSON.stringify(next)); } catch { /* ignore */ }
-      return next;
-    });
-  };
 
   const allRows: BillingRow[] = useMemo(() => (credits.state?.recent ?? [])
     .filter((r) => r.delta < 0)
@@ -162,9 +151,7 @@ function Billing() {
   const promotions = credits.state?.promotions ?? [];
   const hasCredit = Number(remaining) > 0;
   const fmtDay = (iso: string) => new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
-  const prefField = (key: string, placeholder: string, type = "text") => (
-    <input type={type} placeholder={placeholder} value={prefs[key] ?? ""} onChange={(e) => updatePref(key, e.target.value)} className={field} />
-  );
+
 
   return (
     <div className="mx-auto w-full max-w-[930px] pb-10 pt-2 text-foreground">
@@ -174,7 +161,7 @@ function Billing() {
         <h2 className="text-[20px] font-normal">Manage subscription</h2>
         <p className="mt-4 text-[16px]">{!credits.state ? "Checking subscription…" : access?.expired ? "Plan ended" : access?.planActive || plan ? "Terminal plan active" : "No active subscription"}</p>
         {endDate && <p className="mt-2 text-[15px]">Ends <time dateTime={endDate}>{new Date(endDate).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "long" })}</time></p>}
-        {access?.expired && <><p className="mt-2 text-[14px]">Terminal, Chat, Images and API use are locked. Your saved data is kept.</p><Link to="/dashboard/pay" search={{ renew: "ultra" }} className={`${pillSolid} mt-4`}>Renew plan</Link></>}
+        {access?.expired && <><p className="mt-2 text-[14px]">Terminal, Chat, Images and API use are locked. Your saved data is kept.</p><Link to="/dashboard/pay" search={{ renew: "ultra" }} className={`${pillSolid} mt-4`}>Upgrade plan</Link></>}
       </section>
       {/* Spend management */}
       <section className="mt-8">
@@ -197,11 +184,11 @@ function Billing() {
             </div>
             <div className="flex shrink-0 flex-wrap gap-2">
               {access?.expired ? (
-                <Link to="/dashboard/pay" search={{ renew: "ultra" }} className={pill}>Renew plan</Link>
+                <Link to="/dashboard/pay" search={{ renew: "ultra" }} className={pill}>Upgrade plan</Link>
               ) : plan ? (
                 <button type="button" onClick={() => setCancelDialogOpen(true)} className={pill}>Cancel plan</button>
               ) : (
-                <Link to="/pricing" className={pill}>Choose a plan</Link>
+                <Link to="/dashboard/pay" className={pill}>Upgrade plan</Link>
               )}
 
             </div>
@@ -291,48 +278,6 @@ function Billing() {
           </div>
         </div>
       )}
-
-      {/* Payment details */}
-      <section className="mt-12">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-[20px] font-normal text-gc-ink">Payment details</h2>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => setDetailsOpen((v) => !v)} className={pill} aria-expanded={detailsOpen}>
-              {detailsOpen ? "Hide billing details" : "Add billing details"}
-            </button>
-            <Link to="/dashboard/pay" className={pillSolid}>Add payment method</Link>
-          </div>
-        </div>
-        <p className="mt-4 text-[14px] text-gc-ink-muted">Add billing details to appear on your invoices.</p>
-
-        {detailsOpen && (
-          <div className="mt-5 grid gap-3 rounded-xl bg-gc-surface p-5 sm:grid-cols-2">
-            {prefField("companyName", "Company name")}
-            {prefField("billingEmail", "Billing email", "email")}
-            {prefField("poNumber", "Purchase order (PO) number")}
-            <select value={prefs.country ?? ""} onChange={(e) => updatePref("country", e.target.value)} className={field}>
-              <option value="">Select country</option>
-              {["Pakistan", "United States", "United Kingdom", "United Arab Emirates", "Saudi Arabia", "India", "Germany", "Canada", "Australia"].map((c) => (
-                <option key={c} value={c}>{c}</option>
-              ))}
-            </select>
-            {prefField("address1", "Address line 1")}
-            {prefField("address2", "Address line 2")}
-            {prefField("city", "City")}
-            {prefField("postalCode", "Postal code")}
-            <div className="sm:col-span-2">{prefField("region", "State, county, province, or region")}</div>
-            <p className="text-[12px] text-gc-ink-muted sm:col-span-2">   Saved on this browser and used for future invoices only.</p>
-          </div>
-        )}
-
-        <div className="mt-5">
-          <div className="flex justify-between border-b border-gc-line py-3 text-[12px] text-gc-ink-muted">
-            <span>Card</span>
-            <span>Expiry</span>
-          </div>
-          <p className="px-2 py-4 text-center text-[14px] text-gc-ink-muted">No payment methods. Payments are made in crypto from the Payments page.</p>
-        </div>
-      </section>
 
       {/* Credit grants */}
       <section className="mt-12">

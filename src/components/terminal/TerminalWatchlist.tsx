@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Snowflake } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getMarketSnapshotsBatch } from "@/lib/gold-analysis.functions";
 import { getGoldOverview, getGoldSeasonals } from "@/lib/terminal-overview.functions";
@@ -8,7 +8,7 @@ import type { NewsEvent } from "@/lib/news.functions";
 import type { OhlcvBar } from "@/lib/chart/indicators";
 import type { PeriodKey } from "@/lib/chart/gold-history";
 import { technicalSummary } from "@/lib/chart/technicals";
-import { isMarketClosed } from "@/lib/signals/qualification";
+import { marketSession } from "@/lib/market-session";
 import { cn } from "@/lib/utils";
 import { AssetLogo, CHART_ASSETS, assetInfo, hasWeekendClose, type ChartAsset } from "./terminal-assets";
 import { FeedVolumeDisplay, useDailyMarket } from "./FeedVolume";
@@ -85,12 +85,12 @@ function Gauge({ score, rating }: { score: number; rating: string }) {
         />
         <circle cx={cx} cy={cy} r="5" className="fill-foreground" />
       </svg>
-      <div className="-mt-1 flex w-full max-w-[230px] justify-between text-[10px] text-muted-foreground">
+      <div className="-mt-1 flex w-full max-w-[230px] justify-between text-[10px] lg:text-[11px] text-muted-foreground">
         <span>Strong sell</span>
         <span>Neutral</span>
         <span>Strong buy</span>
       </div>
-      <p className={cn("mt-2 text-[15px] font-semibold", tone)}>{rating}</p>
+      <p className={cn("mt-2 text-[15px] lg:text-[16px] font-semibold", tone)}>{rating}</p>
     </div>
   );
 }
@@ -122,6 +122,11 @@ export function TerminalWatchlist({
   const fetchSeasonals = useServerFn(getGoldSeasonals);
   const [moreNews, setMoreNews] = useState(false);
 
+  const [clock, setClock] = useState<Date | null>(null);
+  useEffect(() => { const tick = () => setClock(new Date()); tick(); const timer = window.setInterval(tick, 15_000); return () => window.clearInterval(timer); }, []);
+  const session = clock ? marketSession(clock, asset) : { closed: false, holiday: false, reason: null };
+  const closed = session.closed;
+
   const quote = useQuery({
     queryKey: ["terminal-info-quote", asset],
     queryFn: async () => {
@@ -129,7 +134,7 @@ export function TerminalWatchlist({
       return res?.results?.find((r) => r.symbol === asset)?.snapshot ?? null;
     },
     staleTime: 1_000,
-    refetchInterval: 2_000,
+    refetchInterval: closed ? false : 2_000,
     refetchIntervalInBackground: false,
   });
   // Same key as the Overview tab so both share one cached request.
@@ -137,7 +142,7 @@ export function TerminalWatchlist({
     queryKey: ["terminal-overview", asset, "1d"],
     queryFn: () => fetchOverview({ data: { period: "1d", asset } }),
     staleTime: 5 * 60_000,
-    refetchInterval: 5 * 60_000,
+    refetchInterval: closed ? false : 5 * 60_000,
     refetchIntervalInBackground: false,
   });
   const seasonals = useQuery({
@@ -145,7 +150,7 @@ export function TerminalWatchlist({
     queryFn: () => fetchSeasonals({ data: { asset } }),
     staleTime: 30 * 60_000,
   });
-  const daily = useDailyMarket(asset);
+  const daily = useDailyMarket(asset, closed);
 
   const bars = ((daily.data as { bars?: OhlcvBar[] } | undefined)?.bars ?? []) as OhlcvBar[];
   const tech = useMemo(() => (bars.length > 31 ? technicalSummary(bars.slice(0, -1)) : null), [bars]);
@@ -166,7 +171,6 @@ export function TerminalWatchlist({
     return () => clearTimeout(t);
   }, [q?.price]);
   const change = q && q.prevClose != null ? q.price - q.prevClose : null;
-  const closed = hasWeekendClose(asset) && isMarketClosed(new Date());
   const perf = overview.data?.performance ?? null;
 
   const series = (seasonals.data?.series ?? []).slice(-3).reverse(); // current year first
@@ -232,14 +236,14 @@ export function TerminalWatchlist({
           )}
           <p className="mt-2 flex items-center gap-1.5 text-[12px] text-muted-foreground">
             <span className={cn("h-1.5 w-1.5 rounded-full", closed ? "bg-muted-foreground" : "bg-[#089981]")} />
-            {closed ? "Market closed" : "Market open"}
+            {session.holiday ? <><span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-foreground"><Snowflake className="h-3 w-3" />Holiday</span><span>{session.reason}</span></> : closed ? "Market closed" : "Market open"}
           </p>
         </section>
 
         {/* Volume vs average */}
         <section className="border-b-4 border-terminal-line dark:border-border px-4 py-4">
           <FeedVolumeDisplay volume={volume} loading={daily.isPending} />
-          {volume && <p className="mt-1.5 text-[10px] text-muted-foreground">Feed volume, not centralized market order flow.</p>}
+          {volume && <p className="mt-1.5 whitespace-nowrap text-[10px] lg:text-[11px] tracking-[-0.15px] text-muted-foreground">Feed volume, not centralized market order flow.</p>}
         </section>
 
         {/* News */}
@@ -326,7 +330,7 @@ export function TerminalWatchlist({
             </p>
           ) : (
             <>
-              <div className="mt-3 flex gap-3 text-[11px] text-muted-foreground">
+              <div className="mt-3 flex gap-3 text-[11px] lg:text-[12px] text-muted-foreground">
                 {series.map((s, i) => (
                   <span key={s.year} className="flex items-center gap-1">
                     <span className={cn("h-2 w-2 rounded-full", SEASON_DOT[i])} />
@@ -346,14 +350,14 @@ export function TerminalWatchlist({
                   })}
                 </svg>
               </div>
-              <div className="relative mt-1 h-4 text-[10px] text-muted-foreground">
+              <div className="relative mt-1 h-4 text-[10px] lg:text-[12px] text-muted-foreground">
                 {[0, 4, 8].map((m) => (
                   <span key={m} className="absolute" style={{ left: `${(MONTH_DAY[m]! / 365) * 100}%` }}>
                     {["Jan", "May", "Sep"][m / 4]}
                   </span>
                 ))}
               </div>
-              <p className="mt-1 text-[10px] text-muted-foreground">Past yearly patterns only, not a forecast.</p>
+              <p className="mt-1 text-[10px] lg:text-[11px] text-muted-foreground">Past yearly patterns only, not a forecast.</p>
             </>
           )}
         </section>
@@ -361,7 +365,7 @@ export function TerminalWatchlist({
         {/* Technicals */}
         <section className="px-4 py-4">
           <h3 className="text-[14px] font-semibold text-foreground">Technicals</h3>
-          <p className="text-[11px] text-muted-foreground">Daily candles · display only, not a trade signal</p>
+          <p className="text-[11px] lg:text-[12px] text-muted-foreground">Daily candles · display only, not a trade signal</p>
           <div className="mt-3">
             {tech ? (
               <Gauge score={tech.score} rating={tech.rating} />

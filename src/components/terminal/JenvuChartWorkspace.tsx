@@ -42,6 +42,8 @@ import { getTerminalChart } from "@/lib/gold-analysis.functions";
 import { TvArrow, TvCircle, TvCross, TvEye, TvEyeOff, TvFib, TvHLine, TvMagnet, TvRay, TvRect, TvText, TvTrash, TvTrend, TvVLine } from "./tv-tool-icons";
 import { cn } from "@/lib/utils";
 import { FullscreenNotice } from "./FullscreenNotice";
+import { milestoneSoundKey } from "@/lib/chart/milestone-sound";
+import { playAlertSound } from "@/lib/alert-sound";
 import { exitAlertKey, playExitAlert, shouldSoundExit } from "@/lib/chart/exit-alert";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { CalendarRange, ChevronDown, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
@@ -299,7 +301,20 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   const [fullscreen, setFullscreen] = useState(false);
   const [ticketSide, setTicketSide] = useState<DemoSide | null>(null);
   const [paperOpen, setPaperOpen] = useState(false);
-  // The Terminal uses candles only (the Line/area switch was removed).
+  const [chartStyle, setChartStyle] = useState<"area" | "candles">("candles");
+  useEffect(() => {
+    const sync = () => {
+      try { setChartStyle(JSON.parse(localStorage.getItem("jenvu:terminal-chart-style") || "null") === "area" ? "area" : "candles"); }
+      catch { setChartStyle("candles"); }
+    };
+    sync();
+    window.addEventListener("storage", sync);
+    window.addEventListener("jenvu:chart-style-changed", sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("jenvu:chart-style-changed", sync);
+    };
+  }, []);
   const [marketTab, setMarketTab] = useState<MarketTab>("overview");
   const [tfMenuOpen, setTfMenuOpen] = useState(false);
   const [mobileTfMenuOpen, setMobileTfMenuOpen] = useState(false);
@@ -388,7 +403,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
 
   // Gold is closed Fri 21:00 → Sun 22:00 UTC. The candles already printed stay
   // on the chart, but nothing moves: no history polling and no live price.
-  const goldClosed = hasWeekendClose(asset) && isMarketClosed(new Date());
+  const goldClosed = hasWeekendClose(asset) && isMarketClosed(new Date(), asset);
   const chartQuery = useQuery({
     queryKey: ["terminal-chart", "trusted-gold-v2", asset, timeframe.key],
     // The authenticated route already guarantees a session. The server-function
@@ -449,7 +464,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
     // Gold feed trades 24/7, but real gold is shut Fri 21:00 → Sun 22:00 UTC.
     // Drop candles that open inside that window so the chart matches TradingView.
     const fed = payload?.bars ?? [];
-    const next = hasWeekendClose(asset) ? fed.filter((b) => !isMarketClosed(new Date(Number(b.time) * 1000))) : fed;
+    const next = hasWeekendClose(asset) ? fed.filter((b) => !isMarketClosed(new Date(Number(b.time) * 1000), asset)) : fed;
     if (next.length) {
       const previous = lastGoodBarsRef.current?.key === key ? lastGoodBarsRef.current.bars : [];
       const step = payload?.stepSeconds ?? 1800;
@@ -562,6 +577,16 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
     if (shouldSoundExit(seen?.series === series ? seen.key : undefined, exitKey)) playExitAlert();
     exitSeen.current = { series, key: exitKey };
   }, [smc, exitKey, asset, stepSeconds]);
+
+  const milestoneSeen = useRef<{ series: string; key: string | null } | null>(null);
+  const milestoneKey = milestoneSoundKey(strategiesUnlocked && wantsSwingBreak ? smc?.swingBreak : null);
+  useEffect(() => {
+    if (!smc) return;
+    const series = `${asset}:${stepSeconds}`;
+    const seen = milestoneSeen.current;
+    if (seen?.series === series && seen.key !== milestoneKey && milestoneKey !== null) playAlertSound();
+    milestoneSeen.current = { series, key: milestoneKey };
+  }, [smc, milestoneKey, asset, stepSeconds]);
 
   // Next-candle projection removed from the chart.
   const projection = useMemo(
@@ -767,11 +792,11 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
             <ChevronDown className="h-3 w-3 opacity-70" />
           </button>
         </PopoverTrigger>
-        <PopoverContent side="bottom" align="start" className={cn("terminal-timeframe-menu w-44 max-h-[70vh] overflow-y-auto p-1", popClass)}>
+        <PopoverContent side="bottom" align="start" className={cn("terminal-timeframe-menu w-44 lg:w-48 max-h-[70vh] overflow-y-auto p-1 lg:p-1.5", popClass)}>
           {timeframes.map((item, index) => (
             <div key={item.key}>
             {(index === 0 || item.key.slice(-1) !== timeframes[index - 1]?.key.slice(-1)) && (
-              <p className="px-2 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+              <p className="px-2 pb-1 pt-2 text-[11px] lg:text-[12px] font-bold uppercase tracking-wide text-muted-foreground">
                 {item.key.endsWith("m") ? "Minutes" : item.key.endsWith("h") ? "Hours" : "Days"}
               </p>
             )}
@@ -781,7 +806,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
               onClick={() => { onTimeframeChange(item); (mobile ? setMobileTfMenuOpen : setTfMenuOpen)(false); }}
               aria-pressed={item.key === timeframe.key}
               className={cn(
-                "flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-[13px] text-foreground hover:bg-accent",
+                "flex w-full items-center justify-between rounded-md px-2 py-1.5 lg:py-2 text-left text-[13px] lg:text-[14px] text-foreground hover:bg-accent",
                 item.key === timeframe.key && "bg-accent font-semibold",
               )}
             >
@@ -1075,7 +1100,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
               onHoverBar={onHoverBar}
               resetKey={`${asset}:${timeframe.key}:${payload ? "ready" : "loading"}`}
               theme={theme}
-              chartStyle="candles"
+              chartStyle={chartStyle}
             />
 
             {wantsSwingBreak && strategiesUnlocked && (

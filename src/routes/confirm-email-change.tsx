@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { endAuthSession } from "@/lib/cross-domain-session";
+import { useServerFn } from "@tanstack/react-start";
 import { confirmEmailChange } from "@/lib/email-change.functions";
 
 const searchSchema = z.object({
@@ -83,6 +85,7 @@ function writeCompleted(hash: string, newEmail: string) {
 }
 
 function ConfirmEmailChangePage() {
+  const confirmChange = useServerFn(confirmEmailChange);
   const { token } = Route.useSearch();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -99,7 +102,7 @@ function ConfirmEmailChangePage() {
   const goToSignIn = async () => {
     try { await queryClient.cancelQueries(); } catch {}
     queryClient.clear();
-    try { await supabase.auth.signOut(); } catch {}
+    try { await endAuthSession("global"); } catch {}
     navigate({
       to: "/auth",
       replace: true,
@@ -128,12 +131,12 @@ function ConfirmEmailChangePage() {
         setAlreadyDone(true);
         setStatus("success");
         setMessage("This email change has already been completed.");
-        try { await supabase.auth.signOut(); } catch {}
+        try { await endAuthSession("global"); } catch {}
         return;
       }
 
       try {
-        const res = await confirmEmailChange({ data: { token } });
+        const res = await confirmChange({ data: { token } });
         if (!res.ok) {
           const err = res.error || "Could not confirm email change.";
           setStatus("error");
@@ -144,11 +147,11 @@ function ConfirmEmailChangePage() {
         setNewEmail(res.newEmail);
         writeCompleted(hash, res.newEmail);
         setStatus("success");
-        setMessage("Your email has been updated. Signing you out…");
+        setMessage("Your email has been updated. All sessions have been signed out.");
         // Teardown immediately on success so any protected queries stop.
         try { await queryClient.cancelQueries(); } catch {}
         queryClient.clear();
-        try { await supabase.auth.signOut(); } catch {}
+        try { await endAuthSession("global"); } catch {}
       } catch (e: any) {
         const err = e?.message || "Could not confirm email change.";
         setStatus("error");
@@ -156,7 +159,7 @@ function ConfirmEmailChangePage() {
         setMessage(err);
       }
     })();
-  }, [token, queryClient]);
+  }, [token, queryClient, confirmChange]);
 
   useEffect(() => {
     if (status !== "success" || alreadyDone) return;

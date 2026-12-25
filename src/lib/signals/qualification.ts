@@ -1,3 +1,4 @@
+import { marketSession } from "../market-session";
 // Single source of truth for "is this setup allowed to become an alert?".
 //
 // Both the manual scan path and the scheduled auto-scan run these exact
@@ -119,14 +120,9 @@ export function isActiveKillzone(label: string | null | undefined): boolean {
   return /(london|new york|ny\b|asia|tokyo|frankfurt|silver bullet|killzone)/i.test(value);
 }
 
-/** Gold weekend: Friday 17:00 → Sunday 17:00 New York (DST-aware). */
-export function isMarketClosed(now: Date): boolean {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/New_York", weekday: "short", hour: "numeric", hourCycle: "h23",
-  }).formatToParts(now);
-  const day = parts.find((p) => p.type === "weekday")?.value;
-  const hour = Number(parts.find((p) => p.type === "hour")?.value);
-  return day === "Sat" || (day === "Fri" && hour >= 17) || (day === "Sun" && hour < 17);
+/** Spot Gold/FX weekend plus verified dated holiday exceptions. */
+export function isMarketClosed(now: Date, asset = "XAUUSD"): boolean {
+  return marketSession(now, asset).closed;
 }
 
 export type QualifyInput = {

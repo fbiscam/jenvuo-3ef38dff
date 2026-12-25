@@ -443,7 +443,11 @@ function RootComponent() {
 
 function NavigationTheme() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  useEffect(() => { applyHtmlTheme(pathname); }, [pathname]);
+  useEffect(() => {
+    applyHtmlTheme(pathname);
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    document.querySelectorAll<HTMLElement>(".nova-main, .settings-page, .dashboard-scroll").forEach(el => el.scrollTo({ top: 0, left: 0, behavior: "instant" }));
+  }, [pathname]);
   return null;
 }
 

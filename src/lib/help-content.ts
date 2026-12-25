@@ -614,7 +614,7 @@ export const collections: Collection[] = [
           ]},
 
           { type: "h2", content: "Renew an ended plan" },
-          { type: "ol", items: ["Open Dashboard → Billing and choose Renew plan.", "Choose USDT on Tron (TRC-20), BNB Smart Chain or Ethereum in the compact payment view.", "Choose Pay now to get the exact amount and deposit address; send only on the selected network.", "Submit the transaction ID. Access resumes after verified payment. Plan selection and payment history are omitted from this renewal view."] },
+          { type: "ol", items: ["Open Dashboard → Billing and choose Upgrade plan.", "Choose USDT on Tron (TRC-20), BNB Smart Chain or Ethereum in the compact payment view.", "Choose Pay now to get the exact amount and deposit address; send only on the selected network.", "Submit the transaction ID. Access resumes after verified payment. Plan selection is omitted; Payment history remains below Network and Summary."] },
           { type: "h2", content: "Cancel" },
           { type: "p", content: "An active plan shows Cancel plan in Billing. Read the confirmation before cancelling. Existing chats, keys and billing records are not deleted. Expired product access stays locked until renewal; settings and payment remain available." },
         ],

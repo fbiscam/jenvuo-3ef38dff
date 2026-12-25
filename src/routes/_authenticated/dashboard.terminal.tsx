@@ -589,7 +589,7 @@ function TerminalPage() {
     // Gold weekend (Fri 21:00 → Sun 22:00 UTC): the last candle has closed, so
     // the timer stops at 00:00 like TradingView instead of counting new candles.
     const tick = () => {
-      const closed = hasWeekendClose(asset) && isMarketClosed(new Date());
+      const closed = hasWeekendClose(asset) && isMarketClosed(new Date(), asset);
       setMarketClosed(closed);
       setSecondsLeft(closed ? 0 : candleSecondsLeft(tf.tv));
     };

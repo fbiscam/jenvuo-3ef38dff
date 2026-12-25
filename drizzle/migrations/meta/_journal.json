@@ -743,6 +743,13 @@
       "when": 1798113213331,
       "tag": "0105_security_hardening_dec24",
       "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "7",
+      "when": 1798196921235,
+      "tag": "0106_release_unstarted_image_reservations",
+      "breakpoints": true
     }
   ]
 }

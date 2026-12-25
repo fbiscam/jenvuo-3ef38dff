@@ -161,7 +161,7 @@ function PayPage() {
     } catch { /* ignore */ }
   }, [listFn]);
 
-  useEffect(() => { if (!directRenewal) void loadOrders(); }, [loadOrders, directRenewal]);
+  useEffect(() => { void loadOrders(); }, [loadOrders]);
 
   useEffect(() => {
     const seq = ++qSeq.current;
@@ -247,7 +247,7 @@ function PayPage() {
           <h1 className="text-[28px] font-normal leading-tight tracking-tight text-gc-ink sm:text-[32px]">Payments</h1>
           <p className="mt-1 max-w-[560px] text-[14px] text-gc-ink-muted">
             {mode === "upgrade"
-              ? directRenewal ? "Renew your Terminal plan with USDT on Tron, BNB Smart Chain or Ethereum." : "Pick a plan and pay with USDT on Tron, BNB Smart Chain or Ethereum."
+              ? directRenewal ? "Renew your Terminal plan with USDT on Tron, BNB Smart Chain or Ethereum." : "Pay for your Terminal plan with USDT on Tron, BNB Smart Chain or Ethereum."
               : "Send USDT on Tron, BNB Smart Chain or Ethereum. Credit lands in your wallet after on-chain verification."}
           </p>
         </div>
@@ -280,78 +280,11 @@ function PayPage() {
 
       {!order || order.status === "expired" ? (
         <>
-          {/* What to buy */}
-          {!directRenewal && <section className="mt-8">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-[20px] font-normal text-gc-ink">{mode === "upgrade" ? "Choose a plan" : "Choose an amount"}</h2>
-            </div>
-
-
-            {mode === "upgrade" ? (
-              <div data-testid="payment-plan-grid" className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:gap-6">
-                {PLANS.map((p) => {
-                  // Renewing: the current plan stays selectable so it can be paid again.
-                  const trialLocked = isTrialPlanLocked(p.id, trialPlan);
-                  const isCurrent = trialLocked || (!renew && !trial.active && currentPlan === p.id);
-                  const disabled = isCurrent || !canBuyPlan;
-                  const selected = selectedPlanId === p.id;
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      disabled={disabled}
-                      onClick={() => setSelectedPlanId(p.id)}
-                      className={`${choice(selected)} ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-[14px] font-medium text-gc-ink">{p.name}</span>
-                        {isCurrent && <span className="rounded-full bg-background px-2 py-0.5 text-[11px] text-gc-success">{trialLocked ? "Founding month" : "Current"}</span>}
-                      </div>
-                      <div className="mt-2 text-[24px] tabular-nums text-gc-ink">${p.price}</div>
-                      <ul className="mt-4 space-y-1.5">
-                        {p.features.map((f) => (
-                          <li key={f} className="flex items-center gap-2 text-[13px] text-gc-ink-muted">
-                            <span className="h-1 w-1 shrink-0 rounded-full bg-gc-ink-muted" aria-hidden="true" />
-                            {f}
-                          </li>
-                        ))}
-                      </ul>
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="mt-5 flex flex-wrap gap-2">
-                {PRESET_AMOUNTS.map((a) => {
-                  const active = !custom.trim() && amount === a;
-                  return (
-                    <button
-                      key={a}
-                      type="button"
-                      onClick={() => { setAmount(a); setCustom(""); }}
-                      className={`h-10 min-w-[84px] rounded-full px-4 text-[14px] tabular-nums transition-colors ${active ? "bg-gc-blue font-medium text-gc-on-blue" : "bg-gc-surface text-gc-ink hover:bg-gc-surface/70"}`}
-                    >
-                      ${a}
-                    </button>
-                  );
-                })}
-                <input
-                  value={custom}
-                  onChange={(e) => setCustom(e.target.value.replace(/[^0-9.]/g, ""))}
-                  placeholder="Custom $"
-                  inputMode="decimal"
-                  aria-label="Custom amount"
-                  className={`${field} w-32 rounded-full`}
-                />
-              </div>
-            )}
-          </section>}
-
           {/* Network */}
           <section className="mt-12">
             <h2 className="text-[20px] font-normal text-gc-ink">Network</h2>
             <p className="mt-1 text-[14px] text-gc-ink-muted">USDT only. Pick the chain your wallet sends from.</p>
-            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="mt-5 grid gap-4 xl:grid-cols-3">
               {NETWORKS.map((n) => (
                 <button key={n.id} type="button" onClick={() => setNetwork(n.id)} className={choice(network === n.id)}>
                   <span className="relative inline-flex w-fit">
@@ -359,7 +292,7 @@ function PayPage() {
                     <UsdtIcon className="absolute -bottom-1 -right-1 h-4 w-4 rounded-full ring-2 ring-background" />
                   </span>
                   <span className="mt-3 text-[14px] font-medium text-gc-ink">{n.label}</span>
-                  <span className="mt-0.5 text-[13px] text-gc-ink-muted">{n.note}</span>
+                  <span className="mt-0.5 whitespace-nowrap text-[13px] text-gc-ink-muted">{n.note}</span>
                 </button>
               ))}
             </div>
@@ -489,7 +422,7 @@ function PayPage() {
       )}
 
       {/* History stays on the regular Payments page. */}
-      {!directRenewal && <section className="mt-12">
+      {<section className="mt-12">
         <h2 className="text-[20px] font-normal text-gc-ink">Payment history</h2>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[520px] text-left text-[14px]">

@@ -138,7 +138,7 @@ function UsagePage() {
     "capabilities",
   );
   const [sideTab, setSideTab] = useState<"users" | "services" | "keys">("keys");
-  const [rangeDays, setRangeDays] = useState<number>(7);
+  const [rangeDays, setRangeDays] = useState<number>(30);
   const [breakdown, setBreakdown] = useState<ApiType>("text");
   const [model, setModel] = useState<string>("all");
   const [groupDays, setGroupDays] = useState<number>(1);

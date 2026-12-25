@@ -110,7 +110,7 @@ export function clearStoredAuthSessions() {
 }
 
 /** End a refused login without leaving the sign-in screen; share its ended-session marker. */
-export async function endAuthSession() {
+export async function endAuthSession(scope: "local" | "global" = "local") {
   if (typeof window === "undefined") return;
   // Remember which sign-in ended so every other jenvu.com address drops its
   // own copy of it instead of signing you back in.
@@ -128,9 +128,12 @@ export async function endAuthSession() {
     );
   }
   signOutInProgress = true;
-  clearStoredAuthSessions();
+  // Start revocation while the client can still read its token. Clearing first
+  // made signOut find no session and left the server refresh token usable.
+  const revocation = supabase.auth.signOut({ scope }).catch(() => undefined);
+  clearSharedAuthSession();
   await Promise.race([
-    supabase.auth.signOut({ scope: "global" }).catch(() => undefined),
+    revocation,
     new Promise<void>((resolve) => window.setTimeout(resolve, 1_500)),
   ]);
   clearStoredAuthSessions();

@@ -5062,6 +5062,10 @@ export type Database = {
         Returns: boolean
       }
       release_founding_credit: { Args: { _user_id: string }; Returns: boolean }
+      release_unstarted_image_credit: {
+        Args: { _id: string; _user_id: string }
+        Returns: number
+      }
       renew_founding_plan: {
         Args: { _plan_id: string; _user_id: string }
         Returns: undefined
