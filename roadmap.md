@@ -44,6 +44,7 @@
 - [x] Recheck official OANDA schedules: no later Gold/FX 2027 exceptions published beyond the dates already covered.
 - [x] Recheck safe schedule metadata: terminal-30m-entry-emails active every minute at /api/public/hooks/terminal-entry-emails.
 - [x] Fresh full typecheck and 20 related account, image and holiday tests pass.
-- [ ] Publish latest changes, explicitly approved by owner on Dec 25; then check live worker access.
+- [x] Request publish of latest changes, explicitly approved by owner on Dec 25. Deployment queued; successful deployment of this version is not yet confirmed.
+- [x] Published email worker rejects unauthenticated POST with HTTP 401; this confirms access protection, not execution of the newly deployed worker or inbox delivery.
 - [x] 22. Code/Chat AI unavailable diagnosis and repair.
 - [x] 23. Holiday badge and reason below sidebar price.
