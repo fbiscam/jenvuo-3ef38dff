@@ -12,6 +12,7 @@ import {
   getMyDocumentSummary,
   registerDocumentFile,
   markMyDocumentsSubmitted,
+  submitMeetWhatsApp,
   type DocumentStatusRow,
 } from "@/lib/founding.functions";
 import { canUploadDocuments, submissionBlock } from "@/lib/doc-submission";
@@ -19,9 +20,9 @@ import { canUploadDocuments, submissionBlock } from "@/lib/doc-submission";
 export const Route = createFileRoute("/_authenticated/dashboard/documents")({
   head: () => ({ meta: [
     { title: "Identity verification — Jenvu" },
-    { name: "description", content: "Submit and track your Founding identity documents securely in Jenvu." },
+    { name: "description", content: "Track ID review, submit your WhatsApp number and complete a five-minute team Meet to activate your Founding plan." },
     { property: "og:title", content: "Identity verification — Jenvu" },
-    { property: "og:description", content: "Submit and track your Founding identity documents securely in Jenvu." },
+    { property: "og:description", content: "Track ID review, WhatsApp submission and team Meet verification in Jenvu." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
     { name: "robots", content: "noindex,nofollow" },
@@ -71,6 +72,16 @@ function DocumentsPage() {
   const fetchSummary = useServerFn(getMyDocumentSummary);
   const register = useServerFn(registerDocumentFile);
   const finalize = useServerFn(markMyDocumentsSubmitted);
+  const submitWhatsApp = useServerFn(submitMeetWhatsApp);
+  const [whatsApp, setWhatsApp] = useState("");
+  const whatsAppMutation = useMutation({
+    mutationFn: () => submitWhatsApp({ data: { number: whatsApp } }),
+    onSuccess: () => {
+      toast.success("WhatsApp submitted. Our team will contact you to arrange a five-minute Meet.");
+      qc.invalidateQueries({ queryKey: ["my-document-status"] });
+    },
+    onError: (error: Error) => toast.error(error.message),
+  });
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState<string>("");
@@ -80,6 +91,7 @@ function DocumentsPage() {
   const { data: row, isLoading } = useQuery<DocumentStatusRow | null>({
     queryKey: ["my-document-status"],
     queryFn: () => fetchStatus({ data: undefined as any } as any),
+    refetchOnWindowFocus: true,
   });
 
   const { data: sent = { identity: 0, driving_license: 0 } } = useQuery({
@@ -190,7 +202,7 @@ function DocumentsPage() {
       <div className="revival-documents-page mx-auto w-full max-w-[930px] pb-10 pt-2 text-foreground">
         <h1 className="px-1 text-[28px] font-normal leading-tight tracking-tight text-gc-ink sm:px-2 sm:text-[32px]">Documents</h1>
         <p className="mt-2 max-w-2xl px-1 text-[14px] leading-relaxed text-gc-ink-muted sm:px-2">
-          Submit your ID and driving license. Identity-restricted account actions unlock after approval.
+          Submit your ID and driving license. New Founding members then share a WhatsApp number and complete a five-minute Meet with our team. Your 30-day plan starts only after final verification.
         </p>
 
         <div className="revival-documents-sections mt-8 space-y-6">
@@ -233,6 +245,27 @@ function DocumentsPage() {
                   );
                 })}
               </SettingsCard>
+
+              {row.meet_required && row.id_reviewed_at && row.document_status === "pending" && (
+                <SettingsCard id="meet-verification" title="WhatsApp & Meet verification" description="ID review passed. Our team will message you on WhatsApp with a meeting link for a five-minute live check. Sharing your number allows the Jenvu team to contact you for this verification only.">
+                  <div className="px-2 py-5">
+                    {row.meet_whatsapp_submitted_at ? (
+                      <p role="status" className="text-sm text-foreground">WhatsApp submitted: {row.meet_whatsapp_number}. Awaiting team contact and Meet verification. Your plan has not started yet.</p>
+                    ) : (
+                      <form onSubmit={event => { event.preventDefault(); whatsAppMutation.mutate(); }} className="space-y-3">
+                        <label htmlFor="meet-whatsapp" className="block text-sm">WhatsApp number (with country code)</label>
+                        <input id="meet-whatsapp" type="tel" autoComplete="tel" value={whatsApp} onChange={event => setWhatsApp(event.target.value)} placeholder="+923001234567" maxLength={30} required className="h-10 w-full rounded-xl border border-border bg-transparent px-3 text-sm" />
+                        <button type="submit" disabled={whatsAppMutation.isPending || !whatsApp.trim()} className={pillBtn}>{whatsAppMutation.isPending ? "Submitting…" : "Submit WhatsApp number"}</button>
+                      </form>
+                    )}
+                  </div>
+                </SettingsCard>
+              )}
+              {row.document_status === "verified" && row.meet_completed_at && (
+                <SettingsCard id="meet-done" title="ID Verified Done" description="ID review and the five-minute Meet are complete. Your 30-day Founding plan is active from final verification.">
+                  <SettingsRow label="Meet completed" hint={new Date(row.meet_completed_at).toLocaleString()}><ShieldCheck className="h-5 w-5" /></SettingsRow>
+                </SettingsCard>
+              )}
 
               {needsInfo && (
                 <div className="rounded-xl border border-gc-line bg-gc-surface p-5">

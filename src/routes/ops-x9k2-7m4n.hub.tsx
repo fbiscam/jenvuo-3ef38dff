@@ -60,6 +60,7 @@ const TILES: Tile[] = [
   { key: "subs", title: "Newsletter Subscribers", desc: "Email list & signal opt-ins", to: "/ops-x9k2-7m4n/subscribers", icon: <Users />, group: "Customers" },
   { key: "founding", countKey: "founding", title: "Founding Applications", desc: "Review & approve applicants", to: "/ops-x9k2-7m4n/founding", icon: <Crown />, group: "Customers" },
   { key: "docs", countKey: "documents", title: "Document Submissions", desc: "Earning-proof review", to: "/ops-x9k2-7m4n/documents", icon: <FileText />, group: "Customers" },
+  { key: "meet", title: "WhatsApp / Meet Verification", desc: "Five-minute live checks & 30-day activation", to: "/ops-x9k2-7m4n/meet-verification", icon: <ShieldCheck />, group: "Customers" },
   { key: "audit", title: "Scan Audit", desc: "AI cost & scan ledger", to: "/ops-x9k2-7m4n/scan-audit", icon: <ShieldCheck />, group: "Money" },
   { key: "accuracy", title: "Accuracy Dashboard", desc: "Paper-trade win rate & drift", to: "/ops-x9k2-7m4n/accuracy", icon: <Target />, group: "Signals" },
   { key: "tuning", title: "Weight Tuning", desc: "Grid search & walk-forward configs", to: "/ops-x9k2-7m4n/tuning", icon: <SlidersHorizontal />, group: "Signals" },

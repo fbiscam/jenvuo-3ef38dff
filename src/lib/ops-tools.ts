@@ -13,6 +13,7 @@ export const OPS_TOOL_SLUGS = [
   "founding",
   "insights",
   "messages",
+  "meet-verification",
   "promos",
   "scan-audit",
   "subscribers",

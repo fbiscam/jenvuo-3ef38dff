@@ -134,13 +134,13 @@ function FoundingPage() {
           <div className="border-t py-5">
             <p className="text-[12px] text-gc-ink-muted">What you get</p>
             <p className="mt-1.5 text-[15px] leading-relaxed text-foreground">
-              Approved traders get 30 days of the Terminal plan, with 24/7 indicators, paid News and $47 API credit released by the team after ID verification. The monthly retail value is $199, not an application charge.
+              Approved traders get 30 days of the Terminal plan, with 24/7 indicators, paid News and $47 API credit after ID review and a five-minute team Meet. The monthly retail value is $199, not an application charge.
             </p>
           </div>
           <div className="border-t py-5">
             <p className="text-[12px] text-gc-ink-muted">How it works</p>
             <p className="mt-1.5 text-[15px] leading-relaxed text-foreground">
-              Verify your ID within 2 days to start. After 30 days, your Founding plan ends; choose a monthly plan to continue.
+              Submit your ID within 2 days. After the team checks it, submit your WhatsApp number on Documents. The team sends a Meet link and completes a five-minute live check; final confirmation starts your 30-day plan. Previously verified members do not need this new step.
             </p>
           </div>
         </div>
@@ -205,7 +205,7 @@ function FoundingPage() {
                   onChange={setPlan}
                   options={FOUNDING_PLANS.map(id => ({ id, label: `Terminal · $${planPrice(id)}/mo value`, hint: "30 days" }))}
                 />
-                <p className="mt-3 text-[13px] leading-relaxed text-gc-ink-muted">Monthly retail value, not an application charge. Includes ${foundingCreditFor(plan).toFixed(2)} API credit after ID verification.</p>
+                <p className="mt-3 text-[13px] leading-relaxed text-gc-ink-muted">Monthly retail value, not an application charge. Includes ${foundingCreditFor(plan).toFixed(2)} API credit after ID review and team Meet verification.</p>
               </FormField>
 
               <FormField label="Why do you want in?" htmlFor="f-why" required>

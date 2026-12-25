@@ -4594,6 +4594,8 @@ html body .api-create-dialog :is(input,[role='combobox']) { border:1px solid var
 html body .api-create-dialog input:focus { border-color:var(--foreground)!important; }
 html body [role='dialog'].api-create-dialog { width:min(500px,100%); }
 html body [role='dialog'].api-create-dialog.dark { --border:#454545; }
-html body .api-create-dialog input:focus-visible { outline:1px solid var(--foreground); outline-offset:2px; }
-/* Latest owner choice: section corners only, not buttons, badges or images. */
-html body .revival-dashboard.revival-dashboard.revival-dashboard:not(.revival-terminal) main :is(.console-card,.settings-card,.revival-setting-card,.revival-usage-cards,.revival-usage-card,.assistant-card,.assistant-section,.public-link-row,.browser-setting-row,.revival-profile-section,.revival-personal-summary,.revival-personal-theme,.dash-glass,.dash-hero-card,.news-next-release,.news-calendar-surface,.news-outlook-card,.news-calendar-event) { border-radius:0!important; box-shadow:none!important; }
+/* A darker existing border is the focus indicator: never a second offset line. */
+html body :is(input,select,textarea,[role='combobox'])[class*='border']:focus-visible,
+html body .api-create-dialog :is(input,[role='combobox']):focus-visible { outline:none!important; box-shadow:none!important; border-color:var(--foreground)!important; }
+html body .revival-dashboard .api-key-search { border:1px solid var(--border); border-radius:12px!important; box-shadow:none!important; }
+html body .revival-dashboard .api-key-search:focus-within { border-color:var(--foreground); }

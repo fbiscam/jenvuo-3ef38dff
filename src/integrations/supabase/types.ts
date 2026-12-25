@@ -1561,7 +1561,13 @@ export type Database = {
           founding_started_at: string | null
           full_name: string
           id: string
+          id_reviewed_at: string | null
           ip_address: string | null
+          meet_completed_at: string | null
+          meet_completed_by: string | null
+          meet_required: boolean
+          meet_whatsapp_number: string | null
+          meet_whatsapp_submitted_at: string | null
           monthly_volume_usd: number | null
           myfxbook_url: string | null
           referral_rewarded: boolean
@@ -1598,7 +1604,13 @@ export type Database = {
           founding_started_at?: string | null
           full_name: string
           id?: string
+          id_reviewed_at?: string | null
           ip_address?: string | null
+          meet_completed_at?: string | null
+          meet_completed_by?: string | null
+          meet_required?: boolean
+          meet_whatsapp_number?: string | null
+          meet_whatsapp_submitted_at?: string | null
           monthly_volume_usd?: number | null
           myfxbook_url?: string | null
           referral_rewarded?: boolean
@@ -1634,7 +1646,13 @@ export type Database = {
           founding_started_at?: string | null
           full_name?: string
           id?: string
+          id_reviewed_at?: string | null
           ip_address?: string | null
+          meet_completed_at?: string | null
+          meet_completed_by?: string | null
+          meet_required?: boolean
+          meet_whatsapp_number?: string | null
+          meet_whatsapp_submitted_at?: string | null
           monthly_volume_usd?: number | null
           myfxbook_url?: string | null
           referral_rewarded?: boolean
@@ -4837,6 +4855,10 @@ export type Database = {
       }
       community_get_tier: { Args: { _user_id: string }; Returns: string }
       community_parent_visible: { Args: { _parent: string }; Returns: boolean }
+      complete_founding_meet: {
+        Args: { _application_id: string; _reviewer: string }
+        Returns: boolean
+      }
       convert_referral: { Args: { _user_id: string }; Returns: undefined }
       create_chat_session: {
         Args: { _email: string; _name: string; _user_agent?: string }

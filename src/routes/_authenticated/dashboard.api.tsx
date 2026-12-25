@@ -347,7 +347,7 @@ function ExtensionPage() {
 
       {/* API key search + table (xAI console style) */}
       <div className="mt-6">
-        <label className="console-card flex items-center gap-2 px-4 py-2.5">
+        <label className="console-card api-key-search flex items-center gap-2 px-4 py-2.5">
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <input
             value={query}

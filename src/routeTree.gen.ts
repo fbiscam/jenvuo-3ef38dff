@@ -68,6 +68,7 @@ import { Route as OpsX9k27m4nEmailsRouteImport } from './routes/ops-x9k2-7m4n.em
 import { Route as OpsX9k27m4nFoundingRouteImport } from './routes/ops-x9k2-7m4n.founding'
 import { Route as OpsX9k27m4nHubRouteImport } from './routes/ops-x9k2-7m4n.hub'
 import { Route as OpsX9k27m4nInsightsRouteImport } from './routes/ops-x9k2-7m4n.insights'
+import { Route as OpsX9k27m4nMeetVerificationRouteImport } from './routes/ops-x9k2-7m4n.meet-verification'
 import { Route as OpsX9k27m4nMessagesRouteImport } from './routes/ops-x9k2-7m4n.messages'
 import { Route as OpsX9k27m4nPaymentsRouteImport } from './routes/ops-x9k2-7m4n.payments'
 import { Route as OpsX9k27m4nPromosRouteImport } from './routes/ops-x9k2-7m4n.promos'
@@ -449,6 +450,12 @@ const OpsX9k27m4nInsightsRoute = OpsX9k27m4nInsightsRouteImport.update({
   path: '/insights',
   getParentRoute: () => OpsX9k27m4nRoute,
 } as any)
+const OpsX9k27m4nMeetVerificationRoute =
+  OpsX9k27m4nMeetVerificationRouteImport.update({
+    id: '/meet-verification',
+    path: '/meet-verification',
+    getParentRoute: () => OpsX9k27m4nRoute,
+  } as any)
 const OpsX9k27m4nMessagesRoute = OpsX9k27m4nMessagesRouteImport.update({
   id: '/messages',
   path: '/messages',
@@ -991,6 +998,7 @@ export interface FileRoutesByFullPath {
   '/ops-x9k2-7m4n/founding': typeof OpsX9k27m4nFoundingRoute
   '/ops-x9k2-7m4n/hub': typeof OpsX9k27m4nHubRoute
   '/ops-x9k2-7m4n/insights': typeof OpsX9k27m4nInsightsRoute
+  '/ops-x9k2-7m4n/meet-verification': typeof OpsX9k27m4nMeetVerificationRoute
   '/ops-x9k2-7m4n/messages': typeof OpsX9k27m4nMessagesRoute
   '/ops-x9k2-7m4n/payments': typeof OpsX9k27m4nPaymentsRoute
   '/ops-x9k2-7m4n/promos': typeof OpsX9k27m4nPromosRoute
@@ -1131,6 +1139,7 @@ export interface FileRoutesByTo {
   '/ops-x9k2-7m4n/founding': typeof OpsX9k27m4nFoundingRoute
   '/ops-x9k2-7m4n/hub': typeof OpsX9k27m4nHubRoute
   '/ops-x9k2-7m4n/insights': typeof OpsX9k27m4nInsightsRoute
+  '/ops-x9k2-7m4n/meet-verification': typeof OpsX9k27m4nMeetVerificationRoute
   '/ops-x9k2-7m4n/messages': typeof OpsX9k27m4nMessagesRoute
   '/ops-x9k2-7m4n/payments': typeof OpsX9k27m4nPaymentsRoute
   '/ops-x9k2-7m4n/promos': typeof OpsX9k27m4nPromosRoute
@@ -1277,6 +1286,7 @@ export interface FileRoutesById {
   '/ops-x9k2-7m4n/founding': typeof OpsX9k27m4nFoundingRoute
   '/ops-x9k2-7m4n/hub': typeof OpsX9k27m4nHubRoute
   '/ops-x9k2-7m4n/insights': typeof OpsX9k27m4nInsightsRoute
+  '/ops-x9k2-7m4n/meet-verification': typeof OpsX9k27m4nMeetVerificationRoute
   '/ops-x9k2-7m4n/messages': typeof OpsX9k27m4nMessagesRoute
   '/ops-x9k2-7m4n/payments': typeof OpsX9k27m4nPaymentsRoute
   '/ops-x9k2-7m4n/promos': typeof OpsX9k27m4nPromosRoute
@@ -1423,6 +1433,7 @@ export interface FileRouteTypes {
     | '/ops-x9k2-7m4n/founding'
     | '/ops-x9k2-7m4n/hub'
     | '/ops-x9k2-7m4n/insights'
+    | '/ops-x9k2-7m4n/meet-verification'
     | '/ops-x9k2-7m4n/messages'
     | '/ops-x9k2-7m4n/payments'
     | '/ops-x9k2-7m4n/promos'
@@ -1563,6 +1574,7 @@ export interface FileRouteTypes {
     | '/ops-x9k2-7m4n/founding'
     | '/ops-x9k2-7m4n/hub'
     | '/ops-x9k2-7m4n/insights'
+    | '/ops-x9k2-7m4n/meet-verification'
     | '/ops-x9k2-7m4n/messages'
     | '/ops-x9k2-7m4n/payments'
     | '/ops-x9k2-7m4n/promos'
@@ -1708,6 +1720,7 @@ export interface FileRouteTypes {
     | '/ops-x9k2-7m4n/founding'
     | '/ops-x9k2-7m4n/hub'
     | '/ops-x9k2-7m4n/insights'
+    | '/ops-x9k2-7m4n/meet-verification'
     | '/ops-x9k2-7m4n/messages'
     | '/ops-x9k2-7m4n/payments'
     | '/ops-x9k2-7m4n/promos'
@@ -2285,6 +2298,13 @@ declare module '@tanstack/react-router' {
       path: '/insights'
       fullPath: '/ops-x9k2-7m4n/insights'
       preLoaderRoute: typeof OpsX9k27m4nInsightsRouteImport
+      parentRoute: typeof OpsX9k27m4nRoute
+    }
+    '/ops-x9k2-7m4n/meet-verification': {
+      id: '/ops-x9k2-7m4n/meet-verification'
+      path: '/meet-verification'
+      fullPath: '/ops-x9k2-7m4n/meet-verification'
+      preLoaderRoute: typeof OpsX9k27m4nMeetVerificationRouteImport
       parentRoute: typeof OpsX9k27m4nRoute
     }
     '/ops-x9k2-7m4n/messages': {
@@ -3057,6 +3077,7 @@ interface OpsX9k27m4nRouteChildren {
   OpsX9k27m4nFoundingRoute: typeof OpsX9k27m4nFoundingRoute
   OpsX9k27m4nHubRoute: typeof OpsX9k27m4nHubRoute
   OpsX9k27m4nInsightsRoute: typeof OpsX9k27m4nInsightsRoute
+  OpsX9k27m4nMeetVerificationRoute: typeof OpsX9k27m4nMeetVerificationRoute
   OpsX9k27m4nMessagesRoute: typeof OpsX9k27m4nMessagesRoute
   OpsX9k27m4nPaymentsRoute: typeof OpsX9k27m4nPaymentsRoute
   OpsX9k27m4nPromosRoute: typeof OpsX9k27m4nPromosRoute
@@ -3077,6 +3098,7 @@ const OpsX9k27m4nRouteChildren: OpsX9k27m4nRouteChildren = {
   OpsX9k27m4nFoundingRoute: OpsX9k27m4nFoundingRoute,
   OpsX9k27m4nHubRoute: OpsX9k27m4nHubRoute,
   OpsX9k27m4nInsightsRoute: OpsX9k27m4nInsightsRoute,
+  OpsX9k27m4nMeetVerificationRoute: OpsX9k27m4nMeetVerificationRoute,
   OpsX9k27m4nMessagesRoute: OpsX9k27m4nMessagesRoute,
   OpsX9k27m4nPaymentsRoute: OpsX9k27m4nPaymentsRoute,
   OpsX9k27m4nPromosRoute: OpsX9k27m4nPromosRoute,

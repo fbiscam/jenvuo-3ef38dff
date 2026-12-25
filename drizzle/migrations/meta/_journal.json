@@ -750,6 +750,13 @@
       "when": 1798196921235,
       "tag": "0106_release_unstarted_image_reservations",
       "breakpoints": true
+    },
+    {
+      "idx": 107,
+      "version": "7",
+      "when": 1798202073514,
+      "tag": "0107_founding_meet_and_independent_image_reservations",
+      "breakpoints": true
     }
   ]
 }

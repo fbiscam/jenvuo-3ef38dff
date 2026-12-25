@@ -7,6 +7,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { canUploadDocuments, submissionBlock, DOCS_LOCKED_MESSAGE } from "@/lib/doc-submission";
 import type { Database } from "@/integrations/supabase/types";
+import { MeetWhatsAppInput, meetSubmissionBlock } from "./founding-meet";
 
 const ApplyInput = z.object({
   full_name: z.string().trim().min(2).max(100),
@@ -815,6 +816,11 @@ export type DocumentStatusRow = {
   documents_info_request: string | null;
   documents_info_requested_at: string | null;
   created_at: string;
+  meet_required: boolean;
+  id_reviewed_at: string | null;
+  meet_whatsapp_number: string | null;
+  meet_whatsapp_submitted_at: string | null;
+  meet_completed_at: string | null;
 };
 
 export const getMyDocumentStatus = createServerFn({ method: "GET" })
@@ -943,10 +949,25 @@ export const adminUpdateDocumentStatus = createServerFn({ method: "POST" })
 
     const { data: priorRow } = await admin
       .from("founding_applications" as any)
-      .select("email, full_name, requested_plan, document_status, user_id")
+      .select("email, full_name, requested_plan, document_status, user_id, meet_required, status")
       .eq("id", data.id)
       .maybeSingle();
     const prior = priorRow as any;
+
+    if (!prior) throw new Error("Application not found.");
+    // New members: this action approves the document review only. The Meet action
+    // is the sole final verification/activation path; older verified members stay intact.
+    if (data.document_status === "verified" && prior.meet_required) {
+      if (prior.document_status === "verified") return { ok: true };
+      if (prior.status !== "approved" || !["received", "pending"].includes(prior.document_status)) {
+        throw new Error("Review an approved member's submitted ID first.");
+      }
+      const { error: reviewError } = await admin.from("founding_applications")
+        .update({ document_status: "pending", id_reviewed_at: now, updated_at: now })
+        .eq("id", data.id).in("document_status", ["received", "pending"]);
+      if (reviewError) throw new Error(reviewError.message);
+      return { ok: true };
+    }
 
     const { error } = await admin
       .from("founding_applications" as any)
@@ -1083,7 +1104,60 @@ async function signPaths(admin: any, rows: FoundingDocFile[]): Promise<FoundingD
 }
 
 const DOC_STATUS_FIELDS =
-  "id, full_name, email, status, requested_plan, document_status, documents_submitted_at, documents_verified_at, documents_rejected_at, documents_rejected_reason, documents_note, documents_info_request, documents_info_requested_at, created_at, user_id";
+  "id, full_name, email, status, requested_plan, document_status, documents_submitted_at, documents_verified_at, documents_rejected_at, documents_rejected_reason, documents_note, documents_info_request, documents_info_requested_at, created_at, user_id, meet_required, id_reviewed_at, meet_whatsapp_number, meet_whatsapp_submitted_at, meet_completed_at";
+
+export const submitMeetWhatsApp = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => MeetWhatsAppInput.parse(data))
+  .handler(async ({ data, context }) => {
+    const row = await getMyApplication(context, DOC_STATUS_FIELDS);
+    if (!row) throw new Error("No Founding application found.");
+    const block = meetSubmissionBlock(row);
+    if (block) throw new Error(block);
+    const admin = await getServiceClient();
+    const { data: saved, error } = await admin.from("founding_applications")
+      .update({ meet_whatsapp_number: data.number, meet_whatsapp_submitted_at: new Date().toISOString() })
+      .eq("id", row.id).eq("user_id", context.userId).eq("status", "approved")
+      .eq("document_status", "pending").not("id_reviewed_at", "is", null)
+      .is("meet_completed_at", null).select("id").maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!saved) throw new Error("Your verification changed. Refresh Documents and try again.");
+    return { ok: true };
+  });
+
+export type MeetReviewRow = {
+  id: string; full_name: string; email: string; meet_whatsapp_number: string | null;
+  meet_whatsapp_submitted_at: string | null; meet_completed_at: string | null;
+  document_status: string; status: string;
+};
+
+export const listMeetVerifications = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<MeetReviewRow[]> => {
+    await assertAdmin(context.supabase, context.userId);
+    const admin = await getServiceClient();
+    const { data, error } = await admin.from("founding_applications")
+      .select("id,full_name,email,meet_whatsapp_number,meet_whatsapp_submitted_at,meet_completed_at,document_status,status")
+      .eq("meet_required", true).not("meet_whatsapp_submitted_at", "is", null)
+      .order("meet_whatsapp_submitted_at", { ascending: false }).order("id").limit(500);
+    if (error) throw new Error(error.message);
+    return data ?? [];
+  });
+
+export const completeMeetVerification = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => z.object({ id: z.string().uuid(), call_completed: z.literal(true) }).parse(data))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const admin = await getServiceClient();
+    const { data: changed, error } = await admin.rpc("complete_founding_meet", { _application_id: data.id, _reviewer: context.userId });
+    if (error) throw new Error(error.message);
+    if (changed) {
+      const { data: row } = await admin.from("founding_applications").select("full_name,email,requested_plan").eq("id", data.id).single();
+      if (row) await enqueueApplicantEmail(admin, "documents_approved", row.email, row.full_name, row.requested_plan ?? "ultra", `${data.id}-meet-complete`);
+    }
+    return { ok: true };
+  });
 
 /** Bind an application to an account once (never re-points a row already linked elsewhere). */
 async function linkApplicationToUser(admin: any, applicationId: string, userId: string) {
@@ -1212,6 +1286,8 @@ export type AdminDocSubmission = {
   documents_info_request: string | null;
   documents_info_requested_at: string | null;
   files: FoundingDocFile[];
+  meet_required: boolean;
+  id_reviewed_at: string | null;
 };
 
 
@@ -1223,7 +1299,7 @@ export const adminListDocumentSubmissions = createServerFn({ method: "GET" })
     const { data: apps, error } = await admin
       .from("founding_applications" as any)
       .select(
-        "id, user_id, email, full_name, requested_plan, status, document_status, documents_submitted_at, documents_note, documents_rejected_reason, documents_rejected_at, documents_info_request, documents_info_requested_at",
+        "id, user_id, email, full_name, requested_plan, status, document_status, documents_submitted_at, documents_note, documents_rejected_reason, documents_rejected_at, documents_info_request, documents_info_requested_at, meet_required, id_reviewed_at",
       )
       .neq("document_status", "not_submitted")
       .order("documents_submitted_at", { ascending: false, nullsFirst: false })
@@ -1271,6 +1347,8 @@ export const adminListDocumentSubmissions = createServerFn({ method: "GET" })
       documents_info_request: a.documents_info_request,
       documents_info_requested_at: a.documents_info_requested_at,
       files: byApp.get(a.id) ?? [],
+      meet_required: a.meet_required,
+      id_reviewed_at: a.id_reviewed_at,
     }));
 
   });

@@ -1,3 +1,11 @@
+# Latest Dec 25 request
+- [ ] Restore rounded dashboard sections and single clean input/search/popup borders; browser-check desktop/phone themes.
+- [ ] Add ID review → WhatsApp → team-confirmed five-minute Meet with atomic 30-day activation; preserve verified members.
+- [ ] Remove account-wide pending image lock while protecting each request's reserved credit; test concurrent reservations.
+- [ ] Reconcile old pending image only with matched billed usage; never assume an unknown request was free.
+- [ ] Match future text/image deductions to verified actual Lovable cost; cost/currency source must be established before changing billing.
+- [ ] Verify targeted tests, fresh typecheck and review security changes.
+
 # Current request
 - [x] Remove control border haze and translated/scaled shared dialog layers; preserve sizing/colors. API dropdown/cancel/Escape and public page pass at 1280/390 in both themes; latest build OK.
 - [x] Latest choice: dashboard sections square; Usage computed corners and screenshots pass in both themes at 1280/390. Button shapes and public sections preserved.

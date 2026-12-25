@@ -97,7 +97,7 @@ export function AdminDocumentsPage() {
     onSuccess: (_r, vars) => {
       toast.success(
         vars.status === "verified"
-          ? "Approved — user is now verified"
+          ? "ID review saved — new members must complete their Meet before activation"
           : vars.status === "rejected"
           ? "Rejected"
           : vars.status === "needs_info"
@@ -121,7 +121,7 @@ export function AdminDocumentsPage() {
   return (
     <OpsPage
       title="Document submissions"
-      description="Review ID and driving license uploads, then approve or reject"
+      description="Review ID uploads first. New members submit WhatsApp next; final verification and activation happen in WhatsApp / Meet Verification."
       icon={<FileText />}
       tabs={["all", "received", "pending", "needs_info", "verified", "rejected"].map((s) => (
         <OpsTab
@@ -309,10 +309,10 @@ export function AdminDocumentsPage() {
                 <div className="mt-4 flex flex-wrap gap-2">
                   <button
                     onClick={() => mut.mutate({ id: row.application_id, status: "verified" })}
-                    disabled={mut.isPending || row.document_status === "verified"}
+                    disabled={mut.isPending || row.document_status === "verified" || (row.meet_required && !!row.id_reviewed_at)}
                     className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-gc-success text-gc-on-blue hover:bg-gc-success/90 disabled:opacity-50 inline-flex items-center gap-1"
                   >
-                    <Check className="h-3.5 w-3.5" /> Approve
+                    <Check className="h-3.5 w-3.5" /> {row.meet_required ? row.id_reviewed_at ? "ID review passed — awaiting Meet" : "ID check OK — request WhatsApp" : "Approve"}
                   </button>
                   <button
                     onClick={() => mut.mutate({ id: row.application_id, status: "pending" })}

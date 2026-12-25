@@ -27,9 +27,9 @@ export async function createMeteredImage(userId: string, prompt: string, images:
     settle: async result => {
   const image = result.data.find(item => item.b64_json)?.b64_json;
   const usage = actualImageUsage(result.usage);
-  if (!image || !usage) return { ok: false as const, status: 502, error: "The image request needs reconciliation. Its credit reservation is kept; please do not submit another." };
+  if (!image || !usage) return { ok: false as const, status: 502, error: "This image request needs reconciliation. Its credit reservation is kept separately; other images can be created with your remaining API credit." };
   const settled = await db.rpc("settle_image_credit", { _user_id: userId, _id: requestId, _input: usage.promptTokens, _output: usage.completionTokens, _metadata: { model: DEFAULT_IMAGE_MODEL, api_key_id: "chat-images", api_key_name: "Images" } });
-  if (settled.error) return { ok: false as const, status: 502, error: "Image usage is being reconciled. Your reserved credit is protected; please do not submit another." };
+  if (settled.error) return { ok: false as const, status: 502, error: "This image's usage needs reconciliation. Its reservation is protected separately; your remaining API credit is available for other images." };
   return { ok: true as const, image, usage, cost: Number(settled.data) };
     },
   });
@@ -40,7 +40,7 @@ export async function createMeteredImage(userId: string, prompt: string, images:
     const failure = imageGatewayFailure(error.code, error.outcome);
     if (failure.release) {
       const released = await db.rpc("release_unstarted_image_credit", { _user_id: userId, _id: requestId });
-      if (released.error) return { ok: false as const, status: 502, error: "Image generation did not start, but the reservation still needs reconciliation. Please contact support before another request." };
+      if (released.error) return { ok: false as const, status: 502, error: "This image did not start, but its reservation needs reconciliation. Other images can use your remaining API credit." };
     }
     return { ok: false as const, status: failure.status, error: failure.error };
   }

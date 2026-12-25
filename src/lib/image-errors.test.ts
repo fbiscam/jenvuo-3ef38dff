@@ -4,7 +4,7 @@ import { imageReserveFailure, imageGatewayFailure } from "./image-errors";
 it("only actual account reserve shortage shows insufficient credit", () => {
   assert.equal(imageReserveFailure("INSUFFICIENT_IMAGE_RESERVE").status, 402);
   assert.equal(imageReserveFailure("permission denied for function").status, 503);
-  assert.equal(imageReserveFailure("IMAGE_ALREADY_PENDING").status, 409);
+  assert.notEqual(imageReserveFailure("IMAGE_ALREADY_PENDING").status, 409);
 });
 it("workspace credit failures do not blame the user's API balance", () => {
   const result = imageGatewayFailure("payment_required", "not_started");
