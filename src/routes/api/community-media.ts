@@ -24,15 +24,8 @@ export const Route = createFileRoute("/api/community-media")({
           if (error || (blocks && blocks.length)) return notFound();
         }
         if (tok.b === "community-media") {
-          const { data: post } = await supabaseAdmin
-            .from("community_posts")
-            .select("id")
-            .eq("author_id", tok.o)
-            .is("deleted_at", null)
-            .contains("media_urls", [tok.p])
-            .limit(1)
-            .maybeSingle();
-          if (!post) return notFound();
+          const { visibleCommunityMediaPost } = await import("@/lib/community-media-access.server");
+          if (!(await visibleCommunityMediaPost(supabaseAdmin, tok.o, tok.p))) return notFound();
         } else {
           const { data: prof } = await supabaseAdmin.from("profiles").select("avatar_url").eq("id", tok.o).maybeSingle();
           if (prof?.avatar_url !== tok.p) return notFound();

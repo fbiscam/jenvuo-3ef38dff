@@ -1,3 +1,10 @@
+# Selected security findings
+- [x] Confirmed-owner email matching; pending applications cannot hide identity checks.
+- [x] Service-managed API usage, share timestamps and self-only role checks; private profile reads and reply media revocation.
+- [x] Browser error reports stored separately from authoritative incident groups.
+- [x] 41 focused tests pass; rollback-only database checks verify role privacy, usage reset denial, rename/revoke, share dates, direct application denial, identity lock, hidden replies and profile privacy. Latest build OK. Eight selected findings marked fixed; all others untouched.
+- [ ] Admin email destination restriction awaits owner confirmation; retain existing sending behavior meanwhile.
+
 # Payment tracking, complete Chat replies and Ops redesign
 - [x] Preserve partial AI output and show explicit continuation only when cut off; complete normal Fast answers, selected models and accurate usage retained.
 - [x] Team-only payment approval with transaction evidence, decision identity/time and confirmation; no automatic plan activation.

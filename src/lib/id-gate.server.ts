@@ -14,17 +14,20 @@ export async function idActionBlock(userId: string): Promise<string | null> {
     .from("founding_applications")
     .select("document_status, status")
     .eq("user_id", userId)
+    .in("status", ID_LOCK_APPLICATION_STATUSES)
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
   if (!app) {
     const { data: u } = await db.auth.admin.getUserById(userId);
-    const email = u?.user?.email;
+    const { verifiedEmailFor, exactLike } = await import("./verified-email");
+    const email = verifiedEmailFor(u?.user, userId);
     if (email) {
       ({ data: app } = await db
         .from("founding_applications")
         .select("document_status, status")
-        .ilike("email", email)
+        .ilike("email", exactLike(email))
+        .is("user_id", null)
         .in("status", ID_LOCK_APPLICATION_STATUSES)
         .order("created_at", { ascending: false })
         .limit(1)

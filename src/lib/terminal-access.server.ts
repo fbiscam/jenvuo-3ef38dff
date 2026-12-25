@@ -98,7 +98,7 @@ export function evaluateFoundingRow(row: Row, now = Date.now()): TerminalAccess 
 export async function checkPlanAccess(
   supabase: SupabaseClient<any>,
   userId: string,
-  email: string | null | undefined,
+  _email: string | null | undefined,
 ): Promise<TerminalAccess> {
   const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
   if (isAdmin) return { allowed: true, reason: "admin", idDeadline: null, idSubmitted: false };
@@ -115,12 +115,16 @@ export async function checkPlanAccess(
     .limit(1);
   let row: Row | undefined = byUser.data?.[0];
 
-  const mail = (email || "").trim();
+  // Never grant access from a caller/token email claim. Read the confirmed owner.
+  const { verifiedEmailFor } = await import("./verified-email");
+  const { data: owner } = await supabaseAdmin.auth.admin.getUserById(userId);
+  const mail = verifiedEmailFor(owner?.user, userId);
   if (!row && mail) {
     const byEmail = await (supabaseAdmin as any)
       .from("founding_applications")
       .select(fields)
       .ilike("email", escapeLike(mail))
+      .is("user_id", null)
       .in("status", statuses)
       .order("created_at", { ascending: false })
       .limit(1);
