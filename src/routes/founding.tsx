@@ -126,7 +126,7 @@ function FoundingPage() {
       <main className="mx-auto w-full max-w-[1232px] px-6 pb-24 pt-10 sm:pt-14">
         <div className="grid lg:grid-cols-[.85fr_1.15fr] lg:gap-16">
         <div className="pb-10 lg:pb-0 lg:pt-3">
-        <FormHero eyebrow="Founding" title="Founding Trader Program">
+        <FormHero eyebrow="Founding" title="Founding Program">
           {FOUNDING_APPLICATIONS_OPEN ? "An invite-only program for 50 traders a month." : "New Founding applications are currently closed."}
         </FormHero>
 
