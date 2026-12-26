@@ -806,6 +806,13 @@
       "when": 1798206216097,
       "tag": "0114_admin_email_hourly_limit_and_status_day_rule",
       "breakpoints": true
+    },
+    {
+      "idx": 115,
+      "version": "7",
+      "when": 1798284838658,
+      "tag": "0115_shared_news_ai_bias",
+      "breakpoints": true
     }
   ]
 }

@@ -2549,6 +2549,28 @@ export type Database = {
         }
         Relationships: []
       }
+      news_ai_bias: {
+        Row: {
+          created_at: string
+          fingerprint: string
+          result: Json | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          fingerprint: string
+          result?: Json | null
+          status: string
+        }
+        Update: {
+          created_at?: string
+          fingerprint?: string
+          result?: Json | null
+          status?: string
+        }
+        Relationships: []
+      }
       news_event_notifications: {
         Row: {
           country: string | null

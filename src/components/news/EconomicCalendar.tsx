@@ -8,7 +8,8 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { AssetLogo } from "@/components/terminal/terminal-assets";
 import { NewsSection } from "./NewsSection";
-import { isUpcomingHighImpact } from "./upcoming-news";
+import { isVisibleNewsEvent } from "./upcoming-news";
+import { NewsBiasRead } from "./NewsBiasRead";
 
 const PAIR_LABEL: Record<NewsPair, string> = { XAUUSD: "XAU/USD", EURUSD: "EUR/USD", BTCUSD: "BTC/USD" };
 
@@ -26,14 +27,14 @@ export function EconomicCalendar({ now }: { now: number }) {
   const fetchWeek = useServerFn(getPairNewsWeek);
   const q = useQuery({ queryKey: ["pair-news-week"], queryFn: () => fetchWeek(), staleTime: 5 * 60_000, refetchInterval: 10 * 60_000, retry: 2 });
   const [pair, setPair] = useState<"All" | NewsPair>("All");
-  const rows = (q.data ?? []).filter((e) => isUpcomingHighImpact(e, now) && (pair === "All" || e.pairs.includes(pair)));
+  const rows = (q.data ?? []).filter((e) => isVisibleNewsEvent(e, now) && (pair === "All" || e.pairs.includes(pair)));
   const days = new Map<string, typeof rows>();
   for (const e of rows) {
     const k = new Date(e.date).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" });
     days.set(k, [...(days.get(k) ?? []), e]);
   }
   return (
-    <NewsSection icon={CalendarDays} title="Economic Calendar" sub="Upcoming high-impact news · Gold, EUR/USD and Bitcoin · Local time." id="economic-calendar-heading"
+    <NewsSection icon={CalendarDays} title="Economic Calendar" sub="High-impact news and AI direction · Local time." id="economic-calendar-heading"
       action={<Button variant="ghost" size="icon-sm" className="console-pill shrink-0" aria-label="Refresh calendar" title="Refresh calendar" onClick={() => void q.refetch()}><RefreshCw className={cn("h-4 w-4", q.isFetching && "animate-spin")} /></Button>}>
       {!access.isPending && !access.data?.length && <p role="status" className="px-5 py-3 text-[16px] text-muted-foreground">News requires an active Pro, Elite or Ultra plan.</p>}
       <div className="news-pair-filters flex gap-2 overflow-x-auto border-b border-border px-5 py-4 [scrollbar-width:none]">
@@ -60,6 +61,7 @@ export function EconomicCalendar({ now }: { now: number }) {
                       <span className="news-event-details mt-2 block text-[13px] leading-relaxed text-muted-foreground">
                         <span className="news-impact-badge"><span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-destructive" />{e.impact} impact</span>{e.forecast ? ` · Forecast ${e.forecast}` : ""}{e.previous ? ` · Previous ${e.previous}` : ""}
                       </span>
+                      <NewsBiasRead event={{ title: e.title, date: e.date, country: e.country }} />
                     </span>
                     <span className="news-event-assets flex shrink-0 flex-wrap justify-end gap-1">
                       {e.pairs.map((p) => <span key={p} title={PAIR_LABEL[p]} className="inline-flex items-center justify-center"><AssetLogo asset={p} size={22} /></span>)}

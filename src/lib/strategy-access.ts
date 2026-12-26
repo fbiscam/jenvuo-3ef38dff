@@ -1,7 +1,7 @@
 /**
  * Chart strategy lock.
  *
- * Fresh sweep, Swing price action and the Zone + FVG (supply / demand) strategy are paid
+ * Fresh sweep and Swing price action are paid
  * Terminal indicators. Every plan gets them for a number of hours each UTC day
  * (`TERMINAL_DAILY_HOURS` in free-plan.ts: Free 2h, Pro 10h, Elite 18h, Ultra 24h);
  * when the day's time is used up they lock and disappear until 00:00 UTC.
@@ -9,7 +9,7 @@
 import { strategySecondsLeft, strategyTier, type StrategyTier } from "@/lib/free-plan";
 
 /** Chart switches covered by the lock. */
-export const LOCKED_STRATEGY_KEYS = ["swingSweep", "priceAction", "sdStrategy"] as const;
+export const LOCKED_STRATEGY_KEYS = ["swingSweep", "priceAction"] as const;
 
 export type StrategyAccessReason = "admin" | "paid" | "founding" | "trial" | "free" | "time_used";
 

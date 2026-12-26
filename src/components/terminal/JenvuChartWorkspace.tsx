@@ -96,7 +96,7 @@ import { candleChange } from "@/lib/chart/presentation";
 import { stabilizeGoldBars } from "@/lib/chart/stable-gold-bars";
 import { lockClosedBars } from "@/lib/chart/closed-bar-lock";
 import { SWING_STRATEGY_TIMEFRAMES, STRICT_SWING_CONFIRMATION_SECONDS, CONFIRMATION_ENTRY_TIMEFRAMES, CONFIRMATION_ENTRY_HINT, withoutSwingTrade } from "@/lib/chart/swing-strategy-policy";
-import { DEFAULT_TERMINAL_INDICATORS, DEFAULT_TERMINAL_TIMEFRAME } from "./terminal-defaults";
+import { withoutZoneStrategies, DEFAULT_TERMINAL_INDICATORS, DEFAULT_TERMINAL_TIMEFRAME } from "./terminal-defaults";
 import { sessionBucketMs } from "@/lib/chart/session-buckets";
 import { useLivePriceStream } from "@/hooks/useLivePriceStream";
 import { isMarketClosed } from "@/lib/signals/qualification";
@@ -107,9 +107,7 @@ import { AssetLogo, CHART_ASSETS, assetInfo, hasWeekendClose, type ChartAsset } 
 // Buyer/seller pressure is shown on every chart timeframe.
 const PRESSURE_TIMEFRAMES = { has: (_key: string) => true };
 /** Zone + FVG strategy (zones, their FVG, Entry/SL/TP) and its menu switch exist only on these timeframes. */
-const SD_ZONE_TIMEFRAMES = new Set(["1m", "3m", "5m", "10m", "15m", "30m", "45m", "1h", "2h", "3h", "4h", "6h", "12h", "1d"]);
 /** "Previous zones & FVG" (last 10 strategy zones) and its switch: 15m and higher only. */
-const SD_HISTORY_TIMEFRAMES = new Set(["15m", "30m", "45m", "1h", "2h", "3h", "4h", "6h", "12h", "1d"]);
 /** Swing price action, fresh swing sweep and liquidity sweeps: 1H, 2H, 4H and 1D only (lower timeframes are too noisy). */
 const SWING_BREAK_TIMEFRAMES = SWING_STRATEGY_TIMEFRAMES;
 const SWING_SWEEP_TIMEFRAMES = new Set(["45m", "1h", "2h", "3h", "4h", "6h", "12h", "1d"]);
@@ -206,8 +204,6 @@ const SMC_LABELS: Array<{ key: keyof SmcToggles; label: string; hint: string }> 
   { key: "simpleSwings", label: "High / Low (Swings)", hint: "Simple wick-aligned HH / HL / LH / LL labels only; no lines or trade plan" },
   { key: "swingSweep", label: "Fresh sweep (30M / 1H–1D)", hint: "Did the fresh high / low sweep \n" },
   { key: "breaks", label: "BOS / CHoCH", hint: "Confirmed close-through breaks" },
-  { key: "sdStrategy", label: "Zone + FVG strategy", hint: "Supply / demand zones, their FVG" },
-  { key: "sdHistory", label: "Previous zones & FVG", hint: "Last 10 supply / demand zones\u00a0" },
   { key: "sweeps", label: "Liquidity sweeps", hint: "EQH / EQL pools, next sweep target" },
   { key: "liquidity", label: "Liquidity", hint: "Nearest buy-side / sell-side pools" },
   { key: "freshFvg", label: "Fresh FVG", hint: "Bullish / bearish fair value gaps" },
@@ -367,7 +363,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
       setIndicators(list);
     }
     const savedSmc = readJson<Partial<SmcToggles> | null>(SMC_KEY, null);
-    if (savedSmc && typeof savedSmc === "object") setSmcToggles({ ...DEFAULT_SMC, swingFvgs: true, ...savedSmc });
+    if (savedSmc && typeof savedSmc === "object") setSmcToggles(withoutZoneStrategies({ ...DEFAULT_SMC, swingFvgs: true, ...savedSmc }));
     const savedScripts = readJson<SavedScript[]>(SCRIPTS_KEY, []);
     if (Array.isArray(savedScripts)) {
       // Mother/Son strategy: keep only the IB markers, drop the Mother high/low lines.
@@ -439,11 +435,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   }, [goldClosed, chartQuery.refetch]);
   const pairLabel = assetInfo(asset).label;
   const showSmcPressure = smcToggles.pressure && PRESSURE_TIMEFRAMES.has(timeframe.key) && (asset === "XAUUSD" || asset === "BTCUSD");
-  // One "Zone + FVG strategy" switch drives zones, their FVGs and Entry/SL/TP
-  // together (15m/30m only); the saved switch stays as the user set it.
-  // Plan strategies (Fresh sweep, Swing price action, Zone + FVG) stay locked
-  // unless the server says the account has a plan or a running Pro trial.
-  const wantsZones = (smcToggles.sdStrategy ?? true) && SD_ZONE_TIMEFRAMES.has(timeframe.key);
+  // Only PA and Sweep retain strategy controls; old zone selections never render.
   const wantsSwingSweep = (smcToggles.swingSweep ?? true) && (timeframe.key === "30m" || SWING_SWEEP_TIMEFRAMES.has(timeframe.key));
   const wantsPriceAction = (smcToggles.priceAction ?? true) && (timeframe.key === "30m" || SWING_SWEEP_TIMEFRAMES.has(timeframe.key));
   // Confirmation entry follows the PA / Sweep switches; no separate menu item.
@@ -452,10 +444,8 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   const strategiesUnlocked = strategyAccess.allowed;
   const chartSmcToggles = useMemo<SmcToggles>(() => {
     if (!strategiesUnlocked) return Object.fromEntries(Object.keys(smcToggles).map(key => [key, false])) as SmcToggles;
-    const zonesOn = wantsZones && strategiesUnlocked;
-    const historyOn = (smcToggles.sdHistory ?? false) && SD_HISTORY_TIMEFRAMES.has(timeframe.key) && strategiesUnlocked;
-    return withoutSwingTrade({ ...smcToggles, structure: true, sdZones: zonesOn, sdStrategy: zonesOn, sdHistory: historyOn, sdPlan: true, swingSweep: wantsSwingSweep && strategiesUnlocked, sweeps: (smcToggles.sweeps ?? true) && SWING_SWEEP_TIMEFRAMES.has(timeframe.key), priceAction: wantsPriceAction && strategiesUnlocked, swingPlan: false, swingBreak: wantsSwingBreak && strategiesUnlocked, earlyEntry: false }, wantsSwingBreak && strategiesUnlocked);
-  }, [smcToggles, timeframe.key, wantsZones, wantsSwingSweep, wantsPriceAction, wantsSwingBreak, strategiesUnlocked]);
+    return withoutSwingTrade({ ...withoutZoneStrategies(smcToggles), structure: true, swingSweep: wantsSwingSweep && strategiesUnlocked, sweeps: (smcToggles.sweeps ?? true) && SWING_SWEEP_TIMEFRAMES.has(timeframe.key), priceAction: wantsPriceAction && strategiesUnlocked, swingPlan: false, swingBreak: wantsSwingBreak && strategiesUnlocked, earlyEntry: false }, wantsSwingBreak && strategiesUnlocked);
+  }, [smcToggles, timeframe.key, wantsSwingSweep, wantsPriceAction, wantsSwingBreak, strategiesUnlocked]);
   // Keep the last non-empty history for this pair/timeframe so a failed or
   // empty poll never blanks the chart.
   const lastGoodBarsRef = useRef<{ key: string; bars: OhlcvBar[] } | null>(null);
@@ -903,7 +893,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
         onToggle={(id) => setIndicators((cur) => cur.includes(id) ? cur.filter((v) => v !== id) : [...cur, id])}
         overlays={SMC_LABELS.map((item) => ({
           ...item,
-          available: (item.key !== "swingBreak" || (SWING_BREAK_TIMEFRAMES.has(timeframe.key) && (asset === "XAUUSD" || asset === "EURUSD"))) && (item.key !== "sdStrategy" || SD_ZONE_TIMEFRAMES.has(timeframe.key)) && (item.key !== "sdHistory" || SD_HISTORY_TIMEFRAMES.has(timeframe.key)) && ((item.key !== "swingSweep" && item.key !== "sweeps" && item.key !== "priceAction") || SWING_SWEEP_TIMEFRAMES.has(timeframe.key) || (timeframe.key === "30m" && item.key !== "sweeps")),
+          available: (item.key !== "swingBreak" || (SWING_BREAK_TIMEFRAMES.has(timeframe.key) && (asset === "XAUUSD" || asset === "EURUSD"))) && ((item.key !== "swingSweep" && item.key !== "sweeps" && item.key !== "priceAction") || SWING_SWEEP_TIMEFRAMES.has(timeframe.key) || (timeframe.key === "30m" && item.key !== "sweeps")),
           locked: !strategiesUnlocked,
           active: Boolean(chartSmcToggles[item.key]),
         }))}

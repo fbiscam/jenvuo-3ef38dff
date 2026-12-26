@@ -1,3 +1,8 @@
+# Dec 26 Terminal and News
+- [ ] Keep only Sweep and Price action strategies, including old saved settings.
+- [ ] Replace News scenarios with shared source-backed AI direction and Calendar reads.
+- [ ] Run regression tests, fresh typecheck and browser checks.
+
 # Project monitoring (Dec 26)
 - [x] Image lock finding is stale: live reservation function permits independent holds and proven unstarted failures have a release function.
 - [x] Restored server-verified admin exemption across dashboard, Terminal, ID and News gates; focused regression tests pass. No real admin sign-in exercised.
