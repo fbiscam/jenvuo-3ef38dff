@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { hasProductAccess } from "./account-access";
 
 /** Founding application statuses that unlock the Terminal. */
 export const TERMINAL_UNLOCK_STATUSES = ["approved", "active", "graduated", "verified"] as const;
@@ -157,6 +158,6 @@ export async function checkTerminalAccess(
   email: string | null | undefined,
 ): Promise<TerminalAccess> {
   const { readAccountAccess } = await import("./account-access.server");
-  if (!(await readAccountAccess(supabase, userId)).planActive) return { allowed: false, reason: "no_plan", idDeadline: null, idSubmitted: false };
+  if (!hasProductAccess(await readAccountAccess(supabase, userId))) return { allowed: false, reason: "no_plan", idDeadline: null, idSubmitted: false };
   return evaluateTerminalAccess(await checkPlanAccess(supabase, userId, email));
 }

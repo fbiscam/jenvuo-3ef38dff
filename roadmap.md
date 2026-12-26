@@ -1,3 +1,7 @@
+# Project monitoring (Dec 26)
+- [x] Image lock finding is stale: live reservation function permits independent holds and proven unstarted failures have a release function.
+- [x] Restored server-verified admin exemption across dashboard, Terminal, ID and News gates; focused regression tests pass. No real admin sign-in exercised.
+
 # Automatic Founding activation (Dec 25)
 - [x] Removed the Ops Fund step; a confirmed Meet alone starts the 30-day plan and credit; manual approved->active refused server-side (tested rule, build OK). Ops page not opened in a browser this turn.
 - [x] Owner approved: Hamza Ali and trendtrade2019 now active to Jan 24, 2027 with exactly one $47 grant each (verified by query).

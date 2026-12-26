@@ -5,9 +5,9 @@ export async function idActionBlock(userId: string): Promise<string | null> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const db = supabaseAdmin as any;
   const { readAccountAccess } = await import("./account-access.server");
-  const { PLAN_EXPIRED_MESSAGE, PLAN_REQUIRED_MESSAGE } = await import("./account-access");
+  const { hasProductAccess, PLAN_EXPIRED_MESSAGE, PLAN_REQUIRED_MESSAGE } = await import("./account-access");
   const access = await readAccountAccess(db, userId);
-  if (!access.planActive) return access.expired ? PLAN_EXPIRED_MESSAGE : PLAN_REQUIRED_MESSAGE;
+  if (!hasProductAccess(access)) return access.expired ? PLAN_EXPIRED_MESSAGE : PLAN_REQUIRED_MESSAGE;
   const { data: isAdmin } = await db.rpc("has_role", { _user_id: userId, _role: "admin" });
   if (isAdmin) return null;
   let { data: app } = await db

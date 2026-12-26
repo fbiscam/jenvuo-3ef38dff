@@ -7,7 +7,12 @@ export type SubscriptionAccessRow = {
   current_period_end?: string | null; trial_ends_at?: string | null;
   lapsed_plan_id?: string | null; lapsed_at?: string | null;
 };
-export type AccountAccess = { expired: boolean; endsAt: string | null; planActive: boolean };
+export type AccountAccess = { expired: boolean; endsAt: string | null; planActive: boolean; isAdmin?: boolean };
+
+/** Only a server-verified admin role bypasses the product subscription gate. */
+export function hasProductAccess(access: AccountAccess): boolean {
+  return access.isAdmin === true || access.planActive;
+}
 
 /** Expiry revokes product access, not stored data or a new Free account. */
 export function accountAccessFor(sub: SubscriptionAccessRow | null, now = Date.now()): AccountAccess {
