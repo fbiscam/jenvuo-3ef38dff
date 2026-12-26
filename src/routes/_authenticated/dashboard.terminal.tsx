@@ -6,7 +6,7 @@ import { clampDeskOffset } from "@/components/terminal/desk-position";
 import { parseChartCommands } from "@/lib/chart/chart-commands";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCredits } from "@/hooks/useCredits";
-import { useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type * as React from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -27,7 +27,6 @@ import type { FileUIPart } from "ai";
 import { analyzeGold, type GoldSignal } from "@/lib/gold-analysis.functions";
 import { getNewsAccess, getPairNewsWeek, MAX_NEWS, type NewsEvent } from "@/lib/news.functions";
 import { terminalFollowUps } from "@/lib/terminal-follow-ups";
-import { TerminalResponseActions } from "@/components/terminal/TerminalResponseActions";
 import {
   JenvuChartWorkspace,
   type JenvuChartHandle,
@@ -46,7 +45,10 @@ import {
   ConversationContent,
   ConversationScrollButton,
 } from "@/components/ai-elements/conversation";
-import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
+const Message = lazy(() => import("@/components/ai-elements/message").then(m => ({ default: m.Message })));
+const MessageContent = lazy(() => import("@/components/ai-elements/message").then(m => ({ default: m.MessageContent })));
+const MessageResponse = lazy(() => import("@/components/ai-elements/message").then(m => ({ default: m.MessageResponse })));
+const TerminalResponseActions = lazy(() => import("@/components/terminal/TerminalResponseActions").then(m => ({ default: m.TerminalResponseActions })));
 import {
   PromptInput,
   PromptInputHeader,
@@ -967,7 +969,8 @@ function TerminalPage() {
                   )}
 
                   {messages.map((m, i) => (
-                    <Message key={`${m.role}-${i}`} from={m.role}>
+                    <Suspense key={`${m.role}-${i}`} fallback={<div className="whitespace-pre-wrap text-sm">{m.text}</div>}>
+                    <Message from={m.role}>
                       <MessageContent
                         className={cn(
                           "text-[15px] leading-[1.6] [&_li]:my-1 [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-3 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-6",
@@ -1034,6 +1037,7 @@ function TerminalPage() {
                         </span>
                       )}
                     </Message>
+                    </Suspense>
                   ))}
 
                   {ask.isPending && (

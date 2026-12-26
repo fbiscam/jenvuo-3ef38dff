@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { backwardHistoryPages } from "@/lib/chart-history-pages";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { sessionBucketMs } from "@/lib/chart/session-buckets";
 import { goldHistoryEndMs, isTerminalGoldProvider } from "@/lib/chart/gold-feed-policy";
@@ -1223,15 +1224,17 @@ function finiteCandles(rows: Candle[], label: string): Candle[] {
 async function fetchBinanceHostDeep(host: string, symbol: string, tf: string, limit: number, historyEnd?: number) {
   const url = (n: number, endTime?: number) =>
     `https://${host}/api/v3/klines?symbol=${symbol}&interval=${tf}&limit=${n}${endTime ? `&endTime=${endTime}` : ""}`;
-  let rows: any[] = await fetchProxyJson(url(Math.min(limit, 1000), historyEnd), `Binance(${host})`);
+  const first: any[] = await fetchProxyJson(url(Math.min(limit, 1000), historyEnd), `Binance(${host})`);
   // Aggregated timeframes (45m from 15m, 2H from 1H) need more than one page
   // of source candles for a full history; page backwards with endTime.
-  while (limit > 1000 && rows.length > 0 && rows.length < limit) {
-    const oldest = +rows[0][0];
-    const older: any[] = await fetchProxyJson(url(Math.min(1000, limit - rows.length), oldest - 1), `Binance(${host})`).catch(() => []);
-    if (!Array.isArray(older) || !older.length) break;
-    rows = [...older, ...rows];
-  }
+  const rows = await backwardHistoryPages<any>({
+    first, limit, step: TF_MS[tf] ?? TF_MS["30m"],
+    oldest: (row) => +row[0], nextEnd: (oldest) => oldest - 1,
+    load: async (end, count) => {
+      const page = await fetchProxyJson(url(count, end), `Binance(${host})`);
+      return Array.isArray(page) ? page : [];
+    },
+  });
   return finiteCandles(
     rows.map((r) => ({ t: +r[0], o: +r[1], h: +r[2], l: +r[3], c: +r[4], v: +r[5] })),
     "Binance",
@@ -1298,16 +1301,15 @@ async function fetchGateDeep(tf: string, limit: number, historyEnd?: number): Pr
   // Gate caps one page at 1000 candles. 45m / 2H need deeper history, so page
   // backwards with from/to until the requested depth is reached.
   const stepSec = (TF_MS[tf] ?? TF_MS["30m"]) / 1000;
-  let all = rows;
-  for (let page = 0; all.length < limit && all.length > 0 && page < 3; page++) {
-    const oldest = Number(all[0]?.t);
-    if (!Number.isFinite(oldest)) break;
-    const to = oldest - stepSec;
-    const from = to - stepSec * 999;
-    const older: any[] = await fetchProxyJson(`${base}&from=${from}&to=${to}`, "Gate").catch(() => []);
-    if (!Array.isArray(older) || older.length === 0) break;
-    all = [...older, ...all];
-  }
+  const all = await backwardHistoryPages<any>({
+    first: rows, limit, step: stepSec,
+    oldest: (row) => Number(row.t), nextEnd: (oldest) => oldest - stepSec,
+    load: async (to) => {
+      const from = to - stepSec * 999;
+      const page = await fetchProxyJson(`${base}&from=${from}&to=${to}`, "Gate");
+      return Array.isArray(page) ? page : [];
+    },
+  });
   return finiteCandles(
     all.map((r) => ({ t: +r.t * 1000, o: +r.o, h: +r.h, l: +r.l, c: +r.c, v: +r.v })),
     "Gate",
@@ -1504,9 +1506,9 @@ export function applyGoldScale(proxy: Candle[], scale: number, spot: number | nu
   return scaled;
 }
 
-async function scaleProxyToSpot(proxy: Candle[]): Promise<Candle[]> {
+async function scaleProxyToSpot(proxy: Candle[], spotRead?: Promise<LiveTick | null>): Promise<Candle[]> {
   const latestProxy = proxy.at(-1)?.c ?? 0;
-  const spot = await resolveLiveTick(resolveInstrument("XAUUSD")).catch(() => null);
+  const spot = await (spotRead ?? resolveLiveTick(resolveInstrument("XAUUSD")).catch(() => null));
   const raw = spot?.price && latestProxy > 0 ? spot.price / latestProxy : NaN;
   // Stateless grid: every server instance (preview, live site, any region)
   // maps the same spot/proxy ratio to the same scale. The old per-instance
@@ -1670,10 +1672,13 @@ async function loadEurTerminalChart(tf: string): Promise<TerminalChartPayload> {
   try {
     // Real interbank EUR/USD first (5 decimals, no weekend prints); Binance EURUSDT
     // is a thin 4-decimal crypto proxy that made blocky candles and weekend bars.
-    candles = await fetchYahooEurCandles(fetchTf);
+    const [spotCandles, recent] = await Promise.all([
+      fetchYahooEurCandles(fetchTf),
+      fetchTf === "1h" ? fetchYahooEurCandles("5m-today").catch(() => [] as Candle[]) : Promise.resolve([] as Candle[]),
+    ]);
+    candles = spotCandles;
     if (fetchTf === "1h") {
       const hourStart = Math.floor(Date.now() / 3_600_000) * 3_600_000;
-      const recent = await fetchYahooEurCandles("5m-today").catch(() => [] as Candle[]);
       const fresh = recent.filter((c) => c.t >= hourStart);
       if (fresh.length) candles = [...candles.filter((c) => c.t < hourStart), ...fresh];
     }
@@ -1801,6 +1806,7 @@ export async function loadTerminalChart(tf: string, asset: TerminalAsset = "EURU
     // 45m / 2H are built from smaller candles, so fetch enough source candles
     // for ~1000 finished bars of history.
     const sourceLimit = terminalSourceLimit(tf);
+    const spotRead = resolveLiveTick(resolveInstrument("XAUUSD")).catch(() => null);
     const picked = await fetchGoldProxyDeepWithProvider(fetchTf, sourceLimit, true);
     // A momentary Gate hiccup must not swap the whole chart to another
     // exchange's candles (different wicks / gappy thin feeds = candles that
@@ -1810,7 +1816,7 @@ export async function loadTerminalChart(tf: string, asset: TerminalAsset = "EURU
     if (picked.thin && hit && Date.now() - hit.at < TERMINAL_STALE_MAX)
       return { ...hit.data, serverTime: Date.now() };
     provider = picked.provider;
-    candles = await scaleProxyToSpot(picked.candles);
+    candles = await scaleProxyToSpot(picked.candles, spotRead);
   } catch (err) {
     // Every source failed this tick — keep serving the last good chart for a
     // while instead of blanking the terminal.

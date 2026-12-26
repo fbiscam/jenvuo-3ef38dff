@@ -1,3 +1,8 @@
+# Chart loading speed (Dec 26)
+- [x] Parallel backward history pages with sparse-history cursor reconciliation; Gold quote overlaps history and EUR hourly tail overlaps spot history.
+- [x] Reuse recently visited browser timeframes for 15 seconds; lazy-load Terminal message display and response controls only when messages exist.
+- [ ] Run regressions and signed-in chart loading/switch checks; preserve provider order, timestamps, candle accuracy and strategy rules.
+
 # News impact labels (Dec 26)
 - [x] Shared same-news past-reaction classification for Terminal and News; corrected feed labels before filtering, next-release selection and AI lookup.
 - [x] Clear High/Low sidebar labels; 23 focused tests pass. Temporary-account browser checks verify real stored movement vs zero/null and live News reads; desktop/390px News and Terminal fixtures pass. Test rows and admin role removed; no live release or trade outcome verified. Latest build OK; reported utils.ts error absent.

@@ -414,7 +414,10 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
     placeholderData: (prev) =>
       prev && prev.timeframe === timeframe.key && (prev.asset === asset || (!prev.asset && asset === "XAUUSD")) ? prev : undefined,
     refetchIntervalInBackground: false,
-    staleTime: 1000,
+    // Reopening a recently seen timeframe reuses its exact candles immediately.
+    // The existing 15s polling and explicit tab-return refresh stay unchanged.
+    staleTime: 15_000,
+    gcTime: 10 * 60_000,
     retry: 4,
     retryDelay: (attempt) => Math.min(500 * 2 ** attempt, 4000),
   });
