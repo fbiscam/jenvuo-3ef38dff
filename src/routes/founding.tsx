@@ -153,7 +153,7 @@ function FoundingPage() {
           }
         >
           <span className="text-foreground">{seats.filled} / {seats.total}</span> seats claimed this month · {remaining === 0 ? <>reopens {formatSeatOpening(new Date(seats.nextOpenAt))}</> : <>{remaining} left</>}
-          <div className="mx-auto mt-3 h-1.5 max-w-[260px] overflow-hidden rounded-full bg-gc-pill">
+          <div className="mt-3 h-1.5 max-w-[260px] overflow-hidden rounded-full bg-gc-pill">
             <div className="h-full rounded-full bg-foreground transition-all duration-700 ease-out" style={{ width: `${pct}%` }} />
           </div>
           <p className="mt-3">Prefer to start right away without applying?</p>
