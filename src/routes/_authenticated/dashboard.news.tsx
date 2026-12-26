@@ -17,9 +17,9 @@ export const Route = createFileRoute("/_authenticated/dashboard/news")({
   head: () => ({
     meta: [
       { title: "News Impact — Jenvu" },
-      { name: "description", content: "Upcoming high-impact news, countdowns and Gold outlooks for XAU/USD, EUR/USD and BTC/USD." },
+      { name: "description", content: "Economic news with source-backed AI UP, DOWN or UNCLEAR direction for Gold, EUR/USD and Bitcoin." },
       { property: "og:title", content: "News Impact — Jenvu" },
-      { property: "og:description", content: "Upcoming high-impact economic releases and Gold outlooks based on measured past reactions." },
+      { property: "og:description", content: "Economic release data and measured past reactions inform one cautious AI direction per pair." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -61,7 +61,7 @@ function NewsImpactPage() {
   });
   useEffect(() => {
     void readPageCache<NewsData>(CACHE).then((c) => {
-      if (c && !qc.getQueryData(["news-impact"])) qc.setQueryData(["news-impact"], c);
+      if (c && !qc.getQueryData(["news-impact"])) qc.setQueryData(["news-impact"], c, { updatedAt: 0 });
     });
     return pollWhileVisible(() => void refetch(), 60_000);
   }, [qc, refetch]);

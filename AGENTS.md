@@ -55,3 +55,4 @@
 
 - Ops payment tracking aggregates all accounts in the service-only ops_account_payments view; approved revenue is separate from pending orders, trials and gifts. Why: page limits must not undercount company records.
 - Team payment approval uses approve_reviewed_payment with the reviewed hash and verified console identity; on-chain submission only queues review. Why: stale evidence and automatic checks must not activate a plan.
+- News AI uses news-bias.functions.ts with verified release data, paid/admin access and a service-only snapshot claim in news_ai_bias; never replay failed/unknown snapshots or invent unsupported pair directions. Why: readers share one sourced analysis without duplicate billing or false certainty.

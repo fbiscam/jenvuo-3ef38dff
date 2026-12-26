@@ -54,7 +54,7 @@ export function EconomicCalendar({ now }: { now: number }) {
             <ul className="space-y-2">
               {list.map((e) => {
                 return (
-                  <li key={e.date + e.country + e.title} className="news-calendar-event">
+                  <li key={e.date + e.country + e.title} className="news-calendar-event grid-cols-1! sm:grid-cols-[60px_minmax(0,1fr)_auto]!">
                     <span className="w-[66px] shrink-0 pt-0.5 text-[14px] tabular-nums text-muted-foreground">{new Date(e.date).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}</span>
                     <span className="news-event-copy min-w-0">
                       <span className="block text-[16px] leading-snug">{e.country} · {e.title}</span>
@@ -63,7 +63,7 @@ export function EconomicCalendar({ now }: { now: number }) {
                       </span>
                       <NewsBiasRead event={{ title: e.title, date: e.date, country: e.country }} />
                     </span>
-                    <span className="news-event-assets flex shrink-0 flex-wrap justify-end gap-1">
+                    <span className="news-event-assets col-start-1! flex shrink-0 flex-wrap justify-end gap-1 sm:col-start-3!">
                       {e.pairs.map((p) => <span key={p} title={PAIR_LABEL[p]} className="inline-flex items-center justify-center"><AssetLogo asset={p} size={22} /></span>)}
                     </span>
                   </li>

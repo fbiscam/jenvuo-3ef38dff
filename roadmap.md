@@ -1,7 +1,7 @@
 # Dec 26 Terminal and News
-- [ ] Keep only Sweep and Price action strategies, including old saved settings.
-- [ ] Replace News scenarios with shared source-backed AI direction and Calendar reads.
-- [ ] Run regression tests, fresh typecheck and browser checks.
+- [x] Keep only Sweep and Price action strategies, including old saved settings; signed-in browser check passes.
+- [x] Replace News scenarios with shared source-backed AI direction and Calendar reads; verified server access and snapshot claims, unknown outcomes never replay. Missing/mixed per-pair history stays UNCLEAR (BTC measured history is not available in the existing store).
+- [x] 41 focused tests pass; live AI call with explicitly synthetic QA data passes. Temporary test account checks the real empty-week News view; desktop/390px fixtures verify UP/DOWN/UNCLEAR, released data and alignment. No live economic release was available for an actual-data end-to-end check. Latest build OK.
 
 # Project monitoring (Dec 26)
 - [x] Image lock finding is stale: live reservation function permits independent holds and proven unstarted failures have a release function.

@@ -6,7 +6,7 @@ import { AssetLogo } from "@/components/terminal/terminal-assets";
 export function NewsBiasRead({ event }: { event: { id: string } | { title: string; date: string; country: string } }) {
   const read = useServerFn(getNewsBias);
   const q = useQuery({ queryKey: ["news-ai-bias", event], queryFn: () => read({ data: event }), staleTime: 60_000, retry: false,
-    refetchInterval: q => q.state.data?.status === "pending" ? 5000 : false });
+    refetchInterval: q => q.state.data?.status === "pending" ? 5000 : 60_000 });
   if (q.isPending) return <p role="status" className="mt-3 text-[13px] text-muted-foreground">Analyzing news data…</p>;
   if (!q.data || q.isError) return <p className="mt-3 text-[13px] text-muted-foreground">UNCLEAR · News analysis unavailable.</p>;
   return <div className="mt-3 min-w-0 space-y-2" aria-label="AI news direction">
