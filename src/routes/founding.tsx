@@ -205,7 +205,7 @@ function FoundingPage() {
                   onChange={setPlan}
                   options={FOUNDING_PLANS.map(id => ({ id, label: `Terminal · $${planPrice(id)}/mo value`, hint: "30 days" }))}
                 />
-                <p className="mt-3 text-[13px] leading-relaxed text-gc-ink-muted">Monthly retail value, not an application charge. Includes ${foundingCreditFor(plan).toFixed(2)} API credit after ID review and team Meet verification.</p>
+                <p className="mt-3 text-[13px] leading-relaxed text-gc-ink-muted">Not an application charge. Includes ${foundingCreditFor(plan).toFixed(2)} API credit after ID review and team Meet verification.</p>
               </FormField>
 
               <FormField label="Why do you want in?" htmlFor="f-why" required>
