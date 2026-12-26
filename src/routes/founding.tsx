@@ -134,7 +134,7 @@ function FoundingPage() {
           <div className="border-t py-5">
             <p className="text-[12px] text-gc-ink-muted">What you get</p>
             <p className="mt-1.5 text-[15px] leading-relaxed text-foreground">
-              Approved traders get 30 days of the Terminal plan, with 24/7 indicators, paid News and $47 API credit after ID review and a five-minute team Meet. The monthly retail value is $199, not an application charge.
+              Approved traders get 30 days of the Terminal plan, with 24/7 indicators, paid News and $47 API credit after ID review and a five-minute team Meet. The monthly retail value is $199.
             </p>
           </div>
           <div className="border-t py-5">
