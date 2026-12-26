@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Release } from "./news-impact";
 
-export type UpcomingRelease = Release & { title: string };
+export type UpcomingRelease = Release & { title: string; impact: "High" | "Low" };
 
 /** News Impact page data: tracked releases with measured reactions + upcoming high-impact US events. */
 export const getNewsImpact = createServerFn({ method: "POST" })
@@ -37,9 +37,11 @@ export const getNewsImpact = createServerFn({ method: "POST" })
       .lte("released_at", new Date(Date.now() + 8 * 86400000).toISOString())
       .order("released_at", { ascending: true })
       .limit(40);
+    const { correctNewsImpact } = await import("./news-history-impact.server");
+    const corrected = await correctNewsImpact((upcoming ?? []).map(row => ({ ...row, country: "USD", date: row.released_at })));
     return {
       releases: (releases ?? []) as unknown as UpcomingRelease[],
-      upcoming: (upcoming ?? []) as unknown as UpcomingRelease[],
+      upcoming: corrected as unknown as UpcomingRelease[],
       pending,
       feedError,
       at: new Date().toISOString(),

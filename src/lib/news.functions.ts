@@ -6,16 +6,17 @@ export type { NewsEvent } from "./news-split";
 
 import type { FFEvent } from "./news-calendar.server";
 
-/** Gold moves on every USD release plus any high-impact event worldwide. */
+/** Use the same market mapping as the News page after correcting impact. */
 function movesGold(e: FFEvent): boolean {
-  const impact = (e.impact || "").toLowerCase();
-  if (e.country === "USD" || e.country === "XAU") return impact === "high" || impact === "medium";
-  return impact === "high" && (e.country === "CNY" || e.country === "EUR");
+  const impact = impactLevel(e.impact);
+  return impact !== null && pairsFor(e.country, impact).includes("XAUUSD");
 }
 
+import { impactLevel, pairsFor } from "./pair-news";
+
 async function loadCalendar(): Promise<FFEvent[]> {
-  const { loadCalendar: load } = await import("./news-calendar.server");
-  return load();
+  const { loadImpactCalendar } = await import("./news-history-impact.server");
+  return loadImpactCalendar();
 }
 
 import { MAX_NEWS, splitNews } from "./news-split";

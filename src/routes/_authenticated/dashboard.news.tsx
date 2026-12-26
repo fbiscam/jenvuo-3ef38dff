@@ -31,7 +31,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/news")({
 type NewsData = Awaited<ReturnType<typeof getNewsImpact>>;
 const DOWN = "var(--pl-down)";
 const tint = (c: string, pct: number) => `color-mix(in oklab, ${c} ${pct}%, transparent)`;
-const CACHE = "news-impact";
+const CACHE = "news-impact-history-v1";
 
 const fmtVal = (v: number | null, unit?: string | null, scale?: string | null) => (v == null ? "—" : `${v}${scale ?? ""}${unit ?? ""}`);
 const fmtTime = (iso: string) => new Date(iso).toLocaleString(undefined, { weekday: "short", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -69,8 +69,8 @@ function NewsImpactPage() {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => pollWhileVisible(() => setNow(Date.now()), 1000), []);
 
-  const nextTracked = (data?.upcoming ?? []).find((u) => u.event_key !== "other" && Date.parse(u.released_at) <= now && Date.parse(u.released_at) >= now - 2 * 3600_000)
-    ?? (data?.upcoming ?? []).find((u) => u.event_key !== "other" && isUpcomingHighImpact({ date: u.released_at, impact: "High", actual: u.actual }, now));
+  const nextTracked = (data?.upcoming ?? []).find((u) => u.impact === "High" && u.event_key !== "other" && Date.parse(u.released_at) <= now && Date.parse(u.released_at) >= now - 2 * 3600_000)
+    ?? (data?.upcoming ?? []).find((u) => u.event_key !== "other" && isUpcomingHighImpact({ date: u.released_at, impact: u.impact, actual: u.actual }, now));
 
   if (access.isPending) return <p role="status" className="p-6">Checking News access…</p>;
   if (!access.data?.length) return <div className="revival-news console-card mx-auto max-w-[800px] p-6"><h1 className="text-2xl">News Impact</h1><p className="mt-3">News requires an active Pro, Elite or Ultra plan. Pro includes Gold, Elite Gold + Bitcoin, Ultra all three pairs.</p></div>;

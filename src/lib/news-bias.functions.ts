@@ -23,7 +23,7 @@ export const getNewsBias = createServerFn({ method: "POST" }).middleware([requir
       if (error || !row || Math.abs(Date.parse(row.released_at) - now) > 8 * 86400000) throw new Error("News release unavailable.");
       event = row;
     } else {
-      const raw = await (await import("./news-calendar.server")).loadCalendar();
+      const raw = await (await import("./news-history-impact.server")).loadImpactCalendar();
       const match = raw.find(e => e.title === data.title && e.country === data.country && Date.parse(e.date) === Date.parse(data.date) && /high/i.test(e.impact));
       if (!match || Math.abs(Date.parse(match.date) - now) > 8 * 86400000) throw new Error("News release unavailable.");
       country = match.country;

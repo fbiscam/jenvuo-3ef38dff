@@ -34,7 +34,7 @@ export function EconomicCalendar({ now }: { now: number }) {
     days.set(k, [...(days.get(k) ?? []), e]);
   }
   return (
-    <NewsSection icon={CalendarDays} title="Economic Calendar" sub="High-impact news and AI direction · Local time." id="economic-calendar-heading"
+    <NewsSection icon={CalendarDays} title="Economic Calendar" sub="High impact from recorded past movement · AI direction · Local time." id="economic-calendar-heading"
       action={<Button variant="ghost" size="icon-sm" className="console-pill shrink-0" aria-label="Refresh calendar" title="Refresh calendar" onClick={() => void q.refetch()}><RefreshCw className={cn("h-4 w-4", q.isFetching && "animate-spin")} /></Button>}>
       {!access.isPending && !access.data?.length && <p role="status" className="px-5 py-3 text-[16px] text-muted-foreground">News requires an active Pro, Elite or Ultra plan.</p>}
       <div className="news-pair-filters flex gap-2 overflow-x-auto border-b border-border px-5 py-4 [scrollbar-width:none]">

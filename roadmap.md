@@ -1,3 +1,7 @@
+# News impact labels (Dec 26)
+- [ ] Shared same-news past-reaction classification for Terminal and News; correct feed labels before filtering and AI lookup.
+- [ ] Clear High/Low sidebar labels; tests, browser check and fresh typecheck.
+
 # Dec 26 Terminal and News
 - [x] Keep only Sweep and Price action strategies, including old saved settings; signed-in browser check passes.
 - [x] Replace News scenarios with shared source-backed AI direction and Calendar reads; verified server access and snapshot claims, unknown outcomes never replay. Missing/mixed per-pair history stays UNCLEAR (BTC measured history is not available in the existing store).

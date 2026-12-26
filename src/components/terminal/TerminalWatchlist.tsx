@@ -285,10 +285,10 @@ export function TerminalWatchlist({
               <ul className="mt-2 space-y-1.5 border-t border-border pt-2">
                 {upcomingNews.slice(1).map((e) => (
                   <li key={`${e.date}-${e.title}`} className="flex items-start gap-1.5 text-[11px]">
-                    <span className={cn("mt-1 h-1.5 w-1.5 shrink-0 rounded-full", e.impact === "High" ? "bg-[#f23645]" : "bg-orange-500")} />
+                    <span aria-hidden="true" className={cn("mt-1 h-1.5 w-1.5 shrink-0 rounded-full", e.impact === "High" ? "bg-destructive" : "bg-muted-foreground")} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-foreground">{e.country} · {e.title}</span>
-                      <span className="text-muted-foreground">{newsStamp(e.date)}</span>
+                      <span className="text-muted-foreground">{e.impact} impact · {newsStamp(e.date)}</span>
                     </span>
                   </li>
                 ))}

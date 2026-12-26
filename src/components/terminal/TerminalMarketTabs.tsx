@@ -254,7 +254,7 @@ function EventsTable() {
                 <td className="py-3 pr-4 text-gc-ink">{e.country} · {e.title}</td>
                 <td className="py-3">
                   <span className="inline-flex items-center gap-1.5 text-gc-ink-muted">
-                    <span aria-hidden="true" className={cn("h-2 w-2 rounded-full", e.impact === "High" ? "bg-destructive" : "bg-gc-yellow")} />
+                    <span aria-hidden="true" className={cn("h-2 w-2 rounded-full", e.impact === "High" ? "bg-destructive" : "bg-muted-foreground")} />
                     {e.impact}
                   </span>
                 </td>
