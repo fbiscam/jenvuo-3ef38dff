@@ -13,5 +13,5 @@ export function historicalImpact(event: { title: string; country: string; date: 
 /** Numeric movement, not base price or a merely present/zero reaction. */
 export const MOVEMENT_FILTER = ["gold", "eurusd", "gbpjpy", "dxy"].flatMap(pair =>
   (pair === "gold" || pair === "eurusd" ? ["t5", "t15", "t60", "hi", "lo"] : ["h1"])
-    .map(field => `reactions->${pair}->${field}.neq.0`),
+    .map(field => `and(reactions->${pair}->>${field}.not.is.null,reactions->${pair}->${field}.neq.0)`),
 ).join(",");

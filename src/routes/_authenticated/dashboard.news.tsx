@@ -48,7 +48,7 @@ function NewsImpactPage() {
   const access = useQuery({ queryKey: ["news-access"], queryFn: () => readAccess(), staleTime: 30_000 });
   const fetchNews = useServerFn(getNewsImpact);
   const qc = useQueryClient();
-  const { data, isFetching, refetch } = useQuery({
+  const { data, isFetching, isError, refetch } = useQuery({
     enabled: !!access.data?.length,
     queryKey: ["news-impact"],
     queryFn: async () => {
@@ -91,7 +91,7 @@ function NewsImpactPage() {
         <div className="console-card mt-4 px-4 py-3 text-[14px] text-muted-foreground">The news feed did not answer this time; showing the last saved results.</div>
       )}
 
-      <Hero next={nextTracked ?? null} now={now} loading={!data} />
+      {isError && !data ? <p role="status" className="console-card mt-6 p-5 text-[14px] text-muted-foreground">News impact history unavailable right now. Please refresh shortly.</p> : <Hero next={nextTracked ?? null} now={now} loading={!data} />}
       <EconomicCalendar now={now} />
     </div>
   );

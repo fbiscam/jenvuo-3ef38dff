@@ -1,6 +1,6 @@
 # News impact labels (Dec 26)
-- [ ] Shared same-news past-reaction classification for Terminal and News; correct feed labels before filtering and AI lookup.
-- [ ] Clear High/Low sidebar labels; tests, browser check and fresh typecheck.
+- [x] Shared same-news past-reaction classification for Terminal and News; corrected feed labels before filtering, next-release selection and AI lookup.
+- [x] Clear High/Low sidebar labels; 23 focused tests pass. Temporary-account browser checks verify real stored movement vs zero/null and live News reads; desktop/390px News and Terminal fixtures pass. Test rows and admin role removed; no live release or trade outcome verified. Latest build OK; reported utils.ts error absent.
 
 # Dec 26 Terminal and News
 - [x] Keep only Sweep and Price action strategies, including old saved settings; signed-in browser check passes.
