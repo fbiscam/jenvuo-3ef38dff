@@ -1,7 +1,7 @@
 # Chart loading speed (Dec 26)
 - [x] Parallel backward history pages with sparse-history cursor reconciliation; Gold quote overlaps history and EUR hourly tail overlaps spot history.
 - [x] Reuse recently visited browser timeframes for 15 seconds; lazy-load Terminal message display and response controls only when messages exist.
-- [ ] Run regressions and signed-in chart loading/switch checks; preserve provider order, timestamps, candle accuracy and strategy rules.
+- [x] Regression checks preserve sparse history, Gold stability and provider policy. Temporary-account browser verifies Gold/BTC candles, 15m/30m return, lazy message display and 390px controls; no page errors. Warm preview opened in about 3s, timeframe return about 1s (not a guaranteed improvement benchmark). EUR/USD full loading and real AI completion not exercised; no strategy changes.
 
 # News impact labels (Dec 26)
 - [x] Shared same-news past-reaction classification for Terminal and News; corrected feed labels before filtering, next-release selection and AI lookup.

@@ -14,9 +14,12 @@ export async function backwardHistoryPages<T>(options: {
   const firstRow = first[0];
   if (!firstRow || !Number.isFinite(oldest(firstRow))) return first;
   const seed = nextEnd(oldest(firstRow));
+  // Binance endTime is exclusive by 1ms, Gate advances by one full interval.
+  // Derive the next cursor instead of assuming both APIs use the same stride.
+  const stride = seed - nextEnd(Math.floor(seed / step) * step - 999 * step);
   const count = Math.min(3, Math.ceil((limit - first.length) / 1000));
   const pages = await Promise.all(Array.from({ length: count }, async (_, index) => {
-    const end = seed - index * 1000 * step;
+    const end = seed - index * stride;
     const size = Math.min(1000, limit - first.length - index * 1000);
     return { end, size, rows: await load(end, size).catch(() => [] as T[]) };
   }));
