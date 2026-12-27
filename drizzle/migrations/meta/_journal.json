@@ -827,6 +827,20 @@
       "when": 1798368816937,
       "tag": "0117_device_session_direct_request_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 118,
+      "version": "7",
+      "when": 1798370057424,
+      "tag": "0118_gold_signal_snapshots_and_chat_drafts",
+      "breakpoints": true
+    },
+    {
+      "idx": 119,
+      "version": "7",
+      "when": 1798370164260,
+      "tag": "0119_optimize_chat_draft_owner_policy",
+      "breakpoints": true
     }
   ]
 }

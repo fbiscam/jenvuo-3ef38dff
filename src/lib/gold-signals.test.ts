@@ -1,0 +1,9 @@
+import {it} from 'node:test';import assert from 'node:assert/strict';
+import {signalDays,signalRow,signalCounts} from './gold-signals';
+const trade={t:0,entryT:1800000,side:'BUY' as const,entry:100,sl:90};
+it('Sunday includes today and the previous three trading days in UTC',()=>assert.deepEqual(signalDays(Date.parse('2026-12-27T11:00:00Z')),['2026-12-27','2026-12-25','2026-12-24','2026-12-23']));
+it('BUY targets use initial risk and entry time is candle CLOSE UTC',()=>{const row=signalRow({...trade,sl:100,initialSl:90,breakevenT:3600000},['Sweep'],[]);assert.equal(row.entryAt,'1970-01-01T01:00:00.000Z');assert.deepEqual([row.sl,row.tp1,row.tp2,row.tp3],[90,110,120,130]);assert.equal(row.r1,true);assert.equal(row.result,'Open');});
+it('SELL targets and 1/2/3 milestones are directional',()=>{const row=signalRow({...trade,side:'SELL',sl:110},['Price action'],[{t:3600000,o:100,h:105,l:70,c:75}]);assert.deepEqual([row.tp1,row.tp2,row.tp3],[90,80,70]);assert.deepEqual([row.r1,row.r2,row.r3],[true,true,true]);});
+it('stop-first ambiguous candle cannot award 3R',()=>{const row=signalRow({...trade,exitT:3600000,exit:90,exitReason:'SL'},['Sweep'],[{t:3600000,o:100,h:140,l:80,c:110}]);assert.equal(row.r3,false);assert.equal(row.result,'Loss');});
+it('Win, Loss and Breakeven are separate from milestones',()=>{const rows=[signalRow({...trade,exitT:3600000,exit:120},['Sweep'],[]),signalRow({...trade,exitT:3600000,exit:90},['Sweep'],[]),signalRow({...trade,exitT:3600000,exit:100,exitReason:'Breakeven'},['Sweep'],[])];assert.deepEqual(signalCounts(rows),{All:3,Win:1,Loss:1,Breakeven:1,Open:0,'1:1':0,'1:2':0,'1:3':0});});
+it('candles after a trade exits cannot add a reached target',()=>{const row=signalRow({...trade,exitT:3600000,exit:105},['Sweep'],[{t:5400000,o:110,h:140,l:110,c:130}]);assert.equal(row.r3,false);});

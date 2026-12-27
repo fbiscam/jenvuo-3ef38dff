@@ -145,6 +145,7 @@ function isManagedHost(host: string): boolean {
 // (e.g. support.jenvu.com/docs) prefixes it into that section and 404s.
 export const GLOBAL_PATHS = new Set([
   "share",
+  "signals",
   "about",
   "ai-engine",
   "products",

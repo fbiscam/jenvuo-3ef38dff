@@ -1,3 +1,9 @@
+# Gold Signals, Chat drafts and payment networks
+- [ ] XAUUSD 30M Signals, today + three trading days, UTC results and footer link.
+- [ ] Cloud-saved normal Chat drafts and images; temporary chats excluded.
+- [ ] White selected network and owner wallet addresses; preserve pending orders.
+- [ ] Focused tests, browser checks and clean build.
+
 # Dec 27 Settings, Chat and session limits
 - [x] Static Security and reference Task/gear icons; account dropdown 250px; existing actions unchanged.
 - [x] Browser image paste in New Chat and active Chat, preserving text and attachment checks; binary Copy image and permitted HTML image sources tested. HTML-only cross-origin blocked sources show upload guidance, not a server proxy.

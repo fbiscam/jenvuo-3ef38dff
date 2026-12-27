@@ -44,6 +44,7 @@ import { Route as ScamCheckRouteImport } from './routes/scam-check'
 import { Route as ScamProtectionRouteImport } from './routes/scam-protection'
 import { Route as ScamToolRouteImport } from './routes/scam-tool'
 import { Route as SearchRouteImport } from './routes/search'
+import { Route as SignalsRouteImport } from './routes/signals'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StatusRouteImport } from './routes/status'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -327,6 +328,11 @@ const ScamToolRoute = ScamToolRouteImport.update({
 const SearchRoute = SearchRouteImport.update({
   id: '/search',
   path: '/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignalsRoute = SignalsRouteImport.update({
+  id: '/signals',
+  path: '/signals',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -984,6 +990,7 @@ export interface FileRoutesByFullPath {
   '/scam-protection': typeof ScamProtectionRoute
   '/scam-tool': typeof ScamToolRoute
   '/search': typeof SearchRoute
+  '/signals': typeof SignalsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/status': typeof StatusRoute
   '/terms': typeof TermsRoute
@@ -1127,6 +1134,7 @@ export interface FileRoutesByTo {
   '/scam-protection': typeof ScamProtectionRoute
   '/scam-tool': typeof ScamToolRoute
   '/search': typeof SearchRoute
+  '/signals': typeof SignalsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/status': typeof StatusRoute
   '/terms': typeof TermsRoute
@@ -1274,6 +1282,7 @@ export interface FileRoutesById {
   '/scam-protection': typeof ScamProtectionRoute
   '/scam-tool': typeof ScamToolRoute
   '/search': typeof SearchRoute
+  '/signals': typeof SignalsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/status': typeof StatusRoute
   '/terms': typeof TermsRoute
@@ -1422,6 +1431,7 @@ export interface FileRouteTypes {
     | '/scam-protection'
     | '/scam-tool'
     | '/search'
+    | '/signals'
     | '/sitemap.xml'
     | '/status'
     | '/terms'
@@ -1565,6 +1575,7 @@ export interface FileRouteTypes {
     | '/scam-protection'
     | '/scam-tool'
     | '/search'
+    | '/signals'
     | '/sitemap.xml'
     | '/status'
     | '/terms'
@@ -1711,6 +1722,7 @@ export interface FileRouteTypes {
     | '/scam-protection'
     | '/scam-tool'
     | '/search'
+    | '/signals'
     | '/sitemap.xml'
     | '/status'
     | '/terms'
@@ -1859,6 +1871,7 @@ export interface RootRouteChildren {
   ScamProtectionRoute: typeof ScamProtectionRoute
   ScamToolRoute: typeof ScamToolRoute
   SearchRoute: typeof SearchRoute
+  SignalsRoute: typeof SignalsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StatusRoute: typeof StatusRoute
   TermsRoute: typeof TermsRoute
@@ -2143,6 +2156,13 @@ declare module '@tanstack/react-router' {
       path: '/search'
       fullPath: '/search'
       preLoaderRoute: typeof SearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signals': {
+      id: '/signals'
+      path: '/signals'
+      fullPath: '/signals'
+      preLoaderRoute: typeof SignalsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -3169,6 +3189,7 @@ const rootRouteChildren: RootRouteChildren = {
   ScamProtectionRoute: ScamProtectionRoute,
   ScamToolRoute: ScamToolRoute,
   SearchRoute: SearchRoute,
+  SignalsRoute: SignalsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   StatusRoute: StatusRoute,
   TermsRoute: TermsRoute,

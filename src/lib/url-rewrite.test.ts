@@ -110,3 +110,5 @@ describe("Terminal canonical subdomain", () => {
     expect(rewriteOutput(preview)).toBe(undefined);
   });
 });
+
+it('Signals remains public on apex and section hosts converge there',()=>{assert.equal(apexRedirectTarget(new URL('https://jenvu.com/signals')),null);assert.equal(apexRedirectTarget(new URL('https://support.jenvu.com/signals')),'https://jenvu.com/signals');});

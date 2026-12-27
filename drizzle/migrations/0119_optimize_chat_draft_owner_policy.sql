@@ -1,0 +1,1 @@
+ALTER POLICY owner_drafts ON public.chat_drafts USING ((select auth.uid())=user_id) WITH CHECK ((select auth.uid())=user_id);

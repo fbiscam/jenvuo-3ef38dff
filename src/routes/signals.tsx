@@ -1,0 +1,36 @@
+import {createFileRoute} from '@tanstack/react-router';
+import {queryOptions,useSuspenseQuery} from '@tanstack/react-query';
+import {z} from 'zod';
+import SiteHeader from '@/components/SiteHeader';
+import SiteFooter from '@/components/SiteFooter';
+import {WaveHero} from '@/components/site/page-primitives';
+import {StreamWave} from '@/components/site/dotted-graphics';
+import {InternalActionLink} from '@/components/site/action-link';
+import {MarketLogo} from '@/components/killzones/MarketLogo';
+import {getGoldSignals} from '@/lib/gold-signals.functions';
+import {signalCounts} from '@/lib/gold-signals';
+const options=()=>queryOptions({queryKey:['public-gold-signals'],queryFn:()=>getGoldSignals(),staleTime:300000});
+export const Route=createFileRoute('/signals')({
+ validateSearch:z.object({day:z.string().optional(),result:z.string().optional(),strategy:z.string().optional()}),
+ loader:({context})=>context.queryClient.ensureQueryData(options()).then(()=>{}),
+ head:()=>({meta:[{title:'Gold 30M Signals & Results — Jenvu'},{name:'description',content:'XAU/USD 30-minute Sweep and Price action setups, UTC entries, risk levels and candle-based outcomes.'},{property:'og:title',content:'Gold 30M Signals & Results — Jenvu'},{property:'og:description',content:'Today and three previous trading days. Closed-candle results, not broker executions.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}],links:[{rel:'canonical',href:'https://jenvu.com/signals'}]}),
+ pendingComponent:()=> <div className="p-12 text-center">Loading Gold candle history…</div>,
+ errorComponent:()=> <div className="p-12 text-center">Signals could not load. Please refresh to try again.</div>,
+ notFoundComponent:()=> <div className="p-12">Signals not found.</div>,component:SignalsPage,
+});
+function SignalsPage(){
+ const {data}=useSuspenseQuery(options()),search=Route.useSearch(),navigate=Route.useNavigate();
+ const selected=data.days.includes(search.day??'')?search.day!:data.days[0];
+ const dayRows=data.trades.filter(t=>t.entryAt.startsWith(selected??'')&&(!search.strategy||t.strategies.includes(search.strategy)));
+ const counts=signalCounts(dayRows),rows=dayRows.filter(t=>!search.result||search.result==='All'||(['1:1','1:2','1:3'].includes(search.result)?search.result==='1:1'?t.r1:search.result==='1:2'?t.r2:t.r3:t.result===search.result));
+ const number=(n:number)=>n.toFixed(2),time=(iso:string)=>new Date(iso).toLocaleString('en-GB',{timeZone:'UTC',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:false})+' UTC';
+ return <div className="site-public public-cloudflare signals-page min-h-dvh bg-background text-foreground"><SiteHeader/><WaveHero label="The signal desk · XAU/USD 30M" title={['Gold setups.','Clear outcomes.']} description="Sweep and Price action in one view. Follow closed-candle entries, risk levels and results, with every time in UTC." artwork={<StreamWave/>} actions={<InternalActionLink to="/dashboard/terminal" variant="primary">Open Terminal</InternalActionLink>}/><main className="mx-auto mt-12 max-w-[1232px] px-6 pb-16">
+ <section className="flex flex-wrap items-center justify-between gap-4 border border-gc-line bg-gc-surface p-6"><div className="flex items-center gap-4"><MarketLogo market="XAUUSD" size={44}/><div><h2 className="text-xl">XAU/USD · Gold</h2><p className="mt-1 text-sm text-gc-ink-muted">30-minute timeframe · UTC</p></div></div><div className="text-xs text-gc-ink-muted">{data.updatedAt?'Last snapshot: '+time(data.updatedAt):'Waiting for verified candle history'}</div></section>
+ {data.error&&<p role="alert" className="mt-4 border border-gc-line p-4">{data.error}</p>}
+ <div aria-label="Trading days" className="mt-6 flex flex-wrap gap-2">{data.days.map((day,i)=><button key={day} aria-pressed={day===selected} className="signal-filter" onClick={()=>navigate({search:prev=>({...prev,day}),resetScroll:false})}>{i===0?'Today · ':''}{new Date(day+'T12:00:00Z').toLocaleDateString('en-GB',{timeZone:'UTC',weekday:'long',day:'2-digit',month:'short'})}</button>)}</div>
+ <div aria-label="Strategies" className="mt-4 flex gap-2">{['Both strategies','Sweep','Price action'].map(s=><button key={s} className="signal-filter" aria-pressed={(search.strategy??'Both strategies')===s} onClick={()=>navigate({search:prev=>({...prev,strategy:s==='Both strategies'?undefined:s}),resetScroll:false})}>{s}</button>)}</div>
+ <div aria-label="Signal results" className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">{Object.entries(counts).map(([label,count])=><button key={label} className={`signal-stat signal-${label.toLowerCase().replace(':','')}`} aria-pressed={(search.result??'All')===label} onClick={()=>navigate({search:prev=>({...prev,result:label}),resetScroll:false})}><span className="text-xs">{label==='All'?'Total trades':label==='Win'?'Wins':label==='Loss'?'Losses':label}</span><strong className="mt-2 block text-2xl font-medium tabular-nums">{count}</strong></button>)}</div>
+ <section aria-label="Gold trades" className="mt-6 border border-gc-line"><div className="border-b border-gc-line p-5"><h2 className="text-lg">{selected} · Trade log</h2><p className="mt-2 text-xs text-gc-ink-muted">1:1 / 1:2 / 1:3 count reached risk multiples, not separate wins. TP levels are risk references, not guaranteed exits.</p></div>
+ {!rows.length?<p className="p-8 text-center text-sm text-gc-ink-muted">{data.error?'Results unavailable for this view.':'No qualifying closed-candle trades in this view.'}</p>:<div className="overflow-x-auto"><table className="w-full min-w-[940px] text-left text-sm"><thead className="bg-gc-surface text-xs text-gc-ink-muted"><tr>{['Entry time · UTC','Strategy / Side','Entry','Initial SL','TP · 1R / 2R / 3R','Breakeven / Current SL','Result / Exit'].map(h=><th key={h} className="p-4 font-normal">{h}</th>)}</tr></thead><tbody>{rows.map(t=><tr key={t.id} className="border-t border-gc-line"><td className="p-4 whitespace-nowrap">{time(t.entryAt)}</td><td className="p-4"><span>{t.strategies.join(' + ')}</span><strong className={`mt-2 block signal-text-${t.side==='BUY'?'win':'loss'}`}>{t.side}</strong></td><td className="p-4 tabular-nums">{number(t.entry)}</td><td className="p-4 tabular-nums">{number(t.sl)}</td><td className="p-4 tabular-nums"><div>{number(t.tp1)} {t.r1?'✓':''}</div><div>{number(t.tp2)} {t.r2?'✓':''}</div><div>{number(t.tp3)} {t.r3?'✓':''}</div></td><td className="p-4"><div>{t.breakevenAt?time(t.breakevenAt):'Not reached'}</div><div className="mt-1 tabular-nums">SL {number(t.currentSl)}</div></td><td className="p-4"><strong className={`signal-text-${t.result.toLowerCase()}`}>{t.result}</strong><div className="mt-1">{t.exit===null?'Still open':number(t.exit)}</div>{t.exitAt&&<div className="mt-1 text-xs text-gc-ink-muted">{time(t.exitAt)}</div>}</td></tr>)}</tbody></table></div>}</section>
+ <p className="mt-6 text-xs leading-relaxed text-gc-ink-muted">Reconstructed from closed Terminal candles, not recorded orders or broker fills. Stops take priority when wick order is unknown. Breakeven is guidance, not a guarantee; fees, spread and slippage are excluded. Historical feed revisions and live/forming-candle guidance can differ. {data.coverageStart&&`Available candle history starts ${time(data.coverageStart)}.`} Trading involves risk.</p></main><SiteFooter/></div>;
+}

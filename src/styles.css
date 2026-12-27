@@ -4615,3 +4615,17 @@ html body .revival-dashboard:not(.revival-terminal) main .console-card.api-key-s
 /* Static Security only; all nested loading and disclosure controls stay still. */
 html body .security-static, html body .security-static *, html body .security-static *::before, html body .security-static *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 html body .revival-account-menu.revival-reference-menu { width:250px; }
+
+/* Gold signal desk; outcomes are not trading promises. */
+.signals-page .signal-filter { border: 1px solid var(--gc-line); padding: 10px 16px; font-size: 13px; background: var(--background); }
+.signals-page .signal-filter[aria-pressed="true"] { background: var(--gc-surface); border-color: var(--foreground); }
+.signals-page .signal-stat { border: 1px solid var(--gc-line); padding: 16px 12px; text-align: left; background: var(--gc-surface); }
+.signals-page .signal-stat[aria-pressed="true"] { outline: 1px solid currentColor; outline-offset: -1px; }
+.signals-page .signal-win, .signals-page .signal-text-win, .signals-page .signal-11, .signals-page .signal-12, .signals-page .signal-13 { color: #16803c; }
+.signals-page .signal-loss, .signals-page .signal-text-loss { color: #c52b2b; }
+.signals-page .signal-breakeven, .signals-page .signal-text-breakeven { color: #986409; }
+.dark .signals-page .signal-win, .dark .signals-page .signal-text-win, .dark .signals-page .signal-11, .dark .signals-page .signal-12, .dark .signals-page .signal-13 { color: #68c98a; }
+.dark .signals-page .signal-loss, .dark .signals-page .signal-text-loss { color: #ff8888; }
+.dark .signals-page .signal-breakeven, .dark .signals-page .signal-text-breakeven { color: #e8bd67; }
+.payment-network-selected { background: #fff !important; color: #111 !important; }
+.payment-network-selected .text-gc-ink-muted { color: #555 !important; }

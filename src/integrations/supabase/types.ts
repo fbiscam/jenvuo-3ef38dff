@@ -506,6 +506,43 @@ export type Database = {
         }
         Relationships: []
       }
+      chat_drafts: {
+        Row: {
+          data: NonNullable<Json>
+          draft_key: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          data: NonNullable<Json>
+          draft_key: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          data?: NonNullable<Json>
+          draft_key?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_drafts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "ops_account_payments"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "chat_drafts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chat_jobs: {
         Row: {
           created_at: string
@@ -1788,6 +1825,25 @@ export type Database = {
           credit_usd?: number
           trial_days?: number
           user_id?: string
+        }
+        Relationships: []
+      }
+      gold_signal_snapshots: {
+        Row: {
+          data: NonNullable<Json>
+          key: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          data: NonNullable<Json>
+          key: string
+          updated_at?: string
+        }
+        Update: {
+          data?: NonNullable<Json>
+          key?: string
+          updated_at?: string
         }
         Relationships: []
       }

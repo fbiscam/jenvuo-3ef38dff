@@ -1,3 +1,4 @@
+import { useChatDraft } from "./useChatDraft";
 import { restrictedTerminalRequest } from "@/lib/terminal-strategy-privacy";
 import { clipboardImages, hasClipboardImage } from "@/lib/chat-clipboard";
 import { AttachmentPreviews } from "./AttachmentPreviews";
@@ -258,6 +259,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
   const { user } = useAuthUser();
   const {preferences:personal}=useAssistantPreferences(user?.id??"");
   const [restored, setRestored] = useState(false);
+  const draftStatus = useChatDraft(user?.id, activeId, temporary, input, files, draft => { setInput(draft.text); setFiles(draft.files); });
 
   useEffect(() => {
     if(!user?.id)return;
@@ -1084,6 +1086,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
           }}
           className={`chat-composer ${files.length ? "has-attachments" : ""} ${imageTool ? "image-tool-active" : ""} ${!imageTool && isCompactComposer(input, files.length) ? "composer-compact" : ""}`}
         >
+          {draftStatus && <span role="status" className="px-4 text-xs text-muted-foreground">{draftStatus}</span>}
           {!!files.length && <AttachmentPreviews items={files.map(f=>({id:f.id,name:f.name,...(f.kind==="image"?{url:f.url}:{})}))} onRemove={id=>setFiles(current=>current.filter(f=>f.id!==id))}/>}
           <textarea
             ref={box}

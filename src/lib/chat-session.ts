@@ -12,7 +12,9 @@ export type SavedTurn = {
   role: "user" | "assistant";
   content: string;
   display?: string;
-  files?: { name: string; kind: "image" | "doc" }[];
+  files?: { name: string; kind: "image" | "doc"; url?: string }[];
+  image?: string;
+  imageFinal?: boolean;
   model?: string;
   tokens?: number;
   cost?: number;

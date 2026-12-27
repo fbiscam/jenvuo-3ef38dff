@@ -238,7 +238,7 @@ function PayPage() {
   const field =
     "h-10 rounded-lg border border-gc-line bg-background px-3 text-[14px] text-gc-ink outline-none placeholder:text-gc-ink-muted focus:border-gc-ink-muted";
   const choice = (active: boolean) =>
-    `relative flex flex-col rounded-xl p-4 text-left transition-colors ${active ? "bg-gc-surface ring-1 ring-gc-ink" : "bg-gc-surface/60 hover:bg-gc-surface"}`;
+    `relative flex flex-col rounded-xl p-4 text-left transition-colors ${active ? "payment-network-selected ring-1 ring-gc-ink" : "bg-gc-surface/60 hover:bg-gc-surface"}`;
 
   return (
     <div className="mx-auto w-full max-w-[930px] pb-10 pt-2 text-foreground" style={SANS}>
@@ -286,7 +286,7 @@ function PayPage() {
             <p className="mt-1 text-[14px] text-gc-ink-muted">USDT only. Pick the chain your wallet sends from.</p>
             <div className="mt-5 grid gap-4 xl:grid-cols-3">
               {NETWORKS.map((n) => (
-                <button key={n.id} type="button" onClick={() => setNetwork(n.id)} className={choice(network === n.id)}>
+                <button key={n.id} type="button" aria-pressed={network === n.id} aria-label={n.label} onClick={() => setNetwork(n.id)} className={choice(network === n.id)}>
                   <span className="relative inline-flex w-fit">
                     <NetworkIcon id={n.id} className="h-8 w-8" />
                     <UsdtIcon className="absolute -bottom-1 -right-1 h-4 w-4 rounded-full ring-2 ring-background" />
