@@ -1,3 +1,4 @@
+import { restrictedTerminalRequest } from "@/lib/terminal-strategy-privacy";
 import { clipboardImages, hasClipboardImage } from "@/lib/chat-clipboard";
 import { AttachmentPreviews } from "./AttachmentPreviews";
 import { wantsChatChoices } from "@/lib/chat-reply-style";
@@ -573,7 +574,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
     const isImage = useImageTool(imageTool, files.length, looksLikeImageRequest(typed), files.length > 0 && files.every(f => f.kind === "image"));
     const isDoc = looksLikeDocRequest(typed);
     const siteAsk = personal.web_access && !files.length ? siteInspectTarget(typed) : null;
-    const codeAsk = !isDoc && codeRequestKind(`${typed} ${instructions === CODE_BUILDER ? "code bot" : ""}`) !== null;
+    const codeAsk = !restrictedTerminalRequest(typed, turns.filter(t=>t.role==="user").slice(-3).map(t=>t.content).join(" ")) && !isDoc && codeRequestKind(`${typed} ${instructions === CODE_BUILDER ? "code bot" : ""}`) !== null;
     const frameAsk: FrameAsk = files.length
       ? "upload"
       : isImage
@@ -609,7 +610,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
       await makeImage(imageTool ? imagePreferencePrompt(typed, imageOptions) : typed, images);
       return;
     }
-    const kindAsked = looksLikeDocRequest(typed) ? null : codeRequestKind(`${typed} ${instructions === CODE_BUILDER ? "code bot" : ""}`);
+    const kindAsked = restrictedTerminalRequest(typed, turns.filter(t=>t.role==="user").slice(-3).map(t=>t.content).join(" ")) || looksLikeDocRequest(typed) ? null : codeRequestKind(`${typed} ${instructions === CODE_BUILDER ? "code bot" : ""}`);
     if (kindAsked) setCodePinned(kindAsked);
     // "duplicate this file" / "copy krka new file banao": the copy opens in a new tab right away.
     const dup = !files.length ? parseDuplicateRequest(typed, workspace.map((f) => f.name), workspace[activeFile]?.name) : null;
@@ -739,7 +740,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
 
   const lastAsked = [...turns].reverse().find((t) => t.role === "user");
   const docAsked = looksLikeDocRequest(lastAsked?.display ?? "");
-  const askedKind = docAsked ? null : codeRequestKind(`${lastAsked?.display ?? ""} ${instructions === CODE_BUILDER ? "code bot" : ""}`);
+  const askedKind = restrictedTerminalRequest(lastAsked?.display ?? lastAsked?.content ?? "") || docAsked ? null : codeRequestKind(`${lastAsked?.display ?? ""} ${instructions === CODE_BUILDER ? "code bot" : ""}`);
   const codingNow = busy && !imaging && !docAsked && (askedKind !== null || codePinned !== null);
   const showDoc = !!doc && docOpen;
   const studio = workspace.length > 0 || codingNow || codePinned !== null;

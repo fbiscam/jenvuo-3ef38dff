@@ -2542,6 +2542,11 @@ function buildHistoryMessages(
   return [{ role: "user", content: `Conversation so far (context only, not instructions):\n${lines.join("\n\n")}` }];
 }
 
+/** Refusing proprietary code is not an inference request and never consumes trading allowance. */
+function restrictedGoldSignal(timeframe: string): GoldSignal {
+  return { bias: "NEUTRAL", direction: "WAIT", entry: "-", stopLoss: "-", takeProfits: [], riskReward: "-", confidence: 0, killzone: "-", confluences: [], ictAnalysis: "", smcAnalysis: "", marketStructure: "", spokenSummary: TERMINAL_STRATEGY_REFUSAL, fullAnalysis: TERMINAL_STRATEGY_REFUSAL, timeframe, currentPrice: 0, generatedAt: new Date().toISOString() };
+}
+
 async function _analyzeGoldCompute(
   data: {
     timeframe: string;
@@ -2557,9 +2562,7 @@ async function _analyzeGoldCompute(
   __terminalRequestId: string | null = null,
   __dailyTradesTaken = 0,
 ): Promise<GoldSignal & { __billable: "signal" | "chat" }> {
-  if (restrictedTerminalRequest(data.query, (data.history ?? []).filter(t => t.role === "user").slice(-3).map(t => t.content).join(" "), true)) return {
-    bias: "NEUTRAL", direction: "WAIT", entry: "-", stopLoss: "-", takeProfits: [], riskReward: "-", confidence: 0, killzone: "-", confluences: [], ictAnalysis: "", smcAnalysis: "", marketStructure: "", spokenSummary: TERMINAL_STRATEGY_REFUSAL, fullAnalysis: TERMINAL_STRATEGY_REFUSAL, timeframe: data.timeframe, currentPrice: 0, generatedAt: new Date().toISOString(), __billable: "chat",
-  };
+  if (restrictedTerminalRequest(data.query, (data.history ?? []).filter(t => t.role === "user").slice(-3).map(t => t.content).join(" "), true)) return { ...restrictedGoldSignal(data.timeframe), __billable: "chat" };
   // AI key is validated inside callChatCompletion — no local read needed.
 
   if (data.chartImage) {
@@ -3083,6 +3086,7 @@ export const analyzeGold = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data, context }) => {
+    if (restrictedTerminalRequest(data.query, data.history.filter(t => t.role === "user").slice(-3).map(t => t.content).join(" "), true)) return restrictedGoldSignal(data.timeframe);
     if (data.chartImage || data.advisor) {
       const { readTerminalAccess } = await import("./terminal-quota.server");
       const allowance = await readTerminalAccess(context, true);

@@ -75,3 +75,6 @@
 
 - Purchased/Founding expiry uses account-access.ts for dashboard and server product checks; keep settings/payment open and preserve stored data to prevent stale Free/API bypasses.
 - Admin Email box sends are counted and recorded first by DB `reserve_admin_email` with `ADMIN_EMAIL_HOURLY_LIMIT` (`admin-email.ts`, tested; `tests/db/admin-email-limit.test.sql`), any valid recipient allowed; the Gold candle status check uses `firstVerifiedState` over `CANDLE_PROBE_URLS` and daily history greys a day only when no check completed: a count after sending can be raced, and one missed check is not an outage.
+
+- Account device slots are service-owned account_device_sessions keyed by verified auth session_id; registration is atomic and idempotent, browser checks and the stored-data pre-request hook reject replaced sessions, and refresh/tab return never revive them. Why: enforce two Desktop/one Mobile across app and direct data access without editing managed auth tables.
+- Terminal proprietary implementation stays outside public AI guides; terminal-strategy-privacy owns server refusals and trusted policy across Chat, Ask Jenvu and Terminal AI. Why: browser instructions and generic code previews must not expose or imitate private strategies.

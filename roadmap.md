@@ -1,9 +1,9 @@
 # Dec 27 Settings, Chat and session limits
-- [ ] Static Security and reference Task/gear icons; narrower account menu.
-- [ ] Browser image paste in shared Chat, preserving text and attachment checks.
-- [ ] Atomic two Desktop/one Mobile session limit; server rejection and automatic old-browser sign-out.
-- [ ] Restricted Terminal strategy disclosures across Chat, Ask Jenvu and Terminal AI; general education remains.
-- [ ] Focused tests, browser checks and clean typecheck.
+- [x] Static Security and reference Task/gear icons; account dropdown 250px; existing actions unchanged.
+- [x] Browser image paste in New Chat and active Chat, preserving text and attachment checks; binary Copy image and permitted HTML image sources tested. HTML-only cross-origin blocked sources show upload guidance, not a server proxy.
+- [x] Atomic two Desktop/one Mobile limit; tablet Desktop. Real disposable sessions verify each category, no revival, direct-data rejection and automatic old-browser sign-out on tab focus. Physical hardware is not proven by user-agent; screens mean browser sessions. Managed auth tokens are not deleted but replaced sessions cannot use app/data requests.
+- [x] Server refusal and restricted guides across Chat, public Ask Jenvu and Terminal AI, including follow-ups; no inference/charge for the tested refusals. Generic education remains; no absolute claim of prompt-injection immunity.
+- [x] 57 focused tests pass (46 shared + 5 isolated Ask + 6 live session rules); real disposable-account browser verifies Settings, menu, native Ctrl+V, HTML/file paste, phone wrap and all three AI refusal paths. Latest build OK; reported utils.ts error absent. Temporary test role removed; published deployment not tested.
 
 # Terminal subdomain and original pair strip (Dec 27)
 - [x] Terminal root and old links canonicalized; Products, trade emails and Status probe updated; shared sign-in return preserved. Domain check confirms connected.
