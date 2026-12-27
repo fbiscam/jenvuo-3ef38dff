@@ -2769,13 +2769,34 @@ body:has(.terminal-dark) .terminal-drawing-tool[aria-pressed="true"] * {
 }
 .jenvu-zoom-dashboard.dash-dark .dashboard-sidebar-root .dashboard-sidebar-link[aria-current="page"],
 .jenvu-zoom-dashboard.dash-dark .dashboard-sidebar-root .dashboard-sidebar-link[aria-current="page"] * { background-color: #000000 !important; color: #fff !important; }
-/* Selected pair uses the Ask Jenvu launcher fill; text follows fill (light fill → black text). */
-/* Pair switch: whole strip uses the Ask Jenvu launcher background; the selected pair is white. */
-.terminal-pair-group { background-color: #F4F4F4 !important; }
-body:has(.terminal-dark) .terminal-pair-group { background-color: #262626 !important; }
-.ask-jenvu-pair, .ask-jenvu-pair * { background-color: #fff !important; color: #000 !important; }
-body:has(.terminal-dark) .ask-jenvu-pair, body:has(.terminal-dark) .ask-jenvu-pair * { background-color: #383838 !important; color: #fff !important; }
-.ask-jenvu-pair img, .ask-jenvu-pair svg { background-color: transparent !important; }
+/* Transparent pair tabs: single dividers and an open-bottom selected outline. */
+.terminal-pair-group { --pair-line: #000; background-color: transparent !important; }
+body:has(.terminal-dark) .terminal-pair-group { --pair-line: #fff; }
+.terminal-pair-tab {
+  position: relative;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 0;
+  background-color: transparent !important;
+}
+.terminal-pair-tab + .terminal-pair-tab::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 4px;
+  bottom: 4px;
+  width: 1px;
+  background-color: var(--pair-line);
+}
+.terminal-pair-tab[aria-pressed="true"] {
+  border-color: var(--pair-line);
+  border-radius: 5px 5px 0 0;
+  color: var(--pair-line) !important;
+}
+.terminal-pair-tab[aria-pressed="true"]::before,
+.terminal-pair-tab[aria-pressed="true"] + .terminal-pair-tab::before { display: none; }
+.terminal-pair-tab:focus-visible { outline: 2px solid var(--pair-line); outline-offset: 2px; }
+.terminal-pair-tab * { background-color: transparent !important; }
 /* Contrast: white-filled buttons get black text, black-filled get white. */
 .jenvu-zoom-dashboard :is(button, a).bg-white, .jenvu-zoom-dashboard :is(button, a).bg-white :is(span, svg) { color: #000 !important; }
 .jenvu-zoom-dashboard :is(button, a):is(.bg-black, .bg-gc-ink), .jenvu-zoom-dashboard :is(button, a):is(.bg-black, .bg-gc-ink) :is(span, svg) { color: #fff !important; }

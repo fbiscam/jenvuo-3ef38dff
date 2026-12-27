@@ -46,9 +46,9 @@ export const CHART_THEMES: Record<ChartTheme, { bg: string; text: string; grid: 
   light: {
     bg: "#ffffff",
     text: "#000000",
-    grid: "#c9c9c9",
-    // Darker grid and day blocks so the background blocks stand out (user request).
-    dayGrid: "#b0b0b0",
+    grid: "#d1d1d1",
+    // Keep time/price blocks visible without competing with candles.
+    dayGrid: "#bcbcbc",
     border: "#dbdbdb",
     up: "#089981",
     down: "#f23645",
@@ -59,8 +59,8 @@ export const CHART_THEMES: Record<ChartTheme, { bg: string; text: string; grid: 
   dark: {
     bg: "#000000",
     text: "#f2f2f2",
-    grid: "#2e2e2e",
-    dayGrid: "#4a4a4a",
+    grid: "#272727",
+    dayGrid: "#3f3f3f",
     border: "#1f1f1f",
     up: "#089981",
     down: "#f23645",
