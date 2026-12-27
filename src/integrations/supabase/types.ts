@@ -1847,6 +1847,34 @@ export type Database = {
         }
         Relationships: []
       }
+      gold_signal_trades: {
+        Row: {
+          created_at: string
+          data: NonNullable<Json>
+          entry_at: string
+          id: string
+          result: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          data: NonNullable<Json>
+          entry_at: string
+          id: string
+          result: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          data?: NonNullable<Json>
+          entry_at?: string
+          id?: string
+          result?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       image_credit_reservations: {
         Row: {
           charged: number | null

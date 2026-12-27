@@ -4620,6 +4620,7 @@ html body .revival-account-menu.revival-reference-menu { width:250px; }
 .signals-page .signal-filter { border: 1px solid var(--gc-line); padding: 10px 16px; font-size: 13px; background: var(--background); }
 .signals-page .signal-filter[aria-pressed="true"] { background: var(--gc-surface); border-color: var(--foreground); }
 .signals-page .signal-stat { border: 1px solid var(--gc-line); padding: 16px 12px; text-align: left; background: var(--gc-surface); }
+.signals-calendar { background: var(--background); color: var(--foreground); }
 .signals-page .signal-stat[aria-pressed="true"] { outline: 1px solid currentColor; outline-offset: -1px; }
 .signals-page .signal-win, .signals-page .signal-text-win, .signals-page .signal-11, .signals-page .signal-12, .signals-page .signal-13 { color: #16803c; }
 .signals-page .signal-loss, .signals-page .signal-text-loss { color: #c52b2b; }

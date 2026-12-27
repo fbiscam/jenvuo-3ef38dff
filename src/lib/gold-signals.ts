@@ -1,7 +1,15 @@
 import type { SwingEntryTrade, SwingHistoryBar } from './chart/swing-entry-history';
 export type GoldSignal = { id: string; strategies: string[]; side: 'BUY'|'SELL'; entryAt: string; entry: number; sl: number; currentSl: number; tp1: number; tp2: number; tp3: number; breakevenAt: string|null; exitAt: string|null; exit: number|null; result: 'Win'|'Loss'|'Breakeven'|'Open'; r1: boolean; r2: boolean; r3: boolean };
-export type GoldSignalSnapshot = { days: string[]; trades: GoldSignal[]; updatedAt: string; provider: string; coverageStart: string|null; error?: string };
-export function signalDays(now: number): string[] { const date=new Date(now);date.setUTCHours(0,0,0,0);const days=[date.toISOString().slice(0,10)];while(days.length<4){date.setUTCDate(date.getUTCDate()-1);if(date.getUTCDay()!==0&&date.getUTCDay()!==6)days.push(date.toISOString().slice(0,10));}return days; }
+export type GoldSignalSnapshot = { days: string[]; minDay: string; maxDay: string; trades: GoldSignal[]; updatedAt: string; provider: string; coverageStart: string|null; error?: string };
+/** Today plus the previous trading days (UTC), newest first. */
+export function signalDays(now: number, count = 7): string[] { const date=new Date(now);date.setUTCHours(0,0,0,0);const days=[date.toISOString().slice(0,10)];while(days.length<count){date.setUTCDate(date.getUTCDate()-1);if(date.getUTCDay()!==0&&date.getUTCDay()!==6)days.push(date.toISOString().slice(0,10));}return days; }
+/** Oldest UTC day the page may show: three calendar months back. The archive itself is never pruned. */
+export function signalWindowStart(now: number): string { const d=new Date(now),day=d.getUTCDate(),first=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()-3,1)),last=new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+1,0)).getUTCDate();first.setUTCDate(Math.min(day,last));return first.toISOString().slice(0,10); }
+export function signalDayAllowed(day: string|undefined, minDay: string, maxDay: string): day is string { return !!day&&/^\d{4}-\d{2}-\d{2}$/.test(day)&&!Number.isNaN(Date.parse(day+'T00:00:00Z'))&&day>=minDay&&day<=maxDay; }
+/** A breakeven exit that first reached 1:1 is shown and counted as a win. */
+export function signalLabel(t: Pick<GoldSignal,'result'|'r1'>): string { return t.result==='Breakeven'&&t.r1?'Breakeven + Win':t.result; }
+/** Closed trades only: wins are Win plus Breakeven that reached 1:1; open trades are excluded. */
+export function signalWinRate(rows: GoldSignal[]) { const closed=rows.filter(t=>t.result!=='Open'),wins=closed.filter(t=>t.result==='Win'||t.result==='Breakeven'&&t.r1).length;return {wins,closed:closed.length,rate:closed.length?Math.round(wins/closed.length*100):null}; }
 export function signalRow(t: SwingEntryTrade, strategies: string[], bars: SwingHistoryBar[]): GoldSignal {
   const sl=t.initialSl??t.sl, risk=Math.abs(t.entry-sl), sign=t.side==='BUY'?1:-1;
   const result=t.exitT===undefined?'Open':t.exitReason==='Breakeven'?'Breakeven':(t.exit??t.entry)===t.entry?'Breakeven':((t.exit??t.entry)-t.entry)*sign>0?'Win':'Loss';
