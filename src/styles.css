@@ -2447,6 +2447,14 @@ html body .dash-dark main.settings-page :is(h1, h2, h3, h4, label, dt, dd, th, t
 html body .dash-dark main.settings-page :is(.text-gc-ink-muted, .text-muted-foreground, .text-zinc-500, .text-zinc-600, .text-zinc-400):not(:is(.bg-white, [class*="bg-white"]) *) {
   color: #d4d4d8 !important;
 }
+/* Documents' light submit action must override the settings-wide white ink. */
+html body .dash-dark main.settings-page .revival-documents-page button.bg-gc-blue {
+  background-color: #ffffff;
+  color: #000000 !important;
+}
+html body .dash-dark main.settings-page .revival-documents-page button.bg-gc-blue:hover:not(:disabled) {
+  background-color: #d4d4d8;
+}
 
 /* Code page example box: light editor colours in white theme, dark editor colours in black theme */
 .code-box { background: #ffffff !important; color: #24292f; border: 1px solid #e5e7eb; }
