@@ -143,7 +143,7 @@ export default function SiteHeader() {
             <button
               type="button"
               onClick={() => openAskJenvu("sales")}
-              className="order-2 hidden h-10 items-center justify-center whitespace-nowrap rounded-none bg-gc-pill px-4 text-[14px] font-medium text-foreground hover:brightness-95 md:inline-flex"
+              className="order-2 inline-flex h-10 items-center justify-center whitespace-nowrap rounded-none bg-gc-pill px-4 text-[14px] font-medium text-foreground hover:brightness-95"
             >
               Contact Sales
             </button>
