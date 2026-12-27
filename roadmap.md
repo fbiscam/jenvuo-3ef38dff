@@ -1,3 +1,8 @@
+# Signals ranges and 0.05-lot estimate (Dec 27)
+- [x] Clean bounded month/year selector and 7/30/45/90-day/custom UTC ranges; current three-month window retained (partial boundary months included).
+- [x] Show 7+ day win rate, total trades and gross 0.05-lot exit-based estimate, including per-trade dollars; preserve strategy and archive rules. Standard 100 oz/lot assumption, fees and open trades excluded.
+- [x] 38 rule/routing tests pass; desktop/phone checks exercise four shortcuts, bounded month list, custom range and reload, one/two-day hidden win rate. Fresh build OK; published site and broker contract not verified.
+
 # Gold Signals, Chat drafts and payment networks
 - [x] XAUUSD 30M Signals, today + three previous weekdays, UTC closed-candle reconstructed results and Products footer link; Developers Models retained. Snapshot sourced from Gate; empty holiday/weekend days remain empty. TP references are 1R/2R/3R, not promised fills.
 - [x] Cloud-saved normal Chat drafts and images; temporary chats excluded. Browser verifies New Chat text/image, sent-image history and active follow-up restore. Wait for Draft saved before refresh; no instant offline-save claim.
