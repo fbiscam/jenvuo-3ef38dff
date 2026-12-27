@@ -31,3 +31,21 @@ export function foundingReapplyDecision(
   if (status === "graduated") return { action: "block", error: REAPPLY_MESSAGES.used };
   return { action: "block", error: REAPPLY_MESSAGES.member };
 }
+
+/**
+ * May this caller replace an earlier application? Only with a confirmed account email
+ * read from the account record (never the token's email claim), equal to the application
+ * email, and only when the old application is unlinked or linked to this same account.
+ */
+export function canReplaceApplication(input: {
+  callerId: string | null;
+  verifiedEmail: string | null;
+  applicationEmail: string;
+  priorUserId: string | null;
+  priorAccountExists: boolean;
+}): boolean {
+  if (!input.callerId || !input.verifiedEmail) return false;
+  if (input.verifiedEmail.trim().toLowerCase() !== input.applicationEmail.trim().toLowerCase()) return false;
+  if (input.priorUserId && input.priorAccountExists && input.priorUserId !== input.callerId) return false;
+  return true;
+}

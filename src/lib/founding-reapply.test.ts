@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import { expect } from "./chart/test-expect";
-import { foundingReapplyDecision, REAPPLY_MESSAGES } from "./founding-reapply";
+import { canReplaceApplication, foundingReapplyDecision, REAPPLY_MESSAGES } from "./founding-reapply";
 
 describe("foundingReapplyDecision", () => {
   it("new email is inserted", () => {
@@ -24,5 +24,25 @@ describe("foundingReapplyDecision", () => {
   it("finished member with an account cannot take a second free month", () => {
     const d = foundingReapplyDecision({ status: "graduated" }, true);
     expect(d.action === "block" && d.error).toBe(REAPPLY_MESSAGES.used);
+  });
+});
+
+describe("canReplaceApplication", () => {
+  const base = { callerId: "u1", verifiedEmail: "a@x.com", applicationEmail: "A@x.com", priorUserId: null, priorAccountExists: false };
+  it("a confirmed owner of the email can replace their own application", () => {
+    expect(canReplaceApplication(base)).toBe(true);
+  });
+  it("an unconfirmed email never replaces an application", () => {
+    expect(canReplaceApplication({ ...base, verifiedEmail: null })).toBe(false);
+  });
+  it("a signed-out visitor never replaces an application", () => {
+    expect(canReplaceApplication({ ...base, callerId: null })).toBe(false);
+  });
+  it("a different confirmed email is refused", () => {
+    expect(canReplaceApplication({ ...base, verifiedEmail: "b@x.com" })).toBe(false);
+  });
+  it("an application linked to another live account is refused", () => {
+    expect(canReplaceApplication({ ...base, priorUserId: "u2", priorAccountExists: true })).toBe(false);
+    expect(canReplaceApplication({ ...base, priorUserId: "u1", priorAccountExists: true })).toBe(true);
   });
 });

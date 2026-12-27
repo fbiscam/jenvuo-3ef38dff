@@ -416,9 +416,20 @@ export const submitFoundingApplication = createServerFn({ method: "POST" })
     // signed in with it. Anyone else gets the same neutral answer and the inbox owner is
     // told how to reapply, so the form can't be used to delete someone's application.
     if (decision.action === "reopen" && priorRow) {
-      const { getOptionalCaller } = await import("@/lib/optional-auth.server");
-      const caller = await getOptionalCaller();
-      const ownsEmail = !!caller && caller.email === email && (!priorRow.user_id || !hasAccount || priorRow.user_id === caller.id);
+      // The email is read from the account record and must be confirmed: a token's email
+      // claim can belong to an address the caller never proved they own.
+      const { getOptionalUserId } = await import("@/lib/optional-auth.server");
+      const { verifiedAccountEmail } = await import("@/lib/two-factor.server");
+      const { canReplaceApplication } = await import("@/lib/founding-reapply");
+      const callerId = service ? await getOptionalUserId() : null;
+      const verifiedEmail = callerId ? await verifiedAccountEmail(callerId) : null;
+      const ownsEmail = canReplaceApplication({
+        callerId,
+        verifiedEmail,
+        applicationEmail: email,
+        priorUserId: priorRow.user_id,
+        priorAccountExists: hasAccount,
+      });
       if (!ownsEmail) {
         if (service) {
           const day = new Date().toISOString().slice(0, 10);
