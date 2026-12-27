@@ -1,3 +1,4 @@
+import { restrictedTerminalRequest, TERMINAL_STRATEGY_REFUSAL, TERMINAL_STRATEGY_PRIVACY, publicTerminalKnowledge } from "./terminal-strategy-privacy";
 import { TRADING_KNOWLEDGE } from "./trading-knowledge";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -22,6 +23,7 @@ export type AskJenvuResult =
 const SYSTEM = (knowledge: string) => `You are "Ask Jenvu", the friendly assistant on the Jenvu website.
 Answer questions about Jenvu using the knowledge below. You may also answer general questions (trading concepts, gold markets, ICT/SMC terms, general knowledge) briefly and accurately.
 Rules:
+${TERMINAL_STRATEGY_PRIVACY}
 - Answer only what was asked. Keep answers under 180 words. Be concise and clear; use short paragraphs, **bold** labels and bullet lists in Markdown when helpful.
 - For Jenvu facts, rely only on the knowledge below (only the parts relevant to this question are included). If something is not covered, say you're not sure and suggest contacting support@jenvu.com.
 - Never promise profits, never state a fixed win rate, never give personal financial advice. Never claim to be human, and never name the underlying AI model or company behind you — you are simply the Jenvu assistant.
@@ -58,11 +60,12 @@ export const askJenvu = createServerFn({ method: "POST" })
     const history = data.messages.slice(-12);
     if (history.at(-1)?.role !== "user") return { ok: false, error: "Please type a question." };
 
+    if (restrictedTerminalRequest(history.at(-1)?.content ?? "", history.slice(-4, -1).filter(m => m.role === "user").map(m => m.content).join(" "))) return { ok: true, text: TERMINAL_STRATEGY_REFUSAL, followUps: [], showSales: false, agent: false };
     try {
       // Website replies deliberately bypass the shared provider-first chain.
       const stream = await streamResponse({
         model: LOVABLE_DEFAULT_TEXT_SDK_MODEL,
-        instructions: SYSTEM(getRelevantJenvuKnowledge(history.slice(-3).filter((m) => m.role === "user").map((m) => m.content).join(" "))),
+        instructions: SYSTEM(publicTerminalKnowledge(getRelevantJenvuKnowledge(history.slice(-3).filter((m) => m.role === "user").map((m) => m.content).join(" ")))),
         input: [toServerOwnedMessage(history)],
         max_output_tokens: 4000,
         reasoning: { effort: "none" },

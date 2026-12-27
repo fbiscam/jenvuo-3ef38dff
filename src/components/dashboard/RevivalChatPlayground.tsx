@@ -1,3 +1,4 @@
+import { clipboardImages, hasClipboardImage } from "@/lib/chat-clipboard";
 import { AttachmentPreviews } from "./AttachmentPreviews";
 import { wantsChatChoices } from "@/lib/chat-reply-style";
 import { imageDownloadBlob } from "@/lib/media-watermark";
@@ -317,7 +318,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
     scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" });
   }, [turns, busy]);
 
-  const addFiles = async (list: FileList | null, kind: "image" | "doc" | "auto") => {
+  const addFiles = async (list: FileList | readonly File[] | null, kind: "image" | "doc" | "auto") => {
     if (!list?.length) return;
     setReading(true);
     try {
@@ -1094,13 +1095,9 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
               }
             }}
             onPaste={(e) => {
-              const imgs = Array.from(e.clipboardData.files).filter((f) => f.type.startsWith("image/"));
-              if (imgs.length) {
-                e.preventDefault();
-                const dt = new DataTransfer();
-                imgs.forEach((f) => dt.items.add(f));
-                void addFiles(dt.files, "image");
-              }
+              if (!hasClipboardImage(e.clipboardData)) return;
+              e.preventDefault();
+              void clipboardImages(e.clipboardData).then(images => addFiles(images, "image")).catch(() => toast.error("Could not paste that image. Use Copy image in your browser, or upload the file."));
             }}
             rows={1}
             placeholder="Ask Jenvu"

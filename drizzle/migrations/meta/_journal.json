@@ -813,6 +813,20 @@
       "when": 1798284838658,
       "tag": "0115_shared_news_ai_bias",
       "breakpoints": true
+    },
+    {
+      "idx": 116,
+      "version": "7",
+      "when": 1798368650654,
+      "tag": "0116_account_device_session_limits",
+      "breakpoints": true
+    },
+    {
+      "idx": 117,
+      "version": "7",
+      "when": 1798368816937,
+      "tag": "0117_device_session_direct_request_guard",
+      "breakpoints": true
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { restrictedTerminalRequest, TERMINAL_STRATEGY_REFUSAL } from "./terminal-strategy-privacy";
 // Dashboard Chat playground: lets a signed-in user try any Jenvu API model.
 // Same plan, balance, daily-limit and $9.57/1M-token billing as the public API.
 import { createServerFn } from "@tanstack/react-start";
@@ -98,6 +99,11 @@ async function runPlaygroundChat(
     const { jenvuServiceError } = await import("@/lib/jenvu-api-errors");
     const modelId = resolvePublicModel(data.model || PLAYGROUND_DEFAULT_MODEL);
     if (!modelId) return { ok: false as const, error: "That model isn't available." };
+    const userQuestions = data.turns.filter(t => t.role === "user");
+    if (restrictedTerminalRequest(userQuestions.at(-1)?.content ?? "", userQuestions.slice(-3, -1).map(t => t.content).join(" "))) return {
+      ok: true as const, content: TERMINAL_STRATEGY_REFUSAL, model: modelId, chosen: modelId,
+      usage: { promptTokens: 0, completionTokens: 0, totalTokens: 0 }, cost: 0, ms: 0,
+    };
     const { withTradingKnowledge } = await import("@/lib/trading-knowledge");
     const messages = withTradingKnowledge(buildPlaygroundMessages(data.turns, data.instructions, data.images));
     if (!messages.length || data.turns[data.turns.length - 1]?.role !== "user") {

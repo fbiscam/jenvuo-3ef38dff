@@ -1,3 +1,10 @@
+# Dec 27 Settings, Chat and session limits
+- [ ] Static Security and reference Task/gear icons; narrower account menu.
+- [ ] Browser image paste in shared Chat, preserving text and attachment checks.
+- [ ] Atomic two Desktop/one Mobile session limit; server rejection and automatic old-browser sign-out.
+- [ ] Restricted Terminal strategy disclosures across Chat, Ask Jenvu and Terminal AI; general education remains.
+- [ ] Focused tests, browser checks and clean typecheck.
+
 # Terminal subdomain and original pair strip (Dec 27)
 - [x] Terminal root and old links canonicalized; Products, trade emails and Status probe updated; shared sign-in return preserved. Domain check confirms connected.
 - [x] Original grey strip and selected white/grey pill restored on desktop/phones in both themes; softer grid unchanged.

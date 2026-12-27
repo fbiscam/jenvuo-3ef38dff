@@ -1,3 +1,4 @@
+import { signOutAndRedirect } from "@/lib/cross-domain-session";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode, createElement } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
@@ -33,6 +34,20 @@ export function AuthUserProvider({ children }: { children: ReactNode }) {
       }
       const pending = await checkMfaPending();
       if (!alive || current !== revision) return;
+      if (!pending) {
+        try {
+          const { data } = await supabase.auth.getSession();
+          if (!data.session) return;
+          const response = await fetch("/api/account-session", { headers: { Authorization: `Bearer ${data.session.access_token}` }, cache: "no-store" });
+          if (!response.ok) throw new Error("Session check unavailable");
+          const result = await response.json() as { allowed: boolean | null };
+          if (result.allowed === false) { await signOutAndRedirect(); return; }
+        } catch (error) {
+          if (error instanceof Error && /SESSION_REPLACED|session was replaced/.test(error.message)) { await signOutAndRedirect(); return; }
+          // A failed network check is not proof of revocation.
+        }
+      }
+      if (!alive || current !== revision) return;
       setMfaPending(pending);
       setUser(session.user);
       setLoading(false);
@@ -64,7 +79,16 @@ export function AuthUserProvider({ children }: { children: ReactNode }) {
         if (alive && revision === eventRevision) void refresh(session);
       });
     });
+    const checkOnReturn = () => {
+      if (document.visibilityState === "visible") void supabase.auth.getSession().then(({ data }) => refresh(data.session));
+    };
+    window.addEventListener("focus", checkOnReturn);
+    document.addEventListener("visibilitychange", checkOnReturn);
+    const timer = window.setInterval(checkOnReturn, 30_000);
     return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", checkOnReturn);
+      document.removeEventListener("visibilitychange", checkOnReturn);
       alive = false;
       sub.subscription.unsubscribe();
     };

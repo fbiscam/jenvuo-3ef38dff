@@ -1,3 +1,4 @@
+import { restrictedTerminalRequest, TERMINAL_STRATEGY_REFUSAL, TERMINAL_STRATEGY_PRIVACY } from "./terminal-strategy-privacy";
 import { createServerFn } from "@tanstack/react-start";
 import { backwardHistoryPages } from "@/lib/chart-history-pages";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -2556,6 +2557,9 @@ async function _analyzeGoldCompute(
   __terminalRequestId: string | null = null,
   __dailyTradesTaken = 0,
 ): Promise<GoldSignal & { __billable: "signal" | "chat" }> {
+  if (restrictedTerminalRequest(data.query, (data.history ?? []).filter(t => t.role === "user").slice(-3).map(t => t.content).join(" "), true)) return {
+    bias: "NEUTRAL", direction: "WAIT", entry: "-", stopLoss: "-", takeProfits: [], riskReward: "-", confidence: 0, killzone: "-", confluences: [], ictAnalysis: "", smcAnalysis: "", marketStructure: "", spokenSummary: TERMINAL_STRATEGY_REFUSAL, fullAnalysis: TERMINAL_STRATEGY_REFUSAL, timeframe: data.timeframe, currentPrice: 0, generatedAt: new Date().toISOString(), __billable: "chat",
+  };
   // AI key is validated inside callChatCompletion — no local read needed.
 
   if (data.chartImage) {
@@ -2607,7 +2611,7 @@ Perform an evidence-first review of only what the question needs: swing structur
     const { content, model, usage } = await callChatCompletion({
       models: [...EXTENSION_MODEL_CHAIN.vision],
       messages: [
-        { role: "system", content: system },
+        { role: "system", content: `${TERMINAL_STRATEGY_PRIVACY}\n\n${system}` },
         ...buildHistoryMessages(data.history),
         {
           role: "user",
@@ -2940,7 +2944,7 @@ ${isTradingIntent ? `${hasLivePrice ? `VERIFIED LIVE XAU/USD PRICE: ${currentPri
   } = await callChatCompletion({
     models: [...MODEL_CHAIN.chat],
     messages: [
-      { role: "system", content: system },
+      { role: "system", content: `${TERMINAL_STRATEGY_PRIVACY}\n\n${system}` },
       ...buildHistoryMessages(data.history),
       { role: "user", content: userPrompt },
     ],
@@ -4827,7 +4831,7 @@ Produce the most accurate ICT/SMC decision supported by this evidence. Return WA
         ...(billing?.extensionBilling ? EXTENSION_MODEL_CHAIN.reasoning : MODEL_CHAIN.narration),
       ],
       messages: [
-        { role: "system", content: system },
+        { role: "system", content: `${TERMINAL_STRATEGY_PRIVACY}\n\n${system}` },
         { role: "user", content: user },
       ],
       jsonMode: true,

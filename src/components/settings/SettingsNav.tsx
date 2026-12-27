@@ -1,12 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, BadgeDollarSign, BrainCircuit, Code2, FileCheck2, KeyRound, ShieldCheck, SlidersHorizontal, UserRound, Wallet, type LucideIcon } from "lucide-react";
 
+import { TaskSettingsIcon } from "./SettingsIcons";
+
 /** Pages that live inside Settings; the dashboard sidebar swaps to this list on any of them. */
 export const SETTINGS_PAGES: { to: string; label: string; icon: LucideIcon }[] = [
   { to: "/dashboard/settings", label: "General", icon: SlidersHorizontal },
   { to: "/dashboard/profile", label: "Personal", icon: UserRound },
   { to: "/dashboard/personal-intelligence", label: "Personal Intelligence", icon: BrainCircuit },
-  { to: "/dashboard/task-settings", label: "Task settings", icon: SlidersHorizontal },
+  { to: "/dashboard/task-settings", label: "Task settings", icon: TaskSettingsIcon },
   { to: "/dashboard/browser", label: "Browser", icon: ShieldCheck },
   { to: "/dashboard/public-links", label: "Your public links", icon: KeyRound },
   { to: "/dashboard/security", label: "Security", icon: ShieldCheck },

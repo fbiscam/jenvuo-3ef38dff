@@ -4611,3 +4611,7 @@ html body :is(button,a[role='button'],input,select,textarea,[role='combobox'])[c
 html body .api-create-dialog :is(input,[role='combobox']):focus-visible { outline:none!important; box-shadow:none!important; border-color:var(--foreground)!important; }
 html body .revival-dashboard:not(.revival-terminal) main .console-card.api-key-search { border:1px solid var(--border)!important; border-radius:12px!important; box-shadow:none!important; }
 html body .revival-dashboard:not(.revival-terminal) main .console-card.api-key-search:focus-within { border-color:var(--foreground)!important; }
+
+/* Static Security only; all nested loading and disclosure controls stay still. */
+html body .security-static, html body .security-static *, html body .security-static *::before, html body .security-static *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+html body .revival-account-menu.revival-reference-menu { width:250px; }

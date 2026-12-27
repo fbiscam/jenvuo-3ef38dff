@@ -51,6 +51,7 @@ import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } fr
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedInboxRouteImport } from './routes/_authenticated/inbox'
 import { Route as AuthenticatedTerminalRouteImport } from './routes/_authenticated/terminal'
+import { Route as ApiAccountSessionRouteImport } from './routes/api/account-session'
 import { Route as ApiChatImageRouteImport } from './routes/api/chat-image'
 import { Route as ApiCommunityMediaRouteImport } from './routes/api/community-media'
 import { Route as HelpIndexRouteImport } from './routes/help.index'
@@ -363,6 +364,11 @@ const AuthenticatedTerminalRoute = AuthenticatedTerminalRouteImport.update({
   id: '/terminal',
   path: '/terminal',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ApiAccountSessionRoute = ApiAccountSessionRouteImport.update({
+  id: '/api/account-session',
+  path: '/api/account-session',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiChatImageRoute = ApiChatImageRouteImport.update({
   id: '/api/chat-image',
@@ -985,6 +991,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/inbox': typeof AuthenticatedInboxRoute
   '/terminal': typeof AuthenticatedTerminalRoute
+  '/api/account-session': typeof ApiAccountSessionRoute
   '/api/chat-image': typeof ApiChatImageRoute
   '/api/community-media': typeof ApiCommunityMediaRoute
   '/insights/$slug': typeof InsightsSlugRoute
@@ -1126,6 +1133,7 @@ export interface FileRoutesByTo {
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/inbox': typeof AuthenticatedInboxRoute
   '/terminal': typeof AuthenticatedTerminalRoute
+  '/api/account-session': typeof ApiAccountSessionRoute
   '/api/chat-image': typeof ApiChatImageRoute
   '/api/community-media': typeof ApiCommunityMediaRoute
   '/insights/$slug': typeof InsightsSlugRoute
@@ -1273,6 +1281,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/_authenticated/inbox': typeof AuthenticatedInboxRoute
   '/_authenticated/terminal': typeof AuthenticatedTerminalRoute
+  '/api/account-session': typeof ApiAccountSessionRoute
   '/api/chat-image': typeof ApiChatImageRoute
   '/api/community-media': typeof ApiCommunityMediaRoute
   '/insights/$slug': typeof InsightsSlugRoute
@@ -1420,6 +1429,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/inbox'
     | '/terminal'
+    | '/api/account-session'
     | '/api/chat-image'
     | '/api/community-media'
     | '/insights/$slug'
@@ -1561,6 +1571,7 @@ export interface FileRouteTypes {
     | '/.well-known/oauth-protected-resource'
     | '/inbox'
     | '/terminal'
+    | '/api/account-session'
     | '/api/chat-image'
     | '/api/community-media'
     | '/insights/$slug'
@@ -1707,6 +1718,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/inbox'
     | '/_authenticated/terminal'
+    | '/api/account-session'
     | '/api/chat-image'
     | '/api/community-media'
     | '/insights/$slug'
@@ -1851,6 +1863,7 @@ export interface RootRouteChildren {
   StatusRoute: typeof StatusRoute
   TermsRoute: typeof TermsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  ApiAccountSessionRoute: typeof ApiAccountSessionRoute
   ApiChatImageRoute: typeof ApiChatImageRoute
   ApiCommunityMediaRoute: typeof ApiCommunityMediaRoute
   ShareIdRoute: typeof ShareIdRoute
@@ -2180,6 +2193,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/terminal'
       preLoaderRoute: typeof AuthenticatedTerminalRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/account-session': {
+      id: '/api/account-session'
+      path: '/api/account-session'
+      fullPath: '/api/account-session'
+      preLoaderRoute: typeof ApiAccountSessionRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/chat-image': {
       id: '/api/chat-image'
@@ -3154,6 +3174,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
+  ApiAccountSessionRoute: ApiAccountSessionRoute,
   ApiChatImageRoute: ApiChatImageRoute,
   ApiCommunityMediaRoute: ApiCommunityMediaRoute,
   ShareIdRoute: ShareIdRoute,

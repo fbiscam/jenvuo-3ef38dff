@@ -28,7 +28,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/security")({
 });
 
 const pillBtn =
-  "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-gc-line bg-background px-4 text-[14px] font-medium text-foreground transition-colors hover:bg-gc-surface disabled:opacity-50";
+  "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-gc-line bg-background px-4 text-[14px] font-medium text-foreground hover:bg-gc-surface disabled:opacity-50";
 
 function describeBrowser(ua: string) {
   let browser = "Browser";
@@ -70,7 +70,7 @@ function Toggle({ open, onClick, label }: { open: boolean; onClick: () => void; 
   return (
     <button type="button" onClick={onClick} aria-expanded={open} className={pillBtn}>
       {label}
-      <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")} />
+      <ChevronDown className={cn("h-3.5 w-3.5", open && "rotate-180")} />
     </button>
   );
 }
@@ -149,7 +149,7 @@ function SecurityPage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1100px] pb-10 text-foreground">
+    <div className="security-static mx-auto w-full max-w-[1100px] pb-10 text-foreground">
       <div className="px-2">
         <SettingsPageHeader title="Security" description="Sign-in protection, email and the devices where you're signed in." />
       </div>

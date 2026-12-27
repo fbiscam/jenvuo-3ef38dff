@@ -1,3 +1,4 @@
+import { TaskSettingsIcon, SettingsGearIcon } from "@/components/settings/SettingsIcons";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { CircleHelp, FileCheck2, Globe2, Keyboard, Link2, LogOut, Moon, Settings, Settings2, ShieldCheck, SlidersHorizontal, Sun, UserRound } from "lucide-react";
@@ -16,7 +17,7 @@ export default function RevivalAccountMenu({ name, email, avatar, plan, dark, on
  const menuClass = `revival-account-menu revival-reference-menu ${dark ? "dark" : ""}`;
  return <div className="sidebar-bottom"><div className="profile-row">
  <Link to="/dashboard/profile" className="profile-button" onClick={onNavigate} aria-label="Your profile"><img className="avatar" src={avatar} alt="" width={36} height={36}/><span><strong>{name || email.split("@")[0] || "Your account"}</strong><small>{plan}</small></span></Link>
- <DropdownMenu modal={false}><DropdownMenuTrigger asChild><button className="icon-button" aria-label="Open account settings" title="Settings"><Settings size={22}/></button></DropdownMenuTrigger>
+ <DropdownMenu modal={false}><DropdownMenuTrigger asChild><button className="icon-button" aria-label="Open account settings" title="Settings"><SettingsGearIcon size={18} strokeWidth={1.5}/></button></DropdownMenuTrigger>
  <DropdownMenuContent side={compact ? "top" : "right"} align="end" sideOffset={12} avoidCollisions={compact} className={menuClass}>
  <DropdownMenuLabel>Account</DropdownMenuLabel>
  <DropdownMenuItem asChild><Link to="/dashboard/profile" onClick={onNavigate}><UserRound/>Personal</Link></DropdownMenuItem>
@@ -27,7 +28,7 @@ export default function RevivalAccountMenu({ name, email, avatar, plan, dark, on
  <DropdownMenuItem asChild><Link to="/dashboard/personal-intelligence" onClick={onNavigate}><CircleUserRound/>Personal Intelligence</Link></DropdownMenuItem>
  <DropdownMenuItem asChild><Link to="/dashboard/security" onClick={onNavigate}><ShieldCheck/>Security</Link></DropdownMenuItem>
  <DropdownMenuSub><DropdownMenuSubTrigger>{dark ? <Moon/> : <Sun/>}Theme</DropdownMenuSubTrigger><DropdownMenuSubContent className={menuClass}><DropdownMenuItem onSelect={() => saveSiteTheme("light")}><Sun/>Light</DropdownMenuItem><DropdownMenuItem onSelect={() => saveSiteTheme("dark")}><Moon/>Dark</DropdownMenuItem></DropdownMenuSubContent></DropdownMenuSub>
- <DropdownMenuItem asChild><Link to="/dashboard/task-settings" onClick={onNavigate}><Sparkles/>Task settings</Link></DropdownMenuItem>
+ <DropdownMenuItem asChild><Link to="/dashboard/task-settings" onClick={onNavigate}><TaskSettingsIcon/>Task settings</Link></DropdownMenuItem>
  <DropdownMenuItem asChild><Link to="/dashboard/browser" onClick={onNavigate}><Globe2/>Browser</Link></DropdownMenuItem>
  <DropdownMenuSub><DropdownMenuSubTrigger disabled={!user||query.isPending||query.isError||mutation.isPending}><Images/>Media watermark</DropdownMenuSubTrigger><DropdownMenuSubContent className={menuClass} aria-label="Media watermark"><DropdownMenuItem onSelect={()=>setWatermark(true)} aria-label="Watermark On"><Circle/>On{preferences.media_watermark&&<Check className="ml-auto"/>}</DropdownMenuItem><DropdownMenuItem onSelect={()=>setWatermark(false)} aria-label="Watermark Off"><Circle/>Off{!preferences.media_watermark&&<Check className="ml-auto"/>}</DropdownMenuItem></DropdownMenuSubContent></DropdownMenuSub>
 

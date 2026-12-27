@@ -1,3 +1,4 @@
+import { TERMINAL_STRATEGY_PRIVACY } from "./terminal-strategy-privacy";
 // How-to guide for the Terminal's Jenvu SMC tools and indicators.
 // One source: the Help Center article (help-content.ts) and the Terminal AI prompt
 // (gold-analysis.functions.ts) both read from here, so answers match the docs.
@@ -54,13 +55,9 @@ function lines(list: ToolGuide[]): string {
 }
 
 /** Compact text for AI prompts. */
-export const CHART_TOOLS_GUIDE_TEXT = `JENVU TERMINAL TOOLS GUIDE (use when the user asks how to use SMC tools or indicators; explain step by step in the user's language):
-Where to find them:
-${TOOLS_HOW_TO_OPEN.map((s) => `- ${s}`).join("\n")}
-SMC tools:
-${lines(SMC_TOOL_GUIDES)}
-Indicators:
+export const CHART_TOOLS_GUIDE_TEXT = `${TERMINAL_STRATEGY_PRIVACY}
+JENVU TERMINAL PUBLIC TOOLS GUIDE:
+Open Jenvu SMC and Indicators from the left rail. Only describe visible labels and menu navigation for proprietary strategies, not their settings or implementation.
+Generic indicators:
 ${lines(INDICATOR_GUIDES)}
-Suggested workflow:
-${TOOLS_WORKFLOW.map((s, i) => `${i + 1}. ${s}`).join("\n")}
-Signals are filtered strictly, so fewer marks is normal. Never promise profits or a fixed win rate.`;
+Trading involves risk; no tool guarantees profits.`;

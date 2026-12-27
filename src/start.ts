@@ -25,9 +25,16 @@ const errorMiddleware = createMiddleware().server(async ({ request, next }) => {
   }
 });
 
+const deviceSessionMiddleware = createMiddleware().server(async ({ request, next }) => {
+  if (new URL(request.url).pathname === "/api/account-session" || !request.headers.get("authorization")?.startsWith("Bearer ") || new URL(request.url).pathname.startsWith("/lovable/")) return next();
+  const { accountSessionAllowed } = await import("./lib/account-sessions.server");
+  if (await accountSessionAllowed() === false) return new Response(JSON.stringify({ error: "SESSION_REPLACED", message: "This session was replaced by a newer sign-in. Sign in again." }), { status: 401, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+  return next();
+});
+
 const csrfMiddleware = createCsrfMiddleware({ filter: (ctx) => ctx.handlerType === "serverFn" });
 
 export const startInstance = createStart(() => ({
   functionMiddleware: [attachFreshSupabaseAuth],
-  requestMiddleware: [errorMiddleware, csrfMiddleware],
+  requestMiddleware: [errorMiddleware, csrfMiddleware, deviceSessionMiddleware],
 }));

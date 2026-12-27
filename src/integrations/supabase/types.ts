@@ -14,6 +14,46 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_device_sessions: {
+        Row: {
+          device_kind: string
+          revoked_at: string | null
+          session_id: string
+          signed_in_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          device_kind: string
+          revoked_at?: string | null
+          session_id: string
+          signed_in_at: string
+          user_id: string
+        }
+        Update: {
+          device_kind?: string
+          revoked_at?: string | null
+          session_id?: string
+          signed_in_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_device_sessions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "ops_account_payments"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "account_device_sessions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       account_devices: {
         Row: {
           created_at: string
@@ -4917,6 +4957,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      check_account_device_request: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       claim_free_trial: { Args: Record<PropertyKey, never>; Returns: Json }
       claim_purchase_promo: { Args: { _order_id: string }; Returns: undefined }
       claim_terminal_entry_email: {
@@ -5154,6 +5198,10 @@ export type Database = {
       redeem_plan_gift: {
         Args: { _code: string; _user_id: string }
         Returns: Json
+      }
+      register_account_device_session: {
+        Args: { _session_id: string; _user_agent: string; _user_id: string }
+        Returns: boolean
       }
       reject_payment_order_atomic: {
         Args: { _by: string; _order_id: string; _reason: string }

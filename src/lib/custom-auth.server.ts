@@ -79,6 +79,12 @@ function safeEqual(a: string, b: string) {
 
 function publicAuthClient() {
   return createClient<Database>(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
+    global: { fetch: async (url, init) => {
+      const { getRequestHeader } = await import("@tanstack/react-start/server");
+      const headers = new Headers(init?.headers);
+      headers.set("user-agent", getRequestHeader("user-agent") ?? "");
+      return fetch(url, { ...init, headers });
+    } },
     auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
   })
 }
