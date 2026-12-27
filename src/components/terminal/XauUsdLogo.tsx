@@ -1,4 +1,4 @@
-import goldLogo from "@/assets/terminal/gold_logo.png.asset.json";
+import goldLogo from "@/assets/terminal/gold-logo-transparent.png.asset.json";
 import { cn } from "@/lib/utils";
 
 /** Gold (XAU/USD) mark used in the Terminal: the owner's gold-bars logo. */

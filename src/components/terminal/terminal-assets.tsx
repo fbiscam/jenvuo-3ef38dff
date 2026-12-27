@@ -1,4 +1,4 @@
-import btcAsset from "@/assets/terminal/bitcoin_logo.png.asset.json";
+import btcAsset from "@/assets/terminal/bitcoin-logo-transparent.png.asset.json";
 import flagEu from "@/assets/watchlist/flag-eu.svg";
 import flagUs from "@/assets/watchlist/flag-us.svg";
 import { cn } from "@/lib/utils";
@@ -36,10 +36,12 @@ export function AssetLogo({ asset, size = 22, className }: { asset: ChartAsset; 
       />
     );
   const flag = Math.round(size * 0.72);
+  // Cut a see-through gap around the front flag instead of a solid ring, so any background shows through.
+  const gap = `radial-gradient(circle at ${size - flag / 2}px ${size - flag / 2}px, transparent ${flag / 2 + Math.max(1, size / 16)}px, #000 ${flag / 2 + Math.max(1, size / 16) + 0.5}px)`;
   return (
     <span role="img" aria-label="EUR/USD" className={cn("relative inline-block shrink-0", className)} style={{ width: size, height: size }}>
-      <img src={flagEu} alt="" className="absolute left-0 top-0 rounded-full object-cover ring-2 ring-card" style={{ width: flag, height: flag }} />
-      <img src={flagUs} alt="" className="absolute bottom-0 right-0 rounded-full object-cover ring-2 ring-card" style={{ width: flag, height: flag }} />
+      <img src={flagEu} alt="" className="absolute left-0 top-0 rounded-full object-cover" style={{ width: flag, height: flag, maskImage: gap, clipPath: "circle(50%)" }} />
+      <img src={flagUs} alt="" className="absolute bottom-0 right-0 rounded-full object-cover" style={{ width: flag, height: flag, clipPath: "circle(50%)" }} />
     </span>
   );
 }

@@ -1,5 +1,5 @@
 import { computeSmcOverlay } from './chart/smc-overlay';
-import { signalDays, signalRow, signalWindowStart, type GoldSignal, type GoldSignalSnapshot } from './gold-signals';
+import { signalDays, signalRow, signalWindowStart, signalResultsStart, type GoldSignal, type GoldSignalSnapshot } from './gold-signals';
 const KEY='xauusd-30m',BAR=1800000,WARMUP=150,MAX_BARS=350,PAGE=500;
 type Meta={updatedAt:string;provider:string;coverageStart:string|null;cursor?:number;caughtUp?:boolean};
 type Db=typeof import('@/integrations/supabase/client.server')['supabaseAdmin'];
@@ -15,7 +15,7 @@ async function archived(db:Db,minDay:string):Promise<GoldSignal[]>{
 }
 export async function readGoldSignals(): Promise<GoldSignalSnapshot> {
  const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');
- const now=Date.now(),days=signalDays(now),minDay=signalWindowStart(now),maxDay=days[0]!;
+ const now=Date.now(),days=signalDays(now),minDay=signalResultsStart(signalWindowStart(now)),maxDay=days[0]!;
  const cached=await db.from('gold_signal_snapshots').select('data,updated_at').eq('key',KEY).maybeSingle();
  const meta=(cached.data?.data??{}) as unknown as Partial<Meta>;
  const base={days,minDay,maxDay,updatedAt:meta.updatedAt??'',provider:meta.provider??'',coverageStart:meta.coverageStart??null};

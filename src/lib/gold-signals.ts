@@ -27,20 +27,30 @@ export function signalCounts(rows: GoldSignal[]) { return {All:rows.length,Win:r
 
 export const SIGNAL_PERIODS = [7,30,45,90] as const;
 const UTC_DAY = 86400000;
+/** Day the current strategy results started counting; longer periods unlock as real days accumulate. */
+export const SIGNAL_TRACKING_START = '2026-12-27';
+const dayShift=(day:string,by:number)=>new Date(Date.parse(day+'T00:00:00Z')+by*UTC_DAY).toISOString().slice(0,10);
+/** Last 7 days is always offered; 30/45/90 appear once that many days have passed since tracking started. */
+export function signalPeriods(maxDay:string):number[] { const passed=Math.round((Date.parse(maxDay+'T00:00:00Z')-Date.parse(SIGNAL_TRACKING_START+'T00:00:00Z'))/UTC_DAY);return SIGNAL_PERIODS.filter(p=>p===7||passed>=p); }
+/** Oldest day the page shows: the first Last-7-days window (six days before tracking started), inside the archive window. */
+export function signalResultsStart(windowStart:string):string { const first=dayShift(SIGNAL_TRACKING_START,-6);return first>windowStart?first:windowStart; }
 /** Inclusive UTC calendar-day range; never expands beyond the public archive window. */
 export function signalRange(search: {day?:string|undefined;from?:string|undefined;to?:string|undefined;period?:string|undefined},minDay:string,maxDay:string) {
   if(signalDayAllowed(search.day,minDay,maxDay))return {from:search.day,to:search.day,days:1,period:null};
   if(signalDayAllowed(search.from,minDay,maxDay)&&signalDayAllowed(search.to,minDay,maxDay)&&search.from<=search.to)
     return {from:search.from,to:search.to,days:Math.round((Date.parse(search.to)-Date.parse(search.from))/UTC_DAY)+1,period:null};
-  const requested=Number(search.period??7),period=SIGNAL_PERIODS.find(p=>p===requested)??7;
+  const requested=Number(search.period??7),period=signalPeriods(maxDay).find(p=>p===requested)??7;
   const from=new Date(Date.parse(maxDay+'T00:00:00Z')-(period-1)*UTC_DAY).toISOString().slice(0,10);
   const bounded=from<minDay?minDay:from;
   return {from:bounded,to:maxDay,days:Math.round((Date.parse(maxDay)-Date.parse(bounded))/UTC_DAY)+1,period};
 }
 /** Standard-contract simulation only: 100 oz/lot × 0.05 lot = 5 oz. Actual exits, not peak R milestones. */
-export function signalProfit(t:Pick<GoldSignal,'side'|'entry'|'exit'|'result'>):number|null {
+export function signalProfit(t:Pick<GoldSignal,'side'|'entry'|'exit'|'result'>&Partial<Pick<GoldSignal,'tp1'|'r1'>>):number|null {
   if(t.result==='Open'||t.exit===null||!Number.isFinite(t.exit)||!Number.isFinite(t.entry))return null;
-  return Math.round((t.exit-t.entry)*(t.side==='BUY'?1:-1)*5*100)/100;
+  const move=(t.exit-t.entry)*(t.side==='BUY'?1:-1);
+  // Breakeven + Win: 0.03 lot (3 oz) was closed at 1:1, the remaining 0.02 lot (2 oz) left at the exit.
+  if(t.result==='Breakeven'&&t.r1&&t.tp1!==undefined&&Number.isFinite(t.tp1))return Math.round((Math.abs(t.tp1-t.entry)*3+move*2)*100)/100;
+  return Math.round(move*5*100)/100;
 }
 export function signalPerformance(rows:GoldSignal[],selectedDays:number) {
   const winRate=signalWinRate(rows),profits=rows.map(signalProfit).filter((p):p is number=>p!==null);
