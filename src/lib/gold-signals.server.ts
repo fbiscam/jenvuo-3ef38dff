@@ -47,7 +47,7 @@ export async function readGoldSignals(): Promise<GoldSignalSnapshot> {
    }
   }
   // An entry the newest closed history no longer contains was withdrawn before any outcome: it has no result to report.
-  const withdrawn=[...new Set([...open.data.map(r=>r.id),...[...found.values()].filter(t=>t.result==='Open').map(t=>t.id)])].filter(id=>!finalIds.has(id)&&Number.parseInt(id,10)>=finalStart);
+  const withdrawn=[...new Set([...open.data.map(r=>r.id),...[...found.values()].filter(t=>t.result==='Open').map(t=>t.id)])].filter(id=>!finalIds.has(id)&&Number.parseInt(id,10)>=finalStart&&(found.get(id)?.result??'Open')==='Open');
   for(const id of withdrawn)found.delete(id);
   if(withdrawn.length){const gone=await db.from('gold_signal_trades').delete().in('id',withdrawn).eq('result','Open');if(gone.error)throw new Error('Archive not saved');}
   // Archive is append-only: a saved closed result is never rewritten, only Open rows can settle.
