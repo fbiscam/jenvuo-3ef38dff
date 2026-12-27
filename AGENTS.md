@@ -57,5 +57,3 @@
 - Team payment approval uses approve_reviewed_payment with the reviewed hash and verified console identity; on-chain submission only queues review. Why: stale evidence and automatic checks must not activate a plan.
 - News AI uses news-bias.functions.ts with verified release data, paid/admin access and a service-only snapshot claim in news_ai_bias; never replay failed/unknown snapshots or invent unsupported pair directions. Why: readers share one sourced analysis without duplicate billing or false certainty.
 - Chart history parallelism stays request-local and reconciles page cursors against actual oldest candles; browser Query owns timeframe reuse, never shared server pending promises. Why: preserve sparse history and avoid cross-request Worker hangs.
-
-- Account-session and proprietary-AI safeguards are documented in src/lib/AGENTS.md.
