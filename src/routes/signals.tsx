@@ -1,5 +1,5 @@
 import {createFileRoute,useHydrated} from '@tanstack/react-router';
-import {queryOptions,useSuspenseQuery} from '@tanstack/react-query';
+import {queryOptions,useQueryClient,useSuspenseQuery} from '@tanstack/react-query';
 import {z} from 'zod';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
@@ -7,12 +7,12 @@ import {WaveHero} from '@/components/site/page-primitives';
 import {StreamWave} from '@/components/site/dotted-graphics';
 import {InternalActionLink} from '@/components/site/action-link';
 import {MarketLogo} from '@/components/killzones/MarketLogo';
-import {getGoldSignals} from '@/lib/gold-signals.functions';
+import {getGoldSignals,refreshGoldSignals} from '@/lib/gold-signals.functions';
 import {signalCounts,signalLabel,signalRange,signalPerformance,signalProfit,signalMonths,signalPeriods} from '@/lib/gold-signals';
 import {Calendar} from '@/components/ui/calendar';
 import {Popover,PopoverContent,PopoverTrigger} from '@/components/ui/popover';
 import {CalendarDays} from 'lucide-react';
-import {useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import type {DateRange} from 'react-day-picker';
 import {Select,SelectContent,SelectItem,SelectTrigger,SelectValue} from '@/components/ui/select';
 const options=()=>queryOptions({queryKey:['public-gold-signals'],queryFn:()=>getGoldSignals(),staleTime:300000});
@@ -20,14 +20,24 @@ export const Route=createFileRoute('/signals')({
  validateSearch:z.object({day:z.string().optional(),from:z.string().optional(),to:z.string().optional(),period:z.string().optional(),result:z.string().optional(),strategy:z.string().optional()}),
  loader:({context})=>context.queryClient.ensureQueryData(options()).then(()=>{}),
  head:()=>({meta:[{title:'Gold 30M Signals & Results — Jenvu'},{name:'description',content:'XAU/USD 30-minute Sweep and Price action setups, UTC entries, risk levels and candle-based outcomes.'},{property:'og:title',content:'Gold 30M Signals & Results — Jenvu'},{property:'og:description',content:'The last seven trading days and a three-month calendar. Closed-candle results, not broker executions.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}],links:[{rel:'canonical',href:'https://jenvu.com/signals'}]}),
- pendingComponent:()=> <div className="p-12 text-center">Loading Gold candle history…</div>,
  errorComponent:()=> <div className="p-12 text-center">Signals could not load. Please refresh to try again.</div>,
  notFoundComponent:()=> <div className="p-12">Signals not found.</div>,component:SignalsPage,
 });
 function SignalsPage(){
  const hydrated=useHydrated();
+ const queryClient=useQueryClient();
  const {data}=useSuspenseQuery(options()),search=Route.useSearch(),navigate=Route.useNavigate();
  const [pick,setPick]=useState(false);
+ const refreshedRef=useRef<string|null>(null);
+ useEffect(()=>{
+  if(!data.stale)return;
+  const key=data.updatedAt||'init';
+  if(refreshedRef.current===key)return;
+  refreshedRef.current=key;
+  refreshGoldSignals().then(fresh=>{
+   if(!fresh.error)queryClient.setQueryData(['public-gold-signals'],fresh);
+  }).catch(()=>{});
+ },[data.stale,data.updatedAt,queryClient]);
  const range=signalRange(search,data.minDay,data.maxDay),periods=signalPeriods(data.maxDay);
  const dayName=(day:string,long=true)=>new Date(day+'T12:00:00Z').toLocaleDateString('en-GB',{timeZone:'UTC',weekday:long?'long':'short',day:'2-digit',month:'short',year:'numeric'});
  const setDay=(day:string)=>navigate({search:prev=>({...prev,day,from:undefined,to:undefined,period:undefined}),resetScroll:false});

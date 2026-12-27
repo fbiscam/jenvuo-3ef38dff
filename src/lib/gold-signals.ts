@@ -1,6 +1,6 @@
 import type { SwingEntryTrade, SwingHistoryBar } from './chart/swing-entry-history';
 export type GoldSignal = { id: string; strategies: string[]; side: 'BUY'|'SELL'; entryAt: string; entry: number; sl: number; currentSl: number; tp1: number; tp2: number; tp3: number; breakevenAt: string|null; exitAt: string|null; exit: number|null; result: 'Win'|'Loss'|'Breakeven'|'Open'; r1: boolean; r2: boolean; r3: boolean };
-export type GoldSignalSnapshot = { days: string[]; minDay: string; maxDay: string; trades: GoldSignal[]; updatedAt: string; provider: string; coverageStart: string|null; error?: string };
+export type GoldSignalSnapshot = { days: string[]; minDay: string; maxDay: string; trades: GoldSignal[]; updatedAt: string; provider: string; coverageStart: string|null; stale?: boolean; error?: string };
 /** Today plus the previous trading days (UTC), newest first. */
 export function signalDays(now: number, count = 7): string[] { const date=new Date(now);date.setUTCHours(0,0,0,0);const days=[date.toISOString().slice(0,10)];while(days.length<count){date.setUTCDate(date.getUTCDate()-1);if(date.getUTCDay()!==0&&date.getUTCDay()!==6)days.push(date.toISOString().slice(0,10));}return days; }
 /** Oldest UTC day the page may show: three calendar months back. The archive itself is never pruned. */

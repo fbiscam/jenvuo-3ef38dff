@@ -16,6 +16,25 @@ async function archived(db:Db,minDay:string):Promise<GoldSignal[]>{
 export async function readGoldSignals(): Promise<GoldSignalSnapshot> {
  const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');
  const now=Date.now(),days=signalDays(now),minDay=signalResultsStart(signalWindowStart(now)),maxDay=days[0]!;
+ const failed='Candle history is unavailable. Results are not verified; try refreshing.';
+ try {
+  const [cached,trades]=await Promise.all([
+   db.from('gold_signal_snapshots').select('data,updated_at').eq('key',KEY).maybeSingle(),
+   archived(db,minDay),
+  ]);
+  const meta=(cached.data?.data??{}) as unknown as Partial<Meta>;
+  const base={days,minDay,maxDay,updatedAt:meta.updatedAt??'',provider:meta.provider??'',coverageStart:meta.coverageStart??null};
+  if(meta.cursor===undefined)return refreshGoldSignals();
+  const fresh=meta.caughtUp===true&&!!cached.data&&now-Date.parse(cached.data.updated_at)<300000;
+  return {...base,trades,stale:!fresh};
+ }catch(error){
+  console.error('[gold-signals] Archive unavailable',error);
+  return {days,minDay,maxDay,updatedAt:'',provider:'',coverageStart:null,trades:[],error:failed};
+ }
+}
+export async function refreshGoldSignals(): Promise<GoldSignalSnapshot> {
+ const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');
+ const now=Date.now(),days=signalDays(now),minDay=signalResultsStart(signalWindowStart(now)),maxDay=days[0]!;
  const cached=await db.from('gold_signal_snapshots').select('data,updated_at').eq('key',KEY).maybeSingle();
  const meta=(cached.data?.data??{}) as unknown as Partial<Meta>;
  const base={days,minDay,maxDay,updatedAt:meta.updatedAt??'',provider:meta.provider??'',coverageStart:meta.coverageStart??null};
@@ -68,5 +87,5 @@ export async function readGoldSignals(): Promise<GoldSignalSnapshot> {
   console.error('[gold-signals] Refresh unavailable',error);
   try{return {...base,trades:await archived(db,minDay),error:failed};}catch{return {...base,trades:[],error:failed};}
  }
- try{return {...base,trades:await archived(db,minDay)};}catch(error){console.error('[gold-signals] Archive unavailable',error);return {...base,trades:[],error:failed};}
+ try{return {...base,trades:await archived(db,minDay),stale:false};}catch(error){console.error('[gold-signals] Archive unavailable',error);return {...base,trades:[],stale:false,error:failed};}
 }
