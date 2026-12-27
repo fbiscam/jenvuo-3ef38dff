@@ -1,7 +1,7 @@
 # Terminal subdomain and original pair strip (Dec 27)
-- [ ] Mount Terminal at terminal.jenvu.com/, canonicalize legacy links, preserve sign-in return and other section hosts.
-- [ ] Restore original filled pair controls on desktop/phones; retain softer chart grid.
-- [ ] Run routing/session regressions and browser checks, confirm build.
+- [x] Terminal root and old links canonicalized; Products, trade emails and Status probe updated; shared sign-in return preserved. Domain check confirms connected.
+- [x] Original grey strip and selected white/grey pill restored on desktop/phones in both themes; softer grid unchanged.
+- [x] 47 focused routing/session tests pass (mocked client test run isolated). Temporary-account browser verifies all pairs at 1280/390 in both themes; local virtual-host check verifies signed-out return, shared-cookie restore and refresh at Terminal root. Live deployed login not checked; publishing still required. Latest build OK; reported utils error absent.
 
 # Terminal pair tabs and softer grid (Dec 27)
 - [x] Transparent desktop/phone pair tabs, single dividers and selected top/side outline; softer grid in both themes, unchanged candles and strategies.
