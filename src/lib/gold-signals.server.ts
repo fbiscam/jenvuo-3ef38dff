@@ -27,9 +27,9 @@ export async function readGoldSignals(): Promise<GoldSignalSnapshot> {
   const payload=await loadTerminalChart('30m','XAUUSD');
   const closed=payload.bars.filter(b=>(b.time+1800)*1000<=now&&!isMarketClosed(new Date(b.time*1000))).sort((a,b)=>a.time-b.time);
   if(!closed.length)throw new Error('No candles');
-  const open=await db.from('gold_signal_trades').select('id,entry_at').eq('result','Open').order('entry_at').limit(100);
+  const open=await db.from('gold_signal_trades').select('id').eq('result','Open').limit(100);
   if(open.error)throw new Error('Archive not readable');
-  const cursor=meta.cursor??0,oldestOpen=open.data[0]?Date.parse(open.data[0].entry_at):Infinity,tradeFrom=Math.min(cursor+1,oldestOpen);
+  const cursor=meta.cursor??0;
   const found=new Map<string,GoldSignal>();let done=0,last=cursor,caughtUp=true;let finalIds=new Set<string>(),finalStart=Infinity;
   // Replay bounded CLOSED prefixes after the saved cursor. A later pivot cannot retrospectively create an earlier entry.
   for(let i=WARMUP;i<closed.length;i++){
@@ -40,7 +40,6 @@ export async function readGoldSignals(): Promise<GoldSignalSnapshot> {
    const overlay=computeSmcOverlay(prefix,bar.close,null,{useVolume:false,strict30m:true,includeTradeHistory:true});
    finalIds=new Set((overlay.confirmationTrades??[]).map(t=>`${t.entryT}-${t.side}`));finalStart=prefix[0]!.time*1000;
    for(const trade of overlay.confirmationTrades??[]){
-    if(trade.entryT+BAR<tradeFrom)continue;
     const strategies=[...(overlay.priceAction?.[trade.t]?['Price action']:[]),...(overlay.swingSweeps?.[trade.t]?['Sweep']:[])];
     if(!strategies.length)continue;
     const row=signalRow(trade,strategies,prefix.map(b=>({t:b.time*1000,o:b.open,h:b.high,l:b.low,c:b.close})));
