@@ -5,6 +5,7 @@ import { openAskJenvu } from "@/components/AskJenvuWidget";
 import HeaderSearch from "@/components/HeaderSearch";
 import JenvuMark from "@/components/JenvuMark";
 import { useAuthUser } from "@/hooks/useAuthUser";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { supabase } from "@/integrations/supabase/client";
 import { readCachedAvatar, writeCachedAvatar, AVATAR_TTL_SECONDS } from "@/lib/avatar-cache";
 import { getDefaultAvatar } from "@/lib/default-avatar";
@@ -25,12 +26,16 @@ const RESOURCES = [
 /** The homepage header, shared by every public page so the menu is identical everywhere. */
 export default function SiteHeader() {
   const { user: authUser } = useAuthUser();
+  const isMobile = useIsMobile();
   const isAuthed = !!authUser;
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [tryOpen, setTryOpen] = React.useState(false);
   const [resOpen, setResOpen] = React.useState(false);
   const closeSearch = React.useCallback(() => setSearchOpen(false), []);
+  React.useEffect(() => {
+    if (isMobile) setSearchOpen(false);
+  }, [isMobile]);
   const [avatarUrl, setAvatarUrl] = React.useState<string | null>(null);
   React.useEffect(() => {
     if (!authUser) { setAvatarUrl(null); return; }
@@ -73,7 +78,7 @@ export default function SiteHeader() {
 
           </Link>
 
-          {searchOpen ? (
+          {searchOpen && !isMobile ? (
             <div className="absolute inset-x-0 top-full min-w-0 bg-background px-6 pb-3 md:static md:flex md:flex-1 md:bg-transparent md:p-0 lg:max-w-[520px]"><HeaderSearch onClose={closeSearch} /></div>
           ) : (
           <nav className="hidden min-w-0 items-center justify-start gap-0.5 whitespace-nowrap text-[14px] text-foreground lg:flex [&>a]:rounded-none [&>a]:px-3 [&>a]:py-2 [&>a:hover]:bg-muted [&>a:hover]:text-foreground">
@@ -109,7 +114,7 @@ export default function SiteHeader() {
           )}
 
           <div className="site-header-actions ml-auto flex shrink-0 items-center gap-1.5">
-            <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search" tabIndex={searchOpen ? -1 : 0} aria-hidden={searchOpen} className={`order-1 inline-flex h-10 w-10 items-center justify-center rounded-none text-foreground hover:bg-muted ${searchOpen ? "invisible" : ""}`}>
+            <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search" tabIndex={searchOpen ? -1 : 0} aria-hidden={searchOpen} className={`order-1 hidden h-10 w-10 items-center justify-center rounded-none text-foreground hover:bg-muted md:inline-flex ${searchOpen ? "invisible" : ""}`}>
               <Search className="h-5 w-5" />
             </button>
             <div className={`h-10 w-10 shrink-0 items-center justify-center ${isAuthed ? "order-4 flex" : "order-0 hidden sm:flex"}`} data-testid="header-account-slot">
@@ -138,7 +143,7 @@ export default function SiteHeader() {
             <button
               type="button"
               onClick={() => openAskJenvu("sales")}
-              className="order-2 inline-flex h-10 items-center justify-center whitespace-nowrap rounded-none bg-gc-pill px-4 text-[14px] font-medium text-foreground hover:brightness-95"
+              className="order-2 hidden h-10 items-center justify-center whitespace-nowrap rounded-none bg-gc-pill px-4 text-[14px] font-medium text-foreground hover:brightness-95 md:inline-flex"
             >
               Contact Sales
             </button>
