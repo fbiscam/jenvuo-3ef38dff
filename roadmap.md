@@ -1,3 +1,8 @@
+# Terminal subdomain and original pair strip (Dec 27)
+- [ ] Mount Terminal at terminal.jenvu.com/, canonicalize legacy links, preserve sign-in return and other section hosts.
+- [ ] Restore original filled pair controls on desktop/phones; retain softer chart grid.
+- [ ] Run routing/session regressions and browser checks, confirm build.
+
 # Terminal pair tabs and softer grid (Dec 27)
 - [x] Transparent desktop/phone pair tabs, single dividers and selected top/side outline; softer grid in both themes, unchanged candles and strategies.
 - [x] Temporary-account browser checks pass at 1280/390px in both themes, with all three pair selections and transparent outlined tabs; loaded chart screenshots verify grid. Temporary admin access removed; latest build OK, reported utils.ts error absent.

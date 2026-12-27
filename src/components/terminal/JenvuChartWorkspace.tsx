@@ -815,7 +815,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
     <nav aria-label="Chart tools" className="flex min-w-0 flex-1 items-center gap-0.5">
       <button type="button" aria-label="Open menu" onClick={() => window.dispatchEvent(new Event("jenvu:open-mobile-nav"))} className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-md text-foreground hover:bg-muted md:inline-flex lg:hidden"><Menu className="h-4 w-4" /></button>
       <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto md:-ml-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      <div role="group" aria-label="Pair" className="terminal-pair-group mr-1 flex shrink-0 items-center">
+      <div role="group" aria-label="Pair" className="terminal-pair-group mr-1 flex shrink-0 items-center gap-0.5 rounded-lg p-0.5">
         {CHART_ASSETS.map(({ symbol: a, label }) => (
           <button
             key={a}
@@ -825,7 +825,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
             title={label}
             onClick={() => onAssetChange?.(a)}
             className={cn(
-              "terminal-pair-tab inline-flex h-[22px] items-center gap-1 px-1.5 font-mono text-[10px] font-semibold text-muted-foreground hover:text-foreground",
+              "inline-flex h-[22px] items-center gap-1 rounded-md px-1.5 font-mono text-[10px] font-semibold text-muted-foreground hover:text-foreground",
               asset === a && "ask-jenvu-pair text-black",
             )}
           >
@@ -952,7 +952,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
           <span className="hidden md:inline-flex"><AssetLogo asset={asset} size={22} /></span>
         </div>
 
-        <div role="group" aria-label="Pair" className="terminal-pair-group mr-1 flex shrink-0 items-center md:hidden">
+        <div role="group" aria-label="Pair" className="terminal-pair-group mr-1 flex shrink-0 items-center gap-0.5 rounded-lg p-0.5 md:hidden">
           {CHART_ASSETS.map(({ symbol: a, label }) => (
             <button
               key={a}
@@ -962,7 +962,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
               title={label}
               onClick={() => onAssetChange?.(a)}
               className={cn(
-                "terminal-pair-tab inline-flex h-7 items-center gap-1 px-1.5 font-mono text-[11px] font-semibold text-muted-foreground transition-colors hover:text-foreground",
+                "inline-flex h-7 items-center gap-1 rounded-md px-1.5 font-mono text-[11px] font-semibold text-muted-foreground transition-colors hover:text-foreground",
                 asset === a && "ask-jenvu-pair text-black",
               )}
             >

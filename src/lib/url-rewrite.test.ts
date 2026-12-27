@@ -73,3 +73,40 @@ describe('Personal assistant canonical paths',()=>{
  it('public share links stay on the public host',()=>{expect(apexRedirectTarget(new URL('https://dash.jenvu.com/share/abc'))).toBe('https://jenvu.com/share/abc');expect(rewriteInput(new URL('https://jenvu.com/share/abc'))).toBe(undefined);});
  it('personal assistant and new pages mount on dash without dashboard prefixes',()=>{for(const path of ['personal-intelligence','task-settings','browser','public-links','assistant-help','images','students','code']){expect(rewriteInput(new URL(`https://dash.jenvu.com/${path}`))?.pathname).toBe(`/dashboard/${path}`);}});
 });
+
+
+describe("Terminal canonical subdomain", () => {
+  it("opens the existing Terminal route at the new root", () => {
+    expect(rewriteInput(new URL("https://terminal.jenvu.com/?pair=BTC#chart"))?.href).toBe("https://terminal.jenvu.com/dashboard/terminal?pair=BTC#chart");
+    expect(apexRedirectTarget(new URL("https://terminal.jenvu.com/"))).toBe(null);
+    expect(rewriteOutput(new URL("https://terminal.jenvu.com/dashboard/terminal?pair=BTC#chart"))?.href).toBe("https://terminal.jenvu.com/?pair=BTC#chart");
+  });
+  it("converges legacy Terminal addresses in one hop and preserves search/hash", () => {
+    for (const host of ["jenvu.com", "dash.jenvu.com", "support.jenvu.com", "auth.jenvu.com", "terminal.jenvu.com"]) {
+      for (const path of ["/terminal", "/terminal/", "/dashboard/terminal", "/dashboard/terminal/"]) {
+        const url = new URL(`https://${host}${path}?pair=BTC#chart`);
+        expect(apexRedirectTarget(url)).toBe("https://terminal.jenvu.com/?pair=BTC#chart");
+        expect(rewriteOutput(url)?.href).toBe("https://terminal.jenvu.com/?pair=BTC#chart");
+      }
+    }
+  });
+  it("keeps other section destinations off the Terminal host", () => {
+    for (const [path, target] of [["/dashboard", "https://dash.jenvu.com/overview"], ["/dashboard/news", "https://dash.jenvu.com/news"], ["/news", "https://dash.jenvu.com/news"], ["/settings", "https://dash.jenvu.com/settings"], ["/payment", "https://dash.jenvu.com/payment"], ["/pricing", "https://jenvu.com/pricing"], ["/models", "https://jenvu.com/models"], ["/help", "https://support.jenvu.com/"], ["/auth", "https://auth.jenvu.com/sign-in"]]) {
+      const source = new URL(`https://terminal.jenvu.com${path}`);
+      expect(apexRedirectTarget(source)).toBe(target);
+      expect(rewriteOutput(source)?.href).toBe(target);
+    }
+  });
+  it("never redirects assets, RPC or public APIs and leaves previews unchanged", () => {
+    for (const path of ["/api/public/v1/models", "/_serverFn/test", "/assets/file.js", "/lovable/email"]) {
+      const url = new URL(`https://terminal.jenvu.com${path}`);
+      expect(apexRedirectTarget(url)).toBe(null);
+      expect(rewriteInput(url)).toBe(undefined);
+      expect(rewriteOutput(url)).toBe(undefined);
+    }
+    const preview = new URL("https://id-preview--06cd4260-299b-4286-8096-c43f2f596dee.lovable.app/dashboard/terminal");
+    expect(apexRedirectTarget(preview)).toBe(null);
+    expect(rewriteInput(preview)).toBe(undefined);
+    expect(rewriteOutput(preview)).toBe(undefined);
+  });
+});

@@ -10,7 +10,7 @@ const PROBES: { id: ServiceId; url: string }[] = [
   { id: 'licensing', url: 'https://jenvu.com/api/public/licenses/validate' },
   { id: 'gold', url: 'https://api.gold-api.com/price/XAU' },
   { id: 'keys', url: 'https://jenvu.com/api/public/v1/chat/completions' },
-  { id: 'terminal', url: 'https://dash.jenvu.com/terminal' },
+  { id: 'terminal', url: 'https://terminal.jenvu.com/' },
   { id: 'chat', url: 'https://dash.jenvu.com/chat' },
   { id: 'payments', url: 'https://dash.jenvu.com/billing' },
   { id: 'candles', url: CANDLE_PROBE_URLS[0] },

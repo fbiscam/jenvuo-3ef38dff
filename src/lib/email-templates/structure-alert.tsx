@@ -28,7 +28,7 @@ const DetailRow = ({ icon, label, value }: { icon: string; label: string; value:
 const Email = ({
   pair = 'EUR/USD', timeframe = '1H', label = 'LH', price = '1.09720',
   swingTime = '', confirmedTime = '', priceAction = null, sweep = null,
-  chartUrl = 'https://dash.jenvu.com/terminal',
+  chartUrl = 'https://terminal.jenvu.com/',
 }: Props) => {
   const bull = BULL.has(label)
   const tone = bull ? COLORS.success : COLORS.danger

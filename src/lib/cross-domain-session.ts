@@ -1,5 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
-import { dashExternal } from "@/lib/url-rewrite";
+import { dashExternal, rewriteInput } from "@/lib/url-rewrite";
 import {
   addSignedOut,
   decideSync,
@@ -14,7 +14,7 @@ import {
 } from "@/lib/session-sync";
 
 // Shares the auth session across jenvu.com subdomains (dash, support, blogs,
-// leads). localStorage is per-origin, so without this a user signed in on
+// terminal). localStorage is per-origin, so without this a user signed in on
 // dash.jenvu.com looks signed-out on support.jenvu.com. We mirror the
 // access/refresh tokens into a Domain=.jenvu.com cookie and restore them
 // via setSession() when a subdomain has no local session yet.
@@ -69,6 +69,10 @@ function normalizeRedirectPath(redirectPath: string): string {
   try {
     const url = new URL(redirectPath);
     const host = url.hostname.toLowerCase();
+    if (host === "terminal.jenvu.com") {
+      const internal = rewriteInput(url);
+      return internal ? `${internal.pathname}${internal.search}${internal.hash}` : "/dashboard/terminal";
+    }
     if (host === "dash.jenvu.com") {
       if (url.pathname === "/" || url.pathname === "/overview") return "/dashboard";
       if (url.pathname === "/payment") return "/dashboard/pay";
@@ -381,6 +385,10 @@ export async function restoreSharedSession(): Promise<boolean> {
 /** Full URL for a post-sign-in destination on its canonical Jenvu host. */
 function canonicalDestination(path: string): string | null {
   if (!isJenvuHost()) return null;
+  const pathname = path.split(/[?#]/)[0];
+  if (pathname === "/dashboard/terminal" || pathname === "/dashboard/terminal/" || pathname === "/terminal") {
+    return `https://terminal.jenvu.com/${path.slice(pathname.length)}`;
+  }
   if (path === "/dashboard" || path.startsWith("/dashboard/")) {
     const target = dashExternal(path);
     return `https://dash.jenvu.com${target}`;

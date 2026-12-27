@@ -19,7 +19,7 @@ function ShieldMark({ className = "" }: { className?: string }) {
 const productMarks = { terminal: TerminalLogo, bot: ShieldMark, news: NewsLogo, api: PlatformLogo };
 
 const products = [
-  { id: "terminal", title: "Terminal", icon: ChartCandlestick, intro: "See the market clearly. Live candles, rule-based analysis and conversational AI on one trading desk.", points: ["Gold, Bitcoin and EUR/USD, with multiple timeframes", "Structure, liquidity sweeps, zones and fair value gaps", "Ask about the chart; get answers grounded in its analysis"], href: "https://dash.jenvu.com/terminal", cta: "Open Terminal" },
+  { id: "terminal", title: "Terminal", icon: ChartCandlestick, intro: "See the market clearly. Live candles, rule-based analysis and conversational AI on one trading desk.", points: ["Gold, Bitcoin and EUR/USD, with multiple timeframes", "Structure, liquidity sweeps, zones and fair value gaps", "Ask about the chart; get answers grounded in its analysis"], href: "https://terminal.jenvu.com/", cta: "Open Terminal" },
   { id: "news", title: "News Trading", icon: CalendarDays, intro: "Know what is coming before the headline. US economic releases and historical Gold reaction context in one place.", points: ["Countdown to the next US high-impact release", "Actual, forecast and previous numbers, with beat-or-miss context", "Free on every plan; past reactions never guarantee the next move"], href: "https://dash.jenvu.com/news", cta: "Open News Trading" },
   { id: "api", title: "Platform & API", icon: Braces, intro: "Build with the models you need. One API key, a familiar request format and usage you can follow.", points: [`${PUBLIC_API_MODEL_IDS.length} models, including Claude, Gemini, OpenAI and DeepSeek`, "OpenAI-compatible requests and streaming responses", "Manage keys, tokens and monthly credit in your dashboard"], href: "https://jenvu.com/platform", cta: "Explore the API" },
 ] satisfies { id: ProductId; title: string; icon: typeof Bot; intro: string; points: string[]; href: string; cta: string }[];
@@ -68,7 +68,7 @@ export default function ProductsPage() {
             <FieldWave />
             <div className={`relative mt-48 border-t pt-4 sm:mt-56 ${NOTCH}`}>
               <p className="-ml-2 max-w-[650px] text-lg leading-9 tracking-[-0.025em] text-muted-foreground sm:text-xl sm:leading-9"><span className="box-decoration-clone bg-background px-2 py-1">Analyze, automate, follow the news, and build. Terminal, News Trading and top AI models — together.</span></p>
-              <div className="products-actions !mt-4 !justify-start"><Button asChild className="rounded-none" size="lg"><a href="https://dash.jenvu.com/terminal">Try Jenvu Terminal<ArrowRight/></a></Button><Button asChild variant="secondary" size="lg" className="rounded-none"><Link to="/pricing">View pricing</Link></Button></div>
+              <div className="products-actions !mt-4 !justify-start"><Button asChild className="rounded-none" size="lg"><a href="https://terminal.jenvu.com/">Try Jenvu Terminal<ArrowRight/></a></Button><Button asChild variant="secondary" size="lg" className="rounded-none"><Link to="/pricing">View pricing</Link></Button></div>
             </div>
           </div>
         </div>

@@ -13,6 +13,12 @@
 
 const ROOT_DOMAIN = "jenvu.com";
 const AUTH_HOST = `auth.${ROOT_DOMAIN}`;
+const TERMINAL_HOST = `terminal.${ROOT_DOMAIN}`;
+const TERMINAL_PATH = "/dashboard/terminal";
+
+function isTerminalPath(path: string): boolean {
+  return path === "/terminal" || path === "/terminal/" || path === TERMINAL_PATH || path === `${TERMINAL_PATH}/`;
+}
 
 const SUBDOMAIN_SECTIONS: Record<string, string> = {
   dash: "/dashboard",
@@ -111,6 +117,7 @@ const SECTION_HOSTS: Record<string, string> = {
 // Internal path prefix -> the subdomain that hosts it. Used to send users to
 // the right host when they navigate across sections (e.g. dashboard -> help).
 const PATH_HOSTS: Array<[prefix: string, host: string]> = [
+  [TERMINAL_PATH, TERMINAL_HOST],
   ["/dashboard", `dash.${ROOT_DOMAIN}`],
   ["/help", `support.${ROOT_DOMAIN}`],
   ["/insights", `blogs.${ROOT_DOMAIN}`],
@@ -129,7 +136,7 @@ function hostForPath(pathname: string): { host: string; prefix: string } | null 
 
 /** True for every host we manage (apex, www, dash, section subdomains). */
 function isManagedHost(host: string): boolean {
-  return isApex(host) || isDash(host) || host === AUTH_HOST || Boolean(SECTION_HOSTS[host]);
+  return isApex(host) || isDash(host) || host === AUTH_HOST || host === TERMINAL_HOST || Boolean(SECTION_HOSTS[host]);
 }
 
 // Global pages that live on every host as-is (never section-prefixed on
@@ -187,6 +194,33 @@ export function apexRedirectTarget(url: URL): string | null {
   const host = url.hostname.toLowerCase();
   const p = url.pathname;
   if (isReserved(p)) return null;
+
+  // Terminal is a single-page section; legacy addresses converge in one hop.
+  if (isManagedHost(host) && isTerminalPath(p)) {
+    const next = new URL(url);
+    next.hostname = TERMINAL_HOST;
+    next.pathname = "/";
+    return next.toString();
+  }
+  if (host === TERMINAL_HOST) {
+    if (p === "/") return null;
+    const next = new URL(url);
+    const dashboardPath = dashInternal(p);
+    const target = hostForPath(p);
+    if (p === "/auth" || p === "/sign-in") {
+      next.hostname = AUTH_HOST;
+      next.pathname = "/sign-in";
+    } else if (dashboardPath && !isGlobalPath(p)) {
+      next.hostname = `dash.${ROOT_DOMAIN}`;
+      next.pathname = dashExternal(dashboardPath);
+    } else if (target) {
+      next.hostname = target.host;
+      next.pathname = target.prefix === "/dashboard" ? dashExternal(p) : p === target.prefix ? "/" : p.slice(target.prefix.length);
+    } else {
+      next.hostname = ROOT_DOMAIN;
+    }
+    return next.toString();
+  }
 
   if (p === '/ai-engine' && isManagedHost(host)) {
     const next = new URL(url); next.hostname = ROOT_DOMAIN; next.pathname = '/products'; return next.toString();
@@ -337,9 +371,15 @@ export function apexRedirectTarget(url: URL): string | null {
  */
 export function rewriteInput(url: URL): URL | undefined {
   const host = url.hostname.toLowerCase();
-  if (!isApex(host) && !isDash(host) && host !== AUTH_HOST && !SECTION_HOSTS[host]) return undefined;
+  if (!isManagedHost(host)) return undefined;
   const p = url.pathname;
   if (isReserved(p)) return undefined;
+
+  if (host === TERMINAL_HOST && (p === "/" || isTerminalPath(p))) {
+    const next = new URL(url);
+    next.pathname = TERMINAL_PATH;
+    return next;
+  }
 
   if (host === AUTH_HOST && (p === "/" || p === "/sign-in")) {
     const next = new URL(url);
@@ -403,9 +443,16 @@ export function rewriteInput(url: URL): URL | undefined {
  */
 export function rewriteOutput(url: URL): URL | undefined {
   const host = url.hostname.toLowerCase();
-  if (!isApex(host) && !isDash(host) && host !== AUTH_HOST && !SECTION_HOSTS[host]) return undefined;
+  if (!isManagedHost(host)) return undefined;
   const p = url.pathname;
   if (isReserved(p)) return undefined;
+
+  if (isTerminalPath(p)) {
+    const next = new URL(url);
+    next.hostname = TERMINAL_HOST;
+    next.pathname = "/";
+    return next;
+  }
 
   if (p === "/auth") {
     const next = new URL(url);
@@ -418,6 +465,12 @@ export function rewriteOutput(url: URL): URL | undefined {
     const next = new URL(url);
     next.hostname = ROOT_DOMAIN;
     return next;
+  }
+
+  if (host === TERMINAL_HOST) {
+    if (p === "/") return undefined;
+    const destination = apexRedirectTarget(url);
+    return destination ? new URL(destination) : undefined;
   }
 
   // Cross-section navigation: links to a section hosted on another subdomain

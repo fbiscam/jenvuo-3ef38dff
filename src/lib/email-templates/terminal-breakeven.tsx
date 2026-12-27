@@ -10,7 +10,7 @@ function TerminalBreakevenEmail({ side, entry, sl, initialSl, partialClosePercen
       <Text>XAU/USD 30M {side} reached +1R. Manually close {partialClosePercent}% and keep {remainingPercent}% running with SL at Entry.</Text>
       <Text>Entry: {entry}<br />Original SL: {initialSl}<br />Remaining SL: {sl}</Text>
       {exited && <Text>The chart trade has since exited ({exitReason}). Check current Terminal status before acting on this earlier milestone.</Text>}
-      <Link href="https://dash.jenvu.com/terminal" style={s.button}>Open Terminal</Link>
+      <Link href="https://terminal.jenvu.com/" style={s.button}>Open Terminal</Link>
       <Text><Link href="https://dash.jenvu.com/settings">Turn trade emails off in General</Link></Text>
       <EmailNotice tone="warning">Chart guidance only, not a broker execution report. No position is automatically closed or modified. Fees, spread and slippage still apply.</EmailNotice><EmailFooter />
     </Section></Container></Body></Html>;
