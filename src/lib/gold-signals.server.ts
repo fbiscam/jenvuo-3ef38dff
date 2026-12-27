@@ -30,5 +30,5 @@ export async function readGoldSignals(): Promise<GoldSignalSnapshot> {
   const snapshot:GoldSignalSnapshot={days,trades:[...found.values()].filter(t=>days.includes(t.entryAt.slice(0,10))).sort((a,b)=>b.entryAt.localeCompare(a.entryAt)),provider:payload.provider,coverageStart:new Date(closed[0]!.time*1000).toISOString(),updatedAt:new Date(now).toISOString()};
   const saved=await db.from('gold_signal_snapshots').upsert({key:'xauusd-30m',data:JSON.parse(JSON.stringify(snapshot)),updated_at:snapshot.updatedAt});
   if(saved.error)throw new Error('Snapshot not saved');return snapshot;
- }catch(error){console.error('[gold-signals] Snapshot unavailable',error);return {...(previous??{days,trades:[],updatedAt:'',provider:'',coverageStart:null}),error:'Candle history is unavailable. Results are not verified; try refreshing.'};}
+ }catch(error){console.error('[gold-signals] Snapshot unavailable',error);return {...(previous??{days,trades:[],updatedAt:'',provider:'',coverageStart:null}),days,error:'Candle history is unavailable. Results are not verified; try refreshing.'};}
 }

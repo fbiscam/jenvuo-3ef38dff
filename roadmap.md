@@ -1,8 +1,8 @@
 # Gold Signals, Chat drafts and payment networks
-- [ ] XAUUSD 30M Signals, today + three trading days, UTC results and footer link.
-- [ ] Cloud-saved normal Chat drafts and images; temporary chats excluded.
-- [ ] White selected network and owner wallet addresses; preserve pending orders.
-- [ ] Focused tests, browser checks and clean build.
+- [x] XAUUSD 30M Signals, today + three previous weekdays, UTC closed-candle reconstructed results and Products footer link; Developers Models retained. Snapshot sourced from Gate; empty holiday/weekend days remain empty. TP references are 1R/2R/3R, not promised fills.
+- [x] Cloud-saved normal Chat drafts and images; temporary chats excluded. Browser verifies New Chat text/image, sent-image history and active follow-up restore. Wait for Draft saved before refresh; no instant offline-save claim.
+- [x] White selected network on all three cards; owner wallets persisted and query-verified. Address format/Tron checksum checked; wallet ownership and real transfers not verified. Existing pending orders untouched.
+- [x] 73 focused tests pass; disposable-account browser verifies desktop/phone Signals, real Thursday trade rows, strategy controls, Chat reloads and temporary exclusion, all three white network cards. Latest build OK; reported utils.ts error absent. Test role/data removed; no real payment or live published check.
 
 # Dec 27 Settings, Chat and session limits
 - [x] Static Security and reference Task/gear icons; account dropdown 250px; existing actions unchanged.

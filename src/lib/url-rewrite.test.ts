@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { expect } from "./chart/test-expect";
 import { apexRedirectTarget, rewriteInput, rewriteOutput } from "./url-rewrite";

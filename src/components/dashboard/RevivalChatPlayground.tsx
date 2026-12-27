@@ -259,7 +259,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
   const { user } = useAuthUser();
   const {preferences:personal}=useAssistantPreferences(user?.id??"");
   const [restored, setRestored] = useState(false);
-  const draftStatus = useChatDraft(user?.id, activeId, temporary, input, files, draft => { setInput(draft.text); setFiles(draft.files); });
+  const {status:draftStatus} = useChatDraft(user?.id, activeId, temporary, input, files, draft => { setInput(draft.text); setFiles(draft.files); });
 
   useEffect(() => {
     if(!user?.id)return;

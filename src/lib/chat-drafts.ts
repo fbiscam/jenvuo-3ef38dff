@@ -7,5 +7,4 @@ export function parseChatDraft(value:unknown):ChatDraft {
  return {text:typeof v.text==='string'?v.text:'',files};
 }
 export function draftCanSave(userId:string|undefined,key:string|null,temporary:boolean,ready:boolean){return !!userId&&!!key&&!temporary&&ready;}
-export async function draftFiles(files:File[]):Promise<ChatAttachment[]> {return Promise.all(files.map(async f=>({id:crypto.randomUUID(),name:f.name,kind:'image' as const,url:await new Promise<string>((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(new Error('File read failed'));r.readAsDataURL(f);})})));}
 export async function restoreDraftFiles(files:ChatAttachment[]):Promise<File[]> {return Promise.all(files.map(async f=>{if(f.kind==='doc')return new File([f.text],f.name,{type:'text/plain'});const response=await fetch(f.url);const blob=await response.blob();return new File([blob],f.name,{type:blob.type});}));}
