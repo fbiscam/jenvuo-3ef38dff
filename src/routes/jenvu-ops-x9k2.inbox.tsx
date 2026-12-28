@@ -299,7 +299,7 @@ function AdminInbox() {
   ];
 
   return (
-    <div className="ops-console flex h-dvh flex-col bg-background text-[13px] text-foreground antialiased [font-family:'Google_Sans_Flex','Google_Sans','Product_Sans','Poppins',system-ui,-apple-system,sans-serif]">
+    <div className="ops-console flex h-dvh flex-col bg-background font-sans text-[13px] text-foreground antialiased">
       <div className="ops-zoom flex min-h-0 flex-1 flex-col" style={{ minHeight: 0 }}>
         {/* Page header — same as the dashboard pages */}
         <div className="mx-auto w-full max-w-[1280px] shrink-0 px-4 pt-5 sm:px-6 lg:pt-6">

@@ -148,21 +148,21 @@ export function AdminDocumentsPage() {
           { label: "Rejected", value: rows.filter((r) => r.document_status === "rejected").length, tone: "danger" },
         ]}
       />
-      <div className="px-4 py-5 sm:px-6">
+      <div>
       {isLoading ? (
-        <div className="rounded-xl border border-border bg-background p-6 text-sm text-muted-foreground">Loading…</div>
+        <div className="ops-card rounded-3xl p-6 text-sm text-muted-foreground">Loading…</div>
       ) : error ? (
-        <div className="rounded-2xl border border-gc-red/30 bg-gc-red-soft p-6 text-sm text-gc-red">
+        <div className="rounded-3xl border border-gc-red/30 bg-gc-red-soft p-6 text-sm text-gc-red">
           {(error as Error).message}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-xl border border-border bg-background p-6 text-sm text-muted-foreground">
+        <div className="ops-card rounded-3xl p-8 text-center text-sm text-muted-foreground">
           No submissions yet.
         </div>
       ) : (
         <div className="space-y-4">
           {filtered.map((row) => (
-            <div key={row.application_id} className="rounded-xl border border-border bg-background p-5 transition hover:border-gc-blue-soft hover:shadow-sm">
+            <div key={row.application_id} className="ops-card rounded-3xl p-5 transition sm:p-6">
               <div className="flex items-start justify-between gap-4 flex-wrap">
                 <div>
                   <div className="text-sm font-semibold text-foreground">{row.full_name}</div>
@@ -238,13 +238,13 @@ export function AdminDocumentsPage() {
               )}
 
               {rejectFor === row.application_id ? (
-                <div className="mt-4 rounded-xl border border-gc-red/30 bg-gc-red-soft p-3">
+                <div className="mt-4 rounded-2xl border border-gc-red/30 bg-gc-red-soft p-4">
                   <div className="text-xs font-semibold text-gc-red mb-2">Rejection reason (shown to user)</div>
                   <textarea
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
                     placeholder="e.g. Screenshot is blurry — please re-upload a clearer version."
-                    className="w-full rounded-lg border border-gc-red/30 bg-background p-2 text-sm outline-none min-h-[70px]"
+                    className="ops-input w-full rounded-2xl p-3 text-sm outline-none min-h-[76px]"
                   />
                   <div className="text-[11px] text-gc-red mt-1">
                     User will have 24 hours to re-upload after rejection.
@@ -255,7 +255,7 @@ export function AdminDocumentsPage() {
                         mut.mutate({ id: row.application_id, status: "rejected", reason: reason.trim() })
                       }
                       disabled={mut.isPending || !reason.trim()}
-                      className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-gc-red text-gc-on-blue hover:bg-gc-red/90 disabled:opacity-50"
+                      className="text-xs font-medium px-3.5 py-1.5 rounded-full bg-gc-red text-gc-on-blue hover:bg-gc-red/90 disabled:opacity-50"
                     >
                       Confirm reject
                     </button>
@@ -264,24 +264,24 @@ export function AdminDocumentsPage() {
                         setRejectFor(null);
                         setReason("");
                       }}
-                      className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-background border border-border text-foreground"
+                      className="ops-btn text-xs font-medium px-3.5 py-1.5 rounded-full text-foreground"
                     >
                       Cancel
                     </button>
                   </div>
                 </div>
               ) : infoFor === row.application_id ? (
-                <div className="mt-4 rounded-xl border border-gc-blue-soft bg-gc-sky p-3">
-                  <div className="text-xs font-semibold text-gc-blue-deep mb-2">
+                <div className="mt-4 rounded-2xl border border-border bg-background p-4">
+                  <div className="text-xs font-semibold text-foreground mb-2">
                     What info do you need from the user? (shown to them)
                   </div>
                   <textarea
                     value={infoMsg}
                     onChange={(e) => setInfoMsg(e.target.value)}
                     placeholder="e.g. Please share a screen recording that also shows the account name on your broker terminal."
-                    className="w-full rounded-lg border border-gc-blue-soft bg-background p-2 text-sm outline-none min-h-[70px]"
+                    className="ops-input w-full rounded-2xl p-3 text-sm outline-none min-h-[76px]"
                   />
-                  <div className="text-[11px] text-gc-blue-deep mt-1">
+                  <div className="text-[11px] text-muted-foreground mt-1">
                     User can respond and re-upload right away — status resets to Received on their next upload.
                   </div>
                   <div className="mt-2 flex gap-2">
@@ -290,7 +290,7 @@ export function AdminDocumentsPage() {
                         mut.mutate({ id: row.application_id, status: "needs_info", info: infoMsg.trim() })
                       }
                       disabled={mut.isPending || !infoMsg.trim()}
-                      className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-gc-blue text-gc-on-blue hover:bg-gc-blue-hover disabled:opacity-50"
+                      className="text-xs font-medium px-3.5 py-1.5 rounded-full bg-foreground text-background hover:opacity-90 disabled:opacity-50"
                     >
                       Send request
                     </button>
@@ -299,7 +299,7 @@ export function AdminDocumentsPage() {
                         setInfoFor(null);
                         setInfoMsg("");
                       }}
-                      className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-background border border-border text-foreground"
+                      className="ops-btn text-xs font-medium px-3.5 py-1.5 rounded-full text-foreground"
                     >
                       Cancel
                     </button>
@@ -310,14 +310,14 @@ export function AdminDocumentsPage() {
                   <button
                     onClick={() => mut.mutate({ id: row.application_id, status: "verified" })}
                     disabled={mut.isPending || row.document_status === "verified" || (row.meet_required && !!row.id_reviewed_at)}
-                    className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-gc-success text-gc-on-blue hover:bg-gc-success/90 disabled:opacity-50 inline-flex items-center gap-1"
+                    className="text-xs font-medium px-3.5 py-1.5 rounded-full bg-gc-success text-gc-on-blue hover:bg-gc-success/90 disabled:opacity-50 inline-flex items-center gap-1.5"
                   >
                     <Check className="h-3.5 w-3.5" /> {row.meet_required ? row.id_reviewed_at ? "ID review passed — awaiting Meet" : "ID check OK — request WhatsApp" : "Approve"}
                   </button>
                   <button
                     onClick={() => mut.mutate({ id: row.application_id, status: "pending" })}
                     disabled={mut.isPending || row.document_status === "pending"}
-                    className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-gc-amber text-gc-on-blue hover:bg-gc-amber/90 disabled:opacity-50 inline-flex items-center gap-1"
+                    className="text-xs font-medium px-3.5 py-1.5 rounded-full bg-gc-amber text-gc-on-blue hover:bg-gc-amber/90 disabled:opacity-50 inline-flex items-center gap-1.5"
                   >
                     <Clock className="h-3.5 w-3.5" /> Mark reviewing
                   </button>
@@ -327,14 +327,14 @@ export function AdminDocumentsPage() {
                       setInfoMsg(row.documents_info_request || "");
                     }}
                     disabled={mut.isPending}
-                    className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-background border border-gc-blue-soft text-gc-blue-deep hover:bg-gc-sky inline-flex items-center gap-1"
+                    className="ops-btn text-xs font-medium px-3.5 py-1.5 rounded-full text-foreground inline-flex items-center gap-1.5"
                   >
                     <HelpCircle className="h-3.5 w-3.5" /> Need info
                   </button>
                   <button
                     onClick={() => setRejectFor(row.application_id)}
                     disabled={mut.isPending}
-                    className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-background border border-gc-red/30 text-gc-red hover:bg-gc-red-soft inline-flex items-center gap-1"
+                    className="text-xs font-medium px-3.5 py-1.5 rounded-full bg-gc-red-soft border border-gc-red/30 text-gc-red hover:bg-gc-red-soft inline-flex items-center gap-1.5"
                   >
                     <X className="h-3.5 w-3.5" /> Reject
                   </button>

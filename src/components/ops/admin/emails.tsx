@@ -129,12 +129,12 @@ export function AdminEmailsPage({ params = {} }: { params?: EmailsSearch }) {
     >
       {tab === "received" ? (
         received.length === 0 ? (
-          <div className="px-6 py-16 text-center text-[13px] text-muted-foreground">No one has contacted you yet.</div>
+          <div className="ops-card rounded-3xl px-6 py-14 text-center text-[14px] text-muted-foreground">No one has contacted you yet.</div>
         ) : (
-          <ul className="divide-y divide-border border-y border-border">
+          <ul className="ops-card divide-y divide-border overflow-hidden rounded-3xl">
             {received.map((m) => (
               <li key={m.id}>
-                <button type="button" onClick={() => openReceived(m)} className="flex w-full items-start gap-3 px-4 py-3.5 text-left transition hover:bg-muted/40 sm:px-6">
+                <button type="button" onClick={() => openReceived(m)} className="flex w-full items-start gap-3.5 px-5 py-4 text-left transition hover:bg-foreground/[0.03] sm:px-6">
                   <Mail className={`mt-0.5 h-4 w-4 shrink-0 ${m.status === "new" ? "text-foreground" : "text-muted-foreground"}`} />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center justify-between gap-x-2">
@@ -151,7 +151,7 @@ export function AdminEmailsPage({ params = {} }: { params?: EmailsSearch }) {
           </ul>
         )
       ) : tab === "compose" ? (
-        <form onSubmit={onSend} className="mx-auto w-full max-w-3xl space-y-4 px-4 py-6 sm:px-6">
+        <form onSubmit={onSend} className="ops-card mx-auto w-full max-w-3xl space-y-5 rounded-3xl p-5 sm:p-7">
           <div>
             <label className="mb-1.5 block text-[12px] text-muted-foreground">From</label>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -161,7 +161,7 @@ export function AdminEmailsPage({ params = {} }: { params?: EmailsSearch }) {
                   type="button"
                   onClick={() => setBox(k)}
                   aria-pressed={box === k}
-                  className={`rounded-xl border px-4 py-3 text-left transition ${box === k ? "border-foreground bg-muted/50" : "border-border hover:bg-muted/30"}`}
+                  className={`ops-chip rounded-2xl px-4 py-3 text-left transition ${box === k ? "!border-foreground" : "hover:bg-foreground/[0.03]"}`}
                 >
                   <span className="block text-[14px] font-medium text-foreground">{EMAIL_BOXES[k].label}</span>
                   <span className="block text-[13px] text-muted-foreground">{EMAIL_BOXES[k].address}</span>
@@ -199,21 +199,21 @@ export function AdminEmailsPage({ params = {} }: { params?: EmailsSearch }) {
           </div>
         </form>
       ) : (
-        <div>
-          <div className="flex flex-wrap gap-2 px-4 py-3 sm:px-6">
+        <div className="space-y-4">
+          <div className="flex flex-wrap gap-2">
             {(["all", "support", "sales"] as const).map((k) => (
-              <button key={k} type="button" onClick={() => setBoxFilter(k)} className={`rounded-full px-3 py-1 text-[13px] ${boxFilter === k ? "bg-foreground text-background" : "border border-border text-foreground hover:bg-muted"}`}>
+              <button key={k} type="button" onClick={() => setBoxFilter(k)} className={`rounded-full px-3.5 py-1.5 text-[13px] font-medium transition ${boxFilter === k ? "bg-foreground text-background" : "ops-btn text-foreground"}`}>
                 {k === "all" ? "All" : EMAIL_BOXES[k].address}
               </button>
             ))}
           </div>
           {shown.length === 0 ? (
-            <div className="px-6 py-16 text-center text-[13px] text-muted-foreground">No emails sent yet.</div>
+            <div className="ops-card rounded-3xl px-6 py-14 text-center text-[14px] text-muted-foreground">No emails sent yet.</div>
           ) : (
-            <ul className="divide-y divide-border border-y border-border">
+            <ul className="ops-card divide-y divide-border overflow-hidden rounded-3xl">
               {shown.map((m) => (
                 <li key={m.id}>
-                  <button type="button" onClick={() => setOpen(m)} className="flex w-full items-start gap-3 px-4 py-3.5 text-left transition hover:bg-muted/40 sm:px-6">
+                  <button type="button" onClick={() => setOpen(m)} className="flex w-full items-start gap-3.5 px-5 py-4 text-left transition hover:bg-foreground/[0.03] sm:px-6">
                     <PenLine className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center justify-between gap-x-2">
@@ -234,7 +234,7 @@ export function AdminEmailsPage({ params = {} }: { params?: EmailsSearch }) {
 
       {openMsg && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/40 p-0 sm:items-center sm:p-4" onClick={() => setOpenMsg(null)}>
-          <div className="w-full max-w-2xl rounded-t-2xl border border-border bg-background shadow-xl sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+          <div className="w-full max-w-2xl rounded-t-3xl border border-border bg-background shadow-xl sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
             <div className="border-b border-border px-5 py-4 sm:px-6">
               <div className="text-[11px] uppercase tracking-wider text-muted-foreground">{new Date(openMsg.created_at).toLocaleString()}</div>
               <h2 className="mt-1 text-lg font-semibold text-foreground">{openMsg.subject}</h2>
@@ -256,7 +256,7 @@ export function AdminEmailsPage({ params = {} }: { params?: EmailsSearch }) {
 
       {open && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/40 p-0 sm:items-center sm:p-4" onClick={() => setOpen(null)}>
-          <div className="w-full max-w-2xl rounded-t-2xl border border-border bg-background shadow-xl sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+          <div className="w-full max-w-2xl rounded-t-3xl border border-border bg-background shadow-xl sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
             <div className="border-b border-border px-5 py-4 sm:px-6">
               <div className="text-[11px] uppercase tracking-wider text-muted-foreground">{new Date(open.created_at).toLocaleString()}</div>
               <h2 className="mt-1 text-lg font-semibold text-foreground">{open.subject}</h2>

@@ -4,8 +4,7 @@ import { useState } from "react";
 import { Video, Check } from "lucide-react";
 import { toast } from "sonner";
 import { listMeetVerifications, completeMeetVerification, type MeetReviewRow } from "@/lib/founding.functions";
-import { OpsPage } from "@/components/ops/OpsPage";
-import { Button } from "@/components/ui/button";
+import { OpsPage, ops } from "@/components/ops/OpsPage";
 import { AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
 
 export function MeetVerificationPage() {
@@ -29,24 +28,30 @@ export function MeetVerificationPage() {
   });
   return (
     <OpsPage title="WhatsApp / Meet Verification" description="Message the member on WhatsApp with your Meet link. Complete a five-minute live ID check, then confirm here to start their 30-day Founding plan." icon={<Video />}>
-      <div className="space-y-4 px-4 py-5 sm:px-6">
-        {isPending ? <p>Loading…</p> : error ? <p role="alert">{error.message}</p> : rows.length === 0 ? <p>No WhatsApp submissions yet.</p> : rows.map(row => (
-          <section key={row.id} className="rounded-xl border border-border p-5">
-            <h2 className="font-medium">{row.full_name}</h2>
-            <p className="text-sm text-muted-foreground">{row.email}</p>
-            <p className="mt-3 text-sm">WhatsApp: {row.meet_whatsapp_number}</p>
+      <div className="space-y-4">
+        {isPending ? (
+          <div className="ops-card rounded-3xl p-6 text-sm text-muted-foreground">Loading…</div>
+        ) : error ? (
+          <div role="alert" className="rounded-3xl border border-gc-red/30 bg-gc-red-soft p-6 text-sm text-gc-red">{error.message}</div>
+        ) : rows.length === 0 ? (
+          <div className="ops-card rounded-3xl p-8 text-center text-sm text-muted-foreground">No WhatsApp submissions yet.</div>
+        ) : rows.map(row => (
+          <section key={row.id} className="ops-card rounded-3xl p-5 sm:p-6">
+            <h2 className="text-[16px] font-medium text-foreground">{row.full_name}</h2>
+            <p className="mt-0.5 text-sm text-muted-foreground">{row.email}</p>
+            <p className="mt-3 text-sm text-foreground">WhatsApp: <span className="font-medium">{row.meet_whatsapp_number}</span></p>
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              {row.meet_completed_at ? <p className="inline-flex items-center gap-2 text-sm"><Check className="h-4 w-4" /> ID Verified Done · {new Date(row.meet_completed_at).toLocaleString()}</p> : <>
-                <Button variant="outline" asChild><a href={`https://wa.me/${(row.meet_whatsapp_number ?? "").replace(/\D/g, "")}?text=${encodeURIComponent("Hello, this is the Jenvu team. We would like to arrange your five-minute ID verification Meet. We will send the meeting link and confirm a suitable time here.")}`} target="_blank" rel="noreferrer">Message on WhatsApp</a></Button>
-                <Button variant="outline" disabled={mutation.isPending || row.status !== "approved" || row.document_status !== "pending"} onClick={() => setSelected(row)}>ID Verified Done</Button>
+              {row.meet_completed_at ? <p className="inline-flex items-center gap-2 text-sm text-gc-success"><Check className="h-4 w-4" /> ID Verified Done · {new Date(row.meet_completed_at).toLocaleString()}</p> : <>
+                <a className={ops.btn} href={`https://wa.me/${(row.meet_whatsapp_number ?? "").replace(/\D/g, "")}?text=${encodeURIComponent("Hello, this is the Jenvu team. We would like to arrange your five-minute ID verification Meet. We will send the meeting link and confirm a suitable time here.")}`} target="_blank" rel="noreferrer">Message on WhatsApp</a>
+                <button type="button" className={ops.btnPrimary} disabled={mutation.isPending || row.status !== "approved" || row.document_status !== "pending"} onClick={() => setSelected(row)}>ID Verified Done</button>
               </>}
             </div>
           </section>
         ))}
         <div className="flex items-center justify-end gap-3">
-          <Button variant="outline" disabled={page === 0 || isPending} onClick={() => setPage(value => value - 1)}>Previous</Button>
-          <span className="text-sm">Page {page + 1}</span>
-          <Button variant="outline" disabled={!data?.hasMore || isPending} onClick={() => setPage(value => value + 1)}>Next</Button>
+          <button type="button" className={ops.btn} disabled={page === 0 || isPending} onClick={() => setPage(value => value - 1)}>Previous</button>
+          <span className="text-sm text-muted-foreground">Page {page + 1}</span>
+          <button type="button" className={ops.btn} disabled={!data?.hasMore || isPending} onClick={() => setPage(value => value + 1)}>Next</button>
         </div>
       </div>
       <AlertDialog open={selected !== null} onOpenChange={open => { if (!open && !mutation.isPending) setSelected(null); }}>

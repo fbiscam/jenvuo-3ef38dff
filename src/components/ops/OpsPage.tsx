@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, Lock, Moon, Sun } from "lucide-react";
+import JenvuMark from "@/components/JenvuMark";
 import { opsLock } from "@/lib/ops-gate.functions";
 import { applyHtmlTheme, readSiteTheme, saveSiteTheme } from "@/lib/site-theme";
 
@@ -27,37 +28,47 @@ type OpsPageProps = {
 /** True inside `OpsStandalone`: pages render as their own console page (no dashboard frame). */
 export const OpsStandaloneContext = createContext(false);
 
-const OPS_FONT = "[font-family:'Google_Sans_Flex','Google_Sans','Product_Sans','Poppins',system-ui,-apple-system,sans-serif]";
+const OPS_FONT = "font-sans";
 
 export function OpsPage({ title, description, icon: _icon, actions, tabs, standalone: standaloneProp, children }: OpsPageProps) {
   const standalone = useContext(OpsStandaloneContext) || !!standaloneProp;
   if (standalone) {
-    // Same frame as the Support inbox: back button, big title, header tools,
-    // pill tab bar, then full-width content.
+    // Jenvu dashboard-matched console frame: branded top bar, title, pill tabs, rounded section cards.
     return (
       <div className={`ops-console min-h-dvh w-full bg-background text-[14px] text-foreground antialiased ${OPS_FONT}`}>
         <div className="ops-zoom" style={{ minHeight: 0 }}>
-          <header className="mx-auto w-full max-w-[1160px] px-4 pt-5 sm:px-6 lg:pt-6">
-            <a
-              href={opsHubHref()}
-              suppressHydrationWarning
-              className="ops-btn inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium text-foreground transition"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" /> Ops Console
-            </a>
-            <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <div className="min-w-0">
-                <h1 className="truncate text-[30px] font-normal tracking-tight text-foreground sm:text-[32px]">{title}</h1>
-                {description && <p className="mt-1 text-[14px] text-muted-foreground">{description}</p>}
+          <div className="ops-line sticky top-0 z-30 border-b bg-background/95 backdrop-blur-sm">
+            <div className="mx-auto flex h-14 w-full max-w-[1120px] items-center justify-between gap-3 px-5 sm:px-8">
+              <div className="flex min-w-0 items-center gap-3">
+                <a href={opsHubHref()} suppressHydrationWarning className="inline-flex items-center gap-2 text-foreground transition hover:opacity-80">
+                  <JenvuMark className="h-6 w-6 shrink-0 text-foreground" />
+                  <span className="text-[15px] font-medium tracking-tight">Jenvu</span>
+                </a>
+                <span className="text-muted-foreground/50">/</span>
+                <a
+                  href={opsHubHref()}
+                  suppressHydrationWarning
+                  className="ops-btn inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium text-foreground transition"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" /> Ops Console
+                </a>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {actions}
+              <div className="flex items-center gap-2">
                 <OpsHeaderTools />
               </div>
             </div>
+          </div>
+          <header className="mx-auto w-full max-w-[1120px] px-5 pt-7 sm:px-8 lg:pt-8">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div className="min-w-0">
+                <h1 className="truncate text-[28px] font-normal tracking-tight text-foreground sm:text-[32px]">{title}</h1>
+                {description && <p className="mt-1.5 max-w-2xl text-[14px] leading-relaxed text-muted-foreground">{description}</p>}
+              </div>
+              {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+            </div>
           </header>
           {tabs && (
-            <div className="mx-auto w-full max-w-[1160px] px-4 pt-5 sm:px-6">
+            <div className="mx-auto w-full max-w-[1120px] px-5 pt-5 sm:px-8">
               <div
                 className="ops-tabs flex max-w-full items-center gap-1 overflow-x-auto rounded-full p-1 text-[13px] [scrollbar-width:none] sm:w-fit"
                 role="tablist"
@@ -66,7 +77,7 @@ export function OpsPage({ title, description, icon: _icon, actions, tabs, standa
               </div>
             </div>
           )}
-          <div className="ops-content mx-auto w-full max-w-[1160px] space-y-6 px-4 pb-10 pt-4 sm:px-6">{children}</div>
+          <div className="ops-content mx-auto w-full max-w-[1120px] space-y-5 px-5 pb-12 pt-5 sm:px-8">{children}</div>
         </div>
       </div>
     );
@@ -148,14 +159,14 @@ export type OpsStat = { label: string; value: ReactNode; hint?: ReactNode; tone?
 /** Row of headline numbers, one console card each. */
 export function OpsStats({ items }: { items: OpsStat[] }) {
   return (
-    <section className="grid grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fit,minmax(170px,1fr))]">
+    <section className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(165px,1fr))]">
       {items.map((s) => (
-        <div key={s.label} className="ops-card min-w-0 rounded-2xl p-4 sm:p-5">
-          <div className="text-[14px] text-muted-foreground">{s.label}</div>
-          <div className={`mt-1 truncate text-[26px] font-normal tabular-nums ${s.tone ? TONE_TEXT[s.tone] : "text-foreground"}`}>
+        <div key={s.label} className="ops-card min-w-0 rounded-3xl px-5 py-4 sm:p-5">
+          <div className="text-[13px] text-muted-foreground">{s.label}</div>
+          <div className={`mt-1.5 truncate text-[24px] font-normal leading-tight tabular-nums sm:text-[26px] ${s.tone ? TONE_TEXT[s.tone] : "text-foreground"}`}>
             {s.value}
           </div>
-          {s.hint && <div className="mt-1 truncate text-[12px] text-muted-foreground">{s.hint}</div>}
+          {s.hint && <div className="mt-1.5 truncate text-[12px] text-muted-foreground">{s.hint}</div>}
         </div>
       ))}
     </section>
@@ -177,12 +188,12 @@ export function OpsSection({
   return (
     <section className="pt-2 first:pt-0">
       {(title || actions) && (
-        <div className="mb-3 mt-6 flex flex-wrap items-center justify-between gap-2">
-          {title && <h2 className="text-[18px] font-medium text-foreground">{title}</h2>}
+        <div className="mb-3 mt-5 flex flex-wrap items-center justify-between gap-2">
+          {title && <h2 className="text-[18px] font-normal tracking-tight text-foreground">{title}</h2>}
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </div>
       )}
-      <div className={`ops-card overflow-hidden rounded-2xl ${flush ? "" : "p-4 sm:p-5"}`}>{children}</div>
+      <div className={`ops-card overflow-hidden rounded-3xl ${flush ? "" : "p-5 sm:p-6"}`}>{children}</div>
     </section>
   );
 }
@@ -292,18 +303,18 @@ export function OpsBadge({ tone = "neutral", children }: { tone?: OpsTone; child
 
 /** Shared class strings so plain tables/inputs match the console look. */
 export const ops = {
-  tableWrap: "ops-card overflow-x-auto rounded-2xl",
-  table: "w-full text-[13px]",
+  tableWrap: "ops-card overflow-x-auto rounded-3xl",
+  table: "w-full text-[13.5px]",
   thead: "ops-line border-b text-left text-[12px] font-normal text-muted-foreground",
-  th: "whitespace-nowrap px-4 py-3 font-normal first:pl-4 sm:first:pl-5 last:pr-4 sm:last:pr-5",
+  th: "whitespace-nowrap px-4 py-3.5 font-normal first:pl-5 sm:first:pl-6 last:pr-5 sm:last:pr-6",
   tr: "ops-line border-b last:border-b-0 transition hover:bg-foreground/[0.03]",
-  td: "whitespace-nowrap px-4 py-3 first:pl-4 sm:first:pl-5 last:pr-4 sm:last:pr-5",
+  td: "whitespace-nowrap px-4 py-3.5 first:pl-5 sm:first:pl-6 last:pr-5 sm:last:pr-6",
   input:
-    "ops-input h-10 w-full rounded-xl px-3 text-[13px] text-foreground outline-none transition placeholder:text-muted-foreground focus:border-foreground",
+    "ops-input h-10 w-full rounded-2xl px-3.5 text-[13.5px] text-foreground outline-none transition placeholder:text-muted-foreground focus:border-foreground",
   btn: "ops-btn inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-4 text-[13px] font-medium text-foreground transition disabled:cursor-not-allowed disabled:opacity-50",
   btnPrimary:
     "inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-foreground px-4 text-[13px] font-medium text-background transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50",
-  card: "ops-card rounded-2xl",
+  card: "ops-card rounded-3xl",
 };
 
 /** Ops Console overview lives on the main site (jenvu.com). */

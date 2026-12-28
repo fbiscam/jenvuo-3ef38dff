@@ -129,8 +129,6 @@ function OpsHub() {
     await router.navigate({ to: "/ops-x9k2-7m4n" });
   }
 
-  const SANS = "font-['Google_Sans_Flex','Google_Sans','Product_Sans','Poppins',system-ui,sans-serif]";
-
   if (!ready) {
     return <div className="min-h-dvh w-full bg-background" />;
   }
@@ -147,11 +145,13 @@ function OpsHub() {
   };
 
   return (
-    <div className={`ops-console min-h-dvh w-full bg-background text-foreground ${SANS} antialiased`}>
-      <header className="ops-line sticky top-0 z-30 border-b bg-background">
-        <div className="ops-shell-zoom mx-auto flex h-14 w-full max-w-[1160px] items-center gap-3 px-5 sm:px-8" style={{ minHeight: 0 }}>
+    <div className="ops-console min-h-dvh w-full bg-background font-sans text-foreground antialiased">
+      <header className="ops-line sticky top-0 z-30 border-b bg-background/95 backdrop-blur-sm">
+        <div className="ops-shell-zoom mx-auto flex h-14 w-full max-w-[1120px] items-center gap-3 px-5 sm:px-8" style={{ minHeight: 0 }}>
           <JenvuMark className="h-6 w-6 text-foreground" />
-          <span className="text-[15px] font-medium text-foreground">Ops Console</span>
+          <span className="text-[15px] font-medium tracking-tight text-foreground">Jenvu</span>
+          <span className="text-muted-foreground/50">/</span>
+          <span className="text-[14px] text-muted-foreground">Ops Console</span>
           <span className="hidden items-center gap-1.5 text-[12px] text-muted-foreground sm:inline-flex">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-gc-green" /> Live · Restricted team
           </span>
@@ -167,13 +167,13 @@ function OpsHub() {
         </div>
       </header>
 
-      <main className="ops-shell-zoom mx-auto w-full max-w-[1160px] px-5 pb-12 pt-8 sm:px-8 lg:pt-10" style={{ minHeight: 0 }}>
-        <h1 className="text-[30px] font-normal tracking-tight sm:text-[34px]">Overview</h1>
+      <main className="ops-shell-zoom mx-auto w-full max-w-[1120px] px-5 pb-12 pt-7 sm:px-8 lg:pt-8" style={{ minHeight: 0 }}>
+        <h1 className="text-[28px] font-normal tracking-tight sm:text-[32px]">Overview</h1>
         <p className="mt-1 text-[14px] text-muted-foreground">
           {total > 0 ? `${total} new item${total === 1 ? "" : "s"} waiting for you.` : "Nothing new waiting right now."}
         </p>
 
-        <section className="mt-5 grid grid-cols-2 gap-2 lg:grid-cols-4">
+        <section className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {PENDING.map((p) => {
             const v = counts ? counts[p.key] : null;
             const tile = TILES.find((t) => t.key === p.tile);
@@ -181,13 +181,13 @@ function OpsHub() {
               <a
                 key={p.key}
                 href={tile ? toolUrl(tile) : undefined}
-                className="ops-card ops-tile relative flex min-h-[120px] flex-col rounded-2xl p-4 text-left transition sm:p-5"
+                className="ops-card ops-tile relative flex min-h-[118px] flex-col rounded-3xl p-5 text-left transition"
               >
                 <div className="flex items-center justify-between text-[13px] text-muted-foreground">
                   {p.label}
                   {!!v && <span className="h-2 w-2 rounded-full bg-gc-red" aria-hidden />}
                 </div>
-                <div className="mt-1 text-[22px] font-medium tabular-nums text-foreground">{v ?? "–"}</div>
+                <div className="mt-1.5 text-[24px] font-normal tabular-nums text-foreground sm:text-[26px]">{v ?? "–"}</div>
                 <div className="mt-auto pt-2 text-[12px] text-muted-foreground">{p.hint}</div>
               </a>
             );
@@ -195,23 +195,23 @@ function OpsHub() {
         </section>
 
         {GROUPS.map((g) => (
-          <section key={g.name} className="mt-10">
-            <h2 className="text-[20px] font-normal text-foreground">{g.name}</h2>
-            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <section key={g.name} className="mt-9">
+            <h2 className="text-[18px] font-normal tracking-tight text-foreground">{g.name}</h2>
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {TILES.filter((t) => t.group === g.name).map((t) => {
                 const c = countFor(t);
                 return (
                   <a
                     key={t.key}
                     href={toolUrl(t)}
-                    className="ops-card ops-tile group relative flex items-start gap-3 rounded-2xl p-4 text-left transition sm:p-5"
+                    className="ops-card ops-tile group relative flex items-start gap-3.5 rounded-3xl p-5 text-left transition"
                   >
                     <span className="ops-chip relative grid h-10 w-10 shrink-0 place-items-center rounded-xl [&_svg]:h-[18px] [&_svg]:w-[18px]">
                       {t.icon}
                       <OpsCount value={c} className="absolute -right-2 -top-2" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[16px] font-normal text-foreground">{t.title}</span>
+                      <span className="block text-[15px] font-medium text-foreground">{t.title}</span>
                       <span className="mt-0.5 block text-[13px] text-muted-foreground">
                         {c ? <span className="font-medium text-foreground">{c} new · </span> : null}
                         {t.desc}

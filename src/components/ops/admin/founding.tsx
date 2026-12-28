@@ -202,7 +202,7 @@ export function AdminFoundingPage() {
           </OpsTab>
         ))}
       </div>
-      <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3 sm:px-6">
+      <div className="ops-card flex flex-wrap items-center gap-2.5 rounded-3xl p-4 sm:p-5">
         <div className="relative min-w-[220px] flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
@@ -220,9 +220,9 @@ export function AdminFoundingPage() {
       </div>
 
         {/* List */}
-        <div className="space-y-3 px-4 py-5 sm:px-6">
+        <div className="space-y-3">
           {filtered.length === 0 && (
-            <div className="rounded-xl border border-border bg-background p-10 text-center text-sm text-muted-foreground">
+            <div className="ops-card rounded-3xl p-10 text-center text-sm text-muted-foreground">
               No applications match your filters.
             </div>
           )}
@@ -231,7 +231,7 @@ export function AdminFoundingPage() {
             return (
               <div
                 key={r.id}
-                className="rounded-xl border border-border bg-background p-4 transition hover:border-gc-blue-soft hover:shadow-sm"
+                className="ops-card rounded-3xl p-5 transition sm:p-6"
               >
                 <div className="flex items-start justify-between gap-4 flex-wrap">
                   <div className="min-w-0 flex-1">
@@ -305,7 +305,7 @@ export function AdminFoundingPage() {
                         <button
                           disabled={busy === r.id + "approved"}
                           onClick={() => changeStatus(r.id, "approved")}
-                          className="inline-flex items-center gap-1 rounded-lg bg-gc-success px-2.5 py-1.5 text-[12px] font-medium text-gc-on-blue hover:bg-gc-success/90 disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-full bg-gc-success px-3 py-1.5 text-[12px] font-medium text-gc-on-blue hover:bg-gc-success/90 disabled:opacity-50"
                         >
                           <Check className="h-3.5 w-3.5" /> Approve
                         </button>
@@ -313,7 +313,7 @@ export function AdminFoundingPage() {
                           <button
                             disabled={busy === r.id + "waitlisted"}
                             onClick={() => changeStatus(r.id, "waitlisted")}
-                            className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1.5 text-[12px] font-medium text-foreground hover:bg-muted disabled:opacity-50"
+                            className="ops-btn inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[12px] font-medium text-foreground disabled:opacity-50"
                           >
                             Waitlist
                           </button>
@@ -321,7 +321,7 @@ export function AdminFoundingPage() {
                           <button
                             disabled={busy === r.id + "pending"}
                             onClick={() => changeStatus(r.id, "pending")}
-                            className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1.5 text-[12px] font-medium text-foreground hover:bg-muted disabled:opacity-50"
+                            className="ops-btn inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[12px] font-medium text-foreground disabled:opacity-50"
                           >
                             Back to pending
                           </button>
@@ -329,14 +329,14 @@ export function AdminFoundingPage() {
                         <button
                           disabled={busy === r.id + "rejected"}
                           onClick={() => changeStatus(r.id, "rejected")}
-                          className="inline-flex items-center gap-1 rounded-lg border border-gc-red/30 bg-gc-red-soft px-2.5 py-1.5 text-[12px] font-medium text-gc-red hover:bg-gc-red-soft disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-full border border-gc-red/30 bg-gc-red-soft px-3 py-1.5 text-[12px] font-medium text-gc-red hover:bg-gc-red-soft disabled:opacity-50"
                         >
                           <X className="h-3.5 w-3.5" /> Reject
                         </button>
                       </>
                     )}
                     {r.status === "approved" && (r as any).document_status !== "verified" && (
-                      <span className="inline-flex items-center rounded-lg border border-border px-2.5 py-1.5 text-[12px] text-muted-foreground">
+                      <span className="ops-chip inline-flex items-center rounded-full px-3 py-1.5 text-[12px] text-muted-foreground">
                         Plan and credit start after Meet
                       </span>
                     )}
@@ -344,7 +344,7 @@ export function AdminFoundingPage() {
                       <button
                         disabled={busy === r.id + "pending"}
                         onClick={() => changeStatus(r.id, "pending")}
-                        className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1.5 text-[12px] font-medium text-foreground hover:bg-muted disabled:opacity-50"
+                        className="ops-btn inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[12px] font-medium text-foreground disabled:opacity-50"
                       >
                         Reopen
                       </button>
@@ -353,14 +353,14 @@ export function AdminFoundingPage() {
                       <button
                         disabled={busy === r.id + "graduated"}
                         onClick={() => changeStatus(r.id, "graduated")}
-                        className="inline-flex items-center gap-1 rounded-lg border border-gc-blue-soft bg-gc-sky px-2.5 py-1.5 text-[12px] font-medium text-gc-blue-deep hover:bg-gc-sky disabled:opacity-50"
+                        className="ops-btn inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[12px] font-medium text-foreground disabled:opacity-50"
                       >
                         Graduate
                       </button>
                     )}
                     <button
                       onClick={() => setExpanded((s) => ({ ...s, [r.id]: !s[r.id] }))}
-                      className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1.5 text-[12px] font-medium text-foreground hover:bg-muted"
+                      className="ops-btn inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[12px] font-medium text-foreground"
                     >
                       {isOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
                       {isOpen ? "Hide" : "Details"}
@@ -395,13 +395,13 @@ export function AdminFoundingPage() {
                         onChange={(e) => setNotes((s) => ({ ...s, [r.id]: e.target.value }))}
                         rows={4}
                         placeholder="Private notes about this applicant…"
-                        className="mt-1 w-full resize-y rounded-lg border border-border bg-background p-2 text-[13px] text-foreground placeholder:text-muted-foreground focus:border-gc-blue focus:outline-none"
+                        className={`${ops.input} mt-1.5 h-auto resize-y py-2.5`}
                       />
                       <div className="mt-2 flex justify-end">
                         <button
                           onClick={() => saveNote(r.id)}
                           disabled={savingNote === r.id}
-                          className="rounded-lg bg-gc-blue px-3 py-1.5 text-[12px] font-medium text-gc-on-blue hover:bg-gc-blue-hover disabled:opacity-50"
+                          className={ops.btnPrimary}
                         >
                           {savingNote === r.id ? "Saving…" : "Save note"}
                         </button>
