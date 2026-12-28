@@ -94,6 +94,10 @@ it('overlay removes real historical PA/Sweep entries and Watch markers during we
   assert.equal(filtered.confirmationAnchors?.length,0);
   assert.equal(filtered.swingWatches?.length,0);
   assert.equal(filtered.entryPause,'Monday open · Wait');
+  for (const a of original.confirmationAnchors ?? []) {
+    assert.equal(filtered.priceAction?.[a.t],undefined);
+    assert.equal(filtered.swingSweeps?.[a.t],undefined);
+  }
   assert.deepEqual(filtered.pivots,original.pivots);
 });
 it('non-strict replay cannot bypass Monday entry pause and remains identical outside it', () => {

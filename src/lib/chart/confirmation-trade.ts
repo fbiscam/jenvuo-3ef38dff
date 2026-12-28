@@ -43,6 +43,7 @@ export function confirmationTrade(
   forming: SwingHistoryBar | null = null, radius = FRACTAL_RADIUS, breakeven = false,
   history?: SwingEntryTrade[],
   signalAsset?: string,
+  trailing = false,
 ): SwingEntryTrade | null {
   // Select entries using the original strategy, never a shortened BE exit.
   if (breakeven) {
@@ -53,10 +54,10 @@ export function confirmationTrade(
     const guided: SwingEntryTrade = { t: baseline.t, entryT: baseline.entryT, side: baseline.side, entry: baseline.entry, sl: baseline.sl };
     for (const bar of closed) {
       if (baseline.exitT !== undefined && bar.t > baseline.exitT) break;
-      advanceBreakeven(guided, bar);
+      advanceBreakeven(guided, bar, false, trailing);
       if (guided.exitT !== undefined) break;
     }
-    if (guided.exitT === undefined && forming && (baseline.exitT === undefined || forming.t <= baseline.exitT)) advanceBreakeven(guided, forming, true);
+    if (guided.exitT === undefined && forming && (baseline.exitT === undefined || forming.t <= baseline.exitT)) advanceBreakeven(guided, forming, true, trailing);
     if (guided.exitT === undefined && baseline.exitT !== undefined) {
       guided.exitT = baseline.exitT; guided.exit = baseline.exit;
       guided.exitReason = baseline.exitReason; guided.exitTurn = baseline.exitTurn;

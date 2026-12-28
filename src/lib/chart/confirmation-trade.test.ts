@@ -159,6 +159,15 @@ it('breakeven guidance never selects an extra same-side entry', () => {
   assert.equal(guided?.entry,baseline?.entry);
   assert.equal(guided?.exitReason,'Breakeven');
 });
+it('Terminal trailing uses the same entry and initial stop; default archive replay stays at Entry',()=>{
+ const b=[...rows,{t:4000,o:97,h:98,l:88,c:89},{t:5000,o:89,h:92,l:83,c:84},{t:6000,o:84,h:87,l:78,c:79}];
+ const original=confirmationTrade(b,[anchor],[],null,10,true);
+ const trailing=confirmationTrade(b,[anchor],[],null,10,true,undefined,undefined,true);
+ assert.equal(trailing?.entryT,original?.entryT);assert.equal(trailing?.entry,original?.entry);
+ assert.equal(trailing?.initialSl,original?.initialSl);
+ assert.equal(trailing?.lockedR,3);assert.equal(trailing?.sl,83);
+ assert.equal(original?.sl,98);assert.equal(trailing?.exitT,undefined);
+});
 
 
 it("email history retains an earlier trade milestone after a new opposite entry", () => {

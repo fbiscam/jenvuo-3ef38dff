@@ -8,3 +8,7 @@ it("Breakeven replaces both overlapping Entry and SL labels", () => {
 it("Entry and SL stay separate before +1R", () => {
   assert.deepEqual(swingRiskLabels({t:0,entryT:1,side:"SELL",entry:100,sl:110}).map(([name,price])=>[name,price]), [["SELL ENTRY",100],["SL",110]]);
 });
+it('trailing displays the actual protected stop, not the old Entry-level breakeven',()=>{
+ const rows=swingRiskLabels({t:0,entryT:1,side:'BUY',entry:100,sl:120,breakevenT:2,lockedR:2});
+ assert.deepEqual(rows.map(([name,price])=>[name,price]),[['BUY ENTRY',100],['Trailing SL +2R',120]]);
+});

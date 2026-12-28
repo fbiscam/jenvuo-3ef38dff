@@ -22,5 +22,5 @@ export function freshMilestone(trade: SwingEntryTrade | null | undefined, now: n
   const time = trade.breakevenT ?? trade.entryT;
   // Entry times identify the closed decision candle; BE can be live on forming.
   const eventTime = trade.breakevenT === undefined ? time + step : time;
-  return now >= eventTime && now - eventTime < step;
+  return now >= eventTime && now - eventTime < (trade.breakevenT === undefined ? step : 2 * step);
 }

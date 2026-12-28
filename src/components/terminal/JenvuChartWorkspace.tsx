@@ -1,4 +1,4 @@
-import { advanceBreakeven } from "@/lib/chart/breakeven";
+import { advanceBreakeven, retainTrailingStop } from "@/lib/chart/breakeven";
 import { BreakevenNotice } from "./BreakevenNotice";
 import { bidAsk } from "@/lib/chart/demo-trading";
 import { createPortal } from "react-dom";
@@ -519,7 +519,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   // is a few minutes off would otherwise include/exclude a candle and shift the
   // HH/HL/LH/LL, BOS/CHoCH and liquidity labels between accounts.
   const serverTime = payload?.serverTime;
-  const observedRisk=useRef<{series:string;trade:NonNullable<NonNullable<ReturnType<typeof computeSmcOverlay>>["swingBreak"]>}|null>(null);
+  const observedRisk=useRef<{series:string;closedT:number;trade:NonNullable<NonNullable<ReturnType<typeof computeSmcOverlay>>["swingBreak"]>}|null>(null);
   const smc = useMemo(() => {
     if (bars.length < 10) return null;
     const now = serverTime ?? Date.now();
@@ -530,18 +530,19 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
     const last = bars[bars.length - 1]!;
     const lastClosedT = closed.at(-1)?.time ?? -Infinity;
     const forming = last.time > lastClosedT ? last : null;
-    const result=computeSmcOverlay(closed, last.close, forming, { useVolume: asset === "BTCUSD", seriesKey: `${asset}:${stepSeconds}`, strict30m: STRICT_SWING_CONFIRMATION_SECONDS.has(stepSeconds), signalAsset: asset, decisionTime: now });
+    const result=computeSmcOverlay(closed, last.close, forming, { useVolume: asset === "BTCUSD", seriesKey: `${asset}:${stepSeconds}`, strict30m: STRICT_SWING_CONFIRMATION_SECONDS.has(stepSeconds), signalAsset: asset, decisionTime: now, stepTrailing: stepSeconds === 1800 });
     const series=`${asset}:${stepSeconds}`, candidate=result.swingBreak, previous=observedRisk.current;
     if(stepSeconds===1800 && candidate){
       if(previous?.series===series && previous.trade.entryT===candidate.entryT){
         if(previous.trade.exitT!==undefined) result.swingBreak={...previous.trade};
         else if(previous.trade.breakevenT!==undefined){
-          const retained={...candidate,initialSl:previous.trade.initialSl??candidate.initialSl??candidate.sl,sl:candidate.entry,breakevenT:previous.trade.breakevenT,partialClosePercent:70,remainingPercent:30};
-          if(forming && retained.exitT===undefined)advanceBreakeven(retained,{t:forming.time*1000,o:forming.open,h:forming.high,l:forming.low,c:forming.close},true);
+          const retained=retainTrailingStop(candidate,previous.trade);
+          for(const bar of closed.filter(b=>b.time>previous.closedT))advanceBreakeven(retained,{t:bar.time*1000,o:bar.open,h:bar.high,l:bar.low,c:bar.close},false,true);
+          if(forming && retained.exitT===undefined)advanceBreakeven(retained,{t:forming.time*1000,o:forming.open,h:forming.high,l:forming.low,c:forming.close},true,true);
           result.swingBreak=retained;
         }
       }
-      observedRisk.current={series,trade:{...result.swingBreak!}};
+      observedRisk.current={series,closedT:lastClosedT,trade:{...result.swingBreak!}};
     }
     return result;
   }, [bars, rawBars, stepSeconds, serverTime, asset]);
@@ -1102,7 +1103,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
               </div>
             )}
             {stepSeconds === 1800 && strategiesUnlocked && smc?.swingBreak?.breakevenT !== undefined && smc.swingBreak.exitT === undefined &&
-              <BreakevenNotice key={`${asset}:${timeframe.key}:${smc.swingBreak.entryT}`} entry={smc.swingBreak.entry} />}
+              <BreakevenNotice key={`${asset}:${timeframe.key}:${smc.swingBreak.entryT}`} stop={smc.swingBreak.sl} lockedR={smc.swingBreak.lockedR ?? 0} />}
             {/* Legend */}
             <div
               className={cn(

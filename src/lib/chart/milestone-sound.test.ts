@@ -29,6 +29,7 @@ it('late historical milestones do not sound; new closed entry and live BE can',(
  assert.equal(freshMilestone(trade,2100,1000),false);
  assert.equal(freshMilestone(trade,1100,1000),true);
  assert.equal(freshMilestone({...trade,breakevenT:1200},1300,1000),true);
+ assert.equal(freshMilestone({...trade,breakevenT:1200},2200,1000),true);
  const baseline=observeChartSound(null,'gold',null,true).state;
  assert.equal(observeChartSound(baseline,'gold','100:entry',true,false).sound,false);
 });

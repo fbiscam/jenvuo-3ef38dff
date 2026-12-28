@@ -489,7 +489,7 @@ export function computeSmcOverlay(
   bars: OhlcvBar[],
   currentPrice: number | null,
   forming: OhlcvBar | null = null,
-  opts: { useVolume?: boolean; seriesKey?: string; fractalRadius?: number; strict30m?: boolean; includeTradeHistory?: boolean; signalAsset?: string; decisionTime?: number } = {},
+  opts: { useVolume?: boolean; seriesKey?: string; fractalRadius?: number; strict30m?: boolean; includeTradeHistory?: boolean; signalAsset?: string; decisionTime?: number; stepTrailing?: boolean } = {},
 ): SmcOverlay {
   const R = opts.fractalRadius ?? FRACTAL_RADIUS;
   // Gold spot has no central volume; different feeds report different (or zero)
@@ -932,7 +932,7 @@ export function computeSmcOverlay(
   // Entry at the confirming close, SL at the entry-confirming candle's extreme, exit at the first
   // displayed opposite High/Low. No estimated target on these intervals.
   const confirmationTrades = opts.includeTradeHistory ? [] as SwingEntryTrade[] : undefined;
-  if (confirmation) swingBreak = confirmationTrade(fractalBars, confirmation.anchors, [...displayed.confirmed, ...livePivots], forming ? toCandle(forming) : null, R, bars.length>1 && Math.round((bars[1]!.time-bars[0]!.time))===1800, confirmationTrades, opts.signalAsset);
+  if (confirmation) swingBreak = confirmationTrade(fractalBars, confirmation.anchors, [...displayed.confirmed, ...livePivots], forming ? toCandle(forming) : null, R, bars.length>1 && Math.round((bars[1]!.time-bars[0]!.time))===1800, confirmationTrades, opts.signalAsset, opts.stepTrailing === true);
   // Hide only strategy evidence vetoed at its original observation time;
   // structural High/Low labels and existing trade exits remain untouched.
   const pause = opts.signalAsset ? entryPause(fractalBars, confirmation?.anchors ?? [], opts.signalAsset, opts.decisionTime) : null;
