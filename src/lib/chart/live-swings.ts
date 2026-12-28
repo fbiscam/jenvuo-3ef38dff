@@ -3,7 +3,7 @@ import { compute30mConfirmations } from "./confirmation-30m";
 
 /** Shared High/Low depth for chart labels and causal entry/exit replay. */
 export const FRACTAL_RADIUS = 10;
-export const LOCAL_PA_LEFT_BARS = 4;
+export const LOCAL_PA_LEFT_BARS = 3;
 
 /** Local PA candidate only; the ordinary five-sided and ten-fractal rules stay separate. */
 export function localPaCandidate(closed: Candle[], i: number, kind: "high" | "low"): boolean {
@@ -257,7 +257,7 @@ export function visibleLiveSwings(closed: Candle[], forming: Candle | null, radi
     }
   }
   // Local lower highs / higher lows need not take the ten-bar extreme for
-  // PA. Four left bars locate the candidate; only strict closed evidence
+  // PA. Three left bars locate the candidate; only strict closed evidence
   // can bypass the five-bar noise boundary. Sweep still must take liquidity.
   const evidenceStart = Math.max(10, closed.length - SWING_EVIDENCE_WINDOW);
   const local = [...confirmed.map(p => ({ t: p.t, price: p.price, kind: p.kind }))];
