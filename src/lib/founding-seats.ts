@@ -21,7 +21,7 @@ export function seatsFullMessage(now: Date = new Date()): string {
 /**
  * Shared page/server switch for new applications. Existing members are unaffected.
  */
-export const FOUNDING_APPLICATIONS_OPEN = true;
+export const FOUNDING_APPLICATIONS_OPEN = false;
 
 export const FOUNDING_CLOSED_MESSAGE =
   "Founding applications are closed for now. We aren't taking new applications at the moment.";
