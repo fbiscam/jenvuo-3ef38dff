@@ -1,6 +1,6 @@
 import { classifySwingSweep, type SwingSweep } from "./swing-sweep";
 import { classifySwingPriceAction, type SwingPriceAction } from "./swing-price-action";
-import { strongSwingKeys, is30mSwingHistory, CLEAN_30M_SWING_DEPTH_ATR, MIN_SWING_DEPTH_ATR, cleanSwingObservedIndex } from "./swing-strength";
+import { strongSwingKeys } from "./swing-strength";
 import { isHighProbabilityPriceAction, isHighProbabilitySweep } from "./high-probability";
 import type { ReactionBar } from "./ea-reaction";
 
@@ -26,22 +26,19 @@ export function compute30mConfirmations(closed: ReactionBar[], strict30m = true,
       if (index >= 10) candidates.push({ ...p, index });
     }
   }
-  const clean30m = strict30m && is30mSwingHistory(closed);
-  const strong = strongSwingKeys(closed, candidates, clean30m ? CLEAN_30M_SWING_DEPTH_ATR : MIN_SWING_DEPTH_ATR);
+  const strong = strongSwingKeys(closed, candidates);
   const anchors: ConfirmationAnchor[] = [];
   const priceAction: Record<number, SwingPriceAction> = {};
   const swingSweeps: Record<number, SwingSweep> = {};
   for (const p of candidates) {
     if (!strong.has(`${p.kind}:${p.t}`)) continue;
-    const cleanIndex = clean30m ? cleanSwingObservedIndex(closed, p) : null;
-    if (clean30m && cleanIndex === null) continue;
     const pa = classifySwingPriceAction(closed, p.index, p.kind, undefined, strict30m, displayed !== undefined);
     const sw = classifySwingSweep(closed, p.index, p.kind, strict30m);
     const paOk = isHighProbabilityPriceAction(pa);
     const swOk = isHighProbabilitySweep(sw) && sw.strong === true;
     if (!paOk && !swOk) continue;
     const r = paOk ? pa.reactionBars : sw.reactionBars;
-    const observed = closed[Math.max(p.index + (r ?? 0), cleanIndex ?? 0)];
+    const observed = closed[p.index + (r ?? 0)];
     if (!observed || !r) continue;
     // Place evidence on the pivot wick, retaining its actual observation time.
     anchors.push({ t: p.t, price: p.price, kind: p.kind, swingT: p.t, confirmedT: observed.t });

@@ -1,6 +1,5 @@
 import { alternateSwings, detectMarketStructureEvidence, type StructurePivot, type StructureCandle as Candle } from "@/lib/analysis/market-structure-evidence";
 import { compute30mConfirmations } from "./confirmation-30m";
-import { cleanSwingObservedIndex, is30mSwingHistory } from "./swing-strength";
 
 /** Shared High/Low depth for chart labels and causal entry/exit replay. */
 export const FRACTAL_RADIUS = 10;
@@ -221,7 +220,6 @@ export function extendLiveZigzag(confirmed: StructurePivot[], live: LivePivot[])
 
 /** Shared displayed provisional sequence for chart and causal exit replay. */
 export function visibleLiveSwings(closed: Candle[], forming: Candle | null, radius = FRACTAL_RADIUS, pivots?: StructurePivot[], showLive = SHOW_LIVE_SWINGS, strict30m = false) {
-  const clean30m = strict30m && is30mSwingHistory(closed);
   const confirmed = alternateSwings(pivots ?? detectMarketStructureEvidence(closed, radius).pivots);
   if (!showLive) return { confirmed, live: [] as LivePivot[], evidence: compute30mConfirmations([], strict30m) };
   // A fresh extreme whose next one or two CLOSED candles print qualifying
@@ -242,7 +240,6 @@ export function visibleLiveSwings(closed: Candle[], forming: Candle | null, radi
       if (around.some((q, k) => k !== SWING_PULLBACK_BARS &&
         (kind === "high" ? q.h > price || (k > SWING_PULLBACK_BARS && q.h === price) : q.l < price || (k > SWING_PULLBACK_BARS && q.l === price)))) continue;
       if (!properSwingPullback(closed, {t: c.t, price, kind})) continue;
-      if (clean30m && cleanSwingObservedIndex(closed, { t: c.t, price, kind }) === null) continue;
       candidates.push({t: c.t, price, kind, label: kind === "high" ? "H" : "L",
         onFormingCandle: false, barsAfter: closed.length - 1 - i,
         confirmIn: Math.max(0, radius - (closed.length - 1 - i))});
@@ -250,16 +247,14 @@ export function visibleLiveSwings(closed: Candle[], forming: Candle | null, radi
   }
   // Local lower highs / higher lows need not take the ten-bar extreme for
   // PA. Three left bars locate the candidate; only strict closed evidence
-  // can bypass the five-bar noise boundary outside 30M. Sweep still must take liquidity.
+  // can bypass the five-bar noise boundary. Sweep still must take liquidity.
   const evidenceStart = Math.max(10, closed.length - SWING_EVIDENCE_WINDOW);
   const local = [...confirmed.map(p => ({ t: p.t, price: p.price, kind: p.kind }))];
   for (let i = evidenceStart; i + 1 < closed.length; i++) {
     const c = closed[i]!;
     for (const kind of ["high", "low"] as const) {
-      const depth = clean30m ? SWING_PULLBACK_BARS : 3;
-      const left = closed.slice(i - depth, i);
-      const after = closed.slice(i + 1, Math.min(closed.length, i + (clean30m ? depth + 1 : 3)));
-      if (clean30m && cleanSwingObservedIndex(closed, { t: c.t, price: kind === "high" ? c.h : c.l, kind }) === null) continue;
+      const left = closed.slice(i - 3, i);
+      const after = closed.slice(i + 1, Math.min(closed.length, i + 3));
       if (!left.every(q => kind === "high" ? q.h <= c.h : q.l >= c.l) ||
           !after.every(q => kind === "high" ? q.h < c.h : q.l > c.l)) continue;
       if (!local.some(p => p.t === c.t && p.kind === kind)) local.push({ t: c.t, price: kind === "high" ? c.h : c.l, kind });

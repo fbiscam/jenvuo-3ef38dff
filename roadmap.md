@@ -1,7 +1,3 @@
-# 30M swing noise (Dec 28)
-- [x] Remove short-turn evidence bypass on 30M; require five closed bars each side plus one ATR retreat and two ATR trade leg. Preserve other intervals, ten-fractal history and stop/fast-exit rules.
-- [x] Causal timing, mirrored entries, deterministic refresh, forming-candle exclusion and regression tests pass; saved closed results untouched. Signed-in browser check blocked: temporary test session returns to sign-in, so the live chart appearance and the screenshot trades are not verified.
-
 # Project monitoring (Dec 28)
 - [x] Narrow private-strategy refusal without blocking normal Terminal analysis or independent coding; keep reproduction and follow-up protection. Public Ask Jenvu browser check answers high/low Python and refuses private code.
 - [x] Preserve native mixed web text paste in both composers and retain image-only/file paste. 31 focused tests pass and fresh build OK; signed-in Terminal/Chat browser flows were not verified because CLI test tokens lack the required session_id (app protection unchanged). Published deployment not checked.
