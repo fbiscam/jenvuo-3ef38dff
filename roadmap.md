@@ -1,3 +1,7 @@
+# Project monitoring (Dec 28)
+- [x] Narrow private-strategy refusal without blocking normal Terminal analysis or independent coding; keep reproduction and follow-up protection. Public Ask Jenvu browser check answers high/low Python and refuses private code.
+- [x] Preserve native mixed web text paste in both composers and retain image-only/file paste. 31 focused tests pass and fresh build OK; signed-in Terminal/Chat browser flows were not verified because CLI test tokens lack the required session_id (app protection unchanged). Published deployment not checked.
+
 # Signals ranges and 0.05-lot estimate (Dec 27)
 - [x] Clean bounded month/year selector and 7/30/45/90-day/custom UTC ranges; current three-month window retained (partial boundary months included).
 - [x] Show 7+ day win rate, total trades and gross 0.05-lot exit-based estimate, including per-trade dollars; preserve strategy and archive rules. Standard 100 oz/lot assumption, fees and open trades excluded.

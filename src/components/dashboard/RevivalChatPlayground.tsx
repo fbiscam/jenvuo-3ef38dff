@@ -1,6 +1,6 @@
 import { useChatDraft } from "./useChatDraft";
 import { restrictedTerminalRequest } from "@/lib/terminal-strategy-privacy";
-import { clipboardImages, hasClipboardImage } from "@/lib/chat-clipboard";
+import { clipboardImages, hasClipboardImage, shouldPreventImagePaste } from "@/lib/chat-clipboard";
 import { AttachmentPreviews } from "./AttachmentPreviews";
 import { wantsChatChoices } from "@/lib/chat-reply-style";
 import { imageDownloadBlob } from "@/lib/media-watermark";
@@ -1100,7 +1100,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
             }}
             onPaste={(e) => {
               if (!hasClipboardImage(e.clipboardData)) return;
-              e.preventDefault();
+              if (shouldPreventImagePaste(e.clipboardData)) e.preventDefault();
               void clipboardImages(e.clipboardData).then(images => addFiles(images, "image")).catch(() => toast.error("Could not paste that image. Use Copy image in your browser, or upload the file."));
             }}
             rows={1}

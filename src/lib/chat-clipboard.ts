@@ -5,6 +5,8 @@ export async function clipboardImages(data: DataTransfer): Promise<File[]> {
   const items = Array.from(data.items).filter(item => item.kind === "file" && item.type.startsWith("image/"));
   const images = items.map(item => item.getAsFile()).filter((file): file is File => !!file);
   if (images.length) return images;
+  // A web selection with text is a text paste, not a Copy image request.
+  if (data.getData("text/plain").trim()) return [];
   const html = data.getData("text/html");
   if (!html) return [];
   const doc = new DOMParser().parseFromString(html, "text/html");
@@ -19,5 +21,9 @@ export async function clipboardImages(data: DataTransfer): Promise<File[]> {
   return [new File([blob], "Pasted image", { type: blob.type })];
 }
 export function hasClipboardImage(data: DataTransfer): boolean {
-  return Array.from(data.files).some(f => f.type.startsWith("image/")) || Array.from(data.items).some(i => i.kind === "file" && i.type.startsWith("image/")) || /<img\b/i.test(data.getData("text/html"));
+  return Array.from(data.files).some(f => f.type.startsWith("image/")) || Array.from(data.items).some(i => i.kind === "file" && i.type.startsWith("image/")) || (!data.getData("text/plain").trim() && /<img\b/i.test(data.getData("text/html")));
+}
+/** Let the browser insert a caption or mixed web selection at the current caret. */
+export function shouldPreventImagePaste(data: DataTransfer): boolean {
+  return hasClipboardImage(data) && !data.getData("text/plain").trim();
 }
