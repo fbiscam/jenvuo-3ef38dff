@@ -1,3 +1,6 @@
+# Current focus-box request
+- [x] Remove dotted focus boxes from Chat, dashboard controls and shared popups without changing normal borders or draft saving. Running-app stylesheet checked using six shared-scope fixtures at 1280/390px in both themes: typing and keyboard focus retain normal borders, no outline/shadow; buttons use a keyboard underline. Eleven draft/history regressions pass; build OK. Real signed-in Chat reload not exercised.
+
 # Dec 28 Chat, controls and Help
 - [x] Normal Chat now waits for its completed image save; streaming previews no longer queue image-less snapshots, and later same-turn snapshots preserve the saved image. Serialization/stale-snapshot regressions pass. Ten old image replies have no image data in Cloud; they cannot be reconstructed without regenerating.
 - [x] Removed Chat/Study draft status text; saving and temporary-chat exclusion remain unchanged and regression-tested.

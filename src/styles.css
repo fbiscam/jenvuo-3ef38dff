@@ -4682,12 +4682,12 @@ html body .revival-account-menu.revival-reference-menu { width:250px; }
 }
 .signals-calendar { animation: none !important; opacity: 1 !important; }
 
-/* Dashboard controls keep their normal edges on mouse focus; keyboard focus stays visible without black borders. */
+/* Focus never adds a second border around dashboard controls or composers. */
 html body :is(.revival-dashboard,.api-create-dialog,.jenvu-themed-dialog,.revival-account-menu,.assistant-dialog,.jenvu-confirm-panel) :is(button,a[role="button"],input,select,textarea,[role="combobox"]):is(:focus,:focus-visible) {
- border-color:var(--border)!important; box-shadow:none!important;
+ border-color:var(--border)!important; box-shadow:none!important; outline:none!important;
 }
-html body :is(.revival-dashboard,.api-create-dialog,.jenvu-themed-dialog,.revival-account-menu,.assistant-dialog,.jenvu-confirm-panel) :is(button,a[role="button"],input,select,textarea,[role="combobox"]):focus-visible {
- outline:2px dashed var(--muted-foreground)!important; outline-offset:3px!important;
+html body :is(.revival-dashboard,.api-create-dialog,.jenvu-themed-dialog,.revival-account-menu,.assistant-dialog,.jenvu-confirm-panel) :is(button,a[role="button"]):focus-visible {
+ text-decoration:underline; text-underline-offset:4px;
 }
 /* Phone navigation shares the dashboard's 0.9 scale, while the chart remains unzoomed. */
 @media(max-width:700px) {
