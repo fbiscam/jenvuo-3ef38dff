@@ -172,3 +172,9 @@
 - [x] Require four closed left candles for local PA candidates; preserve other swing depths.
 - [x] Correct stale forming close and synthetic opening persistence; all 42 live pair/timeframe histories pass OHLC/order checks and 199 focused tests pass.
 - [ ] Signed-in Terminal visual confirmation awaits a valid app sign-in: temporary test session redirects to auth; no session guards bypassed. Different-feed reference candles are not promised identical.
+
+# Dec 28 extreme spike entry filter
+- [x] Skip 30M confirmation entries at or above 2.2× prior closed ATR(14); preserve other intervals and structural labels.
+- [x] Check normal entries, mirrored spikes, threshold and existing risk/exit tests: 81 tests pass, including full chart integration.
+- [x] Verify reported utils error against current typecheck: current utils returns string; newest build check is OK.
+- [x] Do not erase issued losing Signals to conceal their outcomes; preserve the historical record.
