@@ -507,11 +507,11 @@ function TerminalPage() {
       addMessage({
         role: "assistant",
         text: /INSUFFICIENT_CREDITS|Low balance/i.test(message)
-          ? "Your credit balance is too low for AI replies. Upgrade your plan from Payments or wait for your monthly credit. Charts, indicators and zones keep working without credits."
+          ? "Your credit balance is too low for AI replies. Your active plan keeps charts and indicators available; AI replies need API credit. Check Payments for your plan details."
           : /Daily token limit/i.test(message)
             ? message
             : /not included|Upgrade to/i.test(message)
-              ? "AI chat is included with Pro, Elite and Ultra. Upgrade to keep asking the desk; charts and tools stay available during your Terminal access."
+              ? "Terminal AI requires an active paid plan and available API credit. The current Ultra plan includes 24/7 Terminal access and $47 of API credit per 30-day month. Check Payments for your plan details."
               : "The desk could not answer just now. Please try again in a moment.",
       });
     },
@@ -615,7 +615,7 @@ function TerminalPage() {
   );
 
   async function send(message: { text: string; files?: FileUIPart[] }) {
-    if (!terminalAllowance.allowed) { setVoiceError("Daily Terminal hours unavailable. Indicators and AI reset at 00:00 UTC."); return; }
+    if (!terminalAllowance.allowed) { setVoiceError("Terminal access is unavailable. Check your active plan in Payments."); return; }
     const image = message.files?.find((file) => file.mediaType?.startsWith("image/") && file.url);
     const query = message.text.trim() || (image ? "Analyze this chart screenshot." : "");
     if (!query || sendLockedRef.current || ask.isPending) return;

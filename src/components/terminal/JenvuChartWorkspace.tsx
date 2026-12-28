@@ -46,7 +46,7 @@ import { freshMilestone, milestoneSoundKey, observeChartSound, type ChartSoundSt
 import { playAlertSound } from "@/lib/alert-sound";
 import { exitAlertKey, playExitAlert } from "@/lib/chart/exit-alert";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CalendarRange, ChevronDown, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { CalendarRange, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 /** TradingView-style quick ranges in the chart's bottom bar (each picks a timeframe). */
 const RANGE_BUTTONS = [
@@ -85,6 +85,8 @@ import { computeSmcOverlay, DEFAULT_SMC, type SmcToggles } from "@/lib/chart/smc
 import { projectNextCandles } from "@/lib/chart/projection";
 import { RVOL_LABEL, formatVolume, relativeVolume, rvolLevel, volumeSplit } from "@/lib/chart/relative-volume";
 import { ChartCanvas, type ChartCanvasHandle } from "./ChartCanvas";
+import { ChartIntervalMenu } from "./ChartIntervalMenu";
+import { AnimatedGridIcon } from "./AnimatedGridIcon";
 import { INDICATOR_LIST, buildIndicatorSeries, isIndicatorId, type IndicatorId } from "./indicator-specs";
 import { ScriptPanel, type SavedScript } from "./ScriptPanel";
 import { buildChartContext } from "./chart-context";
@@ -95,7 +97,7 @@ import { buildLiveBars, liveStreamMatchesHistory, reconcileLiveBars } from "@/li
 import { candleChange } from "@/lib/chart/presentation";
 import { stabilizeGoldBars } from "@/lib/chart/stable-gold-bars";
 import { lockClosedBars } from "@/lib/chart/closed-bar-lock";
-import { SWING_STRATEGY_TIMEFRAMES, STRICT_SWING_CONFIRMATION_SECONDS, STEP_TRAILING_SECONDS, CONFIRMATION_ENTRY_TIMEFRAMES, CONFIRMATION_ENTRY_HINT, withoutSwingTrade } from "@/lib/chart/swing-strategy-policy";
+import { STRICT_SWING_CONFIRMATION_SECONDS, STEP_TRAILING_SECONDS, CONFIRMATION_ENTRY_TIMEFRAMES, CONFIRMATION_ENTRY_HINT, withoutSwingTrade } from "@/lib/chart/swing-strategy-policy";
 import { withoutZoneStrategies, DEFAULT_TERMINAL_INDICATORS, DEFAULT_TERMINAL_TIMEFRAME } from "./terminal-defaults";
 import { sessionBucketMs } from "@/lib/chart/session-buckets";
 import { useLivePriceStream } from "@/hooks/useLivePriceStream";
@@ -109,7 +111,6 @@ const PRESSURE_TIMEFRAMES = { has: (_key: string) => true };
 /** Zone + FVG strategy (zones, their FVG, Entry/SL/TP) and its menu switch exist only on these timeframes. */
 /** "Previous zones & FVG" (last 10 strategy zones) and its switch: 15m and higher only. */
 /** Swing price action, fresh swing sweep and liquidity sweeps: 1H, 2H, 4H and 1D only (lower timeframes are too noisy). */
-const SWING_BREAK_TIMEFRAMES = SWING_STRATEGY_TIMEFRAMES;
 const SWING_SWEEP_TIMEFRAMES = new Set(["45m", "1h", "2h", "3h", "4h", "6h", "12h", "1d"]);
 const LOCKED_TOGGLE_KEYS = new Set<string>(LOCKED_STRATEGY_KEYS);
 
@@ -122,41 +123,6 @@ const SCRIPTS_KEY = "jenvu:terminal:scripts:v1";
 const DRAWINGS_VISIBLE_KEY = "jenvu:terminal:drawings-visible:v1";
 const GRID_VISIBLE_KEY = "jenvu:terminal:grid-visible:v1";
 
-function AnimatedGridIcon({ visible, className }: { visible: boolean; className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className={cn("transition-transform duration-200 ease-out motion-reduce:transition-none", visible ? "scale-100" : "scale-95", className)}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="3" y="3" width="18" height="18" rx="2.5" className={cn("transition-opacity duration-200 motion-reduce:transition-none", visible ? "opacity-100" : "opacity-55")} />
-      <path
-        d="M9 3v18M15 3v18M3 9h18M3 15h18"
-        className={cn(
-          "origin-center transition-all duration-200 ease-out motion-reduce:transition-none",
-          visible ? "scale-100 opacity-100" : "scale-75 opacity-20",
-        )}
-      />
-      <line
-        x1="4"
-        y1="20"
-        x2="20"
-        y2="4"
-        strokeDasharray="24"
-        strokeDashoffset={visible ? 24 : 0}
-        className={cn(
-          "transition-[stroke-dashoffset,opacity] duration-200 ease-out motion-reduce:transition-none",
-          visible ? "opacity-0" : "opacity-100",
-        )}
-      />
-    </svg>
-  );
-}
 
 function PositionToolIcon({ side }: { side: "long" | "short" }) {
   const isLong = side === "long";
@@ -350,8 +316,6 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
     };
   }, []);
   const [marketTab, setMarketTab] = useState<MarketTab>("overview");
-  const [tfMenuOpen, setTfMenuOpen] = useState(false);
-  const [mobileTfMenuOpen, setMobileTfMenuOpen] = useState(false);
   // Desktop chart toolbar is rendered into the dashboard top bar (in place of the old price strip).
   const [toolbarHost, setToolbarHost] = useState<HTMLElement | null>(null);
   useEffect(() => {
@@ -821,38 +785,8 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   const railBtn = "relative inline-flex h-[26px] shrink-0 items-center gap-1 rounded-full px-2 text-[11px] font-medium text-gc-ink-muted transition-colors hover:bg-gc-console-search hover:text-gc-ink data-[state=open]:bg-gc-blue-soft data-[state=open]:text-gc-blue dark:text-muted-foreground dark:hover:bg-accent dark:data-[state=open]:bg-accent dark:data-[state=open]:text-foreground";
 
 
-  const renderTimeframeMenu = (mobile = false) => (
-      <Popover open={mobile ? mobileTfMenuOpen : tfMenuOpen} onOpenChange={mobile ? setMobileTfMenuOpen : setTfMenuOpen}>
-        <PopoverTrigger asChild>
-          <button type="button" aria-label="Chart timeframe" title="Chart timeframe" className={cn(railBtn, "px-2 font-semibold text-foreground")}>
-            {timeframe.label}
-            <ChevronDown className="h-3 w-3 opacity-70" />
-          </button>
-        </PopoverTrigger>
-        <PopoverContent side="bottom" align="start" className={cn("terminal-timeframe-menu w-44 lg:w-48 max-h-[70vh] overflow-y-auto p-1 lg:p-1.5", popClass)}>
-          {timeframes.map((item, index) => (
-            <div key={item.key}>
-            {(index === 0 || item.key.slice(-1) !== timeframes[index - 1]?.key.slice(-1)) && (
-              <p className="px-2 pb-1 pt-2 text-[11px] lg:text-[12px] font-bold uppercase tracking-wide text-muted-foreground">
-                {item.key.endsWith("m") ? "Minutes" : item.key.endsWith("h") ? "Hours" : "Days"}
-              </p>
-            )}
-            <button
-              type="button"
-              key={item.key}
-              onClick={() => { onTimeframeChange(item); (mobile ? setMobileTfMenuOpen : setTfMenuOpen)(false); }}
-              aria-pressed={item.key === timeframe.key}
-              className={cn(
-                "flex w-full items-center justify-between rounded-md px-2 py-1.5 lg:py-2 text-left text-[13px] lg:text-[14px] text-foreground hover:bg-accent",
-                item.key === timeframe.key && "bg-accent font-semibold",
-              )}
-            >
-              {item.label}
-            </button>
-            </div>
-          ))}
-        </PopoverContent>
-      </Popover>
+  const renderTimeframeMenu = (_mobile = false) => (
+    <ChartIntervalMenu timeframe={timeframe} timeframes={timeframes} onChange={onTimeframeChange} theme={theme} triggerClassName={railBtn} />
   );
 
   const rail = (
@@ -950,7 +884,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
         onToggle={(id) => setIndicators((cur) => cur.includes(id) ? cur.filter((v) => v !== id) : [...cur, id])}
         overlays={SMC_LABELS.map((item) => ({
           ...item,
-          available: (item.key !== "swingBreak" || (SWING_BREAK_TIMEFRAMES.has(timeframe.key) && (asset === "XAUUSD" || asset === "EURUSD"))) && ((item.key !== "swingSweep" && item.key !== "sweeps" && item.key !== "priceAction") || SWING_SWEEP_TIMEFRAMES.has(timeframe.key) || (timeframe.key === "30m" && item.key !== "sweeps")),
+          available: ((item.key !== "swingSweep" && item.key !== "sweeps" && item.key !== "priceAction") || SWING_SWEEP_TIMEFRAMES.has(timeframe.key) || (timeframe.key === "30m" && item.key !== "sweeps")),
           locked: !strategiesUnlocked,
           active: Boolean(chartSmcToggles[item.key]),
         }))}

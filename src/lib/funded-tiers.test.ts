@@ -19,15 +19,26 @@ for (const [id, capacity, price, credit, targetPct] of expected) {
   });
 }
 it("new paid tiers preserve Ultra entitlements and existing binary wire names", () => {
+  const now = Date.parse("2026-12-28T12:00:00Z");
+  const expiry = new Date(now + 30 * 86_400_000).toISOString();
   for (const id of ["premium","vip"]) {
     assert.equal(botWirePlan(id), "ultra");
     assert.equal(licenseLimit(id), id === "premium" ? 5 : 6);
     assert.equal(isPaidBotSub({ plan_id:id,status:"active",is_trial:false,current_period_end:null }), true);
     assert.equal(dailyLimitSeconds(strategyTier("paid",id)), null);
     assert.equal(getPlanCapabilities(id).primaryAnalysis,true);
-    assert.equal(evaluatePlanAccess({ plan_id:id,status:"active",is_trial:false,current_period_end:null,trial_ends_at:null }).allowed,true);
+    assert.equal(evaluatePlanAccess({ plan_id:id,status:"active",is_trial:false,current_period_end:expiry,trial_ends_at:null }, now).allowed,true);
   }
   assert.equal(botWirePlan("pro"),"pro");
+});
+
+it("paid tiers without a future expiry never grant Terminal access", () => {
+  const now = Date.parse("2026-12-28T12:00:00Z");
+  for (const id of ["premium", "vip"]) {
+    for (const expiry of [null, new Date(now).toISOString(), new Date(now - 1).toISOString()]) {
+      assert.equal(evaluatePlanAccess({ plan_id: id, status: "active", is_trial: false, current_period_end: expiry, trial_ends_at: null }, now).allowed, false);
+    }
+  }
 });
 
 it("inclusive bracket boundaries select the correct fixed monthly tier", () => {

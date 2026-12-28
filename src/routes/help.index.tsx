@@ -66,8 +66,8 @@ function HelpCenterPage() {
     { q: "Is trading risk-free or refundable?", a: "No. Trade at your own risk: you can lose all your capital. Jenvu provides educational tools, not financial advice or broker execution, and is not responsible for trading losses to the fullest extent permitted by law. Plan purchases and renewals are non-refundable except where mandatory law requires otherwise. Read the Risk Disclaimer and Refund Policy before paying." },
     { q: "What do the paid plans cost?", a: "Ultra costs $199 monthly: 24/7 Terminal access, all indicators and $47 API credit. News includes Gold, Bitcoin and EUR/USD. API usage still has credit, daily-token and request limits. Existing subscriptions retain their purchased terms; new purchases use this single plan." },
     { q: "How do I cancel my plan?", a: "Open Dashboard → Billing and choose Cancel plan. Cancellation ends paid features immediately and removes remaining plan credit. To keep your paid access until expiry, simply do not make another renewal payment. See the Cancellation policy for details." },
-    { q: "How do I get a Jenvu account?", a: "Jenvu is invite-only. Existing members sign in at auth.jenvu.com/sign-in; new Founding Program applications are currently closed at jenvu.com/founding. One person may hold only one account, and each email belongs to one account. Every new account starts on the Free plan: $35 API credit every month, 1 API key and 2 hours a day of the Terminal's paid indicators." },
-    { q: "Who can use the Terminal?", a: "Every signed-in account can open the Terminal. Ultra includes all paid indicators with no daily time cap: Fresh sweep, price action and Zone + FVG. Free and legacy plans retain their allowances; exhausted limited controls reset at 00:00 UTC. Chart AI requires sufficient credit and remains subject to API limits." },
+    { q: "How do I get a Jenvu account?", a: "Jenvu is invite-only. Existing members sign in at auth.jenvu.com/sign-in; new Founding Program applications are currently closed at jenvu.com/founding. One person may hold only one account, and each email belongs to one account. Every new account starts on the Free plan. Terminal access requires an active paid or authorized Founding trial plan; credit alone cannot unlock it." },
+    { q: "Who can use the Terminal?", a: "An active paid or authorized Founding trial plan is required. The current Ultra plan includes 24/7 access, all indicators, Swing price action and Fresh sweep. Fresh FVG remains an optional indicator, not a separate strategy. Previously purchased plans keep their original terms until expiry. Chart AI also requires available API credit and remains subject to API limits." },
     { q: "How many API keys do I get?", a: "Free 1, Pro 5, Elite 7 and Ultra 9. Create and revoke them on Dashboard → API Keys." },
     { q: "How do I contact Jenvu support?", a: "Email support@jenvu.com or use the Contact page. We reply within one business day, Monday to Friday." },
   ];
@@ -75,7 +75,7 @@ function HelpCenterPage() {
   return (
     <div className={`site-public public-cloudflare support-page min-h-dvh bg-background text-gc-ink ${SANS} antialiased`}>
       <SiteHeader />
-
+      <main>
       <WaveHero label="Jenvu support" title={["Jenvu", "Customer Care"]} description="Check our self-serve guides or learn more about getting help with your account, billing and the Terminal. Choose the topic that's right." artwork={<PartnerArtwork />} actions={<><InternalActionLink to="/auth" variant="primary">Sign in</InternalActionLink><InternalActionLink to="/contact" variant="outline">Contact the team</InternalActionLink></>} />
       <div className="mx-auto max-w-[1232px] px-6">
         <section className={`relative mt-16 border bg-card p-6 sm:p-8 ${NOTCH}`}>
@@ -177,6 +177,7 @@ function HelpCenterPage() {
         <PublicFaqs title="Support FAQs" faqs={faqs} expandAll />
       </div>
 
+      </main>
       <SiteFooter />
     </div>
   );

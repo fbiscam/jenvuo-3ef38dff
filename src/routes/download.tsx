@@ -112,7 +112,7 @@ function DownloadPage() {
       <div className={`public-cloudflare download-white min-h-dvh w-full bg-background text-foreground ${SANS} antialiased selection:bg-home-accent selection:text-home-accent-foreground`}>
         {/* NAV — matches homepage */}
         <SiteHeader />
-
+        <main>
         {/* HERO */}
         <section className="public-page-hero mx-auto max-w-6xl px-5 pb-10 pt-12 sm:px-6 sm:pb-14 sm:pt-16">
           <h1 className="mt-5 max-w-5xl text-[22px] font-semibold tracking-tight leading-[1.15] whitespace-nowrap sm:text-4xl md:text-5xl">
@@ -229,6 +229,7 @@ function DownloadPage() {
           </div>
         </section>
 
+        </main>
         <SiteFooter />
       </div>
     </>
