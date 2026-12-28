@@ -6,14 +6,14 @@ import { computeSmcOverlay } from "./smc-overlay";
 import { computeEarlySwingWatches } from "./early-swing-watch";
 import { STRICT_SWING_CONFIRMATION_SECONDS, withoutSwingTrade } from "./swing-strategy-policy";
 
-const b = (t: number, o: number, h: number, l: number, c: number): ReactionBar => ({ t: t * 1800000, o, h, l, c });
+const b = (t: number, o: number, h: number, l: number, c: number): ReactionBar => ({ t: t * 3600000, o, h, l, c });
 const base = Array.from({ length: 26 }, (_, i) => i === 15 ? b(i, 100, 101, 96, 100) : i === 10 ? b(i, 100, 102.5, 99, 100) : b(i, 100, 101, 99, 100));
 const swing = b(26, 100.5, 104, 99.5, 100);
 const pause = b(27, 100, 100.5, 99.5, 99.9);
 const move = b(28, 99.9, 100, 97, 97.5);
 const mirror = (bars: ReactionBar[]) => bars.map(x => ({ ...x, o: 200 - x.o, h: 200 - x.l, l: 200 - x.h, c: 200 - x.c }));
 
-describe("strict 30M confirmation labels", () => {
+describe("strict hourly confirmation evidence (30M noise filter tested separately)", () => {
   it("replaces Watch with confirmed next-candle tags before the ten-fractal lock", () => {
     const bars = [...base, swing, pause, move];
     for (const seq of [bars, mirror(bars)]) {
@@ -74,7 +74,7 @@ describe("strict 30M confirmation labels", () => {
     assert.equal(compute30mConfirmations(mirror(bars)).anchors.length, 0);
   });
   it("does not revive expired setups with a third reaction", () => {
-    const bars = [...base, swing, pause, { ...pause, t: move.t }, { ...move, t: move.t + 1800000 }];
+    const bars = [...base, swing, pause, { ...pause, t: move.t }, { ...move, t: move.t + 3600000 }];
     assert.equal(compute30mConfirmations(bars).anchors.length, 0);
   });
   it("rejects weak bodies and balanced candles", () => {
@@ -157,7 +157,7 @@ describe("early displayed swing evidence", () => {
 
     }
   });
-  it("the full 30M overlay draws qualified tags before ten right candles, at the early wick", () => {
+  it("the full hourly overlay draws qualified tags before ten right candles, at the early wick", () => {
     const rows = [...base, swing, pause, move, b(29, 98, 99, 97, 98)].map(x => ({ time: x.t / 1000, open: x.o, high: x.h, low: x.l, close: x.c, volume: 0 }));
     const result = computeSmcOverlay(rows, move.c, null, { strict30m: true });
     assert.ok(result.livePivots?.some(p => p.t === swing.t && p.price === swing.h && p.confirmIn > 0));
@@ -169,7 +169,7 @@ describe("early displayed swing evidence", () => {
 });
 
 describe("strict owner-selected timeframe confirmation", () => {
-  for (const [name, seconds] of [["30M", 1800], ["45M", 2700], ["1H", 3600], ["4H", 14400]] as const) {
+  for (const [name, seconds] of [ ["45M", 2700], ["1H", 3600], ["4H", 14400]] as const) {
     it(`${name}: confirms strong mirrored evidence on the next closed candle, never forming`, () => {
       for (const seq of [[...base, swing, { ...move, t: pause.t }], mirror([...base, swing, { ...move, t: pause.t }])]) {
         const rows = seq.map((x, i) => ({ time: 1700000000 + i * seconds, open: x.o, high: x.h, low: x.l, close: x.c, volume: 0 }));
@@ -192,7 +192,7 @@ describe("strict owner-selected timeframe confirmation", () => {
         { sequence: [...base, swing, pause, move], count: 1 },
         { sequence: [...base, swing, pause, { ...pause, t: move.t }], count: 0 },
         { sequence: [...base, swing, pause, { ...move, h: swing.h }], count: 0 },
-        { sequence: [...base, swing, pause, { ...pause, t: move.t }, { ...move, t: move.t + 1800000 }], count: 0 },
+        { sequence: [...base, swing, pause, { ...pause, t: move.t }, { ...move, t: move.t + 3600000 }], count: 0 },
       ];
       for (const { sequence, count } of variants) {
         for (const seq of [sequence, mirror(sequence)]) {

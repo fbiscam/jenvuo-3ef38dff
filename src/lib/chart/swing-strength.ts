@@ -8,6 +8,31 @@ type Bar = { t: number; o: number; h: number; l: number; c: number };
 type Pivot = { t: number; price: number; kind: "high" | "low" };
 
 export const MIN_SWING_DEPTH_ATR = 1.2;
+export const CLEAN_30M_SWING_DEPTH_ATR = 2;
+
+export function is30mSwingHistory(bars: Bar[]): boolean {
+  return bars.length > 1 && bars[1]!.t - bars[0]!.t === 1_800_000;
+}
+
+/** First causal observation of a five-sided local turn and one-ATR closed retreat.
+ * The original PA/Sweep must still confirm within its own one/two-bar window. */
+export function cleanSwingObservedIndex(bars: Bar[], p: Pivot): number | null {
+  const i = bars.findIndex(b => b.t === p.t);
+  if (i < 5 || i + 5 >= bars.length) return null;
+  const around = bars.slice(i - 5, i + 6);
+  if (around.some((b, k) => k !== 5 && (p.kind === "high"
+    ? b.h > p.price || (k > 5 && b.h === p.price)
+    : b.l < p.price || (k > 5 && b.l === p.price)))) return null;
+  const atr = atrAt(bars, i);
+  if (atr <= 0) return null;
+  if (bars.slice(i + 1, i + 6).some(b => p.kind === "high" ? b.h > p.price : b.l < p.price)) return null;
+  for (let k = i + 1; k < bars.length; k++) {
+    const b = bars[k]!;
+    if (p.kind === "high" ? b.h > p.price : b.l < p.price) return null;
+    if ((p.kind === "high" ? p.price - b.c : b.c - p.price) >= atr) return Math.max(i + 5, k);
+  }
+  return null;
+}
 
 function atrAt(bars: Bar[], i: number, period = 14): number {
   let sum = 0, n = 0;

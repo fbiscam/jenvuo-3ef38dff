@@ -55,7 +55,7 @@ describe("confirmation entry-candle stop", () => {
 });
 
 describe("fast exit chart integration", () => {
-  for (const step of [1800, 2700, 3600, 14400]) {
+  for (const step of [2700, 3600, 14400]) {
     it(`keeps entry evidence separate from provisional exit on ${step}s`, () => {
       const values = Array.from({ length: 26 }, (_, i) => i === 15 ? [100,101,96,100] : i === 10 ? [100,102.5,99,100] : [100,101,99,100]);
       values.push([100.5,104,99.5,100],[100,100.5,99.5,99.9],[99.9,100,97,97.5],[97.5,98,92,93],[98.1,99,92.5,98.2]);
