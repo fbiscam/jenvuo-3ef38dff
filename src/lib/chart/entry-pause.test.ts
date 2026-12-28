@@ -21,6 +21,17 @@ it('alternating observed swings block low-progress moves, never future swings', 
   assert.equal(choppyMarket(b,swings),true);
   assert.equal(choppyMarket(b,swings.map(s=>({...s,confirmedT:s.confirmedT+86400000}))),false);
 });
+it('rapid overlapping opposite swings pause even with a directional larger leg', () => {
+  const b=bars([100,102,101,104,105,106,107,108]);
+  const swings=b.slice(3,7).map((b,i)=>({confirmedT:b.t,kind:i%2?'low' as const:'high' as const}));
+  assert.equal(choppyMarket(b,swings),true);
+  assert.equal(choppyMarket(b,swings.map(s=>({...s,confirmedT:s.confirmedT+86400000}))),false);
+  const trend=bars([100,104,108,112,116,120,124,128]);
+  assert.equal(choppyMarket(trend,swings),false);
+});
+it('frequent overlapping candle reversals pause without requiring confirmed anchors',()=>{
+ assert.equal(choppyMarket(bars([100,102,101,103,102,104,103,105])),true);
+});
 it('Gold weekly opening is exactly three hours and DST-aware; BTC is exempt', () => {
   for (const [open,end] of [['2026-12-27T22:00:00Z','2026-12-28T01:00:00Z'],['2026-07-12T21:00:00Z','2026-07-13T00:00:00Z']]) {
     assert.equal(mondayOpenPause(Date.parse(open)-1,'XAUUSD'),false);

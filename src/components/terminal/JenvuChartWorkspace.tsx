@@ -42,9 +42,9 @@ import { getTerminalChart } from "@/lib/gold-analysis.functions";
 import { TvArrow, TvCircle, TvCross, TvEye, TvEyeOff, TvFib, TvHLine, TvMagnet, TvRay, TvRect, TvText, TvTrash, TvTrend, TvVLine } from "./tv-tool-icons";
 import { cn } from "@/lib/utils";
 import { FullscreenNotice } from "./FullscreenNotice";
-import { milestoneSoundKey } from "@/lib/chart/milestone-sound";
+import { freshMilestone, milestoneSoundKey, observeChartSound, type ChartSoundState } from "@/lib/chart/milestone-sound";
 import { playAlertSound } from "@/lib/alert-sound";
-import { exitAlertKey, playExitAlert, shouldSoundExit } from "@/lib/chart/exit-alert";
+import { exitAlertKey, playExitAlert } from "@/lib/chart/exit-alert";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { CalendarRange, ChevronDown, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
@@ -561,25 +561,25 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
     latestExit.current = exitTrade ? { series: exitSeries, trade: exitTrade } : null;
   }, [exitSeries, exitTrade]);
   const exitKey = exitAlertKey(exitTrade, serverTime ?? Date.now(), stepSeconds * 1000);
-  const exitSeen = useRef<{ series: string; key: string | null } | null>(null);
+  const soundReady = !!smc && !strategyAccess.loading && strategiesUnlocked && wantsSwingBreak;
+  const exitSeen = useRef<ChartSoundState | null>(null);
   const [exitDismissed, setExitDismissed] = useState<string | null>(null);
   useEffect(() => {
-    if (!smc) return;
     const series = `${asset}:${stepSeconds}`;
-    const seen = exitSeen.current;
-    if (shouldSoundExit(seen?.series === series ? seen.key : undefined, exitKey)) playExitAlert();
-    exitSeen.current = { series, key: exitKey };
-  }, [smc, exitKey, asset, stepSeconds]);
+    const observation = observeChartSound(exitSeen.current, series, exitKey, soundReady);
+    if (observation.sound) playExitAlert();
+    exitSeen.current = observation.state;
+  }, [soundReady, exitKey, asset, stepSeconds]);
 
-  const milestoneSeen = useRef<{ series: string; key: string | null } | null>(null);
+  const milestoneSeen = useRef<ChartSoundState | null>(null);
   const milestoneKey = milestoneSoundKey(strategiesUnlocked && wantsSwingBreak ? smc?.swingBreak : null);
   useEffect(() => {
-    if (!smc) return;
     const series = `${asset}:${stepSeconds}`;
-    const seen = milestoneSeen.current;
-    if (seen?.series === series && seen.key !== milestoneKey && milestoneKey !== null) playAlertSound();
-    milestoneSeen.current = { series, key: milestoneKey };
-  }, [smc, milestoneKey, asset, stepSeconds]);
+    const observation = observeChartSound(milestoneSeen.current, series, milestoneKey, soundReady,
+      freshMilestone(smc?.swingBreak, serverTime ?? Date.now(), stepSeconds * 1000));
+    if (observation.sound) playAlertSound();
+    milestoneSeen.current = observation.state;
+  }, [smc, soundReady, milestoneKey, asset, stepSeconds, serverTime]);
 
   // Next-candle projection removed from the chart.
   const projection = useMemo(

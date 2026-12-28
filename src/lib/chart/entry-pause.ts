@@ -42,6 +42,16 @@ export function choppyMarket(closed: SwingHistoryBar[], observed: ObservedSwing[
   for (let i = 1; i < swings.length; i++) {
     if (swings[i]!.confirmedT > swings[i - 1]!.confirmedT && swings[i]!.kind !== swings[i - 1]!.kind) turns++;
   }
+  // Rapid alternating turns can be noisy even while the larger leg trends.
+  // Require overlapping candles too, not merely a normal High/Low alternation.
+  const tightStart = recent.at(-6)!.t;
+  const tight = swings.filter(s => s.confirmedT >= tightStart);
+  let tightTurns = 0;
+  for (let i = 1; i < tight.length; i++) {
+    if (tight[i]!.confirmedT > tight[i - 1]!.confirmedT && tight[i]!.kind !== tight[i - 1]!.kind) tightTurns++;
+  }
+  if (tightTurns >= 3 && overlaps >= 3) return true;
+  if (flips >= 4 && overlaps >= 3 && efficiency <= 0.6) return true;
   return turns >= 3 && efficiency <= 0.45;
 }
 

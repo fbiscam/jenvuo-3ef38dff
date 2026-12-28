@@ -1,4 +1,7 @@
 # Terminal entry pauses (Dec 28)
+- [ ] Tighten rapid-overlap chop vetoes and preserve original evidence for historical badge filtering.
+- [ ] Suppress sound on access restoration and deduplicate Entry/BE/Exit; check regression tests and Terminal.
+- [ ] Step-up trailing waits for owner choice at 1:2; FVG stays off by default.
 - [x] Add causal closed-candle chop and DST-aware Gold weekly-opening filters (owner confirmed three hours); remove blocked historical Terminal tags/entries, preserve active risk and permanent archive.
 - [x] 94 focused tests pass, including historical overlay/tag removal, non-strict bypass, DST boundaries, normal Entry/SL/exit and BE regression. Signed-in Terminal browser check redirected the disposable CLI account to login; no security guard changed. Published deployment and measured profitability not checked.
 

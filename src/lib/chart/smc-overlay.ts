@@ -936,8 +936,11 @@ export function computeSmcOverlay(
   // Hide only strategy evidence vetoed at its original observation time;
   // structural High/Low labels and existing trade exits remain untouched.
   const pause = opts.signalAsset ? entryPause(fractalBars, confirmation?.anchors ?? [], opts.signalAsset, opts.decisionTime) : null;
+  // Keep original observed evidence: filtering anchors must not erase the
+  // alternating turns needed to veto later PA/Sweep badges on the same prefix.
+  const pauseAnchors = [...(confirmation?.anchors ?? displayed.evidence.anchors)];
   if (opts.signalAsset && confirmation) {
-    const allAnchors = [...confirmation.anchors];
+    const allAnchors = pauseAnchors;
     confirmation.anchors = allAnchors.filter(a => {
       const blocked = entryPause(fractalBars.filter(b => b.t <= a.confirmedT), allAnchors, opts.signalAsset!);
       if (blocked) { delete confirmation.priceAction[a.t]; delete confirmation.swingSweeps[a.t]; }
@@ -953,7 +956,7 @@ export function computeSmcOverlay(
     for (const readings of [confirmation?.priceAction ?? priceAction, confirmation?.swingSweeps ?? swingSweeps]) {
       for (const [time, reading] of Object.entries(readings)) {
         const index = fractalBars.findIndex(b => b.t === Number(time));
-        if (index >= 0 && entryPause(fractalBars.slice(0, index + (reading.reactionBars ?? 0) + 1), confirmation?.anchors ?? [], opts.signalAsset)) delete readings[Number(time)];
+        if (index >= 0 && entryPause(fractalBars.slice(0, index + (reading.reactionBars ?? 0) + 1), pauseAnchors, opts.signalAsset)) delete readings[Number(time)];
       }
     }
   }
