@@ -203,7 +203,7 @@ function LatestNews({ articles }: { articles: HomeArticle[] }) {
               key={article.id}
               to="/insights/$slug"
               params={{ slug: article.slug }}
-              className={`public-invert-card group relative min-h-[232px] overflow-hidden border-b border-r transition-colors duration-300 ${index === 0 ? "bg-feature text-feature-foreground md:col-span-2" : "bg-card"}`}
+              className={`group relative min-h-[232px] overflow-hidden border-b border-r focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-foreground ${index === 0 ? "bg-feature text-feature-foreground md:col-span-2" : "bg-card"}`}
             >
               {articleArtwork[index % articleArtwork.length]}
               <div className="relative z-10 flex min-h-[232px] flex-col p-6">
@@ -261,7 +261,7 @@ function Organization() {
         <SectionLabel icon={<Building2 className="size-2.5" />}>Workspace &amp; developers</SectionLabel>
         <h2 className="mt-2 text-[28px] font-normal tracking-[-0.045em] sm:text-[32px]" id="organization-title">Jenvu for your organization.</h2>
         <div className={`relative mt-4 grid border-l border-t md:grid-cols-2 ${NOTCH}`}>
-          <article className="group relative min-h-[232px] overflow-hidden border-b border-r bg-card p-6 transition-colors duration-300 hover:bg-secondary/35">
+          <article className="group relative min-h-[232px] overflow-hidden border-b border-r bg-card p-6">
             <OrbitArtwork />
             <div className="relative z-10 flex min-h-[184px] flex-col">
               <h3 className="text-xl font-medium">About Jenvu</h3>
