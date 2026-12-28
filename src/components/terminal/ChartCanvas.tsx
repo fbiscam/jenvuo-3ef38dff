@@ -109,6 +109,8 @@ type Props = {
   onHoverBar: (index: number | null) => void;
   resetKey: string;
   theme?: ChartTheme;
+  /** Show or hide the background vertical and horizontal chart grid lines. */
+  gridVisible?: boolean;
   /** "area" draws a TradingView-style line/area of closes; candles stay underneath for overlays. */
   chartStyle?: "candles" | "area";
 };
@@ -223,6 +225,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
     const host = hostRef.current;
     if (!host) return;
     const themeColors = CHART_THEMES[propsRef.current.theme ?? "light"];
+    const showGrid = propsRef.current.gridVisible !== false;
     const chart = createChart(host, {
             autoSize: true,
       layout: {
@@ -234,8 +237,8 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
         panes: { separatorColor: themeColors.border, enableResize: true },
       },
       grid: {
-        vertLines: { visible: true, color: themeColors.grid },
-        horzLines: { visible: true, color: themeColors.grid },
+        vertLines: { visible: showGrid, color: themeColors.grid },
+        horzLines: { visible: showGrid, color: themeColors.grid },
       },
       crosshair: { mode: CrosshairMode.Normal, horzLine: { visible: false } },
       // Room above and below the candles absorbs ordinary spikes without a rescale.
@@ -362,18 +365,19 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, Props>(function ChartCa
     const chart = chartRef.current;
     if (!chart) return;
     const t = CHART_THEMES[props.theme ?? "light"];
+    const showGrid = props.gridVisible !== false;
     chart.applyOptions({
       layout: {
         background: { type: ColorType.Solid, color: t.bg },
         textColor: t.text,
         panes: { separatorColor: t.border, enableResize: true },
       },
-      grid: { vertLines: { visible: true, color: t.grid }, horzLines: { visible: true, color: t.grid } },
+      grid: { vertLines: { visible: showGrid, color: t.grid }, horzLines: { visible: showGrid, color: t.grid } },
       rightPriceScale: { borderColor: t.border },
       timeScale: { borderColor: t.border },
     });
     dirtyRef.current += 1;
-  }, [props.theme]);
+  }, [props.theme, props.gridVisible]);
 
 
 

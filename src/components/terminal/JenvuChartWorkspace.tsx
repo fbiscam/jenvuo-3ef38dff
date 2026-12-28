@@ -120,6 +120,43 @@ const INDICATORS_KEY = "jenvu:terminal:indicators:v1";
 const SMC_KEY = "jenvu:terminal:smc:v1";
 const SCRIPTS_KEY = "jenvu:terminal:scripts:v1";
 const DRAWINGS_VISIBLE_KEY = "jenvu:terminal:drawings-visible:v1";
+const GRID_VISIBLE_KEY = "jenvu:terminal:grid-visible:v1";
+
+function AnimatedGridIcon({ visible, className }: { visible: boolean; className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={cn("transition-transform duration-200 ease-out motion-reduce:transition-none", visible ? "scale-100" : "scale-95", className)}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="3" width="18" height="18" rx="2.5" className={cn("transition-opacity duration-200 motion-reduce:transition-none", visible ? "opacity-100" : "opacity-55")} />
+      <path
+        d="M9 3v18M15 3v18M3 9h18M3 15h18"
+        className={cn(
+          "origin-center transition-all duration-200 ease-out motion-reduce:transition-none",
+          visible ? "scale-100 opacity-100" : "scale-75 opacity-20",
+        )}
+      />
+      <line
+        x1="4"
+        y1="20"
+        x2="20"
+        y2="4"
+        strokeDasharray="24"
+        strokeDashoffset={visible ? 24 : 0}
+        className={cn(
+          "transition-[stroke-dashoffset,opacity] duration-200 ease-out motion-reduce:transition-none",
+          visible ? "opacity-0" : "opacity-100",
+        )}
+      />
+    </svg>
+  );
+}
 
 function PositionToolIcon({ side }: { side: "long" | "short" }) {
   const isLong = side === "long";
@@ -273,6 +310,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   const [smcToggles, setSmcToggles] = useState<SmcToggles>(DEFAULT_SMC);
   const [drawings, setDrawings] = useState<Drawing[]>([]);
   const [drawingsVisible, setDrawingsVisible] = useState(true);
+  const [gridVisible, setGridVisible] = useState(true);
   const [scripts, setScripts] = useState<SavedScript[]>([]);
   const [scriptPanelOpen, setScriptPanelOpen] = useState(false);
   // Script now opens from the Jenvu Script button in the dashboard top bar.
@@ -378,6 +416,8 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
     }
     const savedVisible = readJson<boolean | null>(DRAWINGS_VISIBLE_KEY, null);
     if (typeof savedVisible === "boolean") setDrawingsVisible(savedVisible);
+    const savedGrid = readJson<boolean | null>(GRID_VISIBLE_KEY, null);
+    if (typeof savedGrid === "boolean") setGridVisible(savedGrid);
     setReady(true);
   }, []);
 
@@ -396,6 +436,9 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   useEffect(() => {
     if (ready) writeJson(DRAWINGS_VISIBLE_KEY, drawingsVisible);
   }, [ready, drawingsVisible]);
+  useEffect(() => {
+    if (ready) writeJson(GRID_VISIBLE_KEY, gridVisible);
+  }, [ready, gridVisible]);
 
   // Gold is closed Fri 21:00 → Sun 22:00 UTC. The candles already printed stay
   // on the chart, but nothing moves: no history polling and no live price.
@@ -844,6 +887,16 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
         {indicators.length > 0 && <span className="px-0.5 font-mono text-[11px] text-current">{indicators.length}</span>}
       </Button>
       <span className="mx-1 h-5 w-px shrink-0 bg-gc-line" aria-hidden="true" />
+      <button
+        type="button"
+        onClick={() => setGridVisible((v) => !v)}
+        aria-pressed={gridVisible}
+        aria-label={gridVisible ? "Hide chart grid" : "Show chart grid"}
+        title={gridVisible ? "Hide chart grid" : "Show chart grid"}
+        className={cn(railBtn, gridVisible && "text-foreground")}
+      >
+        <AnimatedGridIcon visible={gridVisible} className="h-4 w-4" />
+      </button>
       <button type="button" onClick={downloadSnapshot} aria-label="Download chart snapshot" title="Download chart snapshot" className={railBtn}>
         <Camera className="h-4 w-4" />
       </button>
@@ -986,6 +1039,21 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
           <TooltipTrigger asChild>
             <button
               type="button"
+              onClick={() => setGridVisible((v) => !v)}
+              aria-pressed={gridVisible}
+              aria-label={gridVisible ? "Hide chart grid" : "Show chart grid"}
+              className={cn("flex md:hidden h-7 w-7 shrink-0 items-center justify-center rounded-md hover:bg-accent hover:text-foreground", gridVisible ? "text-foreground" : "text-muted-foreground")}
+            >
+              <AnimatedGridIcon visible={gridVisible} className="h-3.5 w-3.5" />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent>{gridVisible ? "Hide chart grid" : "Show chart grid"}</TooltipContent>
+        </Tooltip>
+
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
               onClick={downloadSnapshot}
               aria-label="Download chart snapshot"
               className="flex md:hidden h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
@@ -1094,6 +1162,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
               onHoverBar={onHoverBar}
               resetKey={`${asset}:${timeframe.key}:${payload ? "ready" : "loading"}`}
               theme={theme}
+              gridVisible={gridVisible}
               chartStyle={chartStyle}
             />
 
