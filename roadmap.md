@@ -178,3 +178,7 @@
 - [x] Check normal entries, mirrored spikes, threshold and existing risk/exit tests: 81 tests pass, including full chart integration.
 - [x] Verify reported utils error against current typecheck: current utils returns string; newest build check is OK.
 - [x] Do not erase issued losing Signals to conceal their outcomes; preserve the historical record.
+
+# Dec 28 higher-timeframe spike filter
+- [x] Extend 2.2× ATR entry veto to every selected 30M–1D interval; leave smaller intervals and risk rules unchanged.
+- [x] BUY/SELL threshold, normal Entry/SL, all nine timeframe overlay checks and shared trailing tests pass (119 tests); fresh build check OK. Signed-in visual chart not exercised in this change.

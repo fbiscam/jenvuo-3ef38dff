@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { is30mEntrySpike } from "./entry-spike";
+import { isConfirmationEntrySpike } from "./entry-spike";
 import { confirmationTrade } from "./confirmation-trade";
 import { computeSmcOverlay } from "./smc-overlay";
 import type { ReactionBar } from "./ea-reaction";
@@ -11,33 +11,53 @@ const rows = (range: number, step = 1800000): ReactionBar[] => [
 ];
 const anchor = { t: 18 * 1800000, price: 95, kind: "low" as const, swingT: 18 * 1800000, confirmedT: 20 * 1800000 };
 
-describe("30M extreme confirmation spike entry veto", () => {
+describe("30M and higher extreme confirmation spike entry veto", () => {
   it("keeps a normal entry below 2.2 ATR", () => {
     const bars = rows(21.9);
-    assert.equal(is30mEntrySpike(bars, 20), false);
+    assert.equal(isConfirmationEntrySpike(bars, 20), false);
     assert.equal(confirmationTrade(bars, [anchor], [])?.entryT, anchor.confirmedT);
   });
   it("skips 2.2 ATR and larger BUY/SELL entries", () => {
     for (const range of [22, 25, 52]) {
       const bars = rows(range);
-      assert.equal(is30mEntrySpike(bars, 20), true);
+      assert.equal(isConfirmationEntrySpike(bars, 20), true);
       assert.equal(confirmationTrade(bars, [anchor], []), null);
       const mirrored = bars.map(b => ({ ...b, o: 200-b.o, h: 200-b.l, l: 200-b.h, c: 200-b.c }));
       assert.equal(confirmationTrade(mirrored, [{ ...anchor, kind: "high", price: 105 }], []), null);
     }
   });
-  it("does not veto higher or smaller timeframes", () => {
-    for (const step of [900000, 2700000, 3600000, 14400000, 86400000]) {
+  it("does not veto timeframes below 30M", () => {
+    for (const step of [60000, 180000, 300000, 600000, 900000]) {
       const bars = rows(52, step);
       const a = { ...anchor, t: 18*step, swingT: 18*step, confirmedT: 20*step };
-      assert.equal(is30mEntrySpike(bars, 20), false);
+      assert.equal(isConfirmationEntrySpike(bars, 20), false);
       assert.equal(confirmationTrade(bars, [a], [])?.entryT, a.confirmedT);
     }
   });
+  for (const step of [1800000, 2700000, 3600000, 7200000, 10800000, 14400000, 21600000, 43200000, 86400000]) {
+    it(`${step / 60000} minutes uses the same spike threshold and preserves normal Entry/SL`, () => {
+      const a = { ...anchor, t: 18*step, swingT: 18*step, confirmedT: 20*step };
+      for (const range of [21.9, 22, 52]) {
+        const bars = rows(range, step);
+        assert.equal(isConfirmationEntrySpike(bars, 20), range >= 22);
+        for (const sell of [false, true]) {
+          const seq = sell ? bars.map(b => ({ ...b, o: 200-b.o, h: 200-b.l, l: 200-b.h, c: 200-b.c })) : bars;
+          const evidence = sell ? { ...a, kind: "high" as const, price: 105 } : a;
+          const result = confirmationTrade(seq, [evidence], [], null, 10, true, undefined, undefined, true);
+          if (range >= 22) assert.equal(result, null);
+          else {
+            assert.equal(result?.entryT, a.confirmedT);
+            assert.equal(result?.entry, seq[20]!.c);
+            assert.equal(result?.sl, sell ? seq[20]!.h : seq[20]!.l);
+          }
+        }
+      }
+    });
+  }
   it("future candles cannot dilute the confirming spike", () => {
     const bars = rows(22);
     const extended = [...bars, { ...bars[20]!, t: 21*1800000, h: 1000, l: 1 }];
-    assert.equal(is30mEntrySpike(extended, 20), true);
+    assert.equal(isConfirmationEntrySpike(extended, 20), true);
     assert.equal(confirmationTrade(extended, [anchor], []), null);
   });
   it("keeps the previous normal entry when newer anchors are skipped", () => {
@@ -49,13 +69,15 @@ describe("30M extreme confirmation spike entry veto", () => {
     const base = Array.from({ length: 26 }, (_, i) => ({ t: i*1800000, o: 100, h: i===10 ? 102.5 : 101, l: i===15 ? 96 : 99, c: 100 }));
     const pivot = { t: 26*1800000, o: 100.5, h: 104, l: 99.5, c: 100 };
     const spike = { t: 27*1800000, o: 99.9, h: 100, l: 94, c: 94.5 };
+    for (const step of [1800000, 2700000, 3600000, 7200000, 10800000, 14400000, 21600000, 43200000, 86400000]) {
     for (const seq of [[...base, pivot, spike], [...base, pivot, spike].map(b => ({ ...b, o: 200-b.o, h: 200-b.l, l: 200-b.h, c: 200-b.c }))]) {
-      const bars = seq.map(b => ({ time: b.t/1000, open: b.o, high: b.h, low: b.l, close: b.c, volume: 0 }));
+      const bars = seq.map(b => ({ time: b.t/1800000*step/1000, open: b.o, high: b.h, low: b.l, close: b.c, volume: 0 }));
       const result = computeSmcOverlay(bars, bars.at(-1)!.close, null, { strict30m: true, includeTradeHistory: true });
-      assert.ok(result.livePivots?.some(p => p.t === pivot.t));
-      assert.ok(result.confirmationAnchors?.some(a => a.t === pivot.t));
+      assert.ok(result.livePivots?.some(p => p.t === pivot.t/1800000*step));
+      assert.ok(result.confirmationAnchors?.some(a => a.t === pivot.t/1800000*step));
       assert.equal(result.swingBreak, null);
       assert.deepEqual(result.confirmationTrades, []);
+    }
     }
   });
 });

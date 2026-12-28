@@ -1,6 +1,6 @@
 import { advanceBreakeven } from "./breakeven";
 import { entryPause } from './entry-pause';
-import { is30mEntrySpike } from './entry-spike';
+import { isConfirmationEntrySpike } from './entry-spike';
 import { FRACTAL_RADIUS, visibleLiveSwings } from "./live-swings";
 import type { ConfirmationAnchor } from "./confirmation-30m";
 import type { SwingEntryTrade, SwingHistoryBar } from "./swing-entry-history";
@@ -71,7 +71,7 @@ export function confirmationTrade(
     return guidedTrades.at(-1) ?? null;
   }
   let trade: SwingEntryTrade | null = null;
-  const recent = anchors.filter(a => !is30mEntrySpike(closed, closed.findIndex(c => c.t === a.confirmedT)))
+  const recent = anchors.filter(a => !isConfirmationEntrySpike(closed, closed.findIndex(c => c.t === a.confirmedT)))
     .sort((a, b) => a.confirmedT - b.confirmedT).slice(-RECENT_ANCHORS);
   for (const a of recent) {
     const index = closed.findIndex(c => c.t === a.confirmedT);
