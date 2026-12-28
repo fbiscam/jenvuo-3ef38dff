@@ -250,7 +250,7 @@ export function visibleLiveSwings(closed: Candle[], forming: Candle | null, radi
   }
   // Local lower highs / higher lows need not take the ten-bar extreme for
   // PA. Three left bars locate the candidate; only strict closed evidence
-  // can bypass the five-bar noise boundary. Sweep still must take liquidity.
+  // can bypass the five-bar noise boundary outside 30M. Sweep still must take liquidity.
   const evidenceStart = Math.max(10, closed.length - SWING_EVIDENCE_WINDOW);
   const local = [...confirmed.map(p => ({ t: p.t, price: p.price, kind: p.kind }))];
   for (let i = evidenceStart; i + 1 < closed.length; i++) {

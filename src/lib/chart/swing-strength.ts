@@ -11,7 +11,12 @@ export const MIN_SWING_DEPTH_ATR = 1.2;
 export const CLEAN_30M_SWING_DEPTH_ATR = 2;
 
 export function is30mSwingHistory(bars: Bar[]): boolean {
-  return bars.length > 1 && bars[1]!.t - bars[0]!.t === 1_800_000;
+  const steps = new Map<number, number>();
+  for (let i = 1; i < bars.length; i++) {
+    const step = bars[i]!.t - bars[i - 1]!.t;
+    if (step > 0) steps.set(step, (steps.get(step) ?? 0) + 1);
+  }
+  return [...steps].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0] === 1_800_000;
 }
 
 /** First causal observation of a five-sided local turn and one-ATR closed retreat.

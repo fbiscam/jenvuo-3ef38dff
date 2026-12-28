@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { cleanSwingObservedIndex, strongSwingKeys, CLEAN_30M_SWING_DEPTH_ATR } from "./swing-strength";
+import { cleanSwingObservedIndex, strongSwingKeys, CLEAN_30M_SWING_DEPTH_ATR, is30mSwingHistory } from "./swing-strength";
 import { compute30mConfirmations } from "./confirmation-30m";
 import { computeSmcOverlay } from "./smc-overlay";
 import { visibleLiveSwings } from "./live-swings";
@@ -18,6 +18,11 @@ const overlay = (bars: typeof base, forming: typeof swing | null = null) => comp
   { strict30m: true });
 
 describe("clean 30M High/Low and trades", () => {
+  it("keeps the 30M filter active when the first candles have a missing bucket", () => {
+    const seq = [...base, swing, ...tail].filter((_, i) => i !== 1);
+    assert.equal(is30mSwingHistory(seq), true);
+    assert.equal(is30mSwingHistory(seq.map(x => ({ ...x, t: x.t * 2 }))), false);
+  });
   it("rejects the short PA/Sweep bypass and forming fifth candle in both directions", () => {
     for (const seq of [[...base, swing, ...tail], mirror([...base, swing, ...tail])]) {
       for (let n = 28; n < seq.length; n++) {
