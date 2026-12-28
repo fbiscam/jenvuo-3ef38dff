@@ -461,7 +461,7 @@ export const collections: Collection[] = [
           { type: "ul", items: [
             "AI replies are charged only for the tokens actually used: $9.57 per 1,000,000 tokens. There is no fixed fee per question, and failed requests are free.",
             "Your balance and the rate are shown under the Terminal chat box.",
-            "Daily AI allowance by plan: the current Terminal plan: 2M tokens per UTC day; historical plans retain their own limits tokens. It resets at 00:00 UTC and is also limited by your balance ($9.57 = 1M tokens).",
+            "The current Terminal plan has a 2M-token daily allowance, also limited by available credit; it resets at 00:00 UTC.",
             "AI chat requires an active paid plan or active verified Founding access.",
           ]},
           { type: "h2", content: "When credits run out" },

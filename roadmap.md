@@ -1,11 +1,12 @@
 # Dec 28 Chat, controls and Help
-- [ ] Preserve completed generated images across reload/sign-out; check older records without fabricating missing image data.
-- [ ] Hide Chat/Study draft status; keep saving.
-- [ ] Match mobile Terminal navigation sizing without changing chart/desktop.
-- [ ] Remove black focus edges only from dashboard controls; preserve normal borders and keyboard focus.
-- [ ] Match 2FA-off confirmations to API/chat delete style; keep security logic.
-- [ ] Update linked Help plan/access text to $199/$47; no account/limit changes.
-- [ ] Run focused tests, typecheck and browser checks; record any sign-in limitations.
+- [x] Normal Chat now waits for its completed image save; streaming previews no longer queue image-less snapshots, and later same-turn snapshots preserve the saved image. Serialization/stale-snapshot regressions pass. Ten old image replies have no image data in Cloud; they cannot be reconstructed without regenerating.
+- [x] Removed Chat/Study draft status text; saving and temporary-chat exclusion remain unchanged and regression-tested.
+- [x] Phone Terminal navigation matches the normal dashboard's rendered 252px width, text and full 844px test viewport. Desktop/chart sizing unchanged; shared-shell fixture checked in both themes.
+- [x] Dashboard control focus keeps normal border color and non-black keyboard indication; normal borders untouched. Actual API create popup tested at 1280/390px in both themes.
+- [x] Both 2FA removal confirmations use the same chat/API delete variant; actual shared confirmation tested at 1280/390px in both themes. Security actions unchanged.
+- [x] Linked Help describes the current $199/$47 offer, API limits and active-plan requirements while preserving historical terms. Ten article/theme browser checks and catalog/access regressions pass.
+- [x] Latest build check clean; 23 Chat/draft/Help tests and 9 plan tests pass. Temporary QA route removed.
+- [ ] Full signed-in Chat generation → logout → login and real Security/Terminal actions remain unverified: the disposable CLI account is rejected by the app session gate and redirected to login. No guard bypassed and no real images regenerated.
 
 # Terminal menu and site audit (Dec 28)
 - [x] Searchable four-column interval pills and refined animated grid icon. Actual shared controls and ChartCanvas tested with illustrative candles at 1280/390px in both themes: all 14 interval selections, search/reset, keyboard focus/Escape, selected contrast and grid on/off pass. Temporary QA page removed.
@@ -13,7 +14,7 @@
 - [x] Retired Pricing/Tools Guide/Help strategy promises and old plan-hours messages corrected; optional Fresh FVG retained. Removed stale BTC-excluding availability branch; BTC entry logic was already enabled and remains unchanged.
 - [x] Fixed the outdated plan-test fixture with deterministic future dates and missing/expired-date checks; no product access changes. All 168 isolated test files pass (1,304 tests).
 - [x] Help/Download main-content landmarks added with unchanged layout; public browser checks pass. Current utils helper returns string and typecheck is clean.
-- [ ] Linked Help articles: owner approved matching current plan/access text; covered by current request above.
+- [x] Linked Help plan/access text updated and checked under the current request above.
 - [ ] Signed-in live Terminal, dashboard and locked Ops actions require a valid app-approved sign-in: the disposable CLI account redirects to login. No guard bypassed; real payments, AI completions, inbox receipt, hardware audio and all live pair/timeframe feeds are not claimed verified. See .lovable/reviews/terminal-site-audit.md for coverage.
 
 # Signals step-up recalculation (Dec 28)
