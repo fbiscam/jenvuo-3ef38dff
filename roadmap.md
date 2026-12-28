@@ -1,6 +1,6 @@
 # Terminal entry pauses (Dec 28)
-- [ ] Add causal closed-candle chop and DST-aware Gold weekly-opening filters; remove blocked historical Terminal tags/entries, preserve active risk and permanent archive.
-- [ ] Test blocked/normal entries and unchanged stops/exits; check build and browser where sign-in permits.
+- [x] Add causal closed-candle chop and DST-aware Gold weekly-opening filters (owner confirmed three hours); remove blocked historical Terminal tags/entries, preserve active risk and permanent archive.
+- [x] 94 focused tests pass, including historical overlay/tag removal, non-strict bypass, DST boundaries, normal Entry/SL/exit and BE regression. Signed-in Terminal browser check redirected the disposable CLI account to login; no security guard changed. Published deployment and measured profitability not checked.
 
 # Project monitoring (Dec 28)
 - [x] Narrow private-strategy refusal without blocking normal Terminal analysis or independent coding; keep reproduction and follow-up protection. Public Ask Jenvu browser check answers high/low Python and refuses private code.

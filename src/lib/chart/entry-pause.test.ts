@@ -4,6 +4,7 @@ import { choppyMarket, entryPause, mondayOpenPause } from './entry-pause';
 import { confirmationTrade } from './confirmation-trade';
 import { computeSmcOverlay } from './smc-overlay';
 import type { SwingHistoryBar } from './swing-entry-history';
+import { replaySwingEntries } from './swing-entry-history';
 
 const start = Date.parse('2026-12-29T10:00:00Z');
 const bars = (closes: number[], time = start): SwingHistoryBar[] => closes.map((c, i) => ({ t: time + i * 1800000, o: c, h: c + 2, l: c - 2, c }));
@@ -68,4 +69,34 @@ it('overlay shows wait and preserves structural pivots with historical vetoes', 
   const after=computeSmcOverlay(o,101,null,{strict30m:true,signalAsset:'XAUUSD'});
   assert.equal(after.entryPause,'Choppy / Wait');
   assert.deepEqual(after.pivots,before.pivots);
+});
+it('overlay removes real historical PA/Sweep entries and Watch markers during weekly open', () => {
+  const values = Array.from({length:26},(_,i)=>i===15?[100,101,96,100]:i===10?[100,102.5,99,100]:[100,101,99,100]);
+  values.push([100.5,104,99.5,100],[100,100.5,99.5,99.9],[99.9,100,97,97.5]);
+  const first=Date.parse('2026-12-27T22:00:00Z')/1000-27*1800;
+  const o=values.map((v,i)=>({time:first+i*1800,open:v[0]!,high:v[1]!,low:v[2]!,close:v[3]!,volume:0}));
+  const original=computeSmcOverlay(o,97.5,null,{strict30m:true});
+  assert.ok(original.swingBreak);
+  assert.ok(original.confirmationAnchors?.length);
+  const filtered=computeSmcOverlay(o,97.5,null,{strict30m:true,signalAsset:'XAUUSD'});
+  assert.equal(filtered.swingBreak,null);
+  assert.equal(filtered.confirmationAnchors?.length,0);
+  assert.equal(filtered.swingWatches?.length,0);
+  assert.equal(filtered.entryPause,'Monday open · Wait');
+  assert.deepEqual(filtered.pivots,original.pivots);
+});
+it('non-strict replay cannot bypass Monday entry pause and remains identical outside it', () => {
+  const b=Array.from({length:43},(_,t)=>({t,o:100,h:101,l:99,c:100}));
+  b[10]={t:10,o:106.5,h:107,l:106,c:106.5};
+  b[23]={t:23,o:100,h:101,l:80,c:100};
+  b[36]={t:36,o:104,h:108,l:102,c:105};
+  b[37]={t:37,o:104,h:104.5,l:102.5,c:103};
+  b[38]={t:38,o:103,h:104,l:102,c:102.5};
+  b[39]={t:39,o:102.5,h:107,l:100,c:101.5};
+  const shifted=(time:number)=>b.map(b=>({...b,t:time+(b.t-39)*1800000}));
+  const monday=shifted(Date.parse('2026-12-27T22:30:00Z'));
+  assert.equal(replaySwingEntries(monday).length,1);
+  assert.equal(replaySwingEntries(monday,10,null,false,'XAUUSD').length,0);
+  const normal=shifted(start);
+  assert.deepEqual(replaySwingEntries(normal,10,null,false,'XAUUSD'),replaySwingEntries(normal));
 });
