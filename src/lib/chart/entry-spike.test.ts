@@ -12,6 +12,64 @@ const rows = (range: number, step = 1800000): ReactionBar[] => [
 const anchor = { t: 18 * 1800000, price: 95, kind: "low" as const, swingT: 18 * 1800000, confirmedT: 20 * 1800000 };
 
 describe("30M and higher extreme confirmation spike entry veto", () => {
+  for (const step of [1800000, 2700000, 3600000, 7200000, 10800000, 14400000, 21600000, 43200000, 86400000]) {
+    it(`${step / 60000} minutes vetoes a large 85% body on every market without changing normal Entry/SL`, () => {
+      for (const [range, share, blocked] of [[18, 0.85, true], [17.9, 0.99, false], [18, 0.849, false], [19.79, 0.99, true]] as const) {
+        const bars = rows(range, step);
+        bars[20] = { ...bars[20]!, o: 100-range/2, c: 100-range/2 + range*share };
+        assert.equal(isConfirmationEntrySpike(bars, 20), blocked);
+        for (const sell of [false, true]) {
+          const seq = sell ? bars.map(b => ({ ...b, o: 200-b.o, h: 200-b.l, l: 200-b.h, c: 200-b.c })) : bars;
+          const a = { t: 18*step, swingT: 18*step, confirmedT: 20*step, price: sell ? 105 : 95, kind: sell ? "high" as const : "low" as const };
+          for (const asset of ["XAUUSD", "BTCUSD", "EURUSD"]) {
+            const result = confirmationTrade(seq, [a], [], null, 10, true, undefined, asset, true);
+            if (blocked) assert.equal(result, null);
+            else {
+              assert.equal(result?.entry, seq[20]!.c);
+              assert.equal(result?.sl, sell ? seq[20]!.h : seq[20]!.l);
+            }
+          }
+        }
+      }
+    });
+  }
+  it("large-body entries below 30M stay untouched and future candles cannot change the decision", () => {
+    for (const step of [60000, 180000, 300000, 600000, 900000, 1800000]) {
+      const bars = rows(18, step);
+      bars[20] = { ...bars[20]!, o: 91, c: 108.82 };
+      const extended = [...bars, { ...bars[20]!, t: 21*step, h: 1000, l: 1 }];
+      assert.equal(isConfirmationEntrySpike(extended, 20), step === 1800000);
+    }
+  });
+  it("the full overlay hides body-vetoed entries and tags, retaining structure across intervals, sides and price scales", () => {
+    const base = Array.from({ length: 26 }, (_, i) => ({ t: i*1800000, o: 100, h: i===10 ? 102.5 : 101, l: i===15 ? 96 : 99, c: 100 }));
+    const pivot = { t: 26*1800000, o: 100.5, h: 104, l: 99.5, c: 100 };
+    for (const step of [1800000, 2700000, 3600000, 7200000, 10800000, 14400000, 21600000, 43200000, 86400000]) {
+      for (const [signalAsset, scale] of [["XAUUSD", 30], ["BTCUSD", 900], ["EURUSD", 0.01]] as const) {
+        for (const sell of [true, false]) {
+          for (const blocked of [true, false]) {
+            const reaction = { t: 27*1800000, o: blocked ? 100 : 99, h: 100, l: 95.8, c: 96.01 };
+            const seq = [...base, pivot, reaction].map(b => sell ? b : ({ ...b, o: 200-b.o, h: 200-b.l, l: 200-b.h, c: 200-b.c }));
+            const bars = seq.map(b => ({ time: b.t/1800000*step/1000, open: b.o*scale, high: b.h*scale, low: b.l*scale, close: b.c*scale, volume: 0 }));
+            const result = computeSmcOverlay(bars, bars.at(-1)!.close, null, { strict30m: true, includeTradeHistory: true, signalAsset });
+            const pivotT = 26*step;
+            assert.ok(result.livePivots?.some(p => p.t === pivotT));
+            assert.equal(result.confirmationAnchors?.some(a => a.t === pivotT), !blocked);
+            if (blocked) {
+              assert.equal(result.priceAction?.[pivotT], undefined);
+              assert.equal(result.swingSweeps?.[pivotT], undefined);
+              assert.equal(result.swingWatches?.some(w => w.t === pivotT) ?? false, false);
+              assert.equal(result.swingBreak, null);
+              assert.deepEqual(result.confirmationTrades, []);
+            } else {
+              assert.equal(result.swingBreak?.entry, bars.at(-1)!.close);
+              assert.equal(result.swingBreak?.sl, sell ? bars.at(-1)!.high : bars.at(-1)!.low);
+            }
+          }
+        }
+      }
+    }
+  });
   it("keeps a normal entry below 2.2 ATR", () => {
     const bars = rows(21.9);
     assert.equal(isConfirmationEntrySpike(bars, 20), false);

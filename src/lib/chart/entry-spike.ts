@@ -2,6 +2,8 @@ import type { ReactionBar } from "./ea-reaction";
 import { STRICT_SWING_CONFIRMATION_SECONDS } from "./swing-strategy-policy";
 
 export const ENTRY_SPIKE_ATR = 2.2;
+export const ENTRY_LARGE_BODY_SHARE = 0.85;
+export const ENTRY_LARGE_BODY_ATR = 1.8;
 
 /** Wilder smoothing needs history; older weight beyond this is negligible. */
 const ATR_LOOKBACK = 100;
@@ -19,5 +21,10 @@ export function isConfirmationEntrySpike(closed: ReactionBar[], index: number): 
     const range = Math.max(current.h - current.l, Math.abs(current.h - prior.c), Math.abs(current.l - prior.c));
     atr = k < start + 14 ? atr + range / 14 : (atr * 13 + range) / 14;
   }
-  return atr > 0 && bar.h - bar.l >= ENTRY_SPIKE_ATR * atr;
+  const range = bar.h - bar.l;
+  const body = Math.abs(bar.c - bar.o);
+  return atr > 0 && range > 0 && (
+    range >= ENTRY_SPIKE_ATR * atr ||
+    (range >= ENTRY_LARGE_BODY_ATR * atr && body + range * 1e-12 >= ENTRY_LARGE_BODY_SHARE * range)
+  );
 }

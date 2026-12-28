@@ -186,3 +186,7 @@
 # Dec 28 spike tags and all markets
 - [x] Hide PA/Sweep tags of spike-vetoed confirmations; keep High/Low labels.
 - [x] Same strategy on XAU/USD, BTC/USD and EUR/USD; weekly-open wait added for EUR/USD.
+
+# Dec 28 large-body entry filter
+- [x] Add body ≥85% plus range ≥1.8× preceding Wilder ATR alongside 2.2× spike veto for all three markets on selected 30M–1D intervals, never below 30M.
+- [x] 414 chart tests pass; all nine intervals, BUY/SELL and three asset price scales verify entries/tags vetoed and normal Entry/SL retained. Actual Dec 28 Gold candles with weekend/holiday filtering now veto the 04:30 UTC entry/tag and preserve LL. Build OK; signed-in visual chart not exercised, published deployment not checked.
