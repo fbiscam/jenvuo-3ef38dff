@@ -70,3 +70,5 @@
 - live-swings.ts is client-safe shared detection for chart labels and causal prefix exit replay; keep historical entry generation independent of provisional display. Why: exit timing must match the same visible swing shown on the chart.
 
 - High/Low fractal depth is exported once from live-swings.ts and re-exported by smc-overlay.ts; causal replay and swing consumers use it, with closed wick-retest formulas independent of right-side label confirmation. Why: chart labels and exits must not drift when depth changes.
+
+- Spike entry veto (`entry-spike.ts`, tested) uses Wilder ATR(14) of the preceding closed candles and is asset-independent; the overlay removes a vetoed confirmation's PA/Sweep tag and Watch marker with its entry, leaving the High/Low label. Why: a simple 14-candle average missed spikes the owner-approved history check skipped, and a tag without an entry looked like a signal.

@@ -29,6 +29,7 @@ import { classifySwingPriceAction, type SwingPriceAction } from "./swing-price-a
 import { strongSwingKeys } from "./swing-strength";
 import { computeSwingTradePlan, type SwingTradePlan } from "./swing-trade-plan";
 import { confirmationTrade } from "./confirmation-trade";
+import { isConfirmationEntrySpike } from "./entry-spike";
 import { swingRiskLabels } from "./swing-risk-labels";
 import { replaySwingEntries, swingLevelsVisible, type SwingEntryTrade } from "./swing-entry-history";
 import { computeEarlyEntry, type EarlyEntry } from "./early-entry";
@@ -939,16 +940,42 @@ export function computeSmcOverlay(
   // Keep original observed evidence: filtering anchors must not erase the
   // alternating turns needed to veto later PA/Sweep badges on the same prefix.
   const pauseAnchors = [...(confirmation?.anchors ?? displayed.evidence.anchors)];
+  // A spike-vetoed confirmation creates no entry, so its PA/Sweep badge is
+  // hidden too on every market; the structural High/Low label stays.
+  const spiked = (confirmedT: number) => isConfirmationEntrySpike(fractalBars, fractalBars.findIndex(b => b.t === confirmedT));
+  if (confirmation) {
+    confirmation.anchors = confirmation.anchors.filter(a => {
+      if (!spiked(a.confirmedT)) return true;
+      delete confirmation.priceAction[a.t]; delete confirmation.swingSweeps[a.t];
+      return false;
+    });
+  }
+  if (confirmation) {
+    // Tags whose anchor was already dropped are judged by their own confirming candle.
+    for (const readings of [confirmation.priceAction, confirmation.swingSweeps]) {
+      for (const [time, reading] of Object.entries(readings)) {
+        const index = fractalBars.findIndex(b => b.t === Number(time));
+        const observed = index >= 0 && reading.reactionBars ? fractalBars[index + reading.reactionBars] : undefined;
+        if (observed && spiked(observed.t)) delete readings[Number(time)];
+      }
+    }
+  }
+  const watchEvidence = opts.signalAsset || opts.strict30m ? compute30mConfirmations(fractalBars, opts.strict30m === true) : null;
+  if (watchEvidence) {
+    swingWatches = swingWatches.filter(w => {
+      const a = watchEvidence.anchors.find(a => a.t === w.t && a.kind === w.kind);
+      return !a || !spiked(a.confirmedT);
+    });
+  }
   if (opts.signalAsset && confirmation) {
     const allAnchors = pauseAnchors;
-    confirmation.anchors = allAnchors.filter(a => {
+    confirmation.anchors = confirmation.anchors.filter(a => {
       const blocked = entryPause(fractalBars.filter(b => b.t <= a.confirmedT), allAnchors, opts.signalAsset!);
       if (blocked) { delete confirmation.priceAction[a.t]; delete confirmation.swingSweeps[a.t]; }
       return !blocked;
     });
   }
-  if (opts.signalAsset) {
-    const watchEvidence = compute30mConfirmations(fractalBars, opts.strict30m === true);
+  if (opts.signalAsset && watchEvidence) {
     swingWatches = swingWatches.filter(w => {
       const a = watchEvidence.anchors.find(a => a.t === w.t && a.kind === w.kind);
       return a && !entryPause(fractalBars.filter(b => b.t <= a.confirmedT), watchEvidence.anchors, opts.signalAsset!);

@@ -39,6 +39,8 @@ it('Gold weekly opening is exactly three hours and DST-aware; BTC is exempt', ()
     assert.equal(mondayOpenPause(Date.parse(end)-1,'XAUUSD'),true);
     assert.equal(mondayOpenPause(Date.parse(end),'XAUUSD'),false);
     assert.equal(mondayOpenPause(Date.parse(open),'BTCUSD'),false);
+    assert.equal(mondayOpenPause(Date.parse(open),'EURUSD'),true);
+    assert.equal(mondayOpenPause(Date.parse(end),'EURUSD'),false);
   }
   assert.equal(mondayOpenPause(Date.parse('2026-12-29T22:00:00Z'),'XAUUSD'),false);
 });

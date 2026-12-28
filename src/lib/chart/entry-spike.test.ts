@@ -54,6 +54,31 @@ describe("30M and higher extreme confirmation spike entry veto", () => {
       }
     });
   }
+  it("a normal confirming candle keeps its badge and the same Entry/SL on Gold, BTC and EUR/USD", () => {
+    const base = Array.from({ length: 26 }, (_, i) => ({ t: i*1800000, o: 100, h: i===10 ? 102.5 : 101, l: i===15 ? 96 : 99, c: 100 }));
+    const pivot = { t: 26*1800000, o: 100.5, h: 104, l: 99.5, c: 100 };
+    const normal = { t: 27*1800000, o: 99.9, h: 100, l: 97, c: 97.3 };
+    const bars = [...base, pivot, normal].map(b => ({ time: b.t/1000, open: b.o, high: b.h, low: b.l, close: b.c, volume: 0 }));
+    const results = ["XAUUSD", "BTCUSD", "EURUSD"].map(signalAsset => computeSmcOverlay(bars, bars.at(-1)!.close, null, { strict30m: true, signalAsset, decisionTime: 40*1800000 }));
+    for (const r of results) {
+      assert.ok(r.confirmationAnchors?.some(a => a.t === pivot.t));
+      assert.equal(r.swingBreak?.side, "SELL");
+      assert.equal(r.swingBreak?.entry, normal.c);
+      assert.equal(r.swingBreak?.sl, normal.h);
+      assert.deepEqual(r.swingBreak, results[0]!.swingBreak);
+    }
+  });
+  it("a quiet stretch right before the candle does not hide a spike measured against smoothed ATR", () => {
+    // 60 candles of range 10, then 14 of range 6: smoothed ATR stays near 7.4,
+    // so a 17-point candle (2.3x) is skipped although the last 14 alone average 6.
+    const bars: ReactionBar[] = [
+      ...Array.from({ length: 60 }, (_, i) => ({ t: i * 1800000, o: 100, h: 105, l: 95, c: 100 })),
+      ...Array.from({ length: 14 }, (_, i) => ({ t: (60 + i) * 1800000, o: 100, h: 103, l: 97, c: 100 })),
+    ];
+    const at = (range: number) => [...bars, { t: 74 * 1800000, o: 100, h: 100 + range / 2, l: 100 - range / 2, c: 101 }];
+    assert.equal(isConfirmationEntrySpike(at(17), 74), true);
+    assert.equal(isConfirmationEntrySpike(at(15), 74), false);
+  });
   it("future candles cannot dilute the confirming spike", () => {
     const bars = rows(22);
     const extended = [...bars, { ...bars[20]!, t: 21*1800000, h: 1000, l: 1 }];
@@ -65,18 +90,24 @@ describe("30M and higher extreme confirmation spike entry veto", () => {
     const prior = { ...anchor, t: 16*1800000, swingT: 16*1800000, confirmedT: 18*1800000 };
     assert.equal(confirmationTrade(bars, [prior, anchor], [])?.entryT, prior.confirmedT);
   });
-  it("the full chart preserves swing evidence but creates no spike entry", () => {
+  it("the full chart keeps the High/Low label but shows no spike entry or PA/Sweep badge on any market", () => {
     const base = Array.from({ length: 26 }, (_, i) => ({ t: i*1800000, o: 100, h: i===10 ? 102.5 : 101, l: i===15 ? 96 : 99, c: 100 }));
     const pivot = { t: 26*1800000, o: 100.5, h: 104, l: 99.5, c: 100 };
     const spike = { t: 27*1800000, o: 99.9, h: 100, l: 94, c: 94.5 };
     for (const step of [1800000, 2700000, 3600000, 7200000, 10800000, 14400000, 21600000, 43200000, 86400000]) {
     for (const seq of [[...base, pivot, spike], [...base, pivot, spike].map(b => ({ ...b, o: 200-b.o, h: 200-b.l, l: 200-b.h, c: 200-b.c }))]) {
       const bars = seq.map(b => ({ time: b.t/1800000*step/1000, open: b.o, high: b.h, low: b.l, close: b.c, volume: 0 }));
-      const result = computeSmcOverlay(bars, bars.at(-1)!.close, null, { strict30m: true, includeTradeHistory: true });
-      assert.ok(result.livePivots?.some(p => p.t === pivot.t/1800000*step));
-      assert.ok(result.confirmationAnchors?.some(a => a.t === pivot.t/1800000*step));
-      assert.equal(result.swingBreak, null);
-      assert.deepEqual(result.confirmationTrades, []);
+      const pivotT = pivot.t/1800000*step;
+      for (const signalAsset of [undefined, "XAUUSD", "BTCUSD", "EURUSD"]) {
+        const result = computeSmcOverlay(bars, bars.at(-1)!.close, null, { strict30m: true, includeTradeHistory: true, ...(signalAsset ? { signalAsset } : {}) });
+        assert.ok(result.livePivots?.some(p => p.t === pivotT));
+        assert.equal(result.confirmationAnchors?.some(a => a.t === pivotT), false);
+        assert.equal(result.priceAction?.[pivotT], undefined);
+        assert.equal(result.swingSweeps?.[pivotT], undefined);
+        assert.equal(result.swingWatches?.some(w => w.t === pivotT) ?? false, false);
+        assert.equal(result.swingBreak, null);
+        assert.deepEqual(result.confirmationTrades, []);
+      }
     }
     }
   });

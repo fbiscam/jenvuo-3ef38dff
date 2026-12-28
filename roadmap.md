@@ -182,3 +182,7 @@
 # Dec 28 higher-timeframe spike filter
 - [x] Extend 2.2× ATR entry veto to every selected 30M–1D interval; leave smaller intervals and risk rules unchanged.
 - [x] BUY/SELL threshold, normal Entry/SL, all nine timeframe overlay checks and shared trailing tests pass (119 tests); fresh build check OK. Signed-in visual chart not exercised in this change.
+
+# Dec 28 spike tags and all markets
+- [x] Hide PA/Sweep tags of spike-vetoed confirmations; keep High/Low labels.
+- [x] Same strategy on XAU/USD, BTC/USD and EUR/USD; weekly-open wait added for EUR/USD.
