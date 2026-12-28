@@ -67,6 +67,24 @@ import { reconcileLiveBars } from "./live-candle";
 import assert from "node:assert/strict";
 
 describe("forming candle recovery", () => {
+  for(const [asset,price] of [["XAUUSD",3600],["BTCUSD",90000],["EURUSD",1.1]] as const){
+    for(const step of [60,180,300,600,900,1800,2700,3600,7200,10800,14400,21600,43200,86400]){
+      it(`${asset} ${step}s retains closed OHLC, current wicks and actual opening on refresh`,()=>{
+        const unit=price*0.0001;
+        const history=Array.from({length:24},(_,i)=>({time:1700000000+i*step,open:price,high:price+unit,low:price-unit,close:price,volume:100}));
+        const bucket=history.at(-1)!.time+step;
+        const observed=buildLiveBars(history,price+unit,bucket);
+        const actual={time:bucket,open:price,high:price+2*unit,low:price-unit,close:price+unit/2,volume:100};
+        const restored=buildLiveBars(reconcileLiveBars([...history,actual],observed,bucket),null,bucket);
+        assert.deepEqual(restored.slice(0,-1),history);
+        assert.deepEqual(restored.at(-1),actual);
+        const ticked=buildLiveBars(restored,price+3*unit,bucket);
+        assert.equal(ticked.at(-1)?.open,price);
+        assert.equal(ticked.at(-1)?.high,price+3*unit);
+        assert.equal(ticked.at(-1)?.low,price-unit);
+      });
+    }
+  }
   it("real server opening replaces a synthetic quote and newer close survives a quote gap",()=>{
     const last=bars.at(-1)!;
     const bucket=last.time+1800;

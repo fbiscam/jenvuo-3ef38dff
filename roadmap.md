@@ -168,6 +168,7 @@
 - [x] Final build OK; browser verifies Google button and existing email navigation without page errors. Real Google account/inbox end-to-end not available.
 
 # Dec 28 Terminal timeframe and candle follow-up
-- [ ] Share 30M strict confirmation and trailing with all requested higher intervals, without lot/risk/FVG/archive changes.
-- [ ] Require four closed left candles for local PA candidates; preserve other swing depths.
-- [ ] Diagnose and correct candle refresh/rollover consistency across existing pairs and intervals; verify with regression tests and available browser access.
+- [x] Share 30M strict confirmation and trailing with all requested higher intervals, without lot/risk/FVG/archive changes.
+- [x] Require four closed left candles for local PA candidates; preserve other swing depths.
+- [x] Correct stale forming close and synthetic opening persistence; all 42 live pair/timeframe histories pass OHLC/order checks and 199 focused tests pass.
+- [ ] Signed-in Terminal visual confirmation awaits a valid app sign-in: temporary test session redirects to auth; no session guards bypassed. Different-feed reference candles are not promised identical.

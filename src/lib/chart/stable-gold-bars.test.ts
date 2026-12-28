@@ -8,6 +8,12 @@ const bars: OhlcvBar[] = Array.from({ length: 6 }, (_, i) => ({ time: 1700000000
 const now = (bars[5].time + 10) * 1000;
 
 describe("stable Gold chart", () => {
+  it("replaces a temporary forming opening quote with real exchange OHLC",()=>{
+    const synthetic=bars.map((b,i)=>i===5?{...b,open:4008,high:4008,low:4008,close:4008,volume:0}:b);
+    const result=stabilizeGoldBars(synthetic,bars,step,now);
+    assert.equal(result[5]!.open,bars[5]!.open);
+    assert.equal(result[5]!.close,bars[5]!.close);
+  });
   it("keeps closed OHLC and wick levels fixed across a uniform scale refresh", () => {
     const incoming = bars.map((b) => ({ ...b, open: b.open * 1.001, high: b.high * 1.001, low: b.low * 1.001, close: b.close * 1.001 }));
     const result = stabilizeGoldBars(bars, incoming, step, now);
