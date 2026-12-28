@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { SWING_STRATEGY_TIMEFRAMES } from "./swing-strategy-policy";
+import { SWING_STRATEGY_TIMEFRAMES, CONFIRMATION_ENTRY_TIMEFRAMES, STRICT_SWING_CONFIRMATION_SECONDS, STEP_TRAILING_SECONDS } from "./swing-strategy-policy";
 import { computeSmcOverlay } from "./smc-overlay";
 
 describe("multi-timeframe swing strategy", () => {
@@ -24,7 +24,26 @@ describe("multi-timeframe swing strategy", () => {
     });
   }
   it("does not enable unrelated timeframes", () => {
-    for (const key of ["1m","5m","10m","2h","1d"]) assert.equal(SWING_STRATEGY_TIMEFRAMES.has(key),false);
+    for (const key of ["1m","5m","10m"]) assert.equal(SWING_STRATEGY_TIMEFRAMES.has(key),false);
+  });
+  for (const [key, step] of [["30m",1800],["45m",2700],["1h",3600],["2h",7200],["3h",10800],["4h",14400],["6h",21600],["12h",43200],["1d",86400]] as const) {
+    it(`${key} shares strict entry, breakeven and step-up trailing`, () => {
+      assert.equal(CONFIRMATION_ENTRY_TIMEFRAMES.has(key), true);
+      assert.equal(STRICT_SWING_CONFIRMATION_SECONDS.has(step), true);
+      assert.equal(STEP_TRAILING_SECONDS.has(step), true);
+      const values = Array.from({length:26},(_,i)=>i===15?[100,101,96,100]:i===10?[100,102.5,99,100]:[100,101,99,100]);
+      values.push([100.5,104,99.5,100],[100,100.5,99.5,99.9],[99.9,100,97,97.5],[97.5,98,92,93]);
+      const bars = values.map((v,i)=>({time:1700000000+i*step,open:v[0]!,high:v[1]!,low:v[2]!,close:v[3]!,volume:100}));
+      const result=computeSmcOverlay(bars,93,null,{strict30m:STRICT_SWING_CONFIRMATION_SECONDS.has(step),stepTrailing:STEP_TRAILING_SECONDS.has(step)});
+      assert.equal(result.swingBreak?.entry,97.5);
+      assert.equal(result.swingBreak?.initialSl,100);
+      assert.equal(result.swingBreak?.sl,95);
+      assert.equal(result.swingBreak?.lockedR,1);
+    });
+  }
+  it("keeps smaller timeframe confirmation/trailing disabled",()=>{
+    for(const key of ["1m","3m","5m","10m","15m"])assert.equal(CONFIRMATION_ENTRY_TIMEFRAMES.has(key),false);
+    for(const step of [60,180,300,600,900])assert.equal(STEP_TRAILING_SECONDS.has(step),false);
   });
 });
 import { withoutSwingTrade } from "./swing-strategy-policy";

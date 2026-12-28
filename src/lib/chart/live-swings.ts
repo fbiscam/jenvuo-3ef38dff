@@ -3,6 +3,17 @@ import { compute30mConfirmations } from "./confirmation-30m";
 
 /** Shared High/Low depth for chart labels and causal entry/exit replay. */
 export const FRACTAL_RADIUS = 10;
+export const LOCAL_PA_LEFT_BARS = 4;
+
+/** Local PA candidate only; the ordinary five-sided and ten-fractal rules stay separate. */
+export function localPaCandidate(closed: Candle[], i: number, kind: "high" | "low"): boolean {
+  const c = closed[i];
+  if (!c || i < LOCAL_PA_LEFT_BARS || i + 1 >= closed.length) return false;
+  const left = closed.slice(i - LOCAL_PA_LEFT_BARS, i);
+  const after = closed.slice(i + 1, Math.min(closed.length, i + 3));
+  return left.every(q => kind === "high" ? q.h <= c.h : q.l >= c.l)
+    && after.every(q => kind === "high" ? q.h < c.h : q.l > c.l);
+}
 export type LivePivot = {
   t: number;
   price: number;
@@ -246,17 +257,14 @@ export function visibleLiveSwings(closed: Candle[], forming: Candle | null, radi
     }
   }
   // Local lower highs / higher lows need not take the ten-bar extreme for
-  // PA. Three left bars locate the candidate; only strict closed evidence
+  // PA. Four left bars locate the candidate; only strict closed evidence
   // can bypass the five-bar noise boundary. Sweep still must take liquidity.
   const evidenceStart = Math.max(10, closed.length - SWING_EVIDENCE_WINDOW);
   const local = [...confirmed.map(p => ({ t: p.t, price: p.price, kind: p.kind }))];
   for (let i = evidenceStart; i + 1 < closed.length; i++) {
     const c = closed[i]!;
     for (const kind of ["high", "low"] as const) {
-      const left = closed.slice(i - 3, i);
-      const after = closed.slice(i + 1, Math.min(closed.length, i + 3));
-      if (!left.every(q => kind === "high" ? q.h <= c.h : q.l >= c.l) ||
-          !after.every(q => kind === "high" ? q.h < c.h : q.l > c.l)) continue;
+      if (!localPaCandidate(closed, i, kind)) continue;
       if (!local.some(p => p.t === c.t && p.kind === kind)) local.push({ t: c.t, price: kind === "high" ? c.h : c.l, kind });
     }
   }

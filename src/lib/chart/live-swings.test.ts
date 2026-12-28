@@ -1,6 +1,22 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { FRACTAL_RADIUS, SHOW_LIVE_SWINGS, properSwingPullback, extendLiveZigzag, visibleLiveSwings } from "./live-swings";
+import { FRACTAL_RADIUS, LOCAL_PA_LEFT_BARS, localPaCandidate, SHOW_LIVE_SWINGS, properSwingPullback, extendLiveZigzag, visibleLiveSwings } from "./live-swings";
+
+describe("four closed left candles for local PA candidates",()=>{
+  for(const kind of ["high","low"] as const){
+    it(`${kind} rejects a three-bar extreme beaten by the fourth candle`,()=>{
+      assert.equal(LOCAL_PA_LEFT_BARS,4);
+      const rows=Array.from({length:6},(_,t)=>({t,o:100,h:104,l:96,c:100}));
+      rows[0]={t:0,o:100,h:111,l:89,c:100};
+      rows[4]={t:4,o:100,h:110,l:90,c:100};
+      assert.equal(localPaCandidate(rows,4,kind),false);
+      rows[0]={t:0,o:100,h:104,l:96,c:100};
+      assert.equal(localPaCandidate(rows,4,kind),true);
+      assert.equal(localPaCandidate(rows.slice(0,5),4,kind),false);
+      assert.equal(FRACTAL_RADIUS,10);
+    });
+  }
+});
 
 describe("immediate provisional turns", () => {
   it("keeps ten-candle history but does not display a forming single-candle HL", () => {

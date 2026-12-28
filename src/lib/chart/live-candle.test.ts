@@ -67,6 +67,15 @@ import { reconcileLiveBars } from "./live-candle";
 import assert from "node:assert/strict";
 
 describe("forming candle recovery", () => {
+  it("real server opening replaces a synthetic quote and newer close survives a quote gap",()=>{
+    const last=bars.at(-1)!;
+    const bucket=last.time+1800;
+    const synthetic=buildLiveBars(bars,last.close+2,bucket);
+    const actual={...synthetic.at(-1)!,open:last.close,high:last.close+4,low:last.close-1,close:last.close+3,volume:100};
+    const result=buildLiveBars(reconcileLiveBars([...bars,actual],synthetic,bucket),null,bucket);
+    assert.equal(result.at(-1)?.open,actual.open);
+    assert.equal(result.at(-1)?.close,actual.close);
+  });
   it("keeps the candle visible during a null quote and preserves both wicks", () => {
     const last = bars.at(-1)!;
     const bucket = last.time + 1800;

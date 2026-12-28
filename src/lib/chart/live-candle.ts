@@ -67,7 +67,9 @@ export function reconcileLiveBars(server: OhlcvBar[], previous: OhlcvBar[], buck
   const merged = server.map(bar => {
     const live = old.get(bar.time);
     if (!live || bar.time !== bucket) return bar;
-    return { ...bar, open: live.open, close: live.close,
+    // An exchange candle replaces a locally synthesized opening quote. Never
+    // preserve the stale close over newer server evidence during a quote gap.
+    return { ...bar, open: bar.volume > 0 ? bar.open : live.open,
       high: Math.max(bar.high, live.high), low: Math.min(bar.low, live.low) };
   });
   // Keep a locally observed tail until history catches up, including quote gaps.

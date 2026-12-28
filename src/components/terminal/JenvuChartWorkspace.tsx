@@ -95,7 +95,7 @@ import { buildLiveBars, liveStreamMatchesHistory, reconcileLiveBars } from "@/li
 import { candleChange } from "@/lib/chart/presentation";
 import { stabilizeGoldBars } from "@/lib/chart/stable-gold-bars";
 import { lockClosedBars } from "@/lib/chart/closed-bar-lock";
-import { SWING_STRATEGY_TIMEFRAMES, STRICT_SWING_CONFIRMATION_SECONDS, CONFIRMATION_ENTRY_TIMEFRAMES, CONFIRMATION_ENTRY_HINT, withoutSwingTrade } from "@/lib/chart/swing-strategy-policy";
+import { SWING_STRATEGY_TIMEFRAMES, STRICT_SWING_CONFIRMATION_SECONDS, STEP_TRAILING_SECONDS, CONFIRMATION_ENTRY_TIMEFRAMES, CONFIRMATION_ENTRY_HINT, withoutSwingTrade } from "@/lib/chart/swing-strategy-policy";
 import { withoutZoneStrategies, DEFAULT_TERMINAL_INDICATORS, DEFAULT_TERMINAL_TIMEFRAME } from "./terminal-defaults";
 import { sessionBucketMs } from "@/lib/chart/session-buckets";
 import { useLivePriceStream } from "@/hooks/useLivePriceStream";
@@ -530,9 +530,9 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
     const last = bars[bars.length - 1]!;
     const lastClosedT = closed.at(-1)?.time ?? -Infinity;
     const forming = last.time > lastClosedT ? last : null;
-    const result=computeSmcOverlay(closed, last.close, forming, { useVolume: asset === "BTCUSD", seriesKey: `${asset}:${stepSeconds}`, strict30m: STRICT_SWING_CONFIRMATION_SECONDS.has(stepSeconds), signalAsset: asset, decisionTime: now, stepTrailing: stepSeconds === 1800 });
+    const result=computeSmcOverlay(closed, last.close, forming, { useVolume: asset === "BTCUSD", seriesKey: `${asset}:${stepSeconds}`, strict30m: STRICT_SWING_CONFIRMATION_SECONDS.has(stepSeconds), signalAsset: asset, decisionTime: now, stepTrailing: STEP_TRAILING_SECONDS.has(stepSeconds) });
     const series=`${asset}:${stepSeconds}`, candidate=result.swingBreak, previous=observedRisk.current;
-    if(stepSeconds===1800 && candidate){
+    if(STEP_TRAILING_SECONDS.has(stepSeconds) && candidate){
       if(previous?.series===series && previous.trade.entryT===candidate.entryT){
         if(previous.trade.exitT!==undefined) result.swingBreak={...previous.trade};
         else if(previous.trade.breakevenT!==undefined){
@@ -1102,7 +1102,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
                 {smc?.entryPause ?? CONFIRMATION_ENTRY_HINT}
               </div>
             )}
-            {stepSeconds === 1800 && strategiesUnlocked && smc?.swingBreak?.breakevenT !== undefined && smc.swingBreak.exitT === undefined &&
+            {STEP_TRAILING_SECONDS.has(stepSeconds) && strategiesUnlocked && smc?.swingBreak?.breakevenT !== undefined && smc.swingBreak.exitT === undefined &&
               <BreakevenNotice key={`${asset}:${timeframe.key}:${smc.swingBreak.entryT}`} stop={smc.swingBreak.sl} lockedR={smc.swingBreak.lockedR ?? 0} />}
             {/* Legend */}
             <div

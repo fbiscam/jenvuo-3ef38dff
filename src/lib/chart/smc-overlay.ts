@@ -932,7 +932,7 @@ export function computeSmcOverlay(
   // Entry at the confirming close, SL at the entry-confirming candle's extreme, exit at the first
   // displayed opposite High/Low. No estimated target on these intervals.
   const confirmationTrades = opts.includeTradeHistory ? [] as SwingEntryTrade[] : undefined;
-  if (confirmation) swingBreak = confirmationTrade(fractalBars, confirmation.anchors, [...displayed.confirmed, ...livePivots], forming ? toCandle(forming) : null, R, bars.length>1 && Math.round((bars[1]!.time-bars[0]!.time))===1800, confirmationTrades, opts.signalAsset, opts.stepTrailing === true);
+  if (confirmation) swingBreak = confirmationTrade(fractalBars, confirmation.anchors, [...displayed.confirmed, ...livePivots], forming ? toCandle(forming) : null, R, opts.stepTrailing === true || (bars.length>1 && Math.round((bars[1]!.time-bars[0]!.time))===1800), confirmationTrades, opts.signalAsset, opts.stepTrailing === true);
   // Hide only strategy evidence vetoed at its original observation time;
   // structural High/Low labels and existing trade exits remain untouched.
   const pause = opts.signalAsset ? entryPause(fractalBars, confirmation?.anchors ?? [], opts.signalAsset, opts.decisionTime) : null;

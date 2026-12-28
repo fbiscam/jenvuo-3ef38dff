@@ -166,3 +166,8 @@
 # Google login two-step (Dec 25)
 - [x] Google also asks an enrolled second step; both methods offer a choice, either passed code finishes the session; owner-address verification and shared gates updated. 17 rule tests pass.
 - [x] Final build OK; browser verifies Google button and existing email navigation without page errors. Real Google account/inbox end-to-end not available.
+
+# Dec 28 Terminal timeframe and candle follow-up
+- [ ] Share 30M strict confirmation and trailing with all requested higher intervals, without lot/risk/FVG/archive changes.
+- [ ] Require four closed left candles for local PA candidates; preserve other swing depths.
+- [ ] Diagnose and correct candle refresh/rollover consistency across existing pairs and intervals; verify with regression tests and available browser access.
