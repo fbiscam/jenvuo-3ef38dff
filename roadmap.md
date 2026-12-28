@@ -1,3 +1,6 @@
+# Signals step-up recalculation (Dec 28)
+- [x] Older saved trades that reached 1:2 recalculated once with the step-up stop on their own candles (10 of 37 rows; earlier exit kept in each record); new trades already replay with it. Tests cover raise, lower, untouched and rescaled-feed cases.
+
 # Terminal entry pauses (Dec 28)
 - [x] Tighten rapid-overlap chop vetoes and preserve original evidence for historical badge filtering.
 - [x] Suppress sound on access restoration and deduplicate Entry/BE/Exit; regression tests pass. Signed-in Terminal browser check redirected the disposable account to login; live audio unverified.

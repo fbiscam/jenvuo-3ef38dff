@@ -1,4 +1,5 @@
 import type { SwingEntryTrade, SwingHistoryBar } from './chart/swing-entry-history';
+import { advanceBreakeven } from './chart/breakeven';
 /** Shared with Terminal: closed 30M evidence, Gold pauses and 1R step-up stops. */
 export const GOLD_SIGNAL_REPLAY_OPTIONS = {useVolume:false,strict30m:true,includeTradeHistory:true,signalAsset:'XAUUSD',stepTrailing:true} as const;
 export type GoldSignal = { id: string; strategies: string[]; side: 'BUY'|'SELL'; entryAt: string; entry: number; sl: number; currentSl: number; tp1: number; tp2: number; tp3: number; breakevenAt: string|null; exitAt: string|null; exit: number|null; result: 'Win'|'Loss'|'Breakeven'|'Open'; r1: boolean; r2: boolean; r3: boolean };
@@ -24,6 +25,27 @@ export function signalRow(t: SwingEntryTrade, strategies: string[], bars: SwingH
   if(t.breakevenT!==undefined)maxR=Math.max(maxR,1);
   const iso=(time:number)=>new Date(time+1800000).toISOString();
   return {id:`${t.entryT}-${t.side}`,strategies,side:t.side,entryAt:iso(t.entryT),entry:t.entry,sl,currentSl:t.sl,tp1:t.entry+sign*risk,tp2:t.entry+sign*2*risk,tp3:t.entry+sign*3*risk,breakevenAt:t.breakevenT===undefined?null:iso(t.breakevenT),exitAt:t.exitT===undefined?null:iso(t.exitT),exit:t.exit??null,result,r1:maxR>=1,r2:maxR>=2,r3:maxR>=3};
+}
+/**
+ * Owner-approved archive repair (Dec 28): replay the Terminal step-up stop (2R locks 1R, 3R locks 2R, ...)
+ * over the trade's own closed candles. Entry, initial SL and targets never change; the exit moves only
+ * when the stepped stop is hit at or before the recorded exit. Candles after the recorded exit are ignored.
+ * A missing entry candle leaves the row untouched rather than guessing.
+ */
+export function stepTrailedSignal(row: GoldSignal, bars: SwingHistoryBar[]): GoldSignal {
+  if(row.result==='Open'||row.exitAt===null||row.exit===null||!row.r2)return row;
+  const entryT=Date.parse(row.entryAt)-1800000,exitT=Date.parse(row.exitAt)-1800000;
+  const trade:SwingEntryTrade={t:entryT,entryT,side:row.side,entry:row.entry,sl:row.sl};
+  // The feed can restate its spot scale uniformly: re-anchor the candles to the recorded entry close.
+  const anchor=bars.find(b=>b.t===entryT);if(!anchor||!(anchor.c>0))return row;
+  const k=row.entry/anchor.c;
+  const window=bars.filter(b=>b.t>entryT&&b.t<=exitT).sort((a,b)=>a.t-b.t).map(b=>({t:b.t,o:b.o*k,h:b.h*k,l:b.l*k,c:b.c*k}));
+  for(const bar of window){advanceBreakeven(trade,bar,false,true);if(trade.exitT!==undefined)break;}
+  if((trade.lockedR??0)<1)return row;
+  // Stepped stop not hit: the recorded exit stands, only the protected stop is shown.
+  if(trade.exitT===undefined)return {...row,currentSl:trade.sl};
+  const next=signalRow(trade,row.strategies,window);
+  return {...next,id:row.id,entryAt:row.entryAt,sl:row.sl,tp1:row.tp1,tp2:row.tp2,tp3:row.tp3,breakevenAt:row.breakevenAt??next.breakevenAt};
 }
 export function signalCounts(rows: GoldSignal[]) { return {All:rows.length,Win:rows.filter(t=>t.result==='Win').length,Loss:rows.filter(t=>t.result==='Loss').length,Breakeven:rows.filter(t=>t.result==='Breakeven').length,Open:rows.filter(t=>t.result==='Open').length,'1:1':rows.filter(t=>t.r1).length,'1:2':rows.filter(t=>t.r2).length,'1:3':rows.filter(t=>t.r3).length}; }
 

@@ -1,5 +1,5 @@
 import {it} from 'node:test';import assert from 'node:assert/strict';
-import {signalDays,signalRow,signalCounts,signalWindowStart,signalDayAllowed,signalLabel,signalWinRate,signalRange,signalProfit,signalPerformance,signalMonths,signalPeriods,signalResultsStart,GOLD_SIGNAL_REPLAY_OPTIONS} from './gold-signals';
+import {signalDays,signalRow,signalCounts,signalWindowStart,signalDayAllowed,signalLabel,signalWinRate,signalRange,signalProfit,signalPerformance,signalMonths,signalPeriods,signalResultsStart,stepTrailedSignal,GOLD_SIGNAL_REPLAY_OPTIONS} from './gold-signals';
 import {computeSmcOverlay} from './chart/smc-overlay';
 import {confirmationTrade} from './chart/confirmation-trade';
 const trade={t:0,entryT:1800000,side:'BUY' as const,entry:100,sl:90};
@@ -56,3 +56,35 @@ it('month-year choices contain only months intersecting the permitted date windo
 it('only Last 7 days is offered on 27 Dec 2026; 30/45/90 unlock after that many days',()=>{assert.deepEqual(signalPeriods('2026-12-27'),[7]);assert.deepEqual(signalPeriods('2027-01-25'),[7]);assert.deepEqual(signalPeriods('2027-01-26'),[7,30]);assert.deepEqual(signalPeriods('2027-02-09'),[7,30]);assert.deepEqual(signalPeriods('2027-02-10'),[7,30,45]);assert.deepEqual(signalPeriods('2027-03-26'),[7,30,45]);assert.deepEqual(signalPeriods('2027-03-27'),[7,30,45,90]);});
 it('a locked period in the address falls back to Last 7 days',()=>{for(const p of ['30','45','90']){const r=signalRange({period:p},'2026-12-21','2026-12-27');assert.equal(r.period,7);assert.equal(r.from,'2026-12-21');assert.equal(r.days,7);}assert.equal(signalRange({period:'30'},'2026-12-21','2027-01-26').period,30);});
 it('page shows nothing older than the first seven-day window, then follows the three-month window',()=>{assert.equal(signalResultsStart('2026-09-27'),'2026-12-21');assert.equal(signalResultsStart('2027-01-15'),'2027-01-15');});
+
+const HALF=1800000,at=(i:number)=>new Date(i*HALF).toISOString();
+const saved=(over:Partial<import('./gold-signals').GoldSignal>={}):import('./gold-signals').GoldSignal=>({id:'x-SELL',strategies:['Price action'],side:'SELL',entryAt:at(1),entry:100,sl:110,currentSl:100,tp1:90,tp2:80,tp3:70,breakevenAt:at(2),exitAt:at(4),exit:99,result:'Win',r1:true,r2:true,r3:false,...over});
+it('archived 1:2 trade that fell back exits its last 30% at 1:1, keeping Entry, SL and targets',()=>{
+ const old=saved(),bars=[{t:0,o:101,h:102,l:99,c:100},{t:HALF,o:100,h:101,l:79,c:85},{t:2*HALF,o:85,h:95,l:84,c:94},{t:3*HALF,o:94,h:100,l:93,c:99}];
+ const fixed=stepTrailedSignal(old,bars);
+ assert.deepEqual([fixed.exit,fixed.currentSl,fixed.result,fixed.exitAt],[90,90,'Win',at(3)]);
+ assert.deepEqual([fixed.entry,fixed.sl,fixed.tp1,fixed.tp2,fixed.tp3,fixed.entryAt,fixed.id],[old.entry,old.sl,old.tp1,old.tp2,old.tp3,old.entryAt,old.id]);
+ assert.equal(signalProfit(old),36.5);assert.equal(signalProfit(fixed),50);
+});
+it('the screenshot trade (1R = 10.43) moves from $37.79 to $52.17 under the step-up stop',()=>{
+ const old=saved({entry:3617.4456800000003,sl:3627.880005,currentSl:3617.4456800000003,tp1:3607.0113550000005,tp2:3596.57703,tp3:3586.142705,exit:3616.5969550000004});
+ const bars=[{t:0,o:3620,h:3621,l:3617,c:3617.4456800000003},{t:HALF,o:3617,h:3618,l:3596,c:3600},{t:2*HALF,o:3600,h:3606,l:3599,c:3605},{t:3*HALF,o:3605,h:3617,l:3604,c:3616.6}];
+ assert.equal(signalProfit(old),37.79);assert.equal(signalProfit(stepTrailedSignal(old,bars)),52.17);
+});
+it('step-up repair can lower a result: a 1:2 trade stopped at 1:1 loses the later run',()=>{
+ const old=saved({exit:60,r3:true}),bars=[{t:0,o:101,h:102,l:99,c:100},{t:HALF,o:100,h:101,l:79,c:85},{t:2*HALF,o:85,h:91,l:84,c:88},{t:3*HALF,o:88,h:89,l:60,c:60}];
+ const fixed=stepTrailedSignal(old,bars);assert.equal(fixed.exit,90);assert.equal(fixed.r3,false);assert.equal(signalProfit(old),95);assert.equal(signalProfit(fixed),50);
+});
+it('repair leaves a trade alone when the stepped stop was never hit, 1:2 was not reached, the trade is open or its entry candle is missing',()=>{
+ const run=[{t:0,o:101,h:102,l:99,c:100},{t:HALF,o:100,h:101,l:79,c:82},{t:2*HALF,o:82,h:85,l:78,c:84},{t:3*HALF,o:84,h:86,l:83,c:85}];
+ const held=saved({exit:85}),kept=stepTrailedSignal(held,run);
+ assert.deepEqual([kept.exit,kept.exitAt,kept.result,kept.currentSl],[85,held.exitAt,'Win',90]);
+ const be=saved({r2:false,exit:100,result:'Breakeven'});assert.equal(stepTrailedSignal(be,run),be);
+ const open=saved({result:'Open',exit:null,exitAt:null});assert.equal(stepTrailedSignal(open,run),open);
+ assert.equal(stepTrailedSignal(held,run.slice(1)),held);
+});
+it('repair follows a uniform feed rescale and ignores candles after the recorded exit',()=>{
+ const old=saved(),bars=[{t:0,o:101,h:102,l:99,c:100},{t:HALF,o:100,h:101,l:79,c:85},{t:2*HALF,o:85,h:95,l:84,c:94},{t:3*HALF,o:94,h:100,l:93,c:99},{t:4*HALF,o:99,h:99,l:50,c:50}].map(b=>({t:b.t,o:b.o/2,h:b.h/2,l:b.l/2,c:b.c/2}));
+ assert.equal(stepTrailedSignal(old,bars).exit,90);
+ const late=saved({exitAt:at(3),exit:94});assert.equal(stepTrailedSignal(late,[{t:0,o:101,h:102,l:99,c:100},{t:HALF,o:100,h:101,l:79,c:85},{t:2*HALF,o:85,h:89,l:84,c:88},{t:3*HALF,o:88,h:95,l:87,c:94}]).exit,94);
+});
