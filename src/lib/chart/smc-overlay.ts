@@ -22,6 +22,7 @@ import { computeLiquidityMap, type LiquidityMap } from "./liquidity-sweeps";
 import { computeFreshFvgs, computeSwingFvgs, FVG_MAX_TOTAL, type FreshFvg } from "./fresh-fvgs";
 import { classifySwingSweep, type SwingSweep } from "./swing-sweep";
 import { compute30mConfirmations, type ConfirmationAnchor } from "./confirmation-30m";
+import { entryPause, type EntryPause } from './entry-pause';
 import { computeEarlySwingWatches, type SwingWatch } from "./early-swing-watch";
 import { estimatedSwingTarget } from "./estimated-swing-target";
 import { classifySwingPriceAction, type SwingPriceAction } from "./swing-price-action";
@@ -111,6 +112,7 @@ export const SMC_WINDOW = 150;
 export const FRACTAL_WINDOW = 400;
 
 export type SmcOverlay = {
+  entryPause?: EntryPause;
   /** Bounded recent strategy history, requested only by the email job. */
   confirmationTrades?: SwingEntryTrade[];
   pivots: StructurePivot[];
@@ -487,7 +489,7 @@ export function computeSmcOverlay(
   bars: OhlcvBar[],
   currentPrice: number | null,
   forming: OhlcvBar | null = null,
-  opts: { useVolume?: boolean; seriesKey?: string; fractalRadius?: number; strict30m?: boolean; includeTradeHistory?: boolean } = {},
+  opts: { useVolume?: boolean; seriesKey?: string; fractalRadius?: number; strict30m?: boolean; includeTradeHistory?: boolean; signalAsset?: string; decisionTime?: number } = {},
 ): SmcOverlay {
   const R = opts.fractalRadius ?? FRACTAL_RADIUS;
   // Gold spot has no central volume; different feeds report different (or zero)
@@ -903,13 +905,13 @@ export function computeSmcOverlay(
   );
   // Full available history, not the 400-bar structure window; closed bars only.
   // Strict intervals take their trade from confirmed evidence below instead.
-  const replay = opts.strict30m ? [] : replaySwingEntries(bars.map(toCandle), R, forming ? toCandle(forming) : null, false);
+  const replay = opts.strict30m ? [] : replaySwingEntries(bars.map(toCandle), R, forming ? toCandle(forming) : null, false, opts.signalAsset);
   // Keep exit data for the notice; swingLevelsVisible hides exited risk lines
   // until a new qualifying closed entry owns the reference.
   let swingBreak = replay.at(-1) ?? null;
   const earlyEntry = computeEarlyEntry(fractalBars);
   const confirmation = opts.strict30m ? compute30mConfirmations(fractalBars, true, [...displayed.confirmed, ...livePivots]) : null;
-  const swingWatches = computeEarlySwingWatches(fractalBars, forming ? toCandle(forming) : null, opts.strict30m === true)
+  let swingWatches = computeEarlySwingWatches(fractalBars, forming ? toCandle(forming) : null, opts.strict30m === true)
     .filter(w => ![...displayed.confirmed, ...livePivots].some(p => p.t === w.t && p.kind === w.kind));
   if (confirmation) {
     // Closed evidence may accompany an early endpoint, but never floats away
@@ -930,7 +932,31 @@ export function computeSmcOverlay(
   // Entry at the confirming close, SL at the entry-confirming candle's extreme, exit at the first
   // displayed opposite High/Low. No estimated target on these intervals.
   const confirmationTrades = opts.includeTradeHistory ? [] as SwingEntryTrade[] : undefined;
-  if (confirmation) swingBreak = confirmationTrade(fractalBars, confirmation.anchors, [...displayed.confirmed, ...livePivots], forming ? toCandle(forming) : null, R, bars.length>1 && Math.round((bars[1]!.time-bars[0]!.time))===1800, confirmationTrades);
+  if (confirmation) swingBreak = confirmationTrade(fractalBars, confirmation.anchors, [...displayed.confirmed, ...livePivots], forming ? toCandle(forming) : null, R, bars.length>1 && Math.round((bars[1]!.time-bars[0]!.time))===1800, confirmationTrades, opts.signalAsset);
+  // Hide only strategy evidence vetoed at its original observation time;
+  // structural High/Low labels and existing trade exits remain untouched.
+  const pause = opts.signalAsset ? entryPause(fractalBars, confirmation?.anchors ?? [], opts.signalAsset, opts.decisionTime) : null;
+  if (opts.signalAsset && confirmation) {
+    const allAnchors = [...confirmation.anchors];
+    confirmation.anchors = allAnchors.filter(a => {
+      const blocked = entryPause(fractalBars.filter(b => b.t <= a.confirmedT), allAnchors, opts.signalAsset!);
+      if (blocked) { delete confirmation.priceAction[a.t]; delete confirmation.swingSweeps[a.t]; }
+      return !blocked;
+    });
+  }
+  if (opts.signalAsset) {
+    const watchEvidence = compute30mConfirmations(fractalBars, opts.strict30m === true);
+    swingWatches = swingWatches.filter(w => {
+      const a = watchEvidence.anchors.find(a => a.t === w.t && a.kind === w.kind);
+      return a && !entryPause(fractalBars.filter(b => b.t <= a.confirmedT), watchEvidence.anchors, opts.signalAsset!);
+    });
+    for (const readings of [confirmation?.priceAction ?? priceAction, confirmation?.swingSweeps ?? swingSweeps]) {
+      for (const [time, reading] of Object.entries(readings)) {
+        const index = fractalBars.findIndex(b => b.t === Number(time));
+        if (index >= 0 && entryPause(fractalBars.slice(0, index + (reading.reactionBars ?? 0) + 1), confirmation?.anchors ?? [], opts.signalAsset)) delete readings[Number(time)];
+      }
+    }
+  }
   // Exit-only turn is added AFTER entry evidence. It must not manufacture PA,
   // Sweep or a new entry, and historical ten-fractal pivots remain untouched.
   const exitTurn = swingBreak?.exitTurn;
@@ -943,6 +969,7 @@ export function computeSmcOverlay(
   }
   const estimatedTp1 = confirmation ? null : estimatedSwingTarget(swingBreak, displayed.confirmed, fractalBars);
   return {
+    entryPause: pause,
     earlyEntry,
     ...(confirmationTrades ? { confirmationTrades } : {}),
     swingPlan,

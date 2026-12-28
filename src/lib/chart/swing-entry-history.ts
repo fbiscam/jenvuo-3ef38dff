@@ -1,4 +1,5 @@
 import { FRACTAL_RADIUS, visibleLiveSwings } from "./live-swings";
+import { entryPause } from './entry-pause';
 /** Causal replay: a fresh extreme is known from its FRACTAL_RADIUS LEFT candles only.
  * It remains provisional until a later Candle-2 wick retest closes beyond the
  * reference. Never retrospectively enter on a pivot found using right bars. */
@@ -20,7 +21,7 @@ export function swingLevelsVisible(trade: SwingEntryTrade): boolean {
   return trade.exitT === undefined;
 }
 
-export function replaySwingEntries(bars: SwingHistoryBar[], radius = SWING_LEFT_BARS, forming: SwingHistoryBar | null = null, strict30m = false): SwingEntryTrade[] {
+export function replaySwingEntries(bars: SwingHistoryBar[], radius = SWING_LEFT_BARS, forming: SwingHistoryBar | null = null, strict30m = false, signalAsset?: string): SwingEntryTrade[] {
   const trades: SwingEntryTrade[] = [];
   let buy: Setup | null = null;
   let sell: Setup | null = null;
@@ -66,6 +67,10 @@ export function replaySwingEntries(bars: SwingHistoryBar[], radius = SWING_LEFT_
         ? b.l <= setup.ref && b.c > setup.ref
         : b.h >= setup.ref && b.c < setup.ref;
       if (!enters) continue;
+      if (signalAsset && entryPause(bars.slice(0, k + 1), [], signalAsset)) {
+        if (setup.side === 'BUY') buy = null; else sell = null;
+        continue;
+      }
       if (setup.side === "BUY") buy = null; else sell = null;
       if (active?.side === setup.side) continue;
       if (active) {

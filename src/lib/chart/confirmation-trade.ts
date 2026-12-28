@@ -1,4 +1,5 @@
 import { advanceBreakeven } from "./breakeven";
+import { entryPause } from './entry-pause';
 import { FRACTAL_RADIUS, visibleLiveSwings } from "./live-swings";
 import type { ConfirmationAnchor } from "./confirmation-30m";
 import type { SwingEntryTrade, SwingHistoryBar } from "./swing-entry-history";
@@ -41,11 +42,12 @@ export function confirmationTrade(
   closed: SwingHistoryBar[], anchors: ConfirmationAnchor[], shown: ShownPivot[],
   forming: SwingHistoryBar | null = null, radius = FRACTAL_RADIUS, breakeven = false,
   history?: SwingEntryTrade[],
+  signalAsset?: string,
 ): SwingEntryTrade | null {
   // Select entries using the original strategy, never a shortened BE exit.
   if (breakeven) {
     const baselines: SwingEntryTrade[] = [];
-    const baseline = confirmationTrade(closed, anchors, shown, forming, radius, false, baselines);
+    const baseline = confirmationTrade(closed, anchors, shown, forming, radius, false, baselines, signalAsset);
     if (!baseline) return null;
     const guidedTrades = (history ? baselines : [baseline]).map(baseline => {
     const guided: SwingEntryTrade = { t: baseline.t, entryT: baseline.entryT, side: baseline.side, entry: baseline.entry, sl: baseline.sl };
@@ -72,6 +74,7 @@ export function confirmationTrade(
     const index = closed.findIndex(c => c.t === a.confirmedT);
     const bar = closed[index];
     if (!bar) continue;
+    if (signalAsset && entryPause(closed.slice(0, index + 1), anchors, signalAsset)) continue;
     const side = a.kind === "low" ? "BUY" : "SELL";
     const pivotIndex = closed.findIndex(c => c.t === a.t);
     const reference = pivotIndex >= 0 ? closed[pivotIndex + 1] : undefined;

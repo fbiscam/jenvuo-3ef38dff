@@ -1,3 +1,7 @@
+# Terminal entry pauses (Dec 28)
+- [ ] Add causal closed-candle chop and DST-aware Gold weekly-opening filters; remove blocked historical Terminal tags/entries, preserve active risk and permanent archive.
+- [ ] Test blocked/normal entries and unchanged stops/exits; check build and browser where sign-in permits.
+
 # Project monitoring (Dec 28)
 - [x] Narrow private-strategy refusal without blocking normal Terminal analysis or independent coding; keep reproduction and follow-up protection. Public Ask Jenvu browser check answers high/low Python and refuses private code.
 - [x] Preserve native mixed web text paste in both composers and retain image-only/file paste. 31 focused tests pass and fresh build OK; signed-in Terminal/Chat browser flows were not verified because CLI test tokens lack the required session_id (app protection unchanged). Published deployment not checked.
