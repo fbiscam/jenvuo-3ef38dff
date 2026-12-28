@@ -81,3 +81,8 @@ export function readTokenClaims(token: string | null | undefined): Record<string
     return null;
   }
 }
+
+/** "Remember this device" is allowed only for a session that passed the authenticator step. */
+export function mayRememberDevice(claims: Record<string, unknown> | null | undefined): boolean {
+  return claims?.["aal"] === "aal2";
+}

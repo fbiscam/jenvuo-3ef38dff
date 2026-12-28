@@ -848,6 +848,13 @@
       "when": 1798371099446,
       "tag": "0120_gold_signal_trade_archive",
       "breakpoints": true
+    },
+    {
+      "idx": 121,
+      "version": "7",
+      "when": 1798474629294,
+      "tag": "0121_selected_security_fixes_dec28",
+      "breakpoints": true
     }
   ]
 }

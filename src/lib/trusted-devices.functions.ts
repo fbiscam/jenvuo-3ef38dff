@@ -20,8 +20,8 @@ function newToken(): string {
 
 /**
  * Mint a new trusted-device row and return the raw token to store client-side.
- * Caller MUST have just completed the MFA challenge — this fn does not
- * enforce AAL2 itself; the auth flow gates the call site.
+ * Only a session that has passed the authenticator step may remember a device;
+ * the row is written by the server, never by the browser.
  */
 export const registerTrustedDevice = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -34,9 +34,14 @@ export const registerTrustedDevice = createServerFn({ method: "POST" })
       .parse(data),
   )
   .handler(async ({ data, context }) => {
+    const { mayRememberDevice } = await import("./two-factor");
+    if (!mayRememberDevice(context.claims as Record<string, unknown>)) {
+      throw new Error("Finish your second sign-in step first.");
+    }
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const token = newToken();
     const tokenHash = await sha256Hex(token);
-    const { error } = await context.supabase.from("trusted_devices").insert({
+    const { error } = await supabaseAdmin.from("trusted_devices").insert({
       user_id: context.userId,
       token_hash: tokenHash,
       label: data.label ?? null,
@@ -65,10 +70,12 @@ export const verifyTrustedDevice = createServerFn({ method: "POST" })
     const row = rows?.[0];
     if (!row) return { valid: false as const };
     if (new Date(row.expires_at).getTime() <= Date.now()) return { valid: false as const };
-    await context.supabase
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin
       .from("trusted_devices")
       .update({ last_used_at: new Date().toISOString() })
-      .eq("id", row.id);
+      .eq("id", row.id)
+      .eq("user_id", context.userId);
     return { valid: true as const };
   });
 

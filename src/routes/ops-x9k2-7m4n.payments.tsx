@@ -20,7 +20,7 @@ import { OpsCount, OpsPage, OpsStats, OpsTab, ops } from "@/components/ops/OpsPa
 import { opsPendingCounts } from "@/lib/ops-counts.functions";
 
 export const Route = createFileRoute("/ops-x9k2-7m4n/payments")({
-  validateSearch: z.object({ q:z.string().default("").catch(""),status:z.string().default("review").catch("review"),tab:z.string().default("orders").catch("orders"),page:z.number().default(1).catch(1),accountStatus:z.string().default("all").catch("all") }),
+  validateSearch: z.object({ status:z.string().default("review").catch("review"),tab:z.string().default("orders").catch("orders"),page:z.number().default(1).catch(1),accountStatus:z.string().default("all").catch("all") }),
   head: () => ({
     meta: [
       { title: "Jenvu Ops Console · Payments" },
@@ -84,10 +84,11 @@ function OpsPayments() {
 
   const tab = ["orders","accounts","promos","config"].includes(search.tab) ? search.tab : "orders";
   const filter = FILTERS.some(f=>f.id===search.status) ? search.status : "review";
-  const setTab = (tab:string) => void navigate({search:prev=>({...prev,tab,page:1,q:""}),replace:true});
+  const setTab = (tab:string) => { setQueryText(""); void navigate({search:prev=>({...prev,tab,page:1}),replace:true}); };
   const setFilter = (status:string) => void navigate({search:prev=>({...prev,status,page:1}),replace:true});
-  const setQuery = (q:string) => void navigate({search:prev=>({...prev,q,page:1}),replace:true});
-  const query=search.q;
+  // Searched names and emails stay in memory only, never in the page address.
+  const [query,setQueryText]=useState("");
+  const setQuery = (q:string) => { setQueryText(q); if(page!==1) void navigate({search:prev=>({...prev,page:1}),replace:true}); };
   const [accountRows,setAccountRows]=useState<Row[]>([]);
   const [total,setTotal]=useState(0);
   const [accountTotal,setAccountTotal]=useState(0);

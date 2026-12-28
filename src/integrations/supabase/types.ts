@@ -5052,6 +5052,7 @@ export type Database = {
         Returns: boolean
       }
       close_chat_session: { Args: { _session_id: string }; Returns: undefined }
+      community_block_between: { Args: { _other: string }; Returns: boolean }
       community_bump_counter: {
         Args: { _col: string; _delta: number; _post_id: string }
         Returns: undefined

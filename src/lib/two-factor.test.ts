@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import { expect } from "./chart/test-expect";
-import { needsEmailSecondStep, secondStepOffer, secondStepOwed, readTokenClaims, securityHoldUntil, sessionMethods, SECURITY_HOLD_MS } from "./two-factor";
+import { mayRememberDevice, needsEmailSecondStep, secondStepOffer, secondStepOwed, readTokenClaims, securityHoldUntil, sessionMethods, SECURITY_HOLD_MS } from "./two-factor";
 
 const now = Date.parse("2026-11-16T12:00:00Z");
 
@@ -88,5 +88,16 @@ describe("Google second step", () => {
   it("requires authenticator when it is the only enabled method", () => {
     expect(secondStepOwed({ ...google, emailCodeOn: false })).toBe(true);
     expect(secondStepOwed({ ...google, emailCodeOn: false, aal2: true })).toBe(false);
+  });
+});
+
+describe("remember this device", () => {
+  it("is refused until the authenticator step is passed", () => {
+    expect(mayRememberDevice({ aal: "aal1" })).toBe(false);
+    expect(mayRememberDevice({})).toBe(false);
+    expect(mayRememberDevice(null)).toBe(false);
+  });
+  it("is allowed for a session that passed it", () => {
+    expect(mayRememberDevice({ aal: "aal2" })).toBe(true);
   });
 });
