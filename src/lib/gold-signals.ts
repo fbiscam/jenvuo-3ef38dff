@@ -1,4 +1,6 @@
 import type { SwingEntryTrade, SwingHistoryBar } from './chart/swing-entry-history';
+/** Shared with Terminal: closed 30M evidence, Gold pauses and 1R step-up stops. */
+export const GOLD_SIGNAL_REPLAY_OPTIONS = {useVolume:false,strict30m:true,includeTradeHistory:true,signalAsset:'XAUUSD',stepTrailing:true} as const;
 export type GoldSignal = { id: string; strategies: string[]; side: 'BUY'|'SELL'; entryAt: string; entry: number; sl: number; currentSl: number; tp1: number; tp2: number; tp3: number; breakevenAt: string|null; exitAt: string|null; exit: number|null; result: 'Win'|'Loss'|'Breakeven'|'Open'; r1: boolean; r2: boolean; r3: boolean };
 export type GoldSignalSnapshot = { days: string[]; minDay: string; maxDay: string; trades: GoldSignal[]; updatedAt: string; provider: string; coverageStart: string|null; stale?: boolean; error?: string };
 /** Today plus the previous trading days (UTC), newest first. */
@@ -48,8 +50,9 @@ export function signalRange(search: {day?:string|undefined;from?:string|undefine
 export function signalProfit(t:Pick<GoldSignal,'side'|'entry'|'exit'|'result'>&Partial<Pick<GoldSignal,'tp1'|'r1'>>):number|null {
   if(t.result==='Open'||t.exit===null||!Number.isFinite(t.exit)||!Number.isFinite(t.entry))return null;
   const move=(t.exit-t.entry)*(t.side==='BUY'?1:-1);
-  // Breakeven + Win: 0.03 lot (3 oz) was closed at 1:1, the remaining 0.02 lot (2 oz) left at the exit.
-  if(t.result==='Breakeven'&&t.r1&&t.tp1!==undefined&&Number.isFinite(t.tp1))return Math.round((Math.abs(t.tp1-t.entry)*3+move*2)*100)/100;
+  // Every reached-1R closed trade: 70% (3.5 oz) at 1R, 30% (1.5 oz) at its recorded exit.
+  // Apply at read time so archived outcomes remain intact while their displayed profit is corrected.
+  if(t.r1&&t.tp1!==undefined&&Number.isFinite(t.tp1))return Math.round((Math.abs(t.tp1-t.entry)*3.5+move*1.5)*100)/100;
   return Math.round(move*5*100)/100;
 }
 export function signalPerformance(rows:GoldSignal[],selectedDays:number) {

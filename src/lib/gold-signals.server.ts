@@ -1,5 +1,5 @@
 import { computeSmcOverlay } from './chart/smc-overlay';
-import { signalDays, signalRow, signalWindowStart, signalResultsStart, type GoldSignal, type GoldSignalSnapshot } from './gold-signals';
+import { GOLD_SIGNAL_REPLAY_OPTIONS, signalDays, signalRow, signalWindowStart, signalResultsStart, type GoldSignal, type GoldSignalSnapshot } from './gold-signals';
 const KEY='xauusd-30m',BAR=1800000,WARMUP=150,MAX_BARS=350,PAGE=500;
 type Meta={updatedAt:string;provider:string;coverageStart:string|null;cursor?:number;caughtUp?:boolean};
 type Db=typeof import('@/integrations/supabase/client.server')['supabaseAdmin'];
@@ -56,7 +56,7 @@ export async function refreshGoldSignals(): Promise<GoldSignalSnapshot> {
    if(done>=MAX_BARS){caughtUp=false;break;}
    done++;last=closeMs;
    const prefix=closed.slice(Math.max(0,i+1-400),i+1);
-   const overlay=computeSmcOverlay(prefix,bar.close,null,{useVolume:false,strict30m:true,includeTradeHistory:true});
+   const overlay=computeSmcOverlay(prefix,bar.close,null,GOLD_SIGNAL_REPLAY_OPTIONS);
    finalIds=new Set((overlay.confirmationTrades??[]).map(t=>`${t.entryT}-${t.side}`));finalStart=prefix[0]!.time*1000;
    for(const trade of overlay.confirmationTrades??[]){
     const strategies=[...(overlay.priceAction?.[trade.t]?['Price action']:[]),...(overlay.swingSweeps?.[trade.t]?['Sweep']:[])];

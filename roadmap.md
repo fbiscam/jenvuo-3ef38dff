@@ -190,3 +190,8 @@
 # Dec 28 large-body entry filter
 - [x] Add body ≥85% plus range ≥1.8× preceding Wilder ATR alongside 2.2× spike veto for all three markets on selected 30M–1D intervals, never below 30M.
 - [x] 414 chart tests pass; all nine intervals, BUY/SELL and three asset price scales verify entries/tags vetoed and normal Entry/SL retained. Actual Dec 28 Gold candles with weekend/holiday filtering now veto the 04:30 UTC entry/tag and preserve LL. Build OK; signed-in visual chart not exercised, published deployment not checked.
+
+# Dec 28 Signals profit repair
+- [x] Correct 70%/30% partial profit for all reached-1R closed results, including archived wins. All 37 archive rows checked: 21 reached 1R, including 11 Win rows previously missing their partial; no incomplete profit rows.
+- [x] Enable Terminal step-up trailing and Gold entry pauses for new Signals; preserve archived closed results.
+- [x] 102 focused tests pass; running Signals page displays +$37.79 for the archived example, retains its recorded exit and passes strategy filtering/reload. Fresh build OK; published deployment not checked.
