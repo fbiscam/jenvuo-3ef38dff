@@ -21,7 +21,7 @@ export function CreateApiKeyDialog({ open, onOpenChange, name, onNameChange, cre
           void onCreate({ allowedModels: null, expiresAt: expiry === "never" ? null : new Date(Date.now() + Number(expiry) * 86400000).toISOString(), rpmLimit: null, tokenLimit: null });
         }}>
           <label htmlFor="create-api-key-name" className="mb-2 mt-6 block text-[13px] text-foreground">Name</label>
-          <input id="create-api-key-name" value={name} maxLength={60} onChange={(event) => onNameChange(event.target.value)} placeholder="Production key" className="api-create-input h-10 w-full rounded-xl border border-border bg-transparent px-3 text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus:border-foreground" />
+          <input id="create-api-key-name" value={name} maxLength={60} onChange={(event) => onNameChange(event.target.value)} placeholder="Production key" className="api-create-input h-10 w-full rounded-xl border border-border bg-transparent px-3 text-[13px] text-foreground outline-none placeholder:text-muted-foreground" />
           <label htmlFor="create-api-key-expiry" className="mb-2 mt-5 block text-[13px] text-foreground">Expiry</label>
           <Select value={expiry} onValueChange={setExpiry}>
             <SelectTrigger id="create-api-key-expiry" className="h-10 w-full rounded-xl"><SelectValue /></SelectTrigger>

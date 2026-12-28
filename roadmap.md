@@ -1,10 +1,19 @@
+# Dec 28 Chat, controls and Help
+- [ ] Preserve completed generated images across reload/sign-out; check older records without fabricating missing image data.
+- [ ] Hide Chat/Study draft status; keep saving.
+- [ ] Match mobile Terminal navigation sizing without changing chart/desktop.
+- [ ] Remove black focus edges only from dashboard controls; preserve normal borders and keyboard focus.
+- [ ] Match 2FA-off confirmations to API/chat delete style; keep security logic.
+- [ ] Update linked Help plan/access text to $199/$47; no account/limit changes.
+- [ ] Run focused tests, typecheck and browser checks; record any sign-in limitations.
+
 # Terminal menu and site audit (Dec 28)
 - [x] Searchable four-column interval pills and refined animated grid icon. Actual shared controls and ChartCanvas tested with illustrative candles at 1280/390px in both themes: all 14 interval selections, search/reset, keyboard focus/Escape, selected contrast and grid on/off pass. Temporary QA page removed.
 - [x] Public audit: 29 pages, 58 desktop-light/phone-dark rendering checks, 16 footer-link checks and unsigned chat/email-job rejection pass. No recorded page errors or horizontal overflow in these checks.
 - [x] Retired Pricing/Tools Guide/Help strategy promises and old plan-hours messages corrected; optional Fresh FVG retained. Removed stale BTC-excluding availability branch; BTC entry logic was already enabled and remains unchanged.
 - [x] Fixed the outdated plan-test fixture with deterministic future dates and missing/expired-date checks; no product access changes. All 168 isolated test files pass (1,304 tests).
 - [x] Help/Download main-content landmarks added with unchanged layout; public browser checks pass. Current utils helper returns string and typecheck is clean.
-- [ ] Linked Help/Docs audit: detailed articles still contain old multi-plan prices, Free Terminal access and retired-strategy claims. Owner choice requested before updating those texts; no product rules change is proposed.
+- [ ] Linked Help articles: owner approved matching current plan/access text; covered by current request above.
 - [ ] Signed-in live Terminal, dashboard and locked Ops actions require a valid app-approved sign-in: the disposable CLI account redirects to login. No guard bypassed; real payments, AI completions, inbox receipt, hardware audio and all live pair/timeframe feeds are not claimed verified. See .lovable/reviews/terminal-site-audit.md for coverage.
 
 # Signals step-up recalculation (Dec 28)

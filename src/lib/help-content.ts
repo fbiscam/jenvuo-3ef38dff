@@ -1,4 +1,9 @@
 import { ACCOUNT_POLICY } from "./account-policy";
+import { TERMINAL_PLANS } from "./funded-tiers";
+import { PLAN_API_KEYS } from "./free-plan";
+import { dailyTokenLabel, getPlanApiRpm } from "./plan-entitlements";
+const terminalPlan = TERMINAL_PLANS[0]!;
+const terminalOffer = `$${terminalPlan.price} monthly with $${terminalPlan.credit} included API credit`;
 // Static Help Center content. Edit this file to add/update articles.
 // Structure mirrors OpenAI Help (Collections → Articles).
 import { INDICATOR_GUIDES, SMC_TOOL_GUIDES, TOOLS_HOW_TO_OPEN, TOOLS_WORKFLOW } from "@/lib/chart-tools-guide";
@@ -79,9 +84,9 @@ export const collections: Collection[] = [
         slug: "create-account",
         title: "Create your account",
         summary: "Jenvu is invite-only. Apply through the Founding Program, or sign in to an existing account.",
-        updatedAt: "2026-11-16",
+        updatedAt: "2026-12-28",
         body: [
-          { type: "p", content: `${ACCOUNT_POLICY} Every new account starts on the Free plan: $35 API credit every month, 1 API key and 2 hours a day of the Terminal's paid indicators (Fresh sweep, price action, Zone + FVG). The single Terminal plan costs $199 monthly, with all indicators, 24/7 access, 9 API keys and $47 API credit. The Terminal itself is open on every plan. The Terminal plan includes all three News pairs. Profit is not guaranteed.` },
+          { type: "p", content: `${ACCOUNT_POLICY} New accounts start on Free. An active paid plan or verified, active Founding month is required for Terminal, Chat, Images and API actions; credit alone does not unlock them. The single Terminal plan is ${terminalOffer}, with all indicators, 24/7 access and ${PLAN_API_KEYS.ultra} API keys. It includes news for Gold, Bitcoin and EUR/USD. Profit is not guaranteed.` },
 
           { type: "h2", content: "Sign in or apply" },
           { type: "ol", items: [
@@ -254,7 +259,7 @@ export const collections: Collection[] = [
     articles: [
       { slug: "chat-images-and-terminal-updates", title: "Images, Chat and current Terminal guidance", summary: "Image generation, chat controls, 30M risk guidance and email updates.", updatedAt: "2026-12-23", body: [
         { type: "h2", content: "Create images" },
-        { type: "p", content: "Images Studio and Chat use Gemini 3.1 Flash Lite Image by default, a cost-efficient model. The composer does not show its model name. Describe your image, select a style if desired and send. Generated images appear inline; only code opens a side editor. Image usage is charged using actual reported tokens, at $9.57 per million tokens. At least $0.67 available credit is reserved before generation; only actual tokens are charged and the unused amount is returned. Unresolved requests keep their reservation and block another image until reconciliation. Active product access is required." },
+        { type: "p", content: "Images Studio and Chat use Gemini 3.1 Flash Lite Image by default, a cost-efficient model. The composer does not show its model name. Describe your image, select a style if desired and send. Generated images appear inline; only code opens a side editor. Image usage is charged using actual reported tokens, at $9.57 per million tokens. At least $0.67 available credit is reserved before generation; only actual tokens are charged and the unused amount is returned. An unresolved request retains its own reservation until reconciliation; it does not impose an account-wide image lock. Active product access is required." },
         { type: "h2", content: "Chat and settings" },
         { type: "p", content: "Replies use regular text rather than bold. The composer grows up to four visible lines, then scrolls inside; model and voice controls stay contained. Model menus still scroll with wheel or touch without a visible scrollbar. General and Personal use consistent rounded sections. Documents verification keeps the heading and status stable. Keyboard shortcuts scroll within their compact dialog." },
         { type: "h2", content: "30M risk guidance" },
@@ -343,9 +348,9 @@ export const collections: Collection[] = [
         slug: "smc-tools-indicators",
         title: "How to use SMC tools and indicators",
         summary: "What each Jenvu SMC tool and chart indicator shows, where to switch it on, and a simple workflow.",
-        updatedAt: "2026-10-22",
+        updatedAt: "2026-12-28",
         body: [
-          { type: "p", content: "The Terminal chart has two menus in its left rail: Jenvu SMC (structure, sweeps, zones, FVGs, order blocks) and Indicators (volume, moving averages, RSI, MACD and more). This guide explains what each one shows and how to use it. You can also ask Ask Jenvu or the Terminal AI, for example “How do I use the Zone + FVG strategy?”." },
+          { type: "p", content: "The Terminal offers Fresh sweep and Swing price action, structural High/Low and BOS/CHoCH, plus standalone indicators such as Fresh FVG, RSI and moving averages. Use the chart menus to select available tools. This guide explains their purpose without exposing private strategy rules." },
           { type: "h2", content: "Where to find them" },
           { type: "ol", items: TOOLS_HOW_TO_OPEN },
           { type: "h2", content: "Jenvu SMC tools" },
@@ -368,73 +373,29 @@ export const collections: Collection[] = [
       {
         slug: "plans-overview",
         title: "Plan comparison",
-        summary: "Five paid tiers plus Free — daily token limits, wallets, account capacities and features.",
-        updatedAt: "2026-12-06",
+        summary: "One Terminal subscription, included API credit and active-plan access.",
+        updatedAt: "2026-12-28",
         body: [
-          { type: "p", content: "Jenvu uses a USD wallet plus a plan-based daily token ceiling. Your available daily quota also follows your current balance at $9.57 per 1,000,000 tokens, so adding credits can raise it up to the plan ceiling and spending credits can lower it. Every daily allowance resets at 00:00 UTC." },
-
-          { type: "h2", content: "Daily token limits" },
+          { type: "p", content: `The current offer is one Terminal plan: ${terminalOffer}. Older plans are not offered for new purchases; existing subscriptions and already-created payment orders retain their agreed terms.` },
+          { type: "h2", content: `Terminal — $${terminalPlan.price} / month` },
           { type: "ul", items: [
-            "Free — 1,000,000 tokens per day.",
-            "Pro — 5,000,000 tokens per day.",
-            "Elite — 12,000,000 tokens per day.",
-            "Ultra — 25,000,000 tokens per day.",
-            "Rate: $9.57 per 1M tokens. Resets daily at 00:00 UTC.",
-            "The amount available today is the lower of your plan ceiling and your balance-based quota.",
+            "24/7 Terminal access with all available indicators.",
+            "Fresh sweep and Swing price action on Gold, Bitcoin and EUR/USD.",
+            "Chat, Images and the Terminal AI desk, charged from available credit.",
+            `$${terminalPlan.credit} API credit included with each approved plan period.`,
+            `${PLAN_API_KEYS.ultra} API keys, ${getPlanApiRpm('ultra')} requests per minute and ${dailyTokenLabel('ultra')}.`,
+            "News for Gold, Bitcoin and EUR/USD.",
           ]},
-
-          { type: "h2", content: "Credits from plans and promotional codes" },
+          { type: "h2", content: "Free and expired accounts" },
+          { type: "p", content: "Signing in does not by itself unlock products. Terminal, Chat, Images and API actions require an active paid plan or active verified Founding access. A credit balance alone cannot unlock them. Account settings, payment history and saved data remain available." },
+          { type: "h2", content: "Credit and daily usage" },
           { type: "ul", items: [
-            "Promo-code credit lands in the same wallet as your included credit, so it follows exactly the same rule.",
-            "Redeem promo codes on the Billing page for API credit or an emailed Pro, Elite or Ultra plan gift. Plan gifts activate immediately without payment, are single-use and work only for the recipient email. Codes do not discount paid orders.",
-            "Every complete $9.57 of balance unlocks another 1,000,000 tokens of daily usage.",
-            "Balances under $9.57 scale proportionally — $1 is roughly 104,493 tokens.",
-            "Your plan ceiling still applies, so extra balance cannot push you past the plan's daily maximum.",
-            "The same rule applies on every plan, including Free, and on accounts with an active subscription.",
+            "AI usage is charged from your USD credit using the reported token usage. Check Usage for deductions and remaining limits.",
+            "Your available daily allowance is limited by both your plan and your balance; it resets at 00:00 UTC.",
+            "Included and promotional credits follow their recorded expiry; credit lots last no longer than 30 days and the oldest is spent first.",
+            "Credit top-ups are not sold. Payments offers the current plan; team approval is required before it activates.",
           ]},
-
-
-          { type: "h2", content: "Free" },
-          { type: "ul", items: [
-            "1,000,000 tokens per day.",
-            "$35 API credit per month.",
-            "AI terminal chat with starter wallet access.",
-            "Full signal engine — A+ / A institutional signals.",
-            "Full ICT / SMC narration.",
-            "Trade journal & analytics.",
-            "Multi-timeframe bias engine.",
-          ]},
-
-          { type: "h2", content: "Pro — $29 / month" },
-          { type: "ul", items: [
-            "5,000,000 tokens per day.",
-            "$10.00 API credit per month.",
-            "AI terminal chat billed from the included wallet.",
-            "Personal API keys for the Jenvu API endpoint.",
-            "10 hours of Terminal indicators and AI per UTC day.",
-            "Full ICT / SMC narration, trade journal & analytics.",
-            "Gold news included.",
-          ]},
-
-          { type: "h2", content: "Elite — $49 / month" },
-          { type: "ul", items: [
-            "12,000,000 tokens per day.",
-            "$20.00 API credit per month.",
-            "Everything in Pro, with 18 Terminal hours and two news pairs.",
-            "Gold and Bitcoin news included.",
-            "18 daily Terminal hours.",
-            "Guided onboarding & support.",
-          ]},
-
-          { type: "h2", content: "Ultra — $79 / month" },
-          { type: "ul", items: [
-            "25,000,000 tokens per day.",
-            "$35.00 API credit per month.",
-            "24 hours of Terminal indicators and AI per UTC day.",
-            "Gold, Bitcoin and EUR/USD news included.",
-          ]},
-
-          { type: "note", tone: "info", content: "These prices are the same for everyone and include the Terminal, News and API credit. See the Pricing page for the full feature matrix. Credit top-ups are no longer sold: plans only. All credit expires 30 days after it is added; the oldest credit is spent first." },
+          { type: "note", tone: "info", content: "See Pricing for the current offer and Payments for your quote. This comparison does not replace the terms of older subscriptions or pending orders. No trading result is guaranteed." },
         ],
       },
 
@@ -442,7 +403,7 @@ export const collections: Collection[] = [
         slug: "credit-costs",
         title: "How scans are counted",
         summary: "Only BUY / SELL signals draw from your USD wallet.",
-        updatedAt: "2026-07-10",
+        updatedAt: "2026-12-28",
         body: [
           { type: "p", content: "AI chat and analysis are charged only for the tokens actually processed at $9.57 per 1,000,000 tokens. There is no fixed per-request fee, and failed requests are free." },
 
@@ -456,15 +417,13 @@ export const collections: Collection[] = [
 
           { type: "h2", content: "How wallets refresh" },
           { type: "ul", items: [
-            "Free: $35 API credit each month.",
-            "Pro: $10.00 API credit added on each billing date.",
-            "Elite: $20.00 API credit added on each billing date.",
-            "Ultra: $35.00 credit added on each monthly billing date.",
+            `Current Terminal plan: $${terminalPlan.credit} API credit for each approved plan period.`,
+            "Historical plans retain their agreed credit amounts; Free credit alone does not unlock products.",
             "Plan credit expires 30 days after it is added (Founding credit too). The oldest credit is spent first.",
           ]},
           { type: "h2", content: "Daily token usage" },
           { type: "ul", items: [
-            "Every request consumes tokens from a shared daily allowance capped by your plan (Free 1M, Pro 1M, Elite 2M, Ultra 2M).",
+            "Every request consumes tokens from a shared daily allowance capped by your plan (the current Terminal plan: 2M tokens per UTC day; historical plans retain their own limits).",
             "Your current wallet balance sets the available amount at $9.57 per 1,000,000 tokens, up to the plan ceiling.",
             "For example, a $9.57 balance provides one complete 1M-token block; below $9.57, the allowance scales down proportionally, so $1 provides about 104K tokens.",
             "New plan credit updates the available limit automatically, while spending that reduces your balance can also reduce it.",
@@ -480,16 +439,16 @@ export const collections: Collection[] = [
         slug: "terminal-credits",
         title: "Terminal: what's included and what uses credits",
         summary: "Charts and tools are included with Terminal access; only AI replies use credits.",
-        updatedAt: "2026-10-21",
+        updatedAt: "2026-12-28",
         body: [
-          { type: "p", content: "The Terminal is open to every signed-in account. Its paid indicators run for a set time each UTC day by plan (Free 2 hours, Pro 10, Elite 18, Ultra 24 hours) and lock until 00:00 UTC once the time is used; approved Founding Program members (50 seats a month) get their plan's hours. Founding members have 2 days after approval to upload their ID; after the ID review they share a WhatsApp number and complete a five-minute Meet with the Jenvu team. Once the team confirms the Meet, the Founding plan and its API credit ($47 for the single Terminal plan) start automatically. The Founding month lasts 30 days from that day: after that the account returns to Free (the Terminal stays open with Free hours) until you buy a plan and your payment is approved. Plans are open to everyone and can be picked or upgraded anytime from Payments (credit top-ups are no longer sold). Until then you can open every dashboard page, but actions like API keys and Chat stay locked. Apply at jenvu.com/founding." },
+          { type: "p", content: "Terminal requires active paid or verified Founding access. The current $199 monthly plan includes 24/7 Terminal, all indicators and $47 API credit. For existing Founding members, ID review, their WhatsApp submission and a team-confirmed five-minute Meet start the 30-day plan and credit; previously verified members remain exempt from the new Meet step. After expiry, products lock until a plan payment is approved. Settings, payment history and saved data remain available. New Founding applications are closed." },
           { type: "p", content: "With Terminal access you can use the chart as much as you like. Only AI features use credits, because each AI reply has a real processing cost. Every charge is checked and deducted on Jenvu's servers before an answer is returned, so it cannot be skipped from the browser." },
           { type: "h2", content: "Included with Terminal access (no credits)" },
           { type: "ul", items: [
             "Live Gold, Bitcoin and EUR/USD prices, candles and all timeframes.",
             "Indicators (RSI, MACD, EMA, Bollinger Bands, ATR, VWAP and more).",
             "SMC tools: swings, BOS/CHoCH, supply and demand zones, fair value gaps and liquidity sweeps.",
-            "Fresh sweep, Swing price action and the Zone + FVG (supply/demand) strategy.",
+            "The two supported strategies: Fresh sweep and Swing price action. Fresh FVG remains a standalone indicator.",
             "Drawing tools, candle timer, news and economic events.",
           ]},
           { type: "h2", content: "Uses credits" },
@@ -502,8 +461,8 @@ export const collections: Collection[] = [
           { type: "ul", items: [
             "AI replies are charged only for the tokens actually used: $9.57 per 1,000,000 tokens. There is no fixed fee per question, and failed requests are free.",
             "Your balance and the rate are shown under the Terminal chat box.",
-            "Daily AI allowance by plan: Free 1M, Pro 1M, Elite 2M, Ultra 2M tokens. It resets at 00:00 UTC and is also limited by your balance ($9.57 = 1M tokens).",
-            "AI chat is included with Pro, Elite and Ultra, including verified Founding members.",
+            "Daily AI allowance by plan: the current Terminal plan: 2M tokens per UTC day; historical plans retain their own limits tokens. It resets at 00:00 UTC and is also limited by your balance ($9.57 = 1M tokens).",
+            "AI chat requires an active paid plan or active verified Founding access.",
           ]},
           { type: "h2", content: "When credits run out" },
           { type: "ul", items: [
@@ -518,9 +477,9 @@ export const collections: Collection[] = [
         slug: "api-keys",
         title: "API keys and limits",
         summary: "Create a Jenvu API key, use it anywhere, and track its daily token quota.",
-        updatedAt: "2026-11-16",
+        updatedAt: "2026-12-28",
         body: [
-          { type: "p", content: "A Jenvu API key lets you use Jenvu outside the built-in trading terminal — from your own scripts, apps or any OpenAI-compatible client. Every plan includes keys, Free too." },
+          { type: "p", content: "A Jenvu API key lets you use Jenvu outside the built-in trading terminal — from your own scripts, apps or any OpenAI-compatible client. Creating and using keys requires active product access; Free or expired credit alone does not unlock the API." },
 
           { type: "h2", content: "Create a key" },
           { type: "ol", items: [
@@ -532,15 +491,13 @@ export const collections: Collection[] = [
 
           { type: "h2", content: "How many keys you get" },
           { type: "ul", items: [
-            "Free — 1 API key, 10 requests a minute.",
-            "Pro — 5 API keys, 15 requests a minute.",
-            "Elite — 7 API keys, 30 requests a minute.",
-            "Ultra — 9 API keys, 60 requests a minute.",
+            `Current Terminal plan — ${PLAN_API_KEYS.ultra} API keys, ${getPlanApiRpm("ultra")} requests a minute.`,
+            "Existing historical subscriptions keep their own limits; see your API Keys page.",
           ]},
 
           { type: "h2", content: "Quota and limits" },
           { type: "ul", items: [
-            "All keys on your account share one daily token allowance capped by the plan (Free 1M, Pro 1M, Elite 2M, Ultra 2M).",
+            "All keys on your account share one daily token allowance capped by the plan (the current Terminal plan: 2M tokens per UTC day; historical plans retain their own limits).",
             "The available limit is calculated from the current wallet at $9.57 per 1,000,000 tokens, without exceeding the plan ceiling.",
             "A $9.57 balance provides one complete 1M-token block. If the balance falls below $9.57, the quota scales proportionally; $1 provides about 104K tokens.",
             "Plan credit, promo-code credit and usage automatically update this number across the dashboard and Usage page.",

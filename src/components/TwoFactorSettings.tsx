@@ -303,6 +303,7 @@ function AuthenticatorSettings({ holdUntil }: { holdUntil: string | null }) {
         <ConfirmDialog
           open={askRemove}
           title="Remove authenticator app?"
+          variant="chat"
           description="You'll no longer need its code at sign-in."
           confirmLabel="Remove"
           busyLabel="Removing…"
@@ -442,6 +443,7 @@ function EmailCodeSettings({ on, holdUntil, onChange }: { on: boolean; holdUntil
       <ConfirmDialog
         open={askOff}
         title="Turn off email codes?"
+        variant="chat"
         description="Password sign-ins will no longer ask for an emailed code."
         confirmLabel="Turn off"
         busyLabel="Turning off…"

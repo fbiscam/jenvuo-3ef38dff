@@ -196,6 +196,8 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
   const [imageTool, setImageTool] = useState(false);
   const [imageOptions, setImageOptions] = useState(defaultImageOptions);
   const [turns, setTurns] = useState<Turn[]>([]);
+  const turnsRef = useRef(turns);
+  turnsRef.current = turns;
   const [input, setInput] = useState(initialPrompt ?? "");
   const [starter,setStarter]=useState<{prompt:string;files:File[]}|null>(initialPrompt?{prompt:initialPrompt,files:initialFiles??[]}:null);
   const starterSent=useRef(false);
@@ -259,7 +261,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
   const { user } = useAuthUser();
   const {preferences:personal}=useAssistantPreferences(user?.id??"");
   const [restored, setRestored] = useState(false);
-  const {status:draftStatus} = useChatDraft(user?.id, activeId, temporary, input, files, draft => { setInput(draft.text); setFiles(draft.files); });
+  useChatDraft(user?.id, activeId, temporary, input, files, draft => { setInput(draft.text); setFiles(draft.files); });
 
   useEffect(() => {
     if(!user?.id)return;
@@ -278,12 +280,12 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
     return()=>{cancelled=true;};
   },[user?.id,activeId,temporary,setActiveId]);
   useEffect(()=>{
-    if(!user?.id||!activeId||!canPersistConversation(temporary,restored,user.id)||(!turns.length&&!workspace.length&&!doc))return;
+    if(imaging||!user?.id||!activeId||!canPersistConversation(temporary,restored,user.id)||(!turns.length&&!workspace.length&&!doc))return;
     const uid=user.id,id=activeId;
     const snapshot=fullConversation({turns,workspace,activeFile,doc,docOpen,model});
     // Queue writes in order. Navigating away does not cancel the final message save.
     savingQueue.current=savingQueue.current.catch(()=>{}).then(()=>save.mutateAsync({uid,id,snapshot})).then(()=>{});
-  },[user?.id,activeId,temporary,restored,turns,workspace,activeFile,doc,docOpen,model]);
+  },[user?.id,activeId,temporary,restored,turns,workspace,activeFile,doc,docOpen,model,imaging]);
 
   useEffect(() => {
     if (!uploads.length) return;
@@ -533,6 +535,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
     setImaging(true);
     const ctrl = new AbortController();
     imageAbort.current = ctrl;
+    let completedImage: string | undefined;
     try {
       const { data } = await supabase.auth.getSession();
       const token = data.session?.access_token;
@@ -540,12 +543,20 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
         "/api/chat-image",
         imageGenerationRequest(prompt, images),
         (url, final) => {
+          if (final) completedImage = url;
           setImageView((v) => (v && v.turnId === replyId ? { ...v, url, final } : v));
           setTurns((t) => t.map((x) => (x.id === replyId ? { ...x, image: url, imageFinal: final } : x)));
         },
         ctrl.signal,
         token ? { Authorization: `Bearer ${token}` } : undefined,
       );
+      // Finish the durable save before enabling another action or leaving the image flow.
+      if (completedImage && user?.id && activeId && !temporary) {
+        const snapshot = fullConversation({turns: turnsRef.current.map(t => t.id === replyId ? {...t, image: completedImage, imageFinal: true} : t), workspace, activeFile, doc, docOpen, model});
+        const uid = user.id, id = activeId;
+        savingQueue.current = savingQueue.current.catch(() => {}).then(() => save.mutateAsync({uid,id,snapshot})).then(() => {});
+        await savingQueue.current.catch(() => {}); // The save mutation exposes retry; never discard a generated image on a save error.
+      }
     } catch (e) {
       if (ctrl.signal.aborted) return;
       const status = e instanceof ImageStreamError ? e.status : 0;
@@ -960,7 +971,7 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
                         ) : busy && imaging ? (
                           <div className="text-[16px]"><Shimmer>Creating your image…</Shimmer></div>
                         ) : (
-                          <p className="text-[14px] text-muted-foreground">Image not kept after reload. Click regenerate to make it again.</p>
+                          <p className="text-[14px] text-muted-foreground">This older image has no saved copy. Use Regenerate to create a new image.</p>
                         )}
                         {replyActions(t)}
                       </div>
@@ -1086,7 +1097,6 @@ function ChatPlaygroundSession({initialPrompt,initialFiles}:ChatStart) {
           }}
           className={`chat-composer ${files.length ? "has-attachments" : ""} ${imageTool ? "image-tool-active" : ""} ${!imageTool && isCompactComposer(input, files.length) ? "composer-compact" : ""}`}
         >
-          {draftStatus && <span role="status" className="px-4 text-xs text-muted-foreground">{draftStatus}</span>}
           {!!files.length && <AttachmentPreviews items={files.map(f=>({id:f.id,name:f.name,...(f.kind==="image"?{url:f.url}:{})}))} onRemove={id=>setFiles(current=>current.filter(f=>f.id!==id))}/>}
           <textarea
             ref={box}
