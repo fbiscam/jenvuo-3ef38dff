@@ -1,0 +1,2 @@
+ALTER TABLE public.gold_signal_snapshots DROP CONSTRAINT gold_signal_snapshots_key_check;
+ALTER TABLE public.gold_signal_snapshots ADD CONSTRAINT gold_signal_snapshots_key_check CHECK (key ~ '^xauusd-30m(-[a-z0-9-]{1,40})?$');

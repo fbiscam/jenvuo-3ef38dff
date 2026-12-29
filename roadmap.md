@@ -1,8 +1,7 @@
-# Current request: Signals and Terminal
-- [ ] Theme-aware timeframe menu with real 2D/3D candles.
-- [ ] Keep valid last Terminal signal; suppress paused-time entries/tags, preserve structure.
-- [ ] Separate 44-day current-rule replay from original issued history; backfill and automatic updates.
-- [ ] Regression tests, running-page checks and final save.
+# Dec 29 Signals current-rule archive and Terminal intervals
+- [x] Timeframe menu titles larger/bold; real 2D/3D candles; paused-time entries/tags suppressed on Terminal, valid signals kept.
+- [x] Current-rule replay saved separately (since 28 Oct; last 44 days: 50 trades, 33 Win/BE+Win, 17 Loss, none in paused hours); 40 original issued rows untouched. Snapshot key constraint widened (migration 0122). Hourly workflow starts after publish.
+- [x] 478 chart/Signals tests pass; running Signals page checked in both history views; build OK. Signed-in Terminal not exercised.
 
 # Dec 29 large-body filter upgrade
 - [x] Lower large-body threshold only to 1.5× preceding ATR with body ≥85%, all three markets on 30M–1D; shared guide updated, permanent archive unchanged.

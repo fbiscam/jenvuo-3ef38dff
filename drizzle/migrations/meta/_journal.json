@@ -855,6 +855,13 @@
       "when": 1798474629294,
       "tag": "0121_selected_security_fixes_dec28",
       "breakpoints": true
+    },
+    {
+      "idx": 122,
+      "version": "7",
+      "when": 1798533957249,
+      "tag": "0122_allow_versioned_gold_signal_snapshot",
+      "breakpoints": true
     }
   ]
 }

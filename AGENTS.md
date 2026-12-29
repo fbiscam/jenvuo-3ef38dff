@@ -58,4 +58,4 @@
 - News AI uses news-bias.functions.ts with verified release data, paid/admin access and a service-only snapshot claim in news_ai_bias; never replay failed/unknown snapshots or invent unsupported pair directions. Why: readers share one sourced analysis without duplicate billing or false certainty.
 - Chart history parallelism stays request-local and reconciles page cursors against actual oldest candles; browser Query owns timeframe reuse, never shared server pending promises. Why: preserve sparse history and avoid cross-request Worker hangs.
 
-- Current-rule Gold simulations use version-prefixed IDs and a separate snapshot key in the existing archive; original issued rows remain accessible. Hourly App Workflow owns unattended catch-up, because retrospective rules must not erase issued losses.
+- Current-rule Gold simulations use version-prefixed IDs and their own snapshot key; an hourly App Workflow catches up: new rules must not erase issued losses.
