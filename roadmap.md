@@ -1,3 +1,8 @@
+# Dec 29 stable public cards and simpler intervals
+- [x] Removed interval heading, pencil and search; supported pills and selection unchanged.
+- [x] Shared inversion removed; Models, Help (including collection/related), Killzones and Insights keep resting colors on hover/focus in both themes.
+- [x] Running public pages and actual shared interval menu passed at 1280/390px in light/dark, including Gemini/Claude cards and all 14 selections. Temporary QA route removed; full signed-in Terminal not exercised. Latest build check OK.
+
 # Dec 29 remove Choppy entry pause
 - [x] Remove Choppy / Wait for all Terminal pairs; reduce Gold/EUR weekly-open wait to two hours, BTC exempt. Preserve other strategy/risk rules and archived trades.
 - [x] 445 chart/Signals tests pass, including all three pair entries, chop-label removal, two-hour winter/summer boundaries, weekly-open tag blocking and existing risk handling. Latest build OK; signed-in live Terminal not exercised.

@@ -155,13 +155,13 @@ function ArticlePage() {
                     <Link
                       to="/help/$collection/$slug"
                       params={{ collection: collection.slug, slug: a.slug }}
-                      className="group flex items-start justify-between gap-4 px-5 py-4 hover:bg-gc-panel transition"
+                      className="group flex items-start justify-between gap-4 px-5 py-4 transition"
                     >
                       <div>
                         <div className="text-sm font-medium text-gc-ink">{a.title}</div>
                         <div className="mt-0.5 text-xs text-gc-ink-muted">{a.summary}</div>
                       </div>
-                      <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-zinc-400 group-hover:text-gc-blue transition" />
+                      <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-zinc-400 transition" />
                     </Link>
                   </li>
                 ))}

@@ -80,13 +80,13 @@ function CollectionPage() {
                 <Link
                   to="/help/$collection/$slug"
                   params={{ collection: collection.slug, slug: a.slug }}
-                  className="group flex items-start justify-between gap-4 px-5 sm:px-6 py-5 hover:bg-zinc-50 transition"
+                  className="group flex items-start justify-between gap-4 px-5 sm:px-6 py-5 transition"
                 >
                   <div>
                     <div className="text-base font-medium text-zinc-900">{a.title}</div>
                     <div className="mt-1 text-sm text-zinc-600">{a.summary}</div>
                   </div>
-                  <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-zinc-400 group-hover:text-zinc-900 transition" />
+                  <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-zinc-400 transition" />
                 </Link>
               </li>
             ))}

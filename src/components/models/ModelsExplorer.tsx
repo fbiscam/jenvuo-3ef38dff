@@ -89,7 +89,7 @@ function MiniTable({ title, sub, rows, cols, onPick }: {
           </thead>
           <tbody>
             {rows.map((m, i) => (
-              <tr key={m.id} onClick={() => onPick(m.id)} className="cursor-pointer border-b border-gc-line last:border-0 hover:bg-gc-section">
+              <tr key={m.id} onClick={() => onPick(m.id)} className="cursor-pointer border-b border-gc-line last:border-0">
                 <td className="py-2.5 tabular-nums text-gc-ink-muted">{i + 1}</td>
                 <td className="py-2.5">
                   <span className="flex items-center gap-2.5 font-medium text-gc-ink"><ModelLogo m={m} size="sm" /><span className="truncate">{m.name}</span></span>
@@ -400,7 +400,7 @@ export default function ModelsExplorer({ apiHref = "/dashboard/api", inShell = f
           <ul>
             {FLAGSHIPS.map((m, i) => (
               <li key={m.id}>
-                <button type="button" onClick={() => pick(m.id)} className="flex w-full items-center gap-3 border-b border-gc-line py-3 text-left last:border-0 hover:bg-gc-section">
+                <button type="button" onClick={() => pick(m.id)} className="flex w-full items-center gap-3 border-b border-gc-line py-3 text-left last:border-0">
                   <span className="w-5 text-center text-sm text-gc-ink-muted">{i + 1}</span>
                   <ModelLogo m={m} />
                   <span className="min-w-0 flex-1">
@@ -539,7 +539,7 @@ export default function ModelsExplorer({ apiHref = "/dashboard/api", inShell = f
               {list.map((m) => (
                 <li key={m.id}>
                   <button type="button" onClick={() => setSelected(m.id)}
-                    className={cn("flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left", m.id === current.id ? "bg-gc-console-rail-active" : "hover:bg-gc-section")}>
+                    className={cn("flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left", m.id === current.id ? "bg-gc-console-rail-active" : "")}>
                     <ModelLogo m={m} size="sm" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-gc-ink">{m.name}</span>

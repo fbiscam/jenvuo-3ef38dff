@@ -138,7 +138,7 @@ function HelpCenterPage() {
                     <div className="px-4 py-6 text-sm text-gc-ink-muted">No articles match "{q}".</div>
                   ) : (
                     results.map(({ collection, article }) => (
-                      <Link key={`${collection.slug}/${article.slug}`} to="/help/$collection/$slug" params={{ collection: collection.slug, slug: article.slug }} className="flex items-start justify-between gap-4 border-b border-gc-line px-4 py-3 last:border-b-0 hover:bg-gc-canvas">
+                      <Link key={`${collection.slug}/${article.slug}`} to="/help/$collection/$slug" params={{ collection: collection.slug, slug: article.slug }} className="flex items-start justify-between gap-4 border-b border-gc-line px-4 py-3 last:border-b-0">
                         <div>
                           <div className="text-sm font-medium">{article.title}</div>
                           <div className="mt-1 text-xs text-gc-ink-muted">{collection.title}</div>

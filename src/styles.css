@@ -3552,10 +3552,7 @@ body :is(a, button, [role="button"]).bg-gc-ink { color: var(--background) !impor
 body :is(a, button, [role="button"]).bg-white { color: #000 !important; }
 body :is(a, button, [role="button"]):is(.bg-primary, .bg-foreground, .bg-home-accent, .bg-gc-blue, .bg-gc-ink, .bg-white) :is(span, p, svg) { color: inherit !important; }
 
-/* A light card always has black ink, including explicitly styled child labels. */
-:root { --public-hover-surface: #fff; --public-hover-ink: #000; }
-.public-invert-card:is(:hover, :focus-visible) { background-color: var(--public-hover-surface) !important; color: var(--public-hover-ink) !important; }
-body .public-invert-card:is(:hover, :focus-visible) :is(h2, h3, h4, p, span, div, svg) { color: var(--public-hover-ink) !important; }
+/* Public cards keep their resting surface and ink in both themes. */
 .public-invert-card:focus-visible { outline: 2px solid var(--foreground); outline-offset: 3px; }
 
 /* Public utility pages share the About/Platform framed, notched vocabulary. */
@@ -4176,14 +4173,12 @@ html:not(.dark) .site-public { --foreground:#000; --muted-foreground:#000; --car
 html:not(.dark) .site-public :is(.text-muted-foreground,.text-gc-ink-muted,[class*="text-zinc-"],[class*="text-gray-"],[class*="text-neutral-"]) { color:#000!important; }
 html:not(.dark) .site-public :is(.bg-black,.bg-primary,.bg-foreground,.bg-gc-ink,.bg-gc-blue,.bg-home-accent) { --foreground:#fff; --muted-foreground:#fff; --card-foreground:#fff; --gc-ink:#fff; --gc-ink-muted:#fff; color:#fff!important; }
 html:not(.dark) .site-public :is(.bg-black,.bg-primary,.bg-foreground,.bg-gc-ink,.bg-gc-blue,.bg-home-accent) :is(h1,h2,h3,h4,p,span,div,li,a,button,small,svg) { color:#fff!important; }
-html:not(.dark) .site-public .public-invert-card:is(:hover,:focus-visible),html:not(.dark) .site-public .public-invert-card:is(:hover,:focus-visible) :is(h2,h3,h4,p,span,div,svg) { color:#000!important; }
 html body .revival-chat-dialog { background:var(--popover); color:var(--popover-foreground); }
 html body .revival-chat-dialog :is(h2,p,input) { color:var(--popover-foreground); }
 html body .revival-dashboard:not(.revival-terminal) main :is(.revival-setting-card,.revival-usage-card,.revival-usage-cards,.assistant-card) { border-radius:6px!important; }
 html body .revival-dashboard:not(.revival-terminal) .settings-page :is(button,a.assistant-pill,a[class*="rounded"],input,select) { border-radius:6px!important; }
 html:not(.dark) .site-public .bg-feature { --feature-foreground:#fff; --foreground:#fff; --muted-foreground:#fff; color:#fff!important; }
 html:not(.dark) .site-public .bg-feature :is(h1,h2,h3,h4,p,span,div,li,a,button,small,svg) { color:#fff!important; }
-html:not(.dark) .site-public .bg-feature.public-invert-card:is(:hover,:focus-visible),html:not(.dark) .site-public .bg-feature.public-invert-card:is(:hover,:focus-visible) :is(h2,h3,h4,p,span,div,svg) { color:#000!important; }
 html:not(.dark) .site-public :is(.bg-white,.bg-feature-foreground,.bg-primary-foreground) { color:#000!important; --foreground:#000; --muted-foreground:#000; }
 html:not(.dark) .site-public :is(.bg-white,.bg-feature-foreground,.bg-primary-foreground) :is(span,p,svg,h2,h3) { color:#000!important; }
 html:not(.dark) .site-public :is(h1,h2,h3,h4,h5,h6,p,li,small,span,label,dt,dd,td,th) { color:#000!important; }
