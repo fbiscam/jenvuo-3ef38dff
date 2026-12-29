@@ -5,6 +5,7 @@
 //     componentTagger (dev-only), VITE_* env injection, @ path alias, React/TanStack dedupe,
 //     error logger plugins, and sandbox detection (port/host/strictPort).
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
+import { workflowsPlugin } from "@lovable.dev/workflows-sdk/vite";
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 import type { Plugin, ViteDevServer } from "vite";
@@ -122,7 +123,7 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
-    plugins: [serverFnManifestRegen(), mcpPlugin()],
+    plugins: [workflowsPlugin(), serverFnManifestRegen(), mcpPlugin()],
     server: {
       // Allow the jenvu.com subdomains so dev/preview can serve them too.
       allowedHosts: [".jenvu.com", ".lovable.app", "localhost"],

@@ -99,6 +99,8 @@ const TIMEFRAMES = [
   { key: "6h", tv: "360", label: "6H" },
   { key: "12h", tv: "720", label: "12H" },
   { key: "1d", tv: "D", label: "1D" },
+  { key: "2d", tv: "2D", label: "2D" },
+  { key: "3d", tv: "3D", label: "3D" },
 ];
 
 // Chart questions are answered from the desk's deterministic chart read

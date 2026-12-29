@@ -26,10 +26,10 @@ export function ChartIntervalMenu({ timeframe, timeframes, onChange, theme, trig
           const items = timeframes.filter((item) => item.key.endsWith(suffix));
           return items.length ? (
             <section key={suffix} aria-label={title} className="mb-4 last:mb-0">
-              <h3 className="mb-2 text-[10px] font-normal uppercase tracking-wide text-muted-foreground">{title}</h3>
+              <h3 className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-foreground">{title}</h3>
               <div className="grid grid-cols-4 gap-1.5">
                 {items.map((item) => (
-                  <button key={item.key} type="button" aria-pressed={item.key === timeframe.key} onClick={() => { onChange(item); setOpen(false); }} className={cn("h-8 rounded-lg border border-border text-[12px] transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring", item.key === timeframe.key ? "terminal-interval-selected font-semibold" : "bg-transparent text-foreground")}>
+                  <button key={item.key} type="button" aria-pressed={item.key === timeframe.key} onClick={() => { onChange(item); setOpen(false); }} className={cn("h-8 rounded-lg border border-border text-[13px] transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring", item.key === timeframe.key ? "terminal-interval-selected font-semibold" : "bg-transparent text-foreground")}>
                     {suffix === "d" ? item.key.toUpperCase() : item.key}
                   </button>
                 ))}

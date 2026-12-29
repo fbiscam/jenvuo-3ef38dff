@@ -1,5 +1,5 @@
 import { advanceBreakeven, retainTrailingStop } from "@/lib/chart/breakeven";
-import { advanceIssuedSignal, observeIssuedSignal, replayLatestIssuedSignal, type IssuedSignal } from "@/lib/chart/issued-signal";
+import { advanceIssuedSignal, observeIssuedSignal, replayLatestIssuedSignal, issuedSignalAllowed, type IssuedSignal } from "@/lib/chart/issued-signal";
 import { BreakevenNotice } from "./BreakevenNotice";
 import { bidAsk } from "@/lib/chart/demo-trading";
 import { createPortal } from "react-dom";
@@ -557,11 +557,12 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
       const toClosed = (b: OhlcvBar) => ({t:b.time*1000,o:b.open,h:b.high,l:b.low,c:b.close});
       const previousIssued = issuedSignal.current;
       let latest = previousIssued?.series === series && lastClosedT >= previousIssued.closedT ? previousIssued.signal : null;
+      if (latest && !issuedSignalAllowed(latest, asset, stepSeconds)) latest = null;
       const evaluate = (prefix: OhlcvBar[]): IssuedSignal | null => {
         const end = prefix.at(-1)!;
         const overlay = computeSmcOverlay(prefix,end.close,null,{useVolume:asset==='BTCUSD',strict30m:true,signalAsset:asset,decisionTime:(end.time+stepSeconds)*1000,stepTrailing:true});
         const trade = overlay.swingBreak;
-        return trade ? {trade,strategies:[...(overlay.priceAction?.[trade.t]?['Price action']:[]),...(overlay.swingSweeps?.[trade.t]?['Sweep']:[])]} : null;
+        return trade && issuedSignalAllowed({trade,strategies:[]}, asset, stepSeconds) ? {trade,strategies:[...(overlay.priceAction?.[trade.t]?['Price action']:[]),...(overlay.swingSweeps?.[trade.t]?['Sweep']:[])]} : null;
       };
       if (previousIssued?.series !== series || lastClosedT < previousIssued.closedT) latest = replayLatestIssuedSignal(closed,evaluate);
       else if (lastClosedT > previousIssued.closedT) {

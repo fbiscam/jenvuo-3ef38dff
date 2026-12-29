@@ -1,6 +1,6 @@
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
-import { advanceIssuedSignal, observeIssuedSignal, replayLatestIssuedSignal, type IssuedSignal } from './issued-signal';
+import { advanceIssuedSignal, issuedSignalAllowed, observeIssuedSignal, replayLatestIssuedSignal, type IssuedSignal } from './issued-signal';
 const sell: IssuedSignal={trade:{t:0,entryT:1000,side:'SELL',entry:3606.05,sl:3613.46},strategies:['Price action'],processedT:1000};
 it('an issued SELL becomes a loss when its pivot vanishes on the SL candle',()=>{
  const rows=[{t:1000,o:3610.28,h:3613.46,l:3605.63,c:3606.05},{t:2000,o:3606.05,h:3613.05,l:3604.81,c:3610.74},{t:3000,o:3610.83,h:3620.37,l:3609.84,c:3618.32}];
@@ -33,4 +33,14 @@ it('a quiet recent window still restores the last older issued signal on reload'
  const bars=Array.from({length:100},(_,i)=>({time:i+1,open:100,high:101,low:99,close:100}));
  const latest=replayLatestIssuedSignal(bars,prefix=>prefix.at(-1)!.time===25?{trade:{t:24000,entryT:25000,side:'SELL',entry:100,sl:101},strategies:['Price action']}:null);
  assert.equal(latest?.trade.entryT,25000);assert.equal(latest?.trade.exitReason,'SL');
+});
+it('paused-time last entries are hidden, allowed closed signals survive until a newer entry',()=>{
+ const at=(hour:number)=>({...sell,trade:{...sell.trade,entryT:Date.parse(`2026-12-29T${String(hour).padStart(2,'0')}:30:00Z`)}});
+ assert.equal(issuedSignalAllowed(at(0),'XAUUSD',1800),true); // 06:00 PKT opens
+ assert.equal(issuedSignalAllowed(at(23),'XAUUSD',1800),false);
+ assert.equal(issuedSignalAllowed(at(7),'XAUUSD',1800),false); // 13:00 PKT
+ assert.equal(issuedSignalAllowed(at(9),'XAUUSD',1800),true); // 15:00 PKT
+ assert.equal(issuedSignalAllowed(at(23),'BTCUSD',1800),true);
+ assert.equal(issuedSignalAllowed(at(23),'XAUUSD',900),true);
+ assert.equal(observeIssuedSignal(sell,null,[])?.trade.entryT,sell.trade.entryT);
 });

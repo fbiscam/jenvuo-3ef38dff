@@ -1,3 +1,9 @@
+# Current request: Signals and Terminal
+- [ ] Theme-aware timeframe menu with real 2D/3D candles.
+- [ ] Keep valid last Terminal signal; suppress paused-time entries/tags, preserve structure.
+- [ ] Separate 44-day current-rule replay from original issued history; backfill and automatic updates.
+- [ ] Regression tests, running-page checks and final save.
+
 # Dec 29 large-body filter upgrade
 - [x] Lower large-body threshold only to 1.5× preceding ATR with body ≥85%, all three markets on 30M–1D; shared guide updated, permanent archive unchanged.
 - [x] 98 boundary, all-pair/all-interval overlay, timing, issued-signal and Signals profit regressions pass. Signed-in Terminal and broker execution not exercised.

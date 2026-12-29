@@ -1,3 +1,4 @@
+import { scheduledEntryPause, mondayOpenPause } from './entry-pause';
 import { advanceBreakeven } from './breakeven';
 import { oneCandleExitTurn } from './confirmation-trade';
 import { visibleLiveSwings } from './live-swings';
@@ -52,4 +53,11 @@ export function replayLatestIssuedSignal<T extends { time: number; open: number;
     scan(recentStart, bars.length);
   }
   return latest;
+}
+/** Display eligibility only: never changes or deletes an issued archive record. */
+export function issuedSignalAllowed(signal: IssuedSignal | null, asset: string, stepSeconds: number): boolean {
+  if (!signal) return false;
+  if (stepSeconds < 1800 || stepSeconds > 86400) return true;
+  const close = signal.trade.entryT + stepSeconds * 1000;
+  return !scheduledEntryPause(close, asset, stepSeconds) && !mondayOpenPause(close, asset);
 }

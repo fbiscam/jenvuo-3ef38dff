@@ -53,9 +53,7 @@ it('Signals risk settings lock 1R after 2R for BUY and SELL',()=>{
 });
 it('month-year choices contain only months intersecting the permitted date window',()=>{assert.deepEqual(signalMonths('2026-09-27','2026-12-27'),['2026-09','2026-10','2026-11','2026-12']);assert.deepEqual(signalMonths('2026-11-30','2027-02-28'),['2026-11','2026-12','2027-01','2027-02']);});
 
-it('only Last 7 days is offered on 27 Dec 2026; 30/45/90 unlock after that many days',()=>{assert.deepEqual(signalPeriods('2026-12-27'),[7]);assert.deepEqual(signalPeriods('2027-01-25'),[7]);assert.deepEqual(signalPeriods('2027-01-26'),[7,30]);assert.deepEqual(signalPeriods('2027-02-09'),[7,30]);assert.deepEqual(signalPeriods('2027-02-10'),[7,30,45]);assert.deepEqual(signalPeriods('2027-03-26'),[7,30,45]);assert.deepEqual(signalPeriods('2027-03-27'),[7,30,45,90]);});
-it('a locked period in the address falls back to Last 7 days',()=>{for(const p of ['30','45','90']){const r=signalRange({period:p},'2026-12-21','2026-12-27');assert.equal(r.period,7);assert.equal(r.from,'2026-12-21');assert.equal(r.days,7);}assert.equal(signalRange({period:'30'},'2026-12-21','2027-01-26').period,30);});
-it('page shows nothing older than the first seven-day window, then follows the three-month window',()=>{assert.equal(signalResultsStart('2026-09-27'),'2026-12-21');assert.equal(signalResultsStart('2027-01-15'),'2027-01-15');});
+it('44-day replay shortcut and older dates are available without pretending 90 days exist',()=>{assert.deepEqual(signalPeriods('2026-12-29'),[7,30,44]);assert.equal(signalRange({period:'44'},'2026-11-15','2026-12-29').from,'2026-11-16');assert.equal(signalResultsStart('2026-09-29'),'2026-11-15');assert.equal(signalResultsStart('2027-01-15'),'2027-01-15');});
 
 const HALF=1800000,at=(i:number)=>new Date(i*HALF).toISOString();
 const saved=(over:Partial<import('./gold-signals').GoldSignal>={}):import('./gold-signals').GoldSignal=>({id:'x-SELL',strategies:['Price action'],side:'SELL',entryAt:at(1),entry:100,sl:110,currentSl:100,tp1:90,tp2:80,tp3:70,breakevenAt:at(2),exitAt:at(4),exit:99,result:'Win',r1:true,r2:true,r3:false,...over});

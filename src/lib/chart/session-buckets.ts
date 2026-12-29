@@ -61,7 +61,8 @@ export function sessionBucketMs(t: number, stepMs: number): number {
   const anchor = sessionAnchor(t);
   if (stepMs >= DAY) {
     const local = anchor + nyOffsetMs(anchor) + DAY; // next calendar day = trading date
-    return Math.floor(local / DAY) * DAY;
+    const date = Math.floor(local / DAY) * DAY;
+    return stepMs > DAY ? Math.floor(date / stepMs) * stepMs : date;
   }
   return anchor + Math.floor((t - anchor) / stepMs) * stepMs;
 }

@@ -644,14 +644,16 @@ const TF_MS: Record<string, number> = {
   "6h": 6 * 60 * 60_000,
   "12h": 12 * 60 * 60_000,
   "1d": 24 * 60 * 60_000,
+  "2d": 48 * 60 * 60_000,
+  "3d": 72 * 60 * 60_000,
 };
 
 /** Smaller source candles each Terminal timeframe is built from (session-bucketed). */
 const TERMINAL_SOURCE_TF: Record<string, string> = {
-  "3m": "1m", "10m": "5m", "45m": "15m", "2h": "1h", "3h": "1h", "4h": "1h", "6h": "1h", "12h": "1h", "1d": "1h",
+  "2d": "1d", "3d": "1d", "3m": "1m", "10m": "5m", "45m": "15m", "2h": "1h", "3h": "1h", "4h": "1h", "6h": "1h", "12h": "1h", "1d": "1h",
 };
 const TERMINAL_SOURCE_LIMIT: Record<string, number> = {
-  "15m": 3200, "3m": 3000, "10m": 2000, "45m": 3000, "2h": 2000, "3h": 3000, "4h": 4000, "6h": 4000, "12h": 4000, "1d": 4000,
+  "30m": 3200, "2d": 1000, "3d": 1000, "15m": 3200, "3m": 3000, "10m": 2000, "45m": 3000, "2h": 2000, "3h": 3000, "4h": 4000, "6h": 4000, "12h": 4000, "1d": 4000,
 };
 function terminalSourceTf(tf: string): string { return TERMINAL_SOURCE_TF[tf] ?? tf; }
 function terminalSourceLimit(tf: string): number { return TERMINAL_SOURCE_LIMIT[tf] ?? 1000; }
@@ -1538,7 +1540,7 @@ async function loadBtcTerminalChart(tf: string): Promise<TerminalChartPayload> {
     // Binance blocks some server regions — fall back to Coinbase (aggregated).
     const cbBase: Record<string, string> = {
       "1m": "1m", "3m": "1m", "5m": "5m", "10m": "5m", "15m": "15m", "30m": "15m", "45m": "15m",
-      "1h": "1h", "2h": "1h", "3h": "1h", "4h": "1h", "6h": "1h", "12h": "1h", "1d": "1d", "1D": "1d",
+      "1h": "1h", "2h": "1h", "3h": "1h", "4h": "1h", "6h": "1h", "12h": "1h", "1d": "1d", "2d": "1d", "3d": "1d", "1D": "1d",
     };
     fetchTf = cbBase[tf] ?? "15m";
     try {
