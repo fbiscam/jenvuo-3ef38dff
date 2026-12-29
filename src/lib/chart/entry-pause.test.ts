@@ -1,6 +1,6 @@
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
-import { choppyMarket, entryPause, mondayOpenPause } from './entry-pause';
+import { entryPause, mondayOpenPause } from './entry-pause';
 import { confirmationTrade } from './confirmation-trade';
 import { computeSmcOverlay } from './smc-overlay';
 import type { SwingHistoryBar } from './swing-entry-history';
@@ -9,31 +9,15 @@ import { replaySwingEntries } from './swing-entry-history';
 const start = Date.parse('2026-12-29T10:00:00Z');
 const bars = (closes: number[], time = start): SwingHistoryBar[] => closes.map((c, i) => ({ t: time + i * 1800000, o: c, h: c + 2, l: c - 2, c }));
 
-it('pauses repeated overlapping range candles but allows directional progress', () => {
-  assert.equal(choppyMarket(bars([100,101,100,101,100,101,100,101])), true);
-  assert.equal(choppyMarket(bars([100,102,104,106,108,110,112,114])), false);
-  assert.equal(choppyMarket(bars([100,100,100,100,100,100,100,100])), false);
-  assert.equal(choppyMarket(bars([100,101,100])), false);
+it('overlapping candles and alternating swings do not pause any pair', () => {
+  const b = bars([100,101,100,101,100,101,100,101]);
+  const swings = b.map((bar,i) => ({confirmedT:bar.t,kind:i%2?'low' as const:'high' as const}));
+  for (const asset of ['XAUUSD','EURUSD','BTCUSD']) {
+    assert.equal(entryPause(b,swings,asset),null);
+  }
 });
-it('alternating observed swings block low-progress moves, never future swings', () => {
-  const b = bars([100,102,103,101,100,102,103,102]);
-  const swings = b.slice(2,6).map((b,i) => ({confirmedT:b.t,kind:i%2?'low' as const:'high' as const}));
-  assert.equal(choppyMarket(b,swings),true);
-  assert.equal(choppyMarket(b,swings.map(s=>({...s,confirmedT:s.confirmedT+86400000}))),false);
-});
-it('rapid overlapping opposite swings pause even with a directional larger leg', () => {
-  const b=bars([100,102,101,104,105,106,107,108]);
-  const swings=b.slice(3,7).map((b,i)=>({confirmedT:b.t,kind:i%2?'low' as const:'high' as const}));
-  assert.equal(choppyMarket(b,swings),true);
-  assert.equal(choppyMarket(b,swings.map(s=>({...s,confirmedT:s.confirmedT+86400000}))),false);
-  const trend=bars([100,104,108,112,116,120,124,128]);
-  assert.equal(choppyMarket(trend,swings),false);
-});
-it('frequent overlapping candle reversals pause without requiring confirmed anchors',()=>{
- assert.equal(choppyMarket(bars([100,102,101,103,102,104,103,105])),true);
-});
-it('Gold weekly opening is exactly three hours and DST-aware; BTC is exempt', () => {
-  for (const [open,end] of [['2026-12-27T22:00:00Z','2026-12-28T01:00:00Z'],['2026-07-12T21:00:00Z','2026-07-13T00:00:00Z']]) {
+it('Gold weekly opening is exactly two hours and DST-aware; BTC is exempt', () => {
+  for (const [open,end] of [['2026-12-27T22:00:00Z','2026-12-28T00:00:00Z'],['2026-07-12T21:00:00Z','2026-07-12T23:00:00Z']]) {
     assert.equal(mondayOpenPause(Date.parse(open)-1,'XAUUSD'),false);
     assert.equal(mondayOpenPause(Date.parse(open),'XAUUSD'),true);
     assert.equal(mondayOpenPause(Date.parse(end)-1,'XAUUSD'),true);
@@ -47,7 +31,7 @@ it('Gold weekly opening is exactly three hours and DST-aware; BTC is exempt', ()
 it('decision uses candle close, not pivot or candle-open time', () => {
   const b=bars([100,101],Date.parse('2026-12-27T21:00:00Z'));
   assert.equal(entryPause(b,[],'XAUUSD'),'Monday open · Wait');
-  assert.equal(entryPause(b,[],'XAUUSD',Date.parse('2026-12-28T01:00:00Z')),null);
+  assert.equal(entryPause(b,[],'XAUUSD',Date.parse('2026-12-28T00:00:00Z')),null);
 });
 const sellBars: SwingHistoryBar[] = [
   {t:start,o:102,h:110,l:100,c:104},
@@ -68,19 +52,22 @@ it('historical Monday entry and BE history are vetoed, not merely hidden afterwa
   assert.equal(confirmationTrade(b,[a],[],null,10,true,history,'XAUUSD'),null);
   assert.deepEqual(history,[]);
 });
-it('historical chop entry disappears on replay even if later candles trend', () => {
+it('historical chop entry is preserved on replay even if later candles trend', () => {
   const b=bars([100,101,100,101,100,101,100,101]);
   const a={t:b[5]!.t,swingT:b[5]!.t,confirmedT:b[7]!.t,price:103,kind:'high' as const};
   assert.ok(confirmationTrade(b,[a],[]));
-  assert.equal(confirmationTrade(b,[a],[],null,10,false,undefined,'XAUUSD'),null);
-  assert.equal(confirmationTrade([...b,...bars([103,105,107],start+8*1800000)],[a],[],null,10,false,undefined,'XAUUSD'),null);
+  for (const asset of ['XAUUSD','EURUSD','BTCUSD']) {
+    assert.deepEqual(confirmationTrade(b,[a],[],null,10,false,undefined,asset),confirmationTrade(b,[a],[],null,10));
+  }
+  const later = [...b,...bars([103,105,107],start+8*1800000)];
+  assert.deepEqual(confirmationTrade(later,[a],[],null,10,false,undefined,'XAUUSD'),confirmationTrade(later,[a],[],null,10));
 });
-it('overlay shows wait and preserves structural pivots with historical vetoes', () => {
+it('overlay never shows Choppy wait and preserves structural pivots', () => {
   const b=bars(Array.from({length:40},(_,i)=>i%2?101:100));
   const o=b.map(b=>({time:b.t/1000,open:b.o,high:b.h,low:b.l,close:b.c,volume:0}));
   const before=computeSmcOverlay(o,101,null,{strict30m:true});
   const after=computeSmcOverlay(o,101,null,{strict30m:true,signalAsset:'XAUUSD'});
-  assert.equal(after.entryPause,'Choppy / Wait');
+  assert.equal(after.entryPause,null);
   assert.deepEqual(after.pivots,before.pivots);
 });
 it('overlay removes real historical PA/Sweep entries and Watch markers during weekly open', () => {

@@ -1,3 +1,7 @@
+# Dec 29 remove Choppy entry pause
+- [x] Remove Choppy / Wait for all Terminal pairs; reduce Gold/EUR weekly-open wait to two hours, BTC exempt. Preserve other strategy/risk rules and archived trades.
+- [x] 445 chart/Signals tests pass, including all three pair entries, chop-label removal, two-hour winter/summer boundaries, weekly-open tag blocking and existing risk handling. Latest build OK; signed-in live Terminal not exercised.
+
 # Current focus-box request
 - [x] Remove dotted focus boxes from Chat, dashboard controls and shared popups without changing normal borders or draft saving. Running-app stylesheet checked using six shared-scope fixtures at 1280/390px in both themes: typing and keyboard focus retain normal borders, no outline/shadow; buttons use a keyboard underline. Eleven draft/history regressions pass; build OK. Real signed-in Chat reload not exercised.
 
