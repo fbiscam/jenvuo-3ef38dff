@@ -2067,6 +2067,10 @@ h1.font-medium, h2.font-medium { letter-spacing: -0.025em; }
   --gc-line: rgba(0, 0, 0, 0.1);
 }
 .ask-jenvu-composer { box-shadow: var(--ask-composer-shadow); }
+.ask-jenvu-send { background: var(--gc-blue); color: var(--gc-on-blue); }
+.ask-jenvu-send:hover:not(:disabled) { background: var(--gc-blue-hover); color: var(--gc-on-blue); }
+.ask-jenvu-send:disabled { background: var(--gc-surface); color: #000000; opacity: 1; }
+.dark .ask-jenvu-send:disabled, html[data-dash-theme="dark"] .ask-jenvu-send:disabled, .terminal-dark .ask-jenvu-send:disabled { background: var(--gc-surface); color: var(--gc-ink-muted); opacity: 1; }
 .dark .ask-jenvu-root,
 html[data-dash-theme="dark"] .ask-jenvu-root {
   color-scheme: dark;

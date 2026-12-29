@@ -34,7 +34,7 @@ export function AskJenvuComposer({ value, onChange, placeholder, disabled, sendD
           aria-label="Ask a question"
           className="max-h-28 min-w-0 flex-1 resize-none bg-transparent py-2 text-[16px] outline-none placeholder:text-gc-ink-muted"
         />
-        <Button type="submit" aria-label="Send" disabled={sendDisabled} className="h-9 w-9 shrink-0 rounded-full bg-gc-blue p-0 text-gc-on-blue hover:bg-gc-blue-hover disabled:bg-gc-surface disabled:text-gc-ink-muted sm:h-10 sm:w-10">
+        <Button type="submit" variant="ghost" aria-label="Send" disabled={sendDisabled} className="ask-jenvu-send h-9 w-9 shrink-0 rounded-full p-0 sm:h-10 sm:w-10">
           <ArrowUp className="h-5 w-5" />
         </Button>
       </div>
