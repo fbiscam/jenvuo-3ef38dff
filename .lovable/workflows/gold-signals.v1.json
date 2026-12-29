@@ -1,0 +1,68 @@
+{
+  "manifestVersion": 1,
+  "sdkVersion": "1.4.0",
+  "workflowId": "gold-signals",
+  "description": "Archives new Gold 30M current-rule candle simulations while preserving original issued history.",
+  "workflowVersion": "v1",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {},
+    "type": "object"
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "caughtUp": {
+        "type": "boolean"
+      },
+      "trades": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "trades",
+      "caughtUp"
+    ],
+    "type": "object"
+  },
+  "triggers": [
+    {
+      "id": "gold-signals-hourly",
+      "schedule": {
+        "cadence": {
+          "hourly": {}
+        },
+        "timeZone": "UTC",
+        "enabled": true,
+        "overlapPolicy": "skip",
+        "input": {}
+      }
+    }
+  ],
+  "graph": {
+    "source": "inferred",
+    "scope": "handler",
+    "complete": true,
+    "nodes": [
+      {
+        "id": "node-0",
+        "label": "Archive Gold signals",
+        "step": {
+          "stepId": "refresh-gold-signals",
+          "description": "Updates the Gold 30-minute current-rule simulation from closed Terminal candles.\n- Applies Gold Pakistan-time entry pauses, the large-body and spike filters, and existing exits.\n- Keeps every accepted simulation permanently, including losses, separately from original issued history.\n- Processes a bounded catch-up and does not place orders or send emails.",
+          "executionPolicy": {
+            "maxAttempts": 2,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 1000,
+            "hasCustomShouldRetry": false
+          }
+        }
+      }
+    ],
+    "edges": [],
+    "diagnostics": []
+  },
+  "current": true,
+  "routePath": "/api/workflows"
+}
