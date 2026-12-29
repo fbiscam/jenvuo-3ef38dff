@@ -1,4 +1,5 @@
 import { advanceBreakeven, retainTrailingStop } from "@/lib/chart/breakeven";
+import { advanceIssuedSignal, observeIssuedSignal, replayLatestIssuedSignal, type IssuedSignal } from "@/lib/chart/issued-signal";
 import { BreakevenNotice } from "./BreakevenNotice";
 import { bidAsk } from "@/lib/chart/demo-trading";
 import { createPortal } from "react-dom";
@@ -527,6 +528,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   // HH/HL/LH/LL, BOS/CHoCH and liquidity labels between accounts.
   const serverTime = payload?.serverTime;
   const observedRisk=useRef<{series:string;closedT:number;trade:NonNullable<NonNullable<ReturnType<typeof computeSmcOverlay>>["swingBreak"]>}|null>(null);
+  const issuedSignal = useRef<{ series: string; closedT: number; signal: IssuedSignal | null } | null>(null);
   const smc = useMemo(() => {
     if (bars.length < 10) return null;
     const now = serverTime ?? Date.now();
@@ -550,6 +552,30 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
         }
       }
       observedRisk.current={series,closedT:lastClosedT,trade:{...result.swingBreak!}};
+    }
+    if (STRICT_SWING_CONFIRMATION_SECONDS.has(stepSeconds)) {
+      const toClosed = (b: OhlcvBar) => ({t:b.time*1000,o:b.open,h:b.high,l:b.low,c:b.close});
+      const previousIssued = issuedSignal.current;
+      let latest = previousIssued?.series === series && lastClosedT >= previousIssued.closedT ? previousIssued.signal : null;
+      const evaluate = (prefix: OhlcvBar[]): IssuedSignal | null => {
+        const end = prefix.at(-1)!;
+        const overlay = computeSmcOverlay(prefix,end.close,null,{useVolume:asset==='BTCUSD',strict30m:true,signalAsset:asset,decisionTime:(end.time+stepSeconds)*1000,stepTrailing:true});
+        const trade = overlay.swingBreak;
+        return trade ? {trade,strategies:[...(overlay.priceAction?.[trade.t]?['Price action']:[]),...(overlay.swingSweeps?.[trade.t]?['Sweep']:[])]} : null;
+      };
+      if (previousIssued?.series !== series || lastClosedT < previousIssued.closedT) latest = replayLatestIssuedSignal(closed,evaluate);
+      else if (lastClosedT > previousIssued.closedT) {
+        for (let i = 0; i < closed.length; i++) {
+          if (closed[i]!.time <= previousIssued.closedT) continue;
+          const prefix = closed.slice(Math.max(0,i+1-400),i+1);
+          latest = observeIssuedSignal(latest,evaluate(prefix),prefix.map(toClosed));
+        }
+      }
+      // Store closed evidence separately: a forming candle may protect an issued trade, never create it.
+      issuedSignal.current = {series,closedT:lastClosedT,signal:latest};
+      const live = latest ? advanceIssuedSignal(latest,closed.map(toClosed),forming?toClosed(forming):null) : null;
+      result.lastSignal = live?.trade ?? null;
+      if (live) result.swingBreak = live.trade;
     }
     return result;
   }, [bars, rawBars, stepSeconds, serverTime, asset]);

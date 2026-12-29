@@ -72,3 +72,5 @@
 - High/Low fractal depth is exported once from live-swings.ts and re-exported by smc-overlay.ts; causal replay and swing consumers use it, with closed wick-retest formulas independent of right-side label confirmation. Why: chart labels and exits must not drift when depth changes.
 
 - Spike entry veto (`entry-spike.ts`, tested) uses Wilder ATR(14) of the preceding closed candles and is asset-independent; the overlay removes a vetoed confirmation's PA/Sweep tag and Watch marker with its entry, leaving the High/Low label. Why: a simple 14-candle average missed spikes the owner-approved history check skipped, and a tag without an entry looked like a signal.
+
+- Strict Terminal issued-signal display and Gold archive use issued-signal.ts to continue immutable accepted entries after provisional pivot invalidation; lastSignal is display-only and never creates entry evidence. Why: a disappeared pivot must not erase issued losses or hide the last signal.

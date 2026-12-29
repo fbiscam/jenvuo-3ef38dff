@@ -114,6 +114,8 @@ export const FRACTAL_WINDOW = 400;
 
 export type SmcOverlay = {
   entryPause?: EntryPause;
+  /** Latest issued signal remains visible, including a clearly closed outcome. Display only. */
+  lastSignal?: SwingEntryTrade | null;
   /** Bounded recent strategy history, requested only by the email job. */
   confirmationTrades?: SwingEntryTrade[];
   pivots: StructurePivot[];
@@ -1712,16 +1714,18 @@ export function renderSmcOverlay(
     const p = smc.swingPlan;
     sdPlan({ t: p.t, plan: { side: `${p.side} ${p.grade}`, entry: p.entry, sl: p.sl, tp1: p.tp1, tp2: p.tp2 } } as unknown as SdZone);
   }
-  // Exited levels stay hidden until the next qualifying entry.
-  const drawSwingTrade = (b: SwingEntryTrade) => {
-    if (!swingLevelsVisible(b)) return;
+  // The latest issued signal remains visible; closed levels are explicitly historical.
+  const drawSwingTrade = (b: SwingEntryTrade, retained = false) => {
+    if (!retained && !swingLevelsVisible(b)) return;
     const x0 = pr.x(b.entryT / 1000);
     const x1 = pr.width;
     if (x0 == null || x1 == null || x0 > pr.width || x1 < 0) return;
     ctx.save();
     ctx.font = "11px 'JetBrains Mono', ui-monospace, monospace";
     ctx.lineWidth = 1.25;
-    const rows = swingRiskLabels(b);
+    const rows: Array<[string, number, string]> = b.exitT !== undefined
+      ? [[`Last ${b.side} ENTRY`, b.entry, '#FD5510'], ...((b.exit ?? b.entry) === (b.initialSl ?? b.sl) ? [] : [['Initial SL', b.initialSl ?? b.sl, 'rgb(239,68,68)'] as [string,number,string]]), [`Closed · ${b.exitReason ?? 'Exit'}`, b.exit ?? b.entry, '#888888']]
+      : swingRiskLabels(b);
     if (smc.estimatedTp1 != null) rows.push(["Estimated TP1", smc.estimatedTp1, "#089981"]);
     for (const [name, price, color] of rows) {
       const y = pr.y(price);
@@ -1736,7 +1740,7 @@ export function renderSmcOverlay(
     }
     ctx.restore();
   };
-  if (toggles.swingBreak && smc.swingBreak) drawSwingTrade(smc.swingBreak);
+  if (toggles.swingBreak && (smc.lastSignal || smc.swingBreak)) drawSwingTrade((smc.lastSignal || smc.swingBreak)!, !!smc.lastSignal);
   // Candle 1 early entry: lines start on the trigger candle — user request.
   if (toggles.earlyEntry && smc.earlyEntry) {
     const e = smc.earlyEntry;

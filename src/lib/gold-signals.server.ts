@@ -1,5 +1,6 @@
 import { computeSmcOverlay } from './chart/smc-overlay';
 import { GOLD_SIGNAL_REPLAY_OPTIONS, signalDays, signalRow, signalWindowStart, signalResultsStart, type GoldSignal, type GoldSignalSnapshot } from './gold-signals';
+import { advanceIssuedSignal, type IssuedSignal } from './chart/issued-signal';
 const KEY='xauusd-30m',BAR=1800000,WARMUP=150,MAX_BARS=350,PAGE=500;
 type Meta={updatedAt:string;provider:string;coverageStart:string|null;cursor?:number;caughtUp?:boolean};
 type Db=typeof import('@/integrations/supabase/client.server')['supabaseAdmin'];
@@ -46,10 +47,15 @@ export async function refreshGoldSignals(): Promise<GoldSignalSnapshot> {
   const payload=await loadTerminalChart('30m','XAUUSD');
   const closed=payload.bars.filter(b=>(b.time+1800)*1000<=now&&!isMarketClosed(new Date(b.time*1000))).sort((a,b)=>a.time-b.time);
   if(!closed.length)throw new Error('No candles');
-  const open=await db.from('gold_signal_trades').select('id').eq('result','Open').limit(100);
+  const open=await db.from('gold_signal_trades').select('id,data').eq('result','Open').limit(100);
   if(open.error)throw new Error('Archive not readable');
   const cursor=meta.cursor??0;
-  const found=new Map<string,GoldSignal>();let done=0,last=cursor,caughtUp=true;let finalIds=new Set<string>(),finalStart=Infinity;
+  const found=new Map<string,GoldSignal>(),issued=new Map<string,IssuedSignal>();let done=0,last=cursor,caughtUp=true;
+  for(const item of open.data){
+   const row=item.data as unknown as GoldSignal,entryT=Date.parse(row.entryAt)-BAR;
+   // Reconstruct from the original immutable entry/SL; never start earlier candles with a later armed stop.
+   issued.set(item.id,{trade:{t:entryT,entryT,side:row.side,entry:row.entry,sl:row.sl},strategies:row.strategies});
+  }
   // Replay bounded CLOSED prefixes after the saved cursor. A later pivot cannot retrospectively create an earlier entry.
   for(let i=WARMUP;i<closed.length;i++){
    const bar=closed[i]!,closeMs=bar.time*1000+BAR;if(closeMs<=cursor)continue;
@@ -57,18 +63,22 @@ export async function refreshGoldSignals(): Promise<GoldSignalSnapshot> {
    done++;last=closeMs;
    const prefix=closed.slice(Math.max(0,i+1-400),i+1);
    const overlay=computeSmcOverlay(prefix,bar.close,null,GOLD_SIGNAL_REPLAY_OPTIONS);
-   finalIds=new Set((overlay.confirmationTrades??[]).map(t=>`${t.entryT}-${t.side}`));finalStart=prefix[0]!.time*1000;
+   const candles=prefix.map(b=>({t:b.time*1000,o:b.open,h:b.high,l:b.low,c:b.close}));
+   // Settle issued entries even when their provisional pivot is no longer in the newest overlay.
+   for(const [id,signal] of issued){
+    const advanced=advanceIssuedSignal(signal,candles);
+    issued.set(id,advanced);found.set(id,signalRow(advanced.trade,advanced.strategies,candles));
+   }
    for(const trade of overlay.confirmationTrades??[]){
     const strategies=[...(overlay.priceAction?.[trade.t]?['Price action']:[]),...(overlay.swingSweeps?.[trade.t]?['Sweep']:[])];
     if(!strategies.length)continue;
-    const row=signalRow(trade,strategies,prefix.map(b=>({t:b.time*1000,o:b.open,h:b.high,l:b.low,c:b.close})));
+    const row=signalRow(trade,strategies,candles);
+    if(issued.has(row.id))continue;
+    issued.set(row.id,{trade:{...trade},strategies,processedT:bar.time*1000});
     const prior=found.get(row.id);if(!prior||prior.result==='Open')found.set(row.id,row);
    }
   }
-  // An entry the newest closed history no longer contains was withdrawn before any outcome: it has no result to report.
-  const withdrawn=[...new Set([...open.data.map(r=>r.id),...[...found.values()].filter(t=>t.result==='Open').map(t=>t.id)])].filter(id=>!finalIds.has(id)&&Number.parseInt(id,10)>=finalStart&&(found.get(id)?.result??'Open')==='Open');
-  for(const id of withdrawn)found.delete(id);
-  if(withdrawn.length){const gone=await db.from('gold_signal_trades').delete().in('id',withdrawn).eq('result','Open');if(gone.error)throw new Error('Archive not saved');}
+  // Never delete an issued entry merely because a provisional swing was invalidated.
   // Archive is append-only: a saved closed result is never rewritten, only Open rows can settle.
   const ids=[...found.keys()],settled=new Set<string>();
   for(let i=0;i<ids.length;i+=200){

@@ -220,3 +220,9 @@
 - [x] Correct 70%/30% partial profit for all reached-1R closed results, including archived wins. All 37 archive rows checked: 21 reached 1R, including 11 Win rows previously missing their partial; no incomplete profit rows.
 - [x] Enable Terminal step-up trailing and Gold entry pauses for new Signals; preserve archived closed results.
 - [x] 102 focused tests pass; running Signals page displays +$37.79 for the archived example, retains its recorded exit and passes strategy filtering/reload. Fresh build OK; published deployment not checked.
+
+# Dec 29 latest issued signal
+- [x] Keep the latest accepted signal visible without a toggle, clearly mark closed results and retain filters.
+- [x] Settle accepted Signals trades rather than deleting them when a provisional swing vanishes; morning SELL recovered from Terminal candles (00:30 UTC entry, 01:30 UTC SL, estimated −$36.98).
+- [x] 448 chart/Signals tests pass; public Signals morning row survives reload; real chart renderer retains Last SELL / Closed SL across phone/desktop, light/dark and reload. Build OK.
+- [ ] Full signed-in Terminal check awaits a usable app session: temporary test account is redirected to login; no guards bypassed.
