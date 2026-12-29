@@ -1,5 +1,5 @@
 import {it} from 'node:test';import assert from 'node:assert/strict';
-import {signalDays,signalRow,signalCounts,signalWindowStart,signalDayAllowed,signalLabel,signalWinRate,signalRange,signalProfit,signalPerformance,signalMonths,signalPeriods,signalResultsStart,stepTrailedSignal,GOLD_SIGNAL_REPLAY_OPTIONS} from './gold-signals';
+import {formatRR,signalCounts,signalDayAllowed,signalDays,signalLabel,signalLockedProfit,signalMaxR,signalMonths,signalPerformance,signalPeriods,signalProfit,signalRange,signalResultsStart,signalRisk,signalRow,signalWinRate,signalWindowStart,stepTrailedSignal,GOLD_SIGNAL_REPLAY_OPTIONS} from './gold-signals';
 import {computeSmcOverlay} from './chart/smc-overlay';
 import {confirmationTrade} from './chart/confirmation-trade';
 const trade={t:0,entryT:1800000,side:'BUY' as const,entry:100,sl:90};
@@ -85,4 +85,22 @@ it('repair follows a uniform feed rescale and ignores candles after the recorded
  const old=saved(),bars=[{t:0,o:101,h:102,l:99,c:100},{t:HALF,o:100,h:101,l:79,c:85},{t:2*HALF,o:85,h:95,l:84,c:94},{t:3*HALF,o:94,h:100,l:93,c:99},{t:4*HALF,o:99,h:99,l:50,c:50}].map(b=>({t:b.t,o:b.o/2,h:b.h/2,l:b.l/2,c:b.c/2}));
  assert.equal(stepTrailedSignal(old,bars).exit,90);
  const late=saved({exitAt:at(3),exit:94});assert.equal(stepTrailedSignal(late,[{t:0,o:101,h:102,l:99,c:100},{t:HALF,o:100,h:101,l:79,c:85},{t:2*HALF,o:85,h:89,l:84,c:88},{t:3*HALF,o:88,h:95,l:87,c:94}]).exit,94);
+});
+it('uncapped maxR tracks 1:6 and 1:10+ runs, with step-stop fallback for older stored rows',()=>{
+  const run=signalRow({...trade,side:'SELL',entry:3610.87,sl:3614.22},['Price action'],[{t:3600000,o:3610,h:3611,l:3585.43,c:3588}]);
+  assert.equal(run.maxR,7.59);
+  assert.equal(formatRR(signalMaxR(run)),'1:7.6');
+  const big=signalRow({...trade,entry:100,sl:90},['Sweep'],[{t:3600000,o:100,h:205,l:99,c:200}]);
+  assert.equal(formatRR(signalMaxR(big)),'1:10.5');
+  const legacy=saved({entry:3610.87,sl:3614.22,currentSl:3594.12,exit:null,exitAt:null,result:'Open',r1:true,r2:true,r3:true});
+  assert.equal(formatRR(signalMaxR(legacy)),'1:6');
+  assert.equal(formatRR(0),'—');
+});
+it('signalRisk computes SL points and 0.05-lot USD risk; open trades show locked minimum profit only after 1:1',()=>{
+  assert.deepEqual(signalRisk({entry:3610.87378,sl:3614.21708}),{points:3.34,usd:16.72});
+  const openPre=saved({entry:100,sl:110,currentSl:110,tp1:90,r1:false,r2:false,exit:null,exitAt:null,result:'Open'});
+  assert.equal(signalLockedProfit(openPre),null);
+  const openLocked=saved({entry:100,sl:110,currentSl:80,tp1:90,r1:true,r2:true,r3:true,exit:null,exitAt:null,result:'Open'});
+  assert.equal(signalLockedProfit(openLocked),65);
+  assert.equal(signalProfit(openLocked),null);
 });

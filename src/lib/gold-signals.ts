@@ -2,7 +2,7 @@ import type { SwingEntryTrade, SwingHistoryBar } from './chart/swing-entry-histo
 import { advanceBreakeven } from './chart/breakeven';
 /** Shared with Terminal: closed 30M evidence, Gold pauses and 1R step-up stops. */
 export const GOLD_SIGNAL_REPLAY_OPTIONS = {useVolume:false,strict30m:true,includeTradeHistory:true,signalAsset:'XAUUSD',stepTrailing:true} as const;
-export type GoldSignal = { id: string; strategies: string[]; side: 'BUY'|'SELL'; entryAt: string; entry: number; sl: number; currentSl: number; tp1: number; tp2: number; tp3: number; breakevenAt: string|null; exitAt: string|null; exit: number|null; result: 'Win'|'Loss'|'Breakeven'|'Open'; r1: boolean; r2: boolean; r3: boolean };
+export type GoldSignal = { id: string; strategies: string[]; side: 'BUY'|'SELL'; entryAt: string; entry: number; sl: number; currentSl: number; tp1: number; tp2: number; tp3: number; breakevenAt: string|null; exitAt: string|null; exit: number|null; result: 'Win'|'Loss'|'Breakeven'|'Open'; r1: boolean; r2: boolean; r3: boolean; maxR?: number };
 export type GoldSignalSnapshot = { days: string[]; minDay: string; maxDay: string; trades: GoldSignal[]; updatedAt: string; provider: string; coverageStart: string|null; originalTrades?: GoldSignal[]; stale?: boolean; error?: string };
 /** Today plus the previous trading days (UTC), newest first. */
 export function signalDays(now: number, count = 7): string[] { const date=new Date(now);date.setUTCHours(0,0,0,0);const days=[date.toISOString().slice(0,10)];while(days.length<count){date.setUTCDate(date.getUTCDate()-1);if(date.getUTCDay()!==0&&date.getUTCDay()!==6)days.push(date.toISOString().slice(0,10));}return days; }
@@ -17,14 +17,47 @@ export function signalRow(t: SwingEntryTrade, strategies: string[], bars: SwingH
   const sl=t.initialSl??t.sl, risk=Math.abs(t.entry-sl), sign=t.side==='BUY'?1:-1;
   const result=t.exitT===undefined?'Open':t.exitReason==='Breakeven'?'Breakeven':(t.exit??t.entry)===t.entry?'Breakeven':((t.exit??t.entry)-t.entry)*sign>0?'Win':'Loss';
   let maxR=0;
-  for(const b of bars){if(b.t<=t.entryT||t.exitT!==undefined&&b.t>t.exitT)continue;
-    // A stop and target in one OHLC candle have unknown order: don't award its favorable wick.
-    if(b.t===t.exitT&&(t.exitReason==='SL'||t.exitReason==='Breakeven'))break;
-    maxR=Math.max(maxR,(t.side==='BUY'?b.h-t.entry:t.entry-b.l)/risk);
+  if(risk>0){
+    for(const b of bars){if(b.t<=t.entryT||t.exitT!==undefined&&b.t>t.exitT)continue;
+      // A stop and target in one OHLC candle have unknown order: don't award its favorable wick.
+      if(b.t===t.exitT&&(t.exitReason==='SL'||t.exitReason==='Breakeven'))break;
+      maxR=Math.max(maxR,(t.side==='BUY'?b.h-t.entry:t.entry-b.l)/risk);
+    }
   }
   if(t.breakevenT!==undefined)maxR=Math.max(maxR,1);
   const iso=(time:number)=>new Date(time+1800000).toISOString();
-  return {id:`${t.entryT}-${t.side}`,strategies,side:t.side,entryAt:iso(t.entryT),entry:t.entry,sl,currentSl:t.sl,tp1:t.entry+sign*risk,tp2:t.entry+sign*2*risk,tp3:t.entry+sign*3*risk,breakevenAt:t.breakevenT===undefined?null:iso(t.breakevenT),exitAt:t.exitT===undefined?null:iso(t.exitT),exit:t.exit??null,result,r1:maxR>=1,r2:maxR>=2,r3:maxR>=3};
+  return {id:`${t.entryT}-${t.side}`,strategies,side:t.side,entryAt:iso(t.entryT),entry:t.entry,sl,currentSl:t.sl,tp1:t.entry+sign*risk,tp2:t.entry+sign*2*risk,tp3:t.entry+sign*3*risk,breakevenAt:t.breakevenT===undefined?null:iso(t.breakevenT),exitAt:t.exitT===undefined?null:iso(t.exitT),exit:t.exit??null,result,r1:maxR>=1,r2:maxR>=2,r3:maxR>=3,maxR:Math.round(Math.max(0,maxR)*100)/100};
+}
+/** Initial SL distance in price points and 0.05-lot (5 oz) dollar risk. */
+export function signalRisk(t:Pick<GoldSignal,'entry'|'sl'>) {
+  const raw=Math.abs(t.entry-t.sl);
+  return {points:Math.round(raw*100)/100,usd:Math.round(raw*5*100)/100};
+}
+/** Uncapped highest reached risk multiple, with exit/step-stop fallback for older stored rows. */
+export function signalMaxR(t:Pick<GoldSignal,'side'|'entry'|'sl'|'currentSl'|'exit'|'r1'|'r2'|'r3'|'maxR'>):number {
+  if(t.maxR!==undefined&&Number.isFinite(t.maxR)&&t.maxR>=0)return Math.round(t.maxR*100)/100;
+  let r=t.r3?3:t.r2?2:t.r1?1:0;
+  const risk=Math.abs(t.entry-t.sl);
+  if(risk>0){
+    const sign=t.side==='BUY'?1:-1;
+    if(t.exit!==null&&Number.isFinite(t.exit))r=Math.max(r,((t.exit-t.entry)*sign)/risk);
+    const locked=((t.currentSl-t.entry)*sign)/risk;
+    if(locked>0.01)r=Math.max(r,locked+1);
+  }
+  return Math.round(Math.max(0,r)*100)/100;
+}
+/** Format an R multiple as 1:R (e.g. 1:7.6, 1:10) or — when under 0.05R. */
+export function formatRR(r:number):string {
+  const rounded=Math.round(r*10)/10;
+  if(!Number.isFinite(rounded)||rounded<=0)return '—';
+  return '1:'+(Number.isInteger(rounded)?String(rounded):rounded.toFixed(1));
+}
+/** Minimum locked 0.05-lot profit on an open trade once 1:1 is reached (70% at 1R + 30% at current SL). */
+export function signalLockedProfit(t:Pick<GoldSignal,'side'|'entry'|'currentSl'|'result'|'tp1'|'r1'>):number|null {
+  if(t.result!=='Open'||!t.r1||!Number.isFinite(t.entry)||!Number.isFinite(t.currentSl)||!Number.isFinite(t.tp1))return null;
+  const sign=t.side==='BUY'?1:-1;
+  const lockedMove=Math.max(0,(t.currentSl-t.entry)*sign);
+  return Math.round((Math.abs(t.tp1-t.entry)*3.5+lockedMove*1.5)*100)/100;
 }
 /**
  * Owner-approved archive repair (Dec 28): replay the Terminal step-up stop (2R locks 1R, 3R locks 2R, ...)
