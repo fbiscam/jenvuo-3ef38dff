@@ -15,12 +15,13 @@ describe("30M and higher extreme confirmation spike entry veto", () => {
   for (const step of [1800000, 2700000, 3600000, 7200000, 10800000, 14400000, 21600000, 43200000, 86400000]) {
     it(`${step / 60000} minutes vetoes a large 85% body on every market without changing normal Entry/SL`, () => {
       for (const [range, share, blocked] of [[18, 0.85, true], [17.9, 0.99, false], [18, 0.849, false], [19.79, 0.99, true]] as const) {
-        const bars = rows(range, step);
+        const offset = Date.parse('2026-12-29T10:00:00Z') - 21*step;
+        const bars = rows(range, step).map(b => ({ ...b, t: b.t + offset }));
         bars[20] = { ...bars[20]!, o: 100-range/2, c: 100-range/2 + range*share };
         assert.equal(isConfirmationEntrySpike(bars, 20), blocked);
         for (const sell of [false, true]) {
           const seq = sell ? bars.map(b => ({ ...b, o: 200-b.o, h: 200-b.l, l: 200-b.h, c: 200-b.c })) : bars;
-          const a = { t: 18*step, swingT: 18*step, confirmedT: 20*step, price: sell ? 105 : 95, kind: sell ? "high" as const : "low" as const };
+          const a = { t: offset+18*step, swingT: offset+18*step, confirmedT: offset+20*step, price: sell ? 105 : 95, kind: sell ? "high" as const : "low" as const };
           for (const asset of ["XAUUSD", "BTCUSD", "EURUSD"]) {
             const result = confirmationTrade(seq, [a], [], null, 10, true, undefined, asset, true);
             if (blocked) assert.equal(result, null);
@@ -50,9 +51,10 @@ describe("30M and higher extreme confirmation spike entry veto", () => {
           for (const blocked of [true, false]) {
             const reaction = { t: 27*1800000, o: blocked ? 100 : 99, h: 100, l: 95.8, c: 96.01 };
             const seq = [...base, pivot, reaction].map(b => sell ? b : ({ ...b, o: 200-b.o, h: 200-b.l, l: 200-b.h, c: 200-b.c }));
-            const bars = seq.map(b => ({ time: b.t/1800000*step/1000, open: b.o*scale, high: b.h*scale, low: b.l*scale, close: b.c*scale, volume: 0 }));
+            const offset = Date.parse('2026-12-29T10:00:00Z') - 28*step;
+            const bars = seq.map(b => ({ time: (offset+b.t/1800000*step)/1000, open: b.o*scale, high: b.h*scale, low: b.l*scale, close: b.c*scale, volume: 0 }));
             const result = computeSmcOverlay(bars, bars.at(-1)!.close, null, { strict30m: true, includeTradeHistory: true, signalAsset });
-            const pivotT = 26*step;
+            const pivotT = offset+26*step;
             assert.ok(result.livePivots?.some(p => p.t === pivotT));
             assert.equal(result.confirmationAnchors?.some(a => a.t === pivotT), !blocked);
             if (blocked) {

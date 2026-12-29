@@ -1,8 +1,20 @@
 import type { SwingHistoryBar } from './swing-entry-history';
 
-export type EntryPause = 'Monday open · Wait' | null;
+export type EntryPause = 'Monday open · Wait' | 'Session pause · Wait' | null;
 export const MONDAY_PAUSE_HOURS = 2;
 type ObservedSwing = { kind: 'high' | 'low'; confirmedT: number };
+
+/** Fixed Pakistan-time windows, start inclusive/end exclusive. Entry only:
+ * existing positions still run their original stop, breakeven and exits. */
+export const ENTRY_TIME_WINDOWS_PKT: Readonly<Record<string, readonly (readonly [number, number])[]>> = {
+  XAUUSD: [[0, 6], [12, 15]],
+  EURUSD: [[21, 24], [0, 3]],
+};
+export function scheduledEntryPause(time: number, asset: string, intervalSeconds: number): boolean {
+  if (!Number.isFinite(time) || !Number.isFinite(intervalSeconds) || intervalSeconds < 1800 || intervalSeconds > 86400) return false;
+  const hour = (new Date(time).getUTCHours() + 5) % 24;
+  return ENTRY_TIME_WINDOWS_PKT[asset]?.some(([start, end]) => hour >= start && hour < end) ?? false;
+}
 
 /** Markets with a weekly open (Gold and EUR/USD share the New York 17:00
  * Sunday reference, DST-aware); BTC trades 24/7 and never pauses.
@@ -22,7 +34,18 @@ export function mondayOpenPause(time: number, asset: string): boolean {
 export function entryPause(closed: SwingHistoryBar[], _observed: ObservedSwing[], asset: string, decisionTime?: number): EntryPause {
   const last = closed.at(-1);
   if (!last) return null;
-  const step = closed.length > 1 ? Math.max(0, last.t - closed.at(-2)!.t) : 0;
-  if (mondayOpenPause(decisionTime ?? last.t + step, asset)) return 'Monday open · Wait';
+  // A weekend/holiday gap is not the candle interval. Use recent observed
+  // spacing so a reopening candle is judged at its close, not days later.
+  const recent = closed.slice(-20);
+  const intervals = new Map<number, number>();
+  for (let i = 1; i < recent.length; i++) {
+    const interval = recent[i]!.t - recent[i-1]!.t;
+    if (interval > 0) intervals.set(interval, (intervals.get(interval) ?? 0) + 1);
+  }
+  // Modal spacing also ignores one shortened session/DST bucket.
+  const step = [...intervals].sort((a,b) => b[1]-a[1] || a[0]-b[0])[0]?.[0] ?? 0;
+  const time = decisionTime ?? last.t + step;
+  if (mondayOpenPause(time, asset)) return 'Monday open · Wait';
+  if (scheduledEntryPause(time, asset, step / 1000)) return 'Session pause · Wait';
   return null;
 }

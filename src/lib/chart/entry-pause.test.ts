@@ -31,7 +31,8 @@ it('Gold weekly opening is exactly two hours and DST-aware; BTC is exempt', () =
 it('decision uses candle close, not pivot or candle-open time', () => {
   const b=bars([100,101],Date.parse('2026-12-27T21:00:00Z'));
   assert.equal(entryPause(b,[],'XAUUSD'),'Monday open · Wait');
-  assert.equal(entryPause(b,[],'XAUUSD',Date.parse('2026-12-28T00:00:00Z')),null);
+  assert.equal(entryPause(b,[],'XAUUSD',Date.parse('2026-12-28T00:00:00Z')),'Session pause · Wait');
+  assert.equal(entryPause(b,[],'XAUUSD',Date.parse('2026-12-28T01:00:00Z')),null);
 });
 const sellBars: SwingHistoryBar[] = [
   {t:start,o:102,h:110,l:100,c:104},

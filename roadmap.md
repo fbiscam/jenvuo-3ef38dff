@@ -1,3 +1,8 @@
+# Dec 29 pair-specific entry timings
+- [x] Owner chose both Gold windows: 00:00–06:00 and 12:00–15:00 PKT, new 30M–1D entries only; preserve live risk and permanent archive.
+- [x] Completed separate 44/30/7-day prefix replays: Binance BTC does not benefit consistently from tested pauses, so no daily BTC pause; Yahoo EUR spot (same live source selection) improves weighted return with 21:00–03:00 PKT, added separately. EUR remains negative in the 30/7-day samples: not a profitability guarantee. Detailed source/method check in .lovable/reviews/entry-timing-check.md.
+- [x] Verify boundaries, historical Gold/EUR entries/tags on all nine supported intervals, BTC no-pause choice, existing BUY/SELL risk, smaller intervals and gap/shortened-bucket handling. Public Signals trade log renders; full signed-in Terminal not exercised. Current utils helper returns string; no matching line-8 assignment exists.
+
 # Dec 29 stable public cards and simpler intervals
 - [x] Removed interval heading, pencil and search; supported pills and selection unchanged.
 - [x] Shared inversion removed; Models, Help (including collection/related), Killzones and Insights keep resting colors on hover/focus in both themes.
