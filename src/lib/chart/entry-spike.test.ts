@@ -14,7 +14,7 @@ const anchor = { t: 18 * 1800000, price: 95, kind: "low" as const, swingT: 18 * 
 describe("30M and higher extreme confirmation spike entry veto", () => {
   for (const step of [1800000, 2700000, 3600000, 7200000, 10800000, 14400000, 21600000, 43200000, 86400000]) {
     it(`${step / 60000} minutes vetoes a large 85% body on every market without changing normal Entry/SL`, () => {
-      for (const [range, share, blocked] of [[18, 0.85, true], [17.9, 0.99, false], [18, 0.849, false], [19.79, 0.99, true]] as const) {
+      for (const [range, share, blocked] of [[15, 0.85, true], [14.99, 0.99, false], [15, 0.849, false], [15.1, 0.90, true], [15.2, 0.94, true], [15.6, 0.97, true], [19.79, 0.99, true]] as const) {
         const offset = Date.parse('2026-12-29T10:00:00Z') - 21*step;
         const bars = rows(range, step).map(b => ({ ...b, t: b.t + offset }));
         bars[20] = { ...bars[20]!, o: 100-range/2, c: 100-range/2 + range*share };

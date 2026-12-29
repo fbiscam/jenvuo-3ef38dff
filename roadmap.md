@@ -1,3 +1,7 @@
+# Dec 29 large-body filter upgrade
+- [x] Lower large-body threshold only to 1.5× preceding ATR with body ≥85%, all three markets on 30M–1D; shared guide updated, permanent archive unchanged.
+- [x] 98 boundary, all-pair/all-interval overlay, timing, issued-signal and Signals profit regressions pass. Signed-in Terminal and broker execution not exercised.
+
 # Dec 29 pair-specific entry timings
 - [x] Owner chose both Gold windows: 00:00–06:00 and 12:00–15:00 PKT, new 30M–1D entries only; preserve live risk and permanent archive.
 - [x] Completed separate 44/30/7-day prefix replays: Binance BTC does not benefit consistently from tested pauses, so no daily BTC pause; Yahoo EUR spot (same live source selection) improves weighted return with 21:00–03:00 PKT, added separately. EUR remains negative in the 30/7-day samples: not a profitability guarantee. Detailed source/method check in .lovable/reviews/entry-timing-check.md.

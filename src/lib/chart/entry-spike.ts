@@ -3,7 +3,7 @@ import { STRICT_SWING_CONFIRMATION_SECONDS } from "./swing-strategy-policy";
 
 export const ENTRY_SPIKE_ATR = 2.2;
 export const ENTRY_LARGE_BODY_SHARE = 0.85;
-export const ENTRY_LARGE_BODY_ATR = 1.8;
+export const ENTRY_LARGE_BODY_ATR = 1.5;
 
 /** Wilder smoothing needs history; older weight beyond this is negligible. */
 const ATR_LOOKBACK = 100;
