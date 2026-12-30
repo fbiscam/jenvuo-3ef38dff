@@ -17,3 +17,24 @@ export function shouldSoundExit(previous: string | null | undefined, next: strin
 export function playExitAlert(): void {
   playAlertSound();
 }
+
+/** One sentence shared by the chart notice and the browser notification. */
+export function exitNoticeText(trade: Pick<SwingEntryTrade, "side" | "exit" | "exitTurn">): string {
+  const price = trade.exit ?? 0;
+  return `Exit ${trade.side} now at ${price.toFixed(price < 10 ? 5 : 2)}: ${trade.exitTurn ? "1-candle turn" : `fresh ${trade.side === "BUY" ? "High" : "Low"} shown`}`;
+}
+
+/** Ask once, from a click, so exits can reach the user in a background tab. */
+export function requestExitNotifications(): void {
+  if (typeof window === "undefined" || !("Notification" in window) || Notification.permission !== "default") return;
+  try { void Notification.requestPermission(); } catch { /* older browsers: the chart notice remains */ }
+}
+
+/** Browser notification for a fresh exit; silent because the chart already plays the chosen sound. */
+export function showExitNotification(market: string, text: string, tag: string): void {
+  if (typeof window === "undefined" || !("Notification" in window) || Notification.permission !== "granted") return;
+  try {
+    const note = new Notification(`${market} · Exit now`, { body: text, tag, silent: true });
+    note.onclick = () => { window.focus(); note.close(); };
+  } catch { /* phones without page notifications keep the chart notice and sound */ }
+}

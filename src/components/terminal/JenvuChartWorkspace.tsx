@@ -45,7 +45,7 @@ import { cn } from "@/lib/utils";
 import { FullscreenNotice } from "./FullscreenNotice";
 import { freshMilestone, milestoneSoundKey, observeChartSound, type ChartSoundState } from "@/lib/chart/milestone-sound";
 import { playAlertSound } from "@/lib/alert-sound";
-import { exitAlertKey, playExitAlert } from "@/lib/chart/exit-alert";
+import { exitAlertKey, exitNoticeText, playExitAlert, requestExitNotifications, showExitNotification } from "@/lib/chart/exit-alert";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { CalendarRange, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
@@ -602,9 +602,21 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   useEffect(() => {
     const series = `${asset}:${stepSeconds}`;
     const observation = observeChartSound(exitSeen.current, series, exitKey, soundReady);
-    if (observation.sound) playExitAlert();
+    if (observation.sound) {
+      playExitAlert();
+      const trade = latestExit.current?.trade ?? exitTrade;
+      if (trade && exitKey) showExitNotification(asset, exitNoticeText(trade), `exit:${series}:${exitKey}`);
+    }
     exitSeen.current = observation.state;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- exitKey identifies the exit; the trade object changes every tick.
   }, [soundReady, exitKey, asset, stepSeconds]);
+  // Browsers only allow the permission question from a click, so ask on the first one in the Terminal.
+  useEffect(() => {
+    if (!soundReady) return;
+    const ask = () => requestExitNotifications();
+    window.addEventListener("pointerdown", ask, { once: true });
+    return () => window.removeEventListener("pointerdown", ask);
+  }, [soundReady]);
 
   const milestoneSeen = useRef<ChartSoundState | null>(null);
   const milestoneKey = milestoneSoundKey(strategiesUnlocked && wantsSwingBreak ? smc?.swingBreak : null);
@@ -879,7 +891,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
       )}
       {exitKey && exitTrade && exitDismissed !== exitKey && (
         <div role="status" data-testid="swing-exit-notice" className="absolute left-1/2 top-12 z-30 flex max-w-[calc(100%-6rem)] -translate-x-1/2 items-center gap-2 rounded-lg border border-border bg-background px-3 py-1.5 text-[12px] font-medium text-foreground shadow-sm">
-          <span className="min-w-0 truncate">Exit {exitTrade.side} now at {exitTrade.exit?.toFixed((exitTrade.exit ?? 0) < 10 ? 5 : 2)}: {exitTrade.exitTurn ? "1-candle turn" : `fresh ${exitTrade.side === "BUY" ? "High" : "Low"} shown`}</span>
+          <span className="min-w-0 truncate">{exitNoticeText(exitTrade)}</span>
           <button type="button" aria-label="Dismiss exit notice" className="shrink-0 text-muted-foreground hover:text-foreground" onClick={() => setExitDismissed(exitKey)}><X className="size-3.5" aria-hidden="true" /></button>
         </div>
       )}
