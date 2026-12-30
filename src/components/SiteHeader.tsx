@@ -18,6 +18,7 @@ const MONO = "font-sans";
 
 /** Resources menu items (desktop dropdown + phone menu). */
 const RESOURCES = [
+  { to: "/jx-bot", label: "JX Bot" },
   { to: "/insights", label: "Blog" },
   { to: "/help", label: "Support" },
   { to: "/contact", label: "Contact" },

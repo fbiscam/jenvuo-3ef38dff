@@ -3,9 +3,10 @@ import { expect } from "./chart/test-expect";
 import { planFeatures } from "./plan-features";
 
 describe("billing plan features", () => {
-  it("omits the retired bot from every plan", () => {
+  it("includes Gold M30 only when bot is included", () => {
     for (const p of ["pro", "elite", "ultra", "premium", "vip"] as const) {
-      expect(planFeatures(p).some((f) => f.includes("JX Bot"))).toBe(false);
+      expect(planFeatures(p).some((f) => f.includes("JX Bot"))).toBe(true);
+      expect(planFeatures(p, false).some((f) => f.includes("JX Bot"))).toBe(false);
     }
   });
   it("lists Terminal, News, API credit and keys", () => {

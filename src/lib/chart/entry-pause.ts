@@ -1,6 +1,7 @@
+import { newsEntryPaused, type EntryNewsEvent } from './news-entry-pause';
 import type { SwingHistoryBar } from './swing-entry-history';
 
-export type EntryPause = 'Monday open · Wait' | 'Session pause · Wait' | null;
+export type EntryPause = 'Monday open · Wait' | 'Session pause · Wait' | 'News pause · Wait' | null;
 export const MONDAY_PAUSE_HOURS = 2;
 type ObservedSwing = { kind: 'high' | 'low'; confirmedT: number };
 
@@ -31,7 +32,7 @@ export function mondayOpenPause(time: number, asset: string): boolean {
   return value('weekday') === 'Sun' && minute >= 17 * 60 && minute < (17 + MONDAY_PAUSE_HOURS) * 60;
 }
 
-export function entryPause(closed: SwingHistoryBar[], _observed: ObservedSwing[], asset: string, decisionTime?: number, intervalSeconds?: number): EntryPause {
+export function entryPause(closed: SwingHistoryBar[], _observed: ObservedSwing[], asset: string, decisionTime?: number, intervalSeconds?: number, newsEvents: readonly EntryNewsEvent[] = []): EntryPause {
   const last = closed.at(-1);
   if (!last) return null;
   // A weekend/holiday gap is not the candle interval. Use recent observed
@@ -45,6 +46,7 @@ export function entryPause(closed: SwingHistoryBar[], _observed: ObservedSwing[]
   // Modal spacing also ignores one shortened session/DST bucket.
   const step = intervalSeconds !== undefined ? intervalSeconds * 1000 : [...intervals].sort((a,b) => b[1]-a[1] || a[0]-b[0])[0]?.[0] ?? 0;
   const time = decisionTime ?? last.t + step;
+  if (step >= 1800_000 && step <= 86400_000 && newsEntryPaused(time, asset, newsEvents)) return 'News pause · Wait';
   if (mondayOpenPause(time, asset)) return 'Monday open · Wait';
   if (scheduledEntryPause(time, asset, step / 1000)) return 'Session pause · Wait';
   return null;

@@ -1,4 +1,4 @@
-import { botDistributionAllowed } from "./bot-retirement";
+import { botDistributionAllowed, botRegistrationAllowed } from "./bot-retirement";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -58,7 +58,7 @@ export const createMt5License = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ ip: z.string().trim().refine((v) => !!normalizeIp(v), "Enter a valid IP address") }).parse(d))
   .handler(async ({ context, data }) => {
-    if (!botDistributionAllowed()) throw new Error("Bot distribution has been discontinued.");
+    if (!botRegistrationAllowed()) throw new Error("Bot registration is unavailable.");
     const { db, allowed, limit, plan } = await readPlan(context.userId);
     if (!allowed) return { ok: false as const, error: "JX Bot is not available on this account." };
     const { data: rows } = await db.from("mt5_licenses").select("id,mt5_account").eq("user_id", context.userId).is("revoked_at", null);
@@ -92,7 +92,7 @@ export const revokeMt5License = createServerFn({ method: "POST" })
 export const getBotDownloadUrl = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    if (!botDistributionAllowed()) throw new Error("Bot distribution has been discontinued.");
+    if (!botDistributionAllowed()) throw new Error("M30 download awaits a compiled, demo-tested release.");
     const { db, allowed } = await readPlan(context.userId);
     if (!allowed) return { ok: false as const, error: "JX Bot is not available on this account." };
     const { CUSTOMER_BOT_RELEASE } = await import("@/lib/bot-release");

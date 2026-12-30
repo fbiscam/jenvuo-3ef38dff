@@ -1,3 +1,9 @@
+# Dec 30 Gold M30 bot and news pause
+- [ ] Separate local XAUUSD M30 EA with Terminal swing/PA/Sweep rules, risk management, IP validation and HUD; preserve H1 and compiled download.
+- [ ] Terminal high-impact news ±30m entry pause; existing trade risk stays active.
+- [ ] Restore themed Bot page, homepage/nav and Pricing inclusion; $199/$47 unchanged.
+- [ ] Regression, browser and build verification; MT5 compilation/demo verification requires MetaEditor.
+
 # Dec 30 strict pause and live stop fixes
 - [x] Fixed-interval pause checks and no unaccepted entry fallback; existing valid trades remain visible and managed during pauses.
 - [x] Retain observed armed-stop wick touches through bounce and candle rollover; exclude pre-arm wicks and preserve original stop/entry rules.

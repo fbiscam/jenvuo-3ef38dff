@@ -42,7 +42,7 @@ export const TOOLS_WORKFLOW = [
   "4H / 1H: read Swing structure and BOS/CHoCH for the bias.",
   "1H–4H: look for a Fresh sweep or Liquidity sweep at a high/low.",
   "30M or a supported higher interval: look for Swing price action or Fresh sweep at a displayed High/Low.",
-  "Wait for closed-candle confirmation; respect spike and weekly-open entry pauses. New 30M–1D entries pause at 00:00–06:00 and 12:00–15:00 Pakistan time for XAU/USD, and 21:00–03:00 for EUR/USD. BTC/USD has no daily clock pause. Existing stops, breakeven, trailing and exits continue during these windows. Choppy / Wait is removed. Fresh FVG is optional context, not a separate strategy.",
+  "Wait for closed-candle confirmation; respect spike and weekly-open entry pauses. New 30M–1D entries pause at 00:00–06:00 and 12:00–15:00 Pakistan time for XAU/USD, and 21:00–03:00 for EUR/USD. BTC/USD has no daily clock pause. High-impact pair-relevant news blocks new 30M–1D entries from 30 minutes before through 30 minutes after release. News pause · Wait also applies while the live calendar cannot be checked. Existing stops, breakeven, trailing and exits continue during these windows. Choppy / Wait is removed. Fresh FVG is optional context, not a separate strategy.",
   "Size the stop with ATR and start with a small position. No tool guarantees a result.",
 ];
 

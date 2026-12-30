@@ -53,6 +53,11 @@ const PRODUCTS: Array<{
   to: PublicRoute;
 }> = [
   {
+    name: "JX BOT", category: "MetaTrader 5", icon: Bot,
+    description: "Gold M30 Price Action and Sweep automation. Closed-candle entries, partial profit and step-up trailing with IP-verified access.",
+    to: "/jx-bot",
+  },
+  {
     name: "JENVU TERMINAL",
     category: "Charts",
     icon: CandlestickChart,
@@ -157,7 +162,7 @@ function Products() {
       <section className="mx-auto mt-28 max-w-[1232px] px-6 sm:mt-36" aria-labelledby="products-title">
         <SectionLabel icon={<Globe2 className="size-2.5" />}>Jenvu, everywhere</SectionLabel>
         <h2 className="mt-2 text-[28px] font-normal tracking-[-0.045em] sm:text-[32px]" id="products-title">Market intelligence. For every kind of work.</h2>
-        <div className={`relative mt-4 grid border-l border-t bg-card sm:grid-cols-2 lg:grid-cols-4 ${NOTCH}`}>
+        <div className={`relative mt-4 grid border-l border-t bg-card sm:grid-cols-2 lg:grid-cols-5 ${NOTCH}`}>
           {PRODUCTS.map((product) => {
             const Icon = product.icon;
             return (

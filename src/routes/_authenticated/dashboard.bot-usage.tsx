@@ -1,4 +1,8 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
-export const Route = createFileRoute("/_authenticated/dashboard/bot-usage")({
-  beforeLoad: () => { throw redirect({ to: "/dashboard/usage", statusCode: 301 }); },
-});
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useServerFn } from '@tanstack/react-start';
+import { useQuery } from '@tanstack/react-query';
+import { useAuthUser } from '@/hooks/useAuthUser';
+import { getBotUsage } from '@/lib/mt5-licenses.functions';
+import { SettingsCard, SettingsRow, settingsBtn } from '@/components/settings/SettingsCard';
+export const Route=createFileRoute('/_authenticated/dashboard/bot-usage')({head:()=>({meta:[{title:'Bot Usage — Jenvu'},{name:'description',content:'Your recent JX Bot account reports and sessions.'},{property:'og:title',content:'Bot Usage — Jenvu'},{property:'og:description',content:'Recent reports from your own licensed accounts.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'},{name:'robots',content:'noindex'}]}),component:BotUsage});
+function BotUsage(){const {user}=useAuthUser(),load=useServerFn(getBotUsage);const q=useQuery({queryKey:['bot-usage',user?.id],queryFn:()=>load(),enabled:!!user,refetchInterval:60_000,refetchIntervalInBackground:false});return <main className="settings-page mx-auto w-full max-w-5xl space-y-6 px-5 pb-12 pt-5 sm:px-8"><h1 className="text-2xl font-medium">Bot Usage</h1><Link to="/dashboard/jx-bot" className={settingsBtn}>Manage bot IPs</Link><SettingsCard id="bot-reports" title="Recent account reports" description="Last 30 days, reported once per minute by an attached bot. These are reported broker account figures, not Signals simulations.">{q.isPending?<SettingsRow label="Loading reports…"/>:q.isError?<SettingsRow label="Could not load reports"><button className={settingsBtn} onClick={()=>void q.refetch()}>Try again</button></SettingsRow>:!q.data?.rows.length?<SettingsRow label="No bot reports yet"/>:q.data.rows.map(r=><SettingsRow key={`${r.license_id}:${r.day}`} label={`${r.mt5_account} · ${r.symbol}`} hint={`${r.day} · Updated ${new Date(r.updated_at).toLocaleString()}`}><div className="text-sm">Balance ${r.balance.toFixed(2)} · Equity ${r.equity.toFixed(2)}<br/>Reported today ${r.today_profit.toFixed(2)} · {r.open_trades} open trades</div></SettingsRow>)}</SettingsCard></main>}

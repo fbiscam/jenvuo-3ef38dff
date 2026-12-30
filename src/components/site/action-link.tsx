@@ -23,6 +23,7 @@ export type PublicRoute =
   | "/help"
   | "/insights"
   | "/killzones"
+  | "/jx-bot"
   | "/models"
   | "/platform"
   | "/pricing"
