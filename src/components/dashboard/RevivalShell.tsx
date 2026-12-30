@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Bot, Code2, KeyRound, Download, Funnel, Images, Menu, MessageCircleDashed, MoreHorizontal, MoreVertical, MessageSquare, Share2, Pin, Pencil, Trash2, Newspaper, Check, Flag, RotateCw, PanelLeft, PanelLeftOpen, Settings2, Search, Terminal, X } from "lucide-react";
+import { Code2, KeyRound, Download, Funnel, Images, Menu, MessageCircleDashed, MoreHorizontal, MoreVertical, MessageSquare, Share2, Pin, Pencil, Trash2, Newspaper, Check, Flag, RotateCw, PanelLeft, PanelLeftOpen, Settings2, Search, Terminal, X } from "lucide-react";
 import { RevivalShortcuts } from "./RevivalShortcuts";
 import { shortcutAction } from "@/lib/assistant-preferences";
 import { saveSiteTheme } from "@/lib/site-theme";
@@ -17,6 +17,7 @@ import { PLAYGROUND_DEFAULT_MODEL } from "@/lib/playground";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { JxFace } from "@/components/jxbot/JxBotFeatures";
 
 /** Reference shell only; account access and page behavior stay with Jenvu. */
 export default function RevivalShell({ pathname, name, email, avatar, userId, plan, dark, onSignOut, children, notices }: {
@@ -98,7 +99,7 @@ export default function RevivalShell({ pathname, name, email, avatar, userId, pl
         <Link to="/dashboard/images" aria-label="Images" title="Images" className={`nav-item ${pathname === "/dashboard/images" ? "active" : ""}`} onClick={closeMobile}><Images size={20} /><span>Images</span></Link>
         <Link to="/dashboard/api" aria-label="API Keys" title="API Keys" className={`nav-item ${pathname === "/dashboard/api" ? "active" : ""}`} onClick={closeMobile}><KeyRound size={20} /><span>API Keys</span></Link>
         <Link to="/dashboard/terminal" aria-label="Terminal" title="Terminal" className={`nav-item ${pathname === "/dashboard/terminal" ? "active" : ""}`} onClick={closeMobile}><Terminal size={20} /><span>Terminal</span></Link>
-        <Link to="/dashboard/jx-bot" aria-label="JX Bot" title="JX Bot" className={`nav-item ${pathname === "/dashboard/jx-bot" ? "active" : ""}`} onClick={closeMobile}><Bot size={20}/><span>JX Bot</span></Link>
+        <Link to="/dashboard/jx-bot" aria-label="JX Bot" title="JX Bot" className={`nav-item ${pathname === "/dashboard/jx-bot" ? "active" : ""}`} onClick={closeMobile}><JxFace className="size-5 shrink-0"/><span>JX Bot</span></Link>
         <Link to="/dashboard/news" aria-label="News" title="News" className={`nav-item ${pathname === "/dashboard/news" ? "active" : ""}`} onClick={closeMobile}><Newspaper size={20}/><span>News</span></Link>
         <Link to="/dashboard/code" aria-label="Code" title="Code" className={`nav-item ${pathname === "/dashboard/code" ? "active" : ""}`} onClick={closeMobile}><Code2 size={20}/><span>Code</span></Link>
       </nav>

@@ -55,7 +55,7 @@ const PRODUCTS: Array<{
 }> = [
   {
     name: "JX BOT", category: "MetaTrader 5", icon: Bot,
-    description: "Gold M30 Price Action and Sweep automation. Closed-candle entries, partial profit and step-up trailing. Active paid plan, max 2 IPs.",
+    description: "Gold XAUUSD M30 automation for MetaTrader 5. IP-verified access, source-free setup files and account reports. Active paid plan, max 2 IPs.",
     to: "/jx-bot",
   },
   {
@@ -320,7 +320,7 @@ export function SourceHome({ articles }: { articles: HomeArticle[] }) {
     <SitePage>
       <Hero />
       <Products />
-      <section className="mx-auto mt-28 max-w-[1232px] px-6" aria-labelledby="home-bot-title"><SectionLabel icon={<Bot className="size-2.5"/>}>JX Bot · MetaTrader 5</SectionLabel><div className={`relative mt-5 grid border-l border-t md:grid-cols-2 ${NOTCH}`}><article className="border-b border-r bg-card p-8"><JxFace className="size-14"/><h2 id="home-bot-title" className="mt-5 text-3xl font-normal">Your Gold M30 workspace.</h2><p className="mt-4 text-sm leading-7">Terminal-style High/Low, Price Action and Sweep automation on MT5. Partial profit and step-up trailing keep the running position managed. Broker prices and fills can differ.</p><InternalActionLink className="mt-6" to="/jx-bot">See JX Bot</InternalActionLink></article><article className="border-b border-r bg-card p-8"><CheckList items={["Included with the active paid plan · No extra Bot price","Maximum 2 IPs per user · One MT5 account per IP","Only MyIP and InpMagic settings","Source-free setup preset and PDF guide","High-impact news pauses new entries ±30 minutes"]}/><p className="mt-6 text-xs leading-6 text-muted-foreground">Compiled M30 customer release awaits MetaEditor and demo verification. No profit guarantee.</p></article></div></section>
+      <section className="mx-auto mt-28 max-w-[1232px] px-6" aria-labelledby="home-bot-title"><SectionLabel icon={<Bot className="size-2.5"/>}>JX Bot · MetaTrader 5</SectionLabel><div className={`relative mt-5 grid border-l border-t md:grid-cols-2 ${NOTCH}`}><article className="border-b border-r bg-card p-8"><JxFace className="size-14"/><h2 id="home-bot-title" className="mt-5 text-3xl font-normal">Your Gold M30 workspace.</h2><p className="mt-4 text-sm leading-7">Gold XAUUSD M30 automation on MT5 with IP-verified access and a private compiled engine. Setup files and account reports stay in one place. Broker prices and fills can differ.</p><InternalActionLink className="mt-6" to="/jx-bot">See JX Bot</InternalActionLink></article><article className="border-b border-r bg-card p-8"><CheckList items={["Included with the active paid plan · No extra Bot price","Maximum 2 IPs per user · One MT5 account per IP","Only MyIP and InpMagic settings","Source-free setup preset and PDF guide","Bot Usage reports · Balance, equity, floating P/L and ON/OFF status"]}/><p className="mt-6 text-xs leading-6 text-muted-foreground">Compiled M30 customer release awaits MetaEditor and demo verification. No profit guarantee.</p></article></div></section>
       <LatestNews articles={articles} />
       <WorkspaceFacts />
       <Organization />

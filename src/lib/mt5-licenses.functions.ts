@@ -116,7 +116,7 @@ export const getBotUsage = createServerFn({ method: "POST" })
       .gte("day", since)
       .order("day", { ascending: true });
     const { percentageDailyTarget } = await import("./mt5-licenses");
-    const rows = ((data ?? []) as any[]).map((r) => ({ ...r, balance: Number(r.balance), equity: Number(r.equity), today_profit: Number(r.today_profit), open_lots: Number(r.open_lots), daily_target: access.dailyTargetPct === null ? null : percentageDailyTarget(access.dailyTargetPct, Number(r.start_balance) || Math.max(0, Number(r.equity) - Number(r.today_profit))) })) as BotReportRow[];
+    const rows = ((data ?? []) as any[]).map((r) => ({ ...r, balance: Number(r.balance), equity: Number(r.equity), today_profit: Number(r.today_profit), open_lots: Number(r.open_lots), daily_target: access.dailyTargetPct === null ? null : percentageDailyTarget(access.dailyTargetPct, Number(r.start_balance) || Math.max(0, Number(r.equity) - Number(r.today_profit))) })).filter((r) => /XAU|GOLD/i.test(String(r.symbol ?? ""))) as BotReportRow[];
     const since3 = new Date(Date.now() - 3 * 86400000).toISOString();
     const { data: ses } = await (context.supabase as any)
       .from("mt5_bot_sessions")
@@ -126,7 +126,8 @@ export const getBotUsage = createServerFn({ method: "POST" })
       .limit(200);
     const { botAccountDeleteBlock } = await import("./mt5-licenses");
     const { data: lic } = await _db.from("mt5_licenses").select("id,mt5_account,revoked_at").eq("user_id", context.userId);
-    const sessions = (ses ?? []) as BotSessionRow[];
+    const goldAccounts = new Set(rows.map((r) => r.mt5_account));
+    const sessions = ((ses ?? []) as BotSessionRow[]).filter((s) => goldAccounts.has(s.mt5_account));
     const deleteBlock: Record<string, "live_license" | "running" | null> = {};
     for (const acc of new Set([...rows.map((r) => r.mt5_account), ...sessions.map((s) => s.mt5_account)])) deleteBlock[acc] = botAccountDeleteBlock(acc, lic ?? [], rows, sessions);
     return { plan: access.plan, allowed: access.allowed, limit: access.limit, dailyTarget: access.dailyTarget, dailyTargetPct: access.dailyTargetPct, rows, sessions, deleteBlock };

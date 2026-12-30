@@ -1,4 +1,4 @@
-import { Check, ArrowUpRight, ShieldCheck, Clock3, Monitor, CirclePause, TrendingUp } from "lucide-react";
+import { Check, ArrowUpRight, ShieldCheck, Clock3, Monitor } from "lucide-react";
 import * as React from "react";
 
 /* JX Bot feature cards ("Works inside MetaTrader 5" + 3 more) — shared by /jx-bot and the homepage. */
@@ -53,16 +53,16 @@ function WorksCard() {
 
 function CandlesCard() {
   return (
-    <Card title="Checks every candle" text="It confirms Gold M30 swings using sweeps or price action, with session and news checks before placing new orders.">
+    <Card title="Built for Gold M30" text="A focused XAUUSD M30 workspace for MetaTrader 5. The compiled engine keeps its trading logic private; your setup exposes only MyIP and InpMagic.">
       <div className="jx-scanner-stage"><div className="jx-preview-window">
-        <WindowBar title="Candle scanner" />
-        <div className="jx-preview-heading"><span>XAUUSD <small>M30</small></span><span className="jx-status-pill"><TrendingUp size={12} /> M30 scan</span></div>
-        <svg className="jx-candle-chart" viewBox="0 0 420 125" role="img" aria-label="Illustrative Gold M30 candle scan">
+        <WindowBar title="Gold M30 workspace" />
+        <div className="jx-preview-heading"><span>XAUUSD <small>M30</small></span><span className="jx-status-pill"><ShieldCheck size={12} /> MT5 ready</span></div>
+        <svg className="jx-candle-chart" viewBox="0 0 420 125" role="img" aria-label="Illustrative Gold M30 workspace">
           {[25,55,85,115].map(y => <path key={y} d={`M0 ${y} H420`} className="jx-chart-grid" />)}
           {[82,94,72,78,55,64,40,49,28,35,18].map((y,i) => <g key={i} className={i % 3 === 1 ? 'jx-candle-down' : 'jx-candle-up'}><path d={`M${20+i*37} ${y-15} v48`} /><rect x={13+i*37} y={y} width="14" height={i%3===1 ? 19 : 25} rx="2" /></g>)}
           <path className="jx-chart-scan" d="M385 0 V125" />
         </svg>
-        <div className="jx-scanner-footer"><span><Check size={13} /> Closed candle</span><span><Check size={13} /> Swing confirmation</span></div>
+        <div className="jx-scanner-footer"><span><Check size={13} /> Gold M30</span><span><Check size={13} /> Compiled engine</span></div>
       </div></div>
     </Card>
   );
@@ -70,12 +70,12 @@ function CandlesCard() {
 
 function StopCard() {
   return (
-    <Card title="Protects the running trade" text="At 1R the bot requests a 70% partial close and protects the remainder with step-up trailing. Broker volume steps may change the split; fills and profit are not guaranteed.">
+    <Card title="Account reports in one place" text="See balance, equity, daily profit or loss, open trades and floating P/L in Bot Usage. These are broker-reported figures, not a profit promise.">
       <div className="jx-target-stage">
-        <div className="jx-target-bubble">Partial profit requested <Check size={14} /></div>
-        <div className="jx-guard-caption"><ShieldCheck size={15} /> Your limits stay in control</div>
-        <div className="jx-target-panel"><div className="jx-preview-heading"><span>Position protection</span><span className="jx-status-pill">Trailing active</span></div><div className="jx-target-progress"><span /></div><div className="jx-target-bottom"><div><strong>Remainder managed</strong><p>Stop never loosens</p></div><CirclePause size={27} /></div></div>
-        <div className="jx-guard-footer"><ShieldCheck size={13} /> Broker fills can differ</div>
+        <div className="jx-target-bubble">Reports connected <Check size={14} /></div>
+        <div className="jx-guard-caption"><ShieldCheck size={15} /> Your account stays visible</div>
+        <div className="jx-target-panel"><div className="jx-preview-heading"><span>Bot Usage</span><span className="jx-status-pill">Live reports</span></div><div className="jx-target-progress"><span /></div><div className="jx-target-bottom"><div><strong>Balance and equity</strong><p>Updated by your MT5 bot</p></div><ShieldCheck size={27} /></div></div>
+        <div className="jx-guard-footer"><ShieldCheck size={13} /> Broker figures can differ</div>
       </div>
     </Card>
   );
@@ -83,12 +83,12 @@ function StopCard() {
 
 function HoursCard() {
   return (
-    <Card title="Waits through news and pauses" text="Gold-only M30 entries respect session windows and high-impact news 30 minutes before and after. Open trades keep local stop and trailing protection during entry pauses.">
-      <div className="jx-preview-window jx-schedule-window"><WindowBar title="Gold entry schedule" /><div className="jx-preview-heading"><span><Clock3 size={14} /> Market availability</span><span className="jx-status-pill">Broker guard</span></div>
-        <div className="jx-session-row"><span className="jx-session-icon"><Clock3 size={15} /></span><div><strong>Gold M30</strong><p>Session entry checks</p></div><span className="jx-session-tag">Checked</span></div>
-        <div className="jx-session-row"><span className="jx-session-icon"><Clock3 size={15} /></span><div><strong>High-impact news</strong><p>30 minutes before / after</p></div><span className="jx-session-tag">Paused</span></div>
-        <div className="jx-session-row"><span className="jx-session-icon"><CirclePause size={15} /></span><div><strong>Server offline</strong><p>New entries · paused</p></div><span className="jx-session-tag">Off</span></div>
-        <div className="jx-schedule-footer">Open trades remain managed <ArrowUpRight size={13} /></div>
+    <Card title="Simple, private setup" text="Use the preset and PDF, attach the verified release to a Gold M30 demo chart, and keep MT5 or your VPS running. No strategy settings or source code are exposed.">
+      <div className="jx-preview-window jx-schedule-window"><WindowBar title="MT5 setup" /><div className="jx-preview-heading"><span><Clock3 size={14} /> Setup checklist</span><span className="jx-status-pill">Private by default</span></div>
+        <div className="jx-session-row"><span className="jx-session-icon"><Clock3 size={15} /></span><div><strong>Gold M30</strong><p>One focused market</p></div><span className="jx-session-tag">Ready</span></div>
+        <div className="jx-session-row"><span className="jx-session-icon"><Clock3 size={15} /></span><div><strong>MyIP + InpMagic</strong><p>Only two MT5 inputs</p></div><span className="jx-session-tag">Set</span></div>
+        <div className="jx-session-row"><span className="jx-session-icon"><Monitor size={15} /></span><div><strong>Preset + PDF</strong><p>Source-free setup files</p></div><span className="jx-session-tag">Included</span></div>
+        <div className="jx-schedule-footer">Internal rules stay private <ArrowUpRight size={13} /></div>
       </div>
     </Card>
   );
