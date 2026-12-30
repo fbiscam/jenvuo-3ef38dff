@@ -301,7 +301,7 @@ export default function DashboardTopBar({
         {!pinned && !onTerminal && <GiftBox />}
         {!pinned && !onTerminal && <NotificationBell />}
         {!pinned && onTerminal && <button type="button" aria-label="Open sidebar" title="Open sidebar" onClick={onMenu} className="inline-flex h-7 w-7 items-center justify-center rounded-full text-gc-ink-muted hover:bg-gc-notice min-[701px]:hidden"><MoreVertical className="h-[15px] w-[15px]" strokeWidth={1.4}/></button>}
-        {!pinned && (
+        {!pinned && !onTerminal && (
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
             <button
