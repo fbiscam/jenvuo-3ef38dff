@@ -45,6 +45,14 @@ it('old stop wins same-candle ambiguity, but a close below a newly locked stop p
  assert.equal(t.sl,110);assert.equal(t.exit,110);assert.equal(t.exitReason,'Trailing stop');
 });
 for (const side of ['BUY','SELL'] as const) {
+ it(`${side} same-candle newly observed wick touch closes an already armed stop`,()=>{
+  const t={...trade(side),initialSl:side==='BUY'?90:110,sl:side==='BUY'?110:90,breakevenT:2000,lockedR:1};
+  const buy=side==='BUY';
+  advanceBreakeven(t,{t:3000,o:buy?119:81,h:buy?120:85,l:buy?115:80,c:buy?119:81},true,true);
+  assert.equal(t.exitT,undefined);
+  advanceBreakeven(t,{t:3000,o:buy?119:81,h:buy?120:90,l:buy?110:80,c:buy?119:81},true,true);
+  assert.equal(t.exitReason,'Trailing stop');assert.equal(t.exit,buy?110:90);
+ });
  it(`${side} live armed stop closes on a wick touch despite a bounce`,()=>{
   const t=trade(side), buy=side==='BUY';
   advanceBreakeven(t,{t:2000,o:100,h:buy?121:105,l:buy?95:79,c:buy?119:81},true,true);
