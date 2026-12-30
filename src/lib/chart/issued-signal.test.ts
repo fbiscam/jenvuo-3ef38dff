@@ -44,3 +44,14 @@ it('paused-time last entries are hidden, allowed closed signals survive until a 
  assert.equal(issuedSignalAllowed(at(23),'XAUUSD',900),true);
  assert.equal(observeIssuedSignal(sell,null,[])?.trade.entryT,sell.trade.entryT);
 });
+it('a live trailing touch remains closed through bounce, refresh and next candle',()=>{
+ const buy:IssuedSignal={trade:{t:0,entryT:1000,side:'BUY',entry:100,sl:90},strategies:['Price action']};
+ const armed=advanceIssuedSignal(buy,[],{t:2000,o:100,h:121,l:95,c:119});
+ assert.equal(armed.trade.exitT,undefined);
+ const repeated=advanceIssuedSignal(armed,[],{t:2000,o:100,h:121,l:95,c:118});
+ assert.equal(repeated.trade.exitT,undefined);
+ const rollover=advanceIssuedSignal(repeated,[{t:2000,o:100,h:121,l:95,c:118}],{t:3000,o:118,h:120,l:110,c:119});
+ assert.equal(rollover.trade.exit,110);assert.equal(rollover.trade.exitReason,'Trailing stop');
+ const bounced=observeIssuedSignal(rollover,buy,[{t:2000,o:100,h:121,l:95,c:118},{t:3000,o:118,h:130,l:110,c:129}]);
+ assert.equal(bounced?.trade.exit,110);assert.equal(bounced?.trade.exitT,3000);
+});

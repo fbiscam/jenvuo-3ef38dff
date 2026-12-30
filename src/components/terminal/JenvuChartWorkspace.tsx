@@ -539,7 +539,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
     const last = bars[bars.length - 1]!;
     const lastClosedT = closed.at(-1)?.time ?? -Infinity;
     const forming = last.time > lastClosedT ? last : null;
-    const result=computeSmcOverlay(closed, last.close, forming, { useVolume: asset === "BTCUSD", seriesKey: `${asset}:${stepSeconds}`, strict30m: STRICT_SWING_CONFIRMATION_SECONDS.has(stepSeconds), signalAsset: asset, decisionTime: now, stepTrailing: STEP_TRAILING_SECONDS.has(stepSeconds) });
+    const result=computeSmcOverlay(closed, last.close, forming, { useVolume: asset === "BTCUSD", seriesKey: `${asset}:${stepSeconds}`, strict30m: STRICT_SWING_CONFIRMATION_SECONDS.has(stepSeconds), signalAsset: asset, decisionTime: now, intervalSeconds: stepSeconds, stepTrailing: STEP_TRAILING_SECONDS.has(stepSeconds) });
     const series=`${asset}:${stepSeconds}`, candidate=result.swingBreak, previous=observedRisk.current;
     if(STEP_TRAILING_SECONDS.has(stepSeconds) && candidate){
       if(previous?.series===series && previous.trade.entryT===candidate.entryT){
@@ -560,7 +560,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
       if (latest && !issuedSignalAllowed(latest, asset, stepSeconds)) latest = null;
       const evaluate = (prefix: OhlcvBar[]): IssuedSignal | null => {
         const end = prefix.at(-1)!;
-        const overlay = computeSmcOverlay(prefix,end.close,null,{useVolume:asset==='BTCUSD',strict30m:true,signalAsset:asset,decisionTime:(end.time+stepSeconds)*1000,stepTrailing:true});
+        const overlay = computeSmcOverlay(prefix,end.close,null,{useVolume:asset==='BTCUSD',strict30m:true,signalAsset:asset,decisionTime:(end.time+stepSeconds)*1000,intervalSeconds:stepSeconds,stepTrailing:true});
         const trade = overlay.swingBreak;
         return trade && issuedSignalAllowed({trade,strategies:[]}, asset, stepSeconds) ? {trade,strategies:[...(overlay.priceAction?.[trade.t]?['Price action']:[]),...(overlay.swingSweeps?.[trade.t]?['Sweep']:[])]} : null;
       };
@@ -572,11 +572,12 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
           latest = observeIssuedSignal(latest,evaluate(prefix),prefix.map(toClosed));
         }
       }
-      // Store closed evidence separately: a forming candle may protect an issued trade, never create it.
-      issuedSignal.current = {series,closedT:lastClosedT,signal:latest};
+      // Retain live risk/exit observations, never live entry evidence. processedT
+      // still identifies the last closed bar so the next rollover is replayed.
       const live = latest ? advanceIssuedSignal(latest,closed.map(toClosed),forming?toClosed(forming):null) : null;
+      issuedSignal.current = {series,closedT:lastClosedT,signal:live};
       result.lastSignal = live?.trade ?? null;
-      if (live) result.swingBreak = live.trade;
+      result.swingBreak = live?.trade ?? null;
     }
     return result;
   }, [bars, rawBars, stepSeconds, serverTime, asset]);

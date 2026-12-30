@@ -7,6 +7,8 @@ export type SwingHistoryBar = { t: number; o: number; h: number; l: number; c: n
 export type SwingEntryTrade = {
   t: number; entryT: number; side: "BUY" | "SELL"; entry: number; sl: number; initialSl?: number; breakevenT?: number; partialClosePercent?: number; remainingPercent?: number;
   lockedR?: number;
+  /** Last live observation, to exclude extrema printed before a stop was armed. */
+  liveRiskBar?: { t: number; h: number; l: number };
   exitT?: number; exitOnForming?: boolean; exit?: number; exitReason?: "SL" | "Breakeven" | "Trailing stop" | "Opposite entry" | "Fresh swing";
   /** Exit-only provisional one-candle turn; never new entry evidence. */
   exitTurn?: { t: number; price: number; kind: "high" | "low" };

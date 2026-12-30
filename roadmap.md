@@ -1,3 +1,8 @@
+# Dec 30 strict pause and live stop fixes
+- [ ] Fixed-interval pause checks and no unaccepted entry fallback.
+- [ ] Retain observed armed-stop wick touches through bounce and candle rollover; exclude pre-arm wicks.
+- [ ] Run regressions, typecheck and running-browser check.
+
 # Dec 30 Terminal candle stream
 - [x] Gate-history Gold chart receives public Gate executions on a stable displayed scale; 15s fallback replaces 1s Gold tick polling, existing history cadence and trading rules unchanged.
 - [x] Forming candle close and wicks share the retained refresh scale; 66 candle/stream regression tests pass and build OK.

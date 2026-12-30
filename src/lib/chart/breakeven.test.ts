@@ -44,3 +44,25 @@ it('old stop wins same-candle ambiguity, but a close below a newly locked stop p
  const t=trade();advanceBreakeven(t,{t:2000,o:100,h:120,l:95,c:105},false,true);
  assert.equal(t.sl,110);assert.equal(t.exit,110);assert.equal(t.exitReason,'Trailing stop');
 });
+for (const side of ['BUY','SELL'] as const) {
+ it(`${side} live armed stop closes on a wick touch despite a bounce`,()=>{
+  const t=trade(side), buy=side==='BUY';
+  advanceBreakeven(t,{t:2000,o:100,h:buy?121:105,l:buy?95:79,c:buy?119:81},true,true);
+  assert.equal(t.exitT,undefined);
+  advanceBreakeven(t,{t:3000,o:buy?119:81,h:buy?120:90,l:buy?110:80,c:buy?118:82},true,true);
+  assert.equal(t.exitReason,'Trailing stop');assert.equal(t.exit,buy?110:90);
+  advanceBreakeven(t,{t:3000,o:buy?119:81,h:buy?130:95,l:buy?110:70,c:buy?129:71},true,true);
+  assert.equal(t.exit,buy?110:90);assert.equal(t.exitT,3000);
+ });
+ it(`${side} pre-arm wick cannot exit on repeated ticks or candle rollover`,()=>{
+  const t=trade(side), buy=side==='BUY';
+  const bar={t:2000,o:100,h:buy?121:105,l:buy?95:79,c:buy?119:81};
+  advanceBreakeven(t,bar,true,true);
+  advanceBreakeven(t,{...bar,c:buy?118:82},true,true);
+  assert.equal(t.exitT,undefined);
+  advanceBreakeven(t,{...bar,c:buy?118:82},false,true);
+  assert.equal(t.exitT,undefined);
+  advanceBreakeven(t,{...bar,c:buy?110:90},true,true);
+  assert.equal(t.exitReason,'Trailing stop');
+ });
+}

@@ -6,7 +6,13 @@ export function advanceBreakeven(trade: SwingEntryTrade, bar: SwingHistoryBar, l
   const initial=trade.initialSl ?? trade.sl;
   trade.initialSl=initial;
   const wasArmed=trade.breakevenT !== undefined;
-  const stopped=wasArmed && live ? (buy?bar.c<=trade.sl:bar.c>=trade.sl) : (buy?bar.l<=trade.sl:bar.h>=trade.sl);
+  const previous = trade.liveRiskBar?.t === bar.t ? trade.liveRiskBar : undefined;
+  // Once armed, a newly observed wick touch counts even if price bounced before
+  // this update. An unchanged pre-arm wick must not close the trade retroactively.
+  const low = previous && bar.l >= previous.l ? bar.c : bar.l;
+  const high = previous && bar.h <= previous.h ? bar.c : bar.h;
+  const stopped = live || previous ? (buy ? low <= trade.sl : high >= trade.sl) : (buy ? bar.l <= trade.sl : bar.h >= trade.sl);
+  if (live) trade.liveRiskBar = { t: bar.t, h: bar.h, l: bar.l };
   if(stopped){
     trade.exitT=bar.t;
     trade.exit=buy?Math.min(bar.o,trade.sl):Math.max(bar.o,trade.sl);
@@ -39,8 +45,11 @@ export function advanceBreakeven(trade: SwingEntryTrade, bar: SwingHistoryBar, l
 
 /** Retain the most protective observed live stop across a history refresh. */
 export function retainTrailingStop(trade: SwingEntryTrade, previous: SwingEntryTrade): SwingEntryTrade {
-  if (trade.entryT !== previous.entryT || previous.breakevenT === undefined) return trade;
+  if (trade.entryT !== previous.entryT || trade.side !== previous.side) return trade;
+  if (previous.exitT !== undefined) return { ...previous };
+  if (previous.breakevenT === undefined) return trade;
   return { ...trade, initialSl: previous.initialSl ?? trade.initialSl ?? trade.sl,
+    ...(previous.liveRiskBar ? { liveRiskBar: { ...previous.liveRiskBar } } : {}),
     sl: trade.side === 'BUY' ? Math.max(trade.sl, previous.sl) : Math.min(trade.sl, previous.sl),
     breakevenT: previous.breakevenT, lockedR: Math.max(trade.lockedR ?? 0, previous.lockedR ?? 0),
     partialClosePercent: 70, remainingPercent: 30 };

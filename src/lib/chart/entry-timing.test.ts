@@ -89,6 +89,13 @@ it('one shortened session bucket does not change a 45M decision to 30M', () => {
   // 45M close is 12:00 PKT (blocked); 30M would incorrectly say 11:45.
   assert.equal(entryPause(b,[],'XAUUSD'),'Session pause · Wait');
 });
+it('explicit timeframe judges a sparse first candle at its actual confirming close',()=>{
+ const t=Date.parse('2026-12-30T06:30:00Z');
+ const b=[{t,o:100,h:101,l:99,c:100}];
+ assert.equal(entryPause(b,[],'XAUUSD',undefined,1800),'Session pause · Wait');
+ assert.equal(entryPause(b,[],'XAUUSD',undefined,900),null);
+ assert.equal(entryPause(b,[],'BTCUSD',undefined,1800),null);
+});
 for (const seconds of STRICT_SWING_CONFIRMATION_SECONDS) for (const [asset, close] of [['XAUUSD','2026-12-29T07:30:00Z'],['EURUSD','2026-12-29T16:30:00Z']] as const) it(`${asset} scheduled pause removes PA/Sweep/Watch, not structure, on ${seconds}s`, () => {
   const values=Array.from({length:26},(_,i)=>i===15?[100,101,96,100]:i===10?[100,102.5,99,100]:[100,101,99,100]);
   values.push([100.5,104,99.5,100],[100,100.5,99.5,99.9],[99.9,100,97,97.5]);
