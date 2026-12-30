@@ -1,3 +1,9 @@
+# Dec 30 trade email safety and RR updates
+- [x] Match Gold entry session/weekly-open rules and fail-closed USD high-impact news blackout ±30 minutes.
+- [x] Send all stop/swing exits and each attained integer RR once with protective SL guidance; no stale entry for an already closed trade; preserve 70/30 and existing one-minute schedule.
+- [x] Rule/integration and chart regressions pass; running unsigned hook rejects caller; fresh build clean; independent review clean. Real inbox speed/receipt not exercised.
+- [ ] Full-speed live delivery waits on workspace owner fixing notify.jenvu.com verification in More → Emails, publishing, and a future eligible event. Current shared sender: 20 workspace emails/hour; no instant-delivery claim.
+
 # Dec 30 strict pause and live stop fixes
 - [x] Fixed-interval pause checks and no unaccepted entry fallback; existing valid trades remain visible and managed during pauses.
 - [x] Retain observed armed-stop wick touches through bounce and candle rollover; exclude pre-arm wicks and preserve original stop/entry rules.

@@ -62,7 +62,7 @@ describe("optional combined Terminal entry emails", () => {
     assert.equal(exitEmailEligible(exited, false, on, at + 3 * ENTRY_STEP_MS), false);
     assert.equal(exitEmailEligible(exited, true, on, at + 3 * ENTRY_STEP_MS - 1), false);
     assert.equal(exitEmailEligible(exited, true, on, at + 6 * ENTRY_STEP_MS), false);
-    assert.equal(exitEmailEligible({ ...exited, exitReason: "SL" }, true, on, at + 3 * ENTRY_STEP_MS), false);
+    assert.equal(exitEmailEligible({ ...exited, exitReason: "SL" }, true, on, at + 3 * ENTRY_STEP_MS), true);
     assert.equal(exitEmailEligible(trade, true, on, at + 3 * ENTRY_STEP_MS), false);
     assert.notEqual(exitClaimAt(exited), new Date(exited.exitT!).toISOString());
   });

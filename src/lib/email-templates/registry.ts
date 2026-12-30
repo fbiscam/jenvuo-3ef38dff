@@ -11,6 +11,7 @@ import { template as structureAlertTemplate } from './structure-alert'
 import { template as terminalEntryTemplate } from './terminal-entry'
 import { template as terminalExitTemplate } from './terminal-exit'
 import { template as terminalBreakevenTemplate } from './terminal-breakeven'
+import { template as terminalRRTemplate } from './terminal-rr'
 
 export interface TemplateEntry {
   component: ComponentType<any>
@@ -37,4 +38,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'terminal-entry': terminalEntryTemplate,
   'terminal-exit': terminalExitTemplate,
   'terminal-breakeven': terminalBreakevenTemplate,
+  'terminal-rr': terminalRRTemplate,
 }

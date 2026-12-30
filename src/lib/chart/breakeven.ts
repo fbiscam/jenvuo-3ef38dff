@@ -22,6 +22,13 @@ export function advanceBreakeven(trade: SwingEntryTrade, bar: SwingHistoryBar, l
     return;
   }
   const risk=Math.abs(trade.entry-initial);
+  if (risk > 0 && Number.isFinite(risk)) {
+    const reached = Math.floor((buy ? bar.h - trade.entry : trade.entry - bar.l) / risk);
+    const milestones = [...(trade.rrMilestones ?? [])];
+    const recorded = milestones.at(-1)?.r ?? 0;
+    for (let r = recorded + 1; r <= reached; r++) milestones.push({ r, t: bar.t, live });
+    if (milestones.length) trade.rrMilestones = milestones;
+  }
   if(!wasArmed && risk>0 && (buy?bar.h>=trade.entry+risk:bar.l<=trade.entry-risk)){
     trade.breakevenT=bar.t;trade.sl=trade.entry;
     trade.partialClosePercent=70;trade.remainingPercent=30;
@@ -50,6 +57,7 @@ export function retainTrailingStop(trade: SwingEntryTrade, previous: SwingEntryT
   if (previous.breakevenT === undefined) return trade;
   return { ...trade, initialSl: previous.initialSl ?? trade.initialSl ?? trade.sl,
     ...(previous.liveRiskBar ? { liveRiskBar: { ...previous.liveRiskBar } } : {}),
+    ...(previous.rrMilestones ? { rrMilestones: previous.rrMilestones.map(m => ({ ...m })) } : {}),
     sl: trade.side === 'BUY' ? Math.max(trade.sl, previous.sl) : Math.min(trade.sl, previous.sl),
     breakevenT: previous.breakevenT, lockedR: Math.max(trade.lockedR ?? 0, previous.lockedR ?? 0),
     partialClosePercent: 70, remainingPercent: 30 };
