@@ -20,3 +20,19 @@ export function gateGoldScale(displayPrice: number | null, executionPrice: numbe
   const scale = displayPrice / executionPrice;
   return Math.abs(scale - 1) <= 0.03 ? scale : null;
 }
+
+/** Public last-execution quote for the same contract, readable from any browser. */
+export const GATE_GOLD_REST_URL = "https://api.gateio.ws/api/v4/futures/usdt/tickers?contract=XAU_USDT";
+
+/** Backup when the socket is blocked: the same contract's last execution only. */
+export function gateGoldRestTick(payload: unknown): number | null {
+  if (!Array.isArray(payload)) return null;
+  for (const value of payload) {
+    if (!value || typeof value !== "object") continue;
+    const row = value as Record<string, unknown>;
+    if (row["contract"] !== "XAU_USDT") continue;
+    const price = Number(row["last"]);
+    return Number.isFinite(price) && price > 0 ? price : null;
+  }
+  return null;
+}

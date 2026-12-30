@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { gateGoldScale, gateGoldTick } from "./gate-live-tick";
+import { gateGoldRestTick, gateGoldScale, gateGoldTick } from "./gate-live-tick";
 import { buildLiveBars } from "./live-candle";
 
 describe("Gate Gold live stream", () => {
@@ -26,5 +26,11 @@ describe("Gate Gold live stream", () => {
     assert.equal(gateGoldScale(null, 3600), null);
     assert.equal(gateGoldScale(3600, 90000), null);
     assert.equal(gateGoldScale(3600, 0), null);
+  });
+  it("reads the backup quote for the Gold contract only", () => {
+    assert.equal(gateGoldRestTick([{ contract: "BTC_USDT", last: "90000" }, { contract: "XAU_USDT", last: "3542.17" }]), 3542.17);
+    assert.equal(gateGoldRestTick([{ contract: "BTC_USDT", last: "90000" }]), null);
+    assert.equal(gateGoldRestTick([{ contract: "XAU_USDT", last: "0" }]), null);
+    assert.equal(gateGoldRestTick({ label: "TOO_MANY_REQUESTS" }), null);
   });
 });

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { getLiveTick } from "@/lib/gold-analysis.functions";
-import { gateGoldScale, gateGoldTick } from "@/lib/chart/gate-live-tick";
+import { GATE_GOLD_REST_URL, gateGoldRestTick, gateGoldScale, gateGoldTick } from "@/lib/chart/gate-live-tick";
 
 // Existing consumers retain Binance/spot behaviour; the Terminal opts into
 // Gate executions only when its candle history is also from Gate.
@@ -60,6 +60,7 @@ export function useLivePriceStream(
     let pollId: ReturnType<typeof setTimeout> | null = null;
     let raf: number | null = null;
     let heartbeat: ReturnType<typeof setInterval> | null = null;
+    let restId: ReturnType<typeof setInterval> | null = null;
 
     // Reset refs on symbol change so first tick from the new market renders
     // immediately rather than being lerped from the previous symbol's price.
@@ -91,7 +92,7 @@ export function useLivePriceStream(
         try {
           const t = await fetchTick({ data: { symbol } });
           if (stopped || !t) return;
-          if (gateStream && streamAlive()) {
+          if (gateStream && browserFeedAlive()) {
             // Gate is already anchored to the displayed candle scale. A slower
             // independent spot quote must not undo its real executions.
           } else if (stream && lastStreamPrice != null && !gateStream) {
@@ -127,6 +128,33 @@ export function useLivePriceStream(
     let basis: number | null = NO_BASIS.has(symbol.toUpperCase().replace("/", "")) ? 0 : null;
     let gateScale: number | null = null;
     const streamAlive = () => Date.now() - lastStreamAt < 5000;
+    // Networks that drop the Gate socket still reach its public quote address.
+    // The browser asks it directly every 2s, so the price keeps moving without
+    // extra Cloud calls; the 15s server quote stays the last resort.
+    let lastRestAt = 0;
+    const browserFeedAlive = () => streamAlive() || Date.now() - lastRestAt < 6000;
+    if (gateStream && typeof fetch !== "undefined") {
+      let busy = false;
+      restId = setInterval(() => {
+        if (stopped || busy || isHidden() || streamAlive()) return;
+        busy = true;
+        const abort = new AbortController();
+        const timeout = setTimeout(() => abort.abort(), 4000);
+        fetch(GATE_GOLD_REST_URL, { signal: abort.signal, cache: "no-store" })
+          .then((res) => (res.ok ? res.json() : null))
+          .then((json) => {
+            const execution = gateGoldRestTick(json);
+            if (stopped || execution == null || streamAlive()) return;
+            gateScale ??= gateGoldScale(displayRef.current ?? seedRef.current, execution);
+            if (gateScale == null) return;
+            lastStreamPrice = execution;
+            lastRestAt = Date.now();
+            pushTick(execution * gateScale, Date.now());
+          })
+          .catch(() => { /* next round retries */ })
+          .finally(() => { clearTimeout(timeout); busy = false; });
+      }, 2000);
+    }
     let firstTickTimer: ReturnType<typeof setTimeout> | null = null;
     if (stream && typeof WebSocket !== "undefined") {
       // Rotate between primary and backup hosts and reconnect when a socket drops,
@@ -195,12 +223,12 @@ export function useLivePriceStream(
       if (stopped || isHidden()) return;
       void (async () => {
         try {
-          if (gateStream && streamAlive() && lastStreamPrice != null && gateScale != null) {
+          if (gateStream && browserFeedAlive() && lastStreamPrice != null && gateScale != null) {
             pushTick(lastStreamPrice * gateScale, Date.now());
             return;
           }
           const t = await fetchTick({ data: { symbol } });
-          if (!stopped && gateStream && streamAlive() && lastStreamPrice != null && gateScale != null) pushTick(lastStreamPrice * gateScale, Date.now());
+          if (!stopped && gateStream && browserFeedAlive() && lastStreamPrice != null && gateScale != null) pushTick(lastStreamPrice * gateScale, Date.now());
           else if (!stopped && t) pushTick(t.price, typeof t.t === "number" ? t.t : Date.now());
         } catch { /* ignore */ }
       })();
@@ -232,6 +260,7 @@ export function useLivePriceStream(
       stopped = true;
       if (firstTickTimer) clearTimeout(firstTickTimer);
       if (heartbeat) clearInterval(heartbeat);
+      if (restId) clearInterval(restId);
       if (ws) { try { ws.close(); } catch { /* ignore */ } }
       if (pollId) clearTimeout(pollId);
       if (raf != null) cancelAnimationFrame(raf);
