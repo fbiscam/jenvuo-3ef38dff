@@ -34,3 +34,18 @@ describe('news entry pause', () => {
     assert.equal(trade.exitT,undefined);
   });
 });
+it('overlay removes news-time entry and PA/Sweep tags while retaining structural High/Low', async()=>{
+  const { computeSmcOverlay } = await import('./smc-overlay');
+  const values=Array.from({length:26},(_,i)=>i===15?[100,101,96,100]:i===10?[100,102.5,99,100]:[100,101,99,100]);
+  values.push([100.5,104,99.5,100],[100,100.5,99.5,99.9],[99.9,100,97,97.5]);
+  const first=release/1000-29*1800;
+  const bars=values.map((v,i)=>({time:first+i*1800,open:v[0]!,high:v[1]!,low:v[2]!,close:v[3]!,volume:0}));
+  const original=computeSmcOverlay(bars,97.5,null,{strict30m:true,signalAsset:'XAUUSD',intervalSeconds:1800});
+  assert.ok(original.swingBreak);
+  const blocked=computeSmcOverlay(bars,97.5,null,{strict30m:true,signalAsset:'XAUUSD',intervalSeconds:1800,decisionTime:release,newsEvents:events});
+  assert.equal(blocked.swingBreak,null);
+  assert.equal(blocked.entryPause,'News pause · Wait');
+  assert.equal(blocked.priceAction?.[original.swingBreak.t],undefined);
+  assert.equal(blocked.swingSweeps?.[original.swingBreak.t],undefined);
+  assert.deepEqual(blocked.pivots,original.pivots);
+});

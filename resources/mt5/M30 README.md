@@ -9,7 +9,7 @@ Files: `Jenvu M30 EA.mq5` and `Jenvu M30 Engine.mqh`. Put both in the same MT5 E
 - Confirming close is the signal entry reference; confirming wick is the initial SL. No old H1 maximum-SL clamp, dollar ladder, fixed 3R TP, or two-loss breaker is applied.
 - Prior Wilder ATR veto: range >=2.2 ATR, or range >=1.5 ATR with body >=85%.
 - Pakistan new-entry pauses: [00:00,06:00) and [12:00,15:00). Weekly opening waits until Sunday 19:00 New York, DST-aware; Gold's weekend is also respected. A blocked close is never queued for later.
-- Local MT5 high-impact USD/XAU/CNY/EUR events block new entries within inclusive 30 minutes either side. Missing MT5 calendar blocks new entries, not position protection. The web Terminal uses its own calendar: providers can differ.
+- Local MT5 high-impact USD/CNY/EUR events block new entries within inclusive 30 minutes either side. Missing MT5 calendar blocks new entries, not position protection. The web Terminal uses its own calendar: providers can differ.
 - Fixed order request 0.05 lot, rounded down to broker step without increasing exposure. Unsupported minimum/maximum volume or invalid original wick stop skips the order, rather than changing the strategy SL.
 - At 1R request 70% partial close; remainder trails. Broker step 0.01 means 0.03 closes and 0.02 remains (60/40), not mathematically exact 70/30. If broker minimum makes a valid split impossible, full volume trails and HUD explains it.
 - Trailing: 1R => entry, 2R => 1R, 3R => 2R, ... no upper R cap. The signal entry reference is retained, so actual broker fill profit differs. Stops are persisted before modification; an observed stop touch latches full-close intent and retries until flat, including after restart/bounce. Previously armed stops cannot loosen.

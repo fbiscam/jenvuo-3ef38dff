@@ -1,8 +1,10 @@
 # Dec 30 Gold M30 bot and news pause
-- [ ] Separate local XAUUSD M30 EA with Terminal swing/PA/Sweep rules, risk management, IP validation and HUD; preserve H1 and compiled download.
-- [ ] Terminal high-impact news ±30m entry pause; existing trade risk stays active.
-- [ ] Restore themed Bot page, homepage/nav and Pricing inclusion; $199/$47 unchanged.
-- [ ] Regression, browser and build verification; MT5 compilation/demo verification requires MetaEditor.
+- [x] Separate Gold M30 source and engine, 60 native Terminal-prefix parity checks (69 anchors), actual trailing/time and license tests. H1 source/archive untouched; M30 binary distribution remains locked.
+- [x] Terminal high-impact news ±30m entry pause; first calendar load/revision replays eligibility without resetting valid accepted risk. Missing live calendar blocks new entries, not protection.
+- [x] Restored themed public Bot page, homepage/resource/footer links, Pricing and dashboard IP/report pages. Desktop/phone public checks pass in both themes; $199/$47 unchanged.
+- [x] 508 chart/Signals/plan regressions, native M30 predicates and public browser/license-refusal checks pass; build OK. Independent review calendar-race finding fixed and regression-tested.
+- [ ] Owner MetaEditor compilation and demo verification required before EX5 customer release. Strategy Tester intentionally disabled without historical calendar/UTC harness.
+- [ ] Actual signed-in Bot/Terminal browser checks unavailable: temporary test account is redirected to sign-in, no app guards bypassed.
 
 # Dec 30 strict pause and live stop fixes
 - [x] Fixed-interval pause checks and no unaccepted entry fallback; existing valid trades remain visible and managed during pauses.

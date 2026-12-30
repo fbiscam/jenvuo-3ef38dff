@@ -264,8 +264,8 @@ bool WeeklyPaused(datetime utc){
 }
 // Missing calendar is explicitly fail-closed for NEW entries; local stops never wait for it.
 bool NewsPausedAt(datetime now){
-  string currencies[4]={"USD","XAU","CNY","EUR"};
-  for(int k=0;k<4;k++){
+  string currencies[3]={"USD","CNY","EUR"};
+  for(int k=0;k<3;k++){
     MqlCalendarValue v[];ResetLastError();int n=CalendarValueHistory(v,now-1800,now+1800,NULL,currencies[k]);
     if(n<0){g_status="News calendar unavailable — no new entries";return true;}
     for(int i=0;i<n;i++){MqlCalendarEvent e;if(!CalendarEventById(v[i].event_id,e)){g_status="News event unavailable";return true;}
