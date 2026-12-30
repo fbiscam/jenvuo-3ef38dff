@@ -1,3 +1,9 @@
+# Dec 30 Terminal candle stream
+- [x] Gate-history Gold chart receives public Gate executions on a stable displayed scale; 15s fallback replaces 1s Gold tick polling, existing history cadence and trading rules unchanged.
+- [x] Forming candle close and wicks share the retained refresh scale; 66 candle/stream regression tests pass and build OK.
+- [x] Chromium received real public Gate XAU_USDT execution messages; no stream error.
+- [x] Attempted signed-in Terminal browser check with a temporary test account; app redirected to sign-in, so visual/live Terminal verification remains unconfirmed.
+
 # Dec 30 Signals from Dec 21
 - [x] Signals page shows only Dec 21, 2026 onward by default (older archive hidden, not deleted); 70/30 profit unchanged; new days keep counting.
 
