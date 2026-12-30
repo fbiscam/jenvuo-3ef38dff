@@ -7,12 +7,14 @@ const sub = { user_id: userId, plan_id: 'terminal', status: 'active', is_trial: 
   current_period_start: since, created_at: since, current_period_end: '2027-01-30T00:00:00Z' };
 let trades = [], events = [], calendarFails = false, enabled = true, overlayOptions;
 let deliveries = new Map(), messages = [];
+let botSnapshots = [];
 const clock = spyOn(Date, 'now').mockReturnValue(now);
 
 function query(table) {
   const q = { select() { return q; }, neq() { return q; }, in() { return q; }, gt() { return q; },
     order() { return q; }, limit() { return q; }, eq() { return q; },
     update() { return q; },
+    upsert(row) { botSnapshots.push(row); return Promise.resolve({ error: null }); },
     maybeSingle() { return Promise.resolve({ data: table === 'user_subscriptions' ? sub : { enabled, enabled_at: since }, error: null }); },
     then(resolve) { return Promise.resolve({ data: table === 'user_subscriptions' ? [sub]
       : table === 'terminal_entry_email_preferences' ? [{ user_id: userId, enabled, enabled_at: since }] : [], error: null }).then(resolve); },
@@ -43,7 +45,7 @@ mock.module('./email-templates/send-email', () => ({ sendTemplateEmail: async (t
 } }));
 const { processTerminalEntryEmails } = await import('./terminal-entry-email.server');
 
-beforeEach(() => { trades = []; events = []; calendarFails = false; enabled = true; deliveries = new Map(); messages = []; });
+beforeEach(() => { trades = []; events = []; calendarFails = false; enabled = true; deliveries = new Map(); messages = []; botSnapshots = []; });
 afterAll(() => clock.mockRestore());
 function trade(confirmedAt = '2026-12-30T13:00:00Z') {
   const entryT = Date.parse(confirmedAt) - 1800000;
@@ -54,6 +56,7 @@ test('scan applies the exact Terminal asset, timeframe and trailing options; pau
   trades = [trade('2026-12-30T07:30:00Z')];
   await processTerminalEntryEmails();
   expect(messages).toHaveLength(0);
+  expect(botSnapshots.at(-1).payload).toBeNull(); // paused entry is never handed to the MT5 copier
   expect(overlayOptions).toMatchObject({ signalAsset: 'XAUUSD', intervalSeconds: 1800, stepTrailing: true, strict30m: true });
 });
 
@@ -61,6 +64,7 @@ test('valid newly confirmed entry sends once across repeated scans', async () =>
   trades = [trade()];
   await processTerminalEntryEmails(); await processTerminalEntryEmails();
   expect(messages.map(m => m.template)).toEqual(['terminal-entry']);
+  expect(botSnapshots.at(-1)).toMatchObject({ key: 'xauusd-30m', payload: { side: 'SELL', entry: 100, sl: 110, open: true, entryOk: true } });
 });
 
 test('high-impact USD news and calendar failure both prevent entry delivery', async () => {

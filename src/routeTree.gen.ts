@@ -149,6 +149,7 @@ import { Route as ApiPublicHooksSwingAuditRouteImport } from './routes/api/publi
 import { Route as ApiPublicHooksTerminalEntryEmailsRouteImport } from './routes/api/public/hooks/terminal-entry-emails'
 import { Route as ApiPublicInsightImageSplatRouteImport } from './routes/api/public/insight-image.$'
 import { Route as ApiPublicLicensesReportRouteImport } from './routes/api/public/licenses/report'
+import { Route as ApiPublicLicensesSignalRouteImport } from './routes/api/public/licenses/signal'
 import { Route as ApiPublicLicensesValidateRouteImport } from './routes/api/public/licenses/validate'
 import { Route as ApiPublicV1ModelsRouteImport } from './routes/api/public/v1/models'
 import { Route as ApiWorkflowsWorkflowIdStepsRouteImport } from './routes/api/workflows/$workflowId/steps'
@@ -922,6 +923,11 @@ const ApiPublicLicensesReportRoute = ApiPublicLicensesReportRouteImport.update({
   path: '/api/public/licenses/report',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicLicensesSignalRoute = ApiPublicLicensesSignalRouteImport.update({
+  id: '/api/public/licenses/signal',
+  path: '/api/public/licenses/signal',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicLicensesValidateRoute =
   ApiPublicLicensesValidateRouteImport.update({
     id: '/api/public/licenses/validate',
@@ -1102,6 +1108,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/terminal-entry-emails': typeof ApiPublicHooksTerminalEntryEmailsRoute
   '/api/public/insight-image/$': typeof ApiPublicInsightImageSplatRoute
   '/api/public/licenses/report': typeof ApiPublicLicensesReportRoute
+  '/api/public/licenses/signal': typeof ApiPublicLicensesSignalRoute
   '/api/public/licenses/validate': typeof ApiPublicLicensesValidateRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
   '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
@@ -1246,6 +1253,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/terminal-entry-emails': typeof ApiPublicHooksTerminalEntryEmailsRoute
   '/api/public/insight-image/$': typeof ApiPublicInsightImageSplatRoute
   '/api/public/licenses/report': typeof ApiPublicLicensesReportRoute
+  '/api/public/licenses/signal': typeof ApiPublicLicensesSignalRoute
   '/api/public/licenses/validate': typeof ApiPublicLicensesValidateRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
   '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
@@ -1396,6 +1404,7 @@ export interface FileRoutesById {
   '/api/public/hooks/terminal-entry-emails': typeof ApiPublicHooksTerminalEntryEmailsRoute
   '/api/public/insight-image/$': typeof ApiPublicInsightImageSplatRoute
   '/api/public/licenses/report': typeof ApiPublicLicensesReportRoute
+  '/api/public/licenses/signal': typeof ApiPublicLicensesSignalRoute
   '/api/public/licenses/validate': typeof ApiPublicLicensesValidateRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
   '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
@@ -1546,6 +1555,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/terminal-entry-emails'
     | '/api/public/insight-image/$'
     | '/api/public/licenses/report'
+    | '/api/public/licenses/signal'
     | '/api/public/licenses/validate'
     | '/api/public/v1/models'
     | '/api/workflows/$workflowId/steps'
@@ -1690,6 +1700,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/terminal-entry-emails'
     | '/api/public/insight-image/$'
     | '/api/public/licenses/report'
+    | '/api/public/licenses/signal'
     | '/api/public/licenses/validate'
     | '/api/public/v1/models'
     | '/api/workflows/$workflowId/steps'
@@ -1839,6 +1850,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/terminal-entry-emails'
     | '/api/public/insight-image/$'
     | '/api/public/licenses/report'
+    | '/api/public/licenses/signal'
     | '/api/public/licenses/validate'
     | '/api/public/v1/models'
     | '/api/workflows/$workflowId/steps'
@@ -1916,6 +1928,7 @@ export interface RootRouteChildren {
   ApiPublicHooksTerminalEntryEmailsRoute: typeof ApiPublicHooksTerminalEntryEmailsRoute
   ApiPublicInsightImageSplatRoute: typeof ApiPublicInsightImageSplatRoute
   ApiPublicLicensesReportRoute: typeof ApiPublicLicensesReportRoute
+  ApiPublicLicensesSignalRoute: typeof ApiPublicLicensesSignalRoute
   ApiPublicLicensesValidateRoute: typeof ApiPublicLicensesValidateRoute
   ApiPublicV1ModelsRoute: typeof ApiPublicV1ModelsRoute
   ApiWorkflowsWorkflowIdStepsRoute: typeof ApiWorkflowsWorkflowIdStepsRoute
@@ -2907,6 +2920,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicLicensesReportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/licenses/signal': {
+      id: '/api/public/licenses/signal'
+      path: '/api/public/licenses/signal'
+      fullPath: '/api/public/licenses/signal'
+      preLoaderRoute: typeof ApiPublicLicensesSignalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/licenses/validate': {
       id: '/api/public/licenses/validate'
       path: '/api/public/licenses/validate'
@@ -3246,6 +3266,7 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPublicHooksTerminalEntryEmailsRoute,
   ApiPublicInsightImageSplatRoute: ApiPublicInsightImageSplatRoute,
   ApiPublicLicensesReportRoute: ApiPublicLicensesReportRoute,
+  ApiPublicLicensesSignalRoute: ApiPublicLicensesSignalRoute,
   ApiPublicLicensesValidateRoute: ApiPublicLicensesValidateRoute,
   ApiPublicV1ModelsRoute: ApiPublicV1ModelsRoute,
   ApiWorkflowsWorkflowIdStepsRoute: ApiWorkflowsWorkflowIdStepsRoute,

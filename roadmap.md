@@ -1,3 +1,8 @@
+# Dec 30 MT5 Terminal Copier
+- [x] Minute scan saves the latest Gold 30M Terminal trade; paid-license feed gives the bot an `enter` permission only outside pauses/news, fresh and within 5 minutes.
+- [x] Copier EA source: lot input, 70% at +1R, one-R-behind stop, latched Terminal exits, own trades only. Feed rules (5) and mock-broker logic checks pass.
+- [ ] Waits on the owner: compile in MetaEditor and demo-test (not compiled or run in MT5 here), then Publish so the live feed starts. Customer download stays unchanged until then.
+
 # Dec 30 trade email safety and RR updates
 - [x] Match Gold entry session/weekly-open rules and fail-closed USD high-impact news blackout ±30 minutes.
 - [x] Send all stop/swing exits and each attained integer RR once with protective SL guidance; no stale entry for an already closed trade; preserve 70/30 and existing one-minute schedule.
