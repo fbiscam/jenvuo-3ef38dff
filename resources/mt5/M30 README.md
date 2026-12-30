@@ -25,3 +25,11 @@ This environment cannot compile EX5 or run MetaTrader. Full A-to-Z execution equ
 Before customer release: compile with zero errors, verify account registration/license refusal/outage and minute reports, BUY/SELL closed entries, broker partial volume, no duplicate orders after restart, latched failed-close retries, opposite-swing exits, session/news boundaries, and both hedging/netting accounts. On netting accounts, dedicate the symbol to this EA; manual/other-EA additions to an already-owned netting position cannot be distinguished reliably. Do not share a Magic number between bots.
 
 No M30 customer binary has been published. The old H1 sources and stored compiled archive remain unchanged; the website's M30 binary download stays locked until owner compilation and demo verification. Never present Signals simulations as broker fills or guaranteed returns.
+
+## Customer setup and current access
+
+The public setup preset is `public/downloads/Jenvu-Gold-M30.set` and contains only MyIP and InpMagic. The setup PDF is served from the asset pointer `src/assets/bot/gold-m30-setup.pdf.asset.json`. Neither includes engine source. A verified customer archive must contain EX5, this source-free preset and setup PDF only, never MQ5/MQH files. Do not upload this developer README or source package as a customer download.
+
+Only active paid non-trial plans unlock Bot licensing; a Founding flag, Free tier or credit alone cannot bypass this. Every paid tier allows at most two active IPs. New registration uses a database cap and validation accepts only the oldest two active IP registrations if legacy rows ever exceed the cap.
+
+The last-seven-day native fixture in `scripts/mt5/fixtures/gold-m30-2026-12-30.json` was fetched from Gate XAU_USDT M30 on Dec 30. The test compares 336 rolling closed prefixes from Dec 23 09:00 to Dec 30 09:00 UTC, using up to 400 bars per prefix: High/Low labels, confirmation anchors, spike predicates, selected Entry/initial SL, original-stop baseline exits and step-up stops at actual candle extremes. News/session eligibility is not included in this structural comparison; live tick path, broker execution and partial fills are not reconstructed. Session/DST, live-stop latch and news windows have separate tests. Fixed TP does not exist in this EA. Do not call this a verified MT5 seven-day execution backtest.

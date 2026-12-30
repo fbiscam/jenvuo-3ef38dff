@@ -1,3 +1,13 @@
+# Dec 30 Bot presentation and locked distribution
+- [x] Restore old mascot, coding illustration, four square visual sections and FAQs; header beside API Platform; homepage/Pricing information.
+- [x] Enforce paid-only access and maximum two active IPs atomically; protect AI strategy requests; keep only MyIP/Magic inputs.
+- [x] Add source-free preset and setup PDF; customer EX5 stays gated pending owner MT5 verification.
+- [x] Run actual seven-day candle/native parity and risk checks; report any differences, no MT5 backtest claim.
+- [x] Browser/download checks, clean typecheck and independent security review.
+
+- [ ] Full MT5 compilation/demo and tick-level trailing-exit/news parity require owner MetaEditor/broker verification; EX5 release stays locked.
+- [ ] Signed-in Bot/Terminal browser check requires an app-approved account; owner session unavailable.
+
 # Dec 30 Gold M30 bot and news pause
 - [x] Separate Gold M30 source and engine, 60 native Terminal-prefix parity checks (69 anchors), actual trailing/time and license tests. H1 source/archive untouched; M30 binary distribution remains locked.
 - [x] Terminal high-impact news ±30m entry pause; first calendar load/revision replays eligibility without resetting valid accepted risk. Missing live calendar blocks new entries, not protection.

@@ -4694,3 +4694,9 @@ html body :is(.revival-dashboard,.api-create-dialog,.jenvu-themed-dialog,.reviva
   zoom:.9; height:calc(100dvh / .9); width:280px; max-width:calc((100vw - 32px) / .9);
  }
 }
+
+/* Square Bot panels only; retain the original mascot silhouette. */
+.jx-bot-page .jx-features { max-width:1232px; margin-inline:auto; }
+.jx-bot-page :is(.jx-feature-card,.jx-preview-window,.jx-note,.jx-target-panel,.jx-scanner-stage,.jx-target-stage,.jx-target-bubble,.jx-session-icon,.jx-session-tag,.jx-status-pill,.jx-check-row,.jx-check-icon,.jx-target-progress,.jx-row-line) { border-radius:0; box-shadow:none; }
+.jx-bot-page .jx-feature-card { border:1px solid var(--border); background:var(--card); }
+.jx-bot-page .jx-code-scene { background:var(--card); }

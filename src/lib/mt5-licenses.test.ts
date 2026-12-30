@@ -13,11 +13,11 @@ describe("mt5 licenses", () => {
     expect(dailyTarget("elite")).toBe(10);
     expect(dailyTarget("ultra")).toBe(20);
   });
-  it("license limits per plan: Free 1, Pro 2, Elite 3, Ultra 4 IPs", () => {
+  it("license limits: each paid tier 2 IPs, Free 0", () => {
     expect(licenseLimit("pro")).toBe(2);
-    expect(licenseLimit("elite")).toBe(3);
-    expect(licenseLimit("ultra")).toBe(4);
-    expect(licenseLimit("free")).toBe(1);
+    expect(licenseLimit("elite")).toBe(2);
+    expect(licenseLimit("ultra")).toBe(2);
+    expect(licenseLimit("free")).toBe(0);
     expect(licenseLimit("none")).toBe(0);
   });
   it("Pro allows a second active IP but blocks a third", () => {
@@ -57,22 +57,20 @@ describe("mt5 licenses", () => {
     expect(first.valid && first.bind).toBe(true);
     expect(evaluateIpLicense(IP, IP, "222", lic, paid("pro"))).toEqual({ valid: false, reason: "account_mismatch" });
   });
-  it("Free accounts, trials and expired plans retain the legacy Free tier: $5/day, 1 IP", () => {
+  it("Free, trial and expired accounts cannot validate Bot access", () => {
     for (const sub of [{ plan_id: "free", status: "active", is_trial: false, current_period_end: null }, { ...paid("pro"), is_trial: true }, { ...paid("pro"), current_period_end: "2000-01-01T00:00:00Z" }]) {
-      const r = evaluateIpLicense(IP, IP, "12345678", lic, sub);
-      expect(r.valid && r.plan).toBe("free");
-      expect(r.valid && r.daily_target).toBe(5);
+      expect(evaluateIpLicense(IP, IP, "12345678", lic, sub)).toEqual({ valid: false, reason: "no_plan" });
     }
-    expect(licenseLimit("free")).toBe(1);
+    expect(licenseLimit("free")).toBe(0);
     expect(evaluateIpLicense(IP, IP, "12345678", lic, null)).toEqual({ valid: false, reason: "no_plan" });
   });
   it("every paid plan runs its tier, even one once sold without the bot", () => {
     const r = evaluateIpLicense(IP, IP, "12345678", lic, { ...paid("elite"), bot_included: false });
     expect(r.valid && r.plan).toBe("elite");
   });
-  it("an active Founding month runs its Founding plan", () => {
+  it("a Founding flag cannot unlock a trial Bot", () => {
     const f = evaluateIpLicense(IP, IP, "12345678", lic, { ...paid("elite"), is_trial: true }, Date.now(), true);
-    expect(f.valid && f.plan).toBe("elite");
+    expect(f).toEqual({ valid: false, reason: "no_plan" });
   });
   it("malformed and revoked", () => {
     expect(evaluateIpLicense("bad", IP, "1", lic, paid("pro"))).toEqual({ valid: false, reason: "malformed" });
@@ -178,11 +176,11 @@ describe("Free JX Bot daily stop", () => {
     expect(dailyStopFor("free", 104.99, 4.99).stop).toBe(false);
     expect(dailyStopFor("free", 5005, 5).target).toBe(10);
   });
-  it("allows exactly one registered IP on Free", () => {
+  it("allows no registered IP on Free", () => {
     const licenses = [{ mt5_account: IP, revoked_at: null }];
-    expect(licenseLimit("free")).toBe(1);
+    expect(licenseLimit("free")).toBe(0);
     expect(countIpLicenses(licenses) < licenseLimit("free")).toBe(false);
-    expect(countIpLicenses([]) < licenseLimit("free")).toBe(true);
+    expect(countIpLicenses([]) < licenseLimit("free")).toBe(false);
   });
 });
 describe("fixed USD daily target per $2,500 and drawdown", () => {
@@ -248,16 +246,13 @@ describe("daily drawdown from the day's peak closed balance", () => {
   });
 });
 
-it("Premium allows five IPs but not a sixth", () => {
-  expect(licenseLimit("premium")).toBe(5);
-  expect(4 < licenseLimit("premium")).toBe(true);
-  expect(5 < licenseLimit("premium")).toBe(false);
-});
-it("VIP allows six IPs but not a seventh", () => {
-  expect(licenseLimit("vip")).toBe(6);
-  expect(5 < licenseLimit("vip")).toBe(true);
-  expect(6 < licenseLimit("vip")).toBe(false);
-});
+for (const plan of ["premium", "vip"] as const) {
+  it(`${plan} allows two IPs, not a third`, () => {
+    expect(licenseLimit(plan)).toBe(2);
+    expect(1 < licenseLimit(plan)).toBe(true);
+    expect(2 < licenseLimit(plan)).toBe(false);
+  });
+}
 
 it("clean engine Pro keeps 1% rather than the legacy $5 stop", () => {
   expect(cleanBotTarget("pro", 2500).target).toBe(25);
@@ -272,4 +267,13 @@ it("clean engine Free retains its dollar rule", () => {
   expect(cleanBotTarget("free", 2500).target).toBe(5);
   expect(cleanBotTarget("free", 5000).target).toBe(10);
   expect(cleanBotTarget("free", 2500).pct).toBe(0);
+});
+
+it("validation permits only the oldest two active IPs, including legacy over-cap records", async () => {
+  const { withinBotIpCap } = await import('./mt5-licenses');
+  const rows=[{id:'first'},{id:'second'},{id:'third'}];
+  expect(withinBotIpCap(rows,'first')).toBe(true);
+  expect(withinBotIpCap(rows,'second')).toBe(true);
+  expect(withinBotIpCap(rows,'third')).toBe(false);
+  expect(withinBotIpCap([],'first')).toBe(false);
 });

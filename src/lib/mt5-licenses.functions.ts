@@ -2,7 +2,7 @@ import { botDistributionAllowed, botRegistrationAllowed } from "./bot-retirement
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { botAccessFor, botPlanFor, isPaidBotSub, licenseLimit, newLicenseKey, normalizeIp, parseBinding, targetsFor } from "./mt5-licenses";
+import { botAccessFor, botPlanFor, isPaidBotSub, licenseLimit, newLicenseKey, countIpLicenses, normalizeIp, parseBinding, targetsFor } from "./mt5-licenses";
 
 export type Mt5LicenseRow = { id: string; license_key: string; mt5_account: string | null; plan_id: string; revoked_at: string | null; last_validated_at: string | null; created_at: string };
 
@@ -12,9 +12,9 @@ async function readPlan(userId: string) {
   const { data: sub } = await db.from("user_subscriptions").select("plan_id,status,is_trial,current_period_end,bot_included").eq("user_id", userId).maybeSingle();
   const { foundingBotFor } = await import("./mt5-ip-license.server");
   const founding = await foundingBotFor(db, userId);
-  // JX Bot runs for every active paid plan and active Founding months; everyone else runs the Free tier.
+  // Paid non-trial entitlement only; founding state is retained for account display.
   const paid = isPaidBotSub(sub ?? null);
-  const viaFounding = !paid && founding.state === "active";
+  const viaFounding = false;
   const access = botAccessFor(sub ?? null, founding.state === "active");
   const plan = botPlanFor(sub ?? null, founding.state === "active");
   const t = targetsFor(plan, userId);
@@ -69,11 +69,11 @@ export const createMt5License = createServerFn({ method: "POST" })
     if (await findLicenseByIp(db, ip)) return { ok: false as const, error: "This IP address already has a license." };
     // Fill an unbound license (no IP yet, incl. old MT5-account licenses) first.
     const free = list.find((r: any) => !parseBinding(r.mt5_account).ip);
+    if (countIpLicenses(list) >= limit) return { ok: false as const, error: "Maximum 2 IPs per account. Remove an IP first." };
     if (free) {
-      await db.from("mt5_licenses").update({ mt5_account: ip, plan_id: plan }).eq("id", free.id);
-      return { ok: true as const };
+      const { error } = await db.from("mt5_licenses").update({ mt5_account: ip, plan_id: plan }).eq("id", free.id).eq("user_id", context.userId);
+      return error ? { ok: false as const, error: "Could not register IP. Maximum 2 active IPs are allowed." } : { ok: true as const };
     }
-    if (list.length >= limit) return { ok: false as const, error: `Your plan allows ${limit} license${limit > 1 ? "s" : ""}. Delete one or upgrade.` };
     const { error } = await db.from("mt5_licenses").insert({ user_id: context.userId, license_key: newLicenseKey(), mt5_account: ip, plan_id: plan });
     return error ? { ok: false as const, error: "Could not create the license." } : { ok: true as const };
   });

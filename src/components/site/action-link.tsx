@@ -10,6 +10,7 @@ export type PublicRoute =
   | "/auth"
   | "/contact"
   | "/dashboard"
+  | "/dashboard/jx-bot"
   | "/dashboard/api"
   | "/dashboard/models"
   | "/dashboard/news"

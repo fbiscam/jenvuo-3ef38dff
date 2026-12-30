@@ -1,4 +1,4 @@
-import { evaluateIpLicense, formatBinding, licenseCheckDue, normalizeIp, requestIp, type ValidateResult } from "@/lib/mt5-licenses";
+import { evaluateIpLicense, withinBotIpCap, formatBinding, licenseCheckDue, normalizeIp, requestIp, type ValidateResult } from "@/lib/mt5-licenses";
 import type { FoundingBotState } from "@/lib/founding-bot";
 
 export type FoundingBotInfo = { state: FoundingBotState; profit: number; review_at: string | null; verified_at: string | null; locked_at: string | null; milestone: boolean };
@@ -37,8 +37,14 @@ export async function checkBotByIp(body: any, headers: Headers): Promise<{ r: Va
   let sub = null;
   let foundingBot = false;
   if (lic) {
+    const { data: activeIps, error: capError } = await db.from("mt5_licenses")
+      .select("id").eq("user_id", lic.user_id).is("revoked_at", null)
+      .or("mt5_account.like.*.*,mt5_account.like.*:*")
+      .order("created_at", { ascending: true }).order("id", { ascending: true }).limit(2);
+    if (capError) throw new Error("IP allowance lookup unavailable");
+    if (!withinBotIpCap(activeIps ?? [], lic.id)) return { r: { valid: false, reason: "no_plan" }, lic, account };
     const { data, error } = await db.from("user_subscriptions").select("plan_id,status,is_trial,current_period_end,bot_included").eq("user_id", lic.user_id).maybeSingle();
-    // Only a plan bought with a bot seat or an active Founding month runs the bot; the plan sets the daily target.
+    // Only the active paid plan can unlock the Bot; founding state cannot override it.
     if (error) throw new Error("Plan lookup unavailable");
     sub = data ?? null;
     foundingBot = (await foundingBotFor(db, lic.user_id)).state === "active";

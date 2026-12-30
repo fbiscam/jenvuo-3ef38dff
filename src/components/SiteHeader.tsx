@@ -18,7 +18,6 @@ const MONO = "font-sans";
 
 /** Resources menu items (desktop dropdown + phone menu). */
 const RESOURCES = [
-  { to: "/jx-bot", label: "JX Bot" },
   { to: "/insights", label: "Blog" },
   { to: "/help", label: "Support" },
   { to: "/contact", label: "Contact" },
@@ -110,6 +109,7 @@ export default function SiteHeader() {
               )}
             </div>
             <Link to="/platform" activeProps={ACTIVE}>API Platform</Link>
+            <Link to="/jx-bot" activeProps={ACTIVE}>JX Bot</Link>
             <Link to="/pricing" activeProps={ACTIVE}>Pricing</Link>
           </nav>
           )}
@@ -248,7 +248,8 @@ export default function SiteHeader() {
                 { to: "/about", label: "About" },
                 { to: "/docs", label: "Docs" },
                 { to: "/status", label: "Status" },
-                { to: "/platform", label: "Platform" },
+                { to: "/platform", label: "API Platform" },
+                { to: "/jx-bot", label: "JX Bot" },
                 { to: "/pricing", label: "Pricing" },
                 ...RESOURCES,
               ].map((it) => (
