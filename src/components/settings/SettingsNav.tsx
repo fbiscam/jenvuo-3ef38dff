@@ -1,8 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, BadgeDollarSign, Bot, BrainCircuit, Code2, FileCheck2, KeyRound, ShieldCheck, SlidersHorizontal, UserRound, Wallet, type LucideIcon } from "lucide-react";
+import { ArrowLeft, BadgeDollarSign, BrainCircuit, Code2, FileCheck2, KeyRound, ShieldCheck, SlidersHorizontal, UserRound, Wallet, type LucideIcon } from "lucide-react";
 
 import { TaskSettingsIcon } from "./SettingsIcons";
-import { JxFace } from "@/components/jxbot/JxBotFeatures";
 
 /** Pages that live inside Settings; the dashboard sidebar swaps to this list on any of them. */
 export const SETTINGS_PAGES: { to: string; label: string; icon: LucideIcon }[] = [
@@ -19,7 +18,6 @@ export const SETTINGS_PAGES: { to: string; label: string; icon: LucideIcon }[] =
   { to: "/dashboard/billing", label: "Billing", icon: Wallet },
   { to: "/dashboard/pay", label: "Payments", icon: BadgeDollarSign },
   { to: "/dashboard/documents", label: "Documents", icon: FileCheck2 },
-  { to: "/dashboard/bot-usage", label: "Bot Usage", icon: Bot },
 ];
 
 export function isSettingsPath(pathname: string) {
@@ -54,7 +52,7 @@ export function SettingsSidebarNav({ pathname, collapsed, onNavigate }: { pathna
             aria-current={active ? "page" : undefined}
             className={`dashboard-sidebar-link flex items-center text-[14px] font-normal text-gc-ink transition ${collapsed ? "justify-center rounded-full px-2 py-2" : "gap-3 rounded-lg px-3 py-2"} ${active ? "bg-gc-nav-active font-medium" : "hover:bg-gc-notice"}`}
           >
-            {p.to === "/dashboard/bot-usage" ? <JxFace className="dashboard-sidebar-icon h-[18px] w-[18px] shrink-0" /> : <Icon className="dashboard-sidebar-icon h-[18px] w-[18px] shrink-0 text-gc-ink" strokeWidth={1.75} aria-hidden="true" />}
+            <Icon className="dashboard-sidebar-icon h-[18px] w-[18px] shrink-0 text-gc-ink" strokeWidth={1.75} aria-hidden="true" />
             {!collapsed && <span className="truncate">{p.label}</span>}
           </Link>
         );

@@ -1,2 +1,0 @@
-import setupPdf from '@/assets/bot/gold-m30-setup.pdf.asset.json';
-export function BotSetupDownloads(){return <div className="mt-6 flex flex-wrap gap-3"><a className="inline-flex border bg-foreground px-4 py-3 text-sm text-background" href="/downloads/Jenvu-Gold-M30.set" download="Jenvu-Gold-M30.set">Download preset</a><a className="inline-flex border bg-card px-4 py-3 text-sm" href={setupPdf.url} download="Jenvu-Gold-M30-Setup.pdf">Download setup PDF</a></div>}

@@ -1,6 +1,3 @@
-import { refreshIssuedForNews } from '@/lib/chart/issued-news';
-import { getPairNewsWeek } from '@/lib/news.functions';
-import { newsEntryPaused } from '@/lib/chart/news-entry-pause';
 import { advanceBreakeven, retainTrailingStop } from "@/lib/chart/breakeven";
 import { advanceIssuedSignal, observeIssuedSignal, replayLatestIssuedSignal, issuedSignalAllowed, type IssuedSignal } from "@/lib/chart/issued-signal";
 import { BreakevenNotice } from "./BreakevenNotice";
@@ -433,14 +430,6 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
     retryDelay: (attempt) => Math.min(500 * 2 ** attempt, 4000),
   });
 
-  const fetchEntryNews = useServerFn(getPairNewsWeek);
-  const entryNewsQuery = useQuery({
-    queryKey: ['pair-news-week'], queryFn: () => fetchEntryNews(),
-    staleTime: 60_000, refetchInterval: 60_000, refetchIntervalInBackground: false,
-  });
-  const entryNews = entryNewsQuery.data ?? [];
-  const entryNewsReady = entryNewsQuery.isSuccess && !entryNewsQuery.isError;
-  const entryNewsVersion = `${entryNewsReady ? 1 : 0}:${entryNews.map(e=>`${e.date}:${e.country}:${e.impact}`).join('|')}`;
   const payload = chartQuery.data;
   useEffect(() => {
     const refresh = () => {
@@ -539,7 +528,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   // HH/HL/LH/LL, BOS/CHoCH and liquidity labels between accounts.
   const serverTime = payload?.serverTime;
   const observedRisk=useRef<{series:string;closedT:number;trade:NonNullable<NonNullable<ReturnType<typeof computeSmcOverlay>>["swingBreak"]>}|null>(null);
-  const issuedSignal = useRef<{ series: string; closedT: number; signal: IssuedSignal | null; newsVersion: string } | null>(null);
+  const issuedSignal = useRef<{ series: string; closedT: number; signal: IssuedSignal | null } | null>(null);
   const smc = useMemo(() => {
     if (bars.length < 10) return null;
     const now = serverTime ?? Date.now();
@@ -550,7 +539,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
     const last = bars[bars.length - 1]!;
     const lastClosedT = closed.at(-1)?.time ?? -Infinity;
     const forming = last.time > lastClosedT ? last : null;
-    const result=computeSmcOverlay(closed, last.close, forming, { useVolume: asset === "BTCUSD", seriesKey: `${asset}:${stepSeconds}`, strict30m: STRICT_SWING_CONFIRMATION_SECONDS.has(stepSeconds), signalAsset: asset, decisionTime: now, intervalSeconds: stepSeconds, stepTrailing: STEP_TRAILING_SECONDS.has(stepSeconds), newsEvents: entryNews });
+    const result=computeSmcOverlay(closed, last.close, forming, { useVolume: asset === "BTCUSD", seriesKey: `${asset}:${stepSeconds}`, strict30m: STRICT_SWING_CONFIRMATION_SECONDS.has(stepSeconds), signalAsset: asset, decisionTime: now, intervalSeconds: stepSeconds, stepTrailing: STEP_TRAILING_SECONDS.has(stepSeconds) });
     const series=`${asset}:${stepSeconds}`, candidate=result.swingBreak, previous=observedRisk.current;
     if(STEP_TRAILING_SECONDS.has(stepSeconds) && candidate){
       if(previous?.series===series && previous.trade.entryT===candidate.entryT){
@@ -570,19 +559,12 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
       let latest = previousIssued?.series === series && lastClosedT >= previousIssued.closedT ? previousIssued.signal : null;
       if (latest && !issuedSignalAllowed(latest, asset, stepSeconds)) latest = null;
       const evaluate = (prefix: OhlcvBar[]): IssuedSignal | null => {
-        if (!entryNewsReady) return null;
         const end = prefix.at(-1)!;
-        const overlay = computeSmcOverlay(prefix,end.close,null,{useVolume:asset==='BTCUSD',strict30m:true,signalAsset:asset,decisionTime:(end.time+stepSeconds)*1000,intervalSeconds:stepSeconds,stepTrailing:true,newsEvents:entryNews});
+        const overlay = computeSmcOverlay(prefix,end.close,null,{useVolume:asset==='BTCUSD',strict30m:true,signalAsset:asset,decisionTime:(end.time+stepSeconds)*1000,intervalSeconds:stepSeconds,stepTrailing:true});
         const trade = overlay.swingBreak;
-        // Never queue a blocked live entry for later. Old accepted risk stays active.
-        const closeTime = trade ? trade.entryT + stepSeconds * 1000 : 0;
-        if (trade && (newsEntryPaused(closeTime, asset, entryNews))) return null;
         return trade && issuedSignalAllowed({trade,strategies:[]}, asset, stepSeconds) ? {trade,strategies:[...(overlay.priceAction?.[trade.t]?['Price action']:[]),...(overlay.swingSweeps?.[trade.t]?['Sweep']:[])]} : null;
       };
-      if (previousIssued?.series !== series || lastClosedT < previousIssued.closedT || previousIssued.newsVersion !== entryNewsVersion) {
-        const replayed = entryNewsReady ? replayLatestIssuedSignal(closed,evaluate) : null;
-        latest = refreshIssuedForNews(latest,replayed,closed.map(toClosed),asset,stepSeconds,entryNews,entryNewsReady);
-      }
+      if (previousIssued?.series !== series || lastClosedT < previousIssued.closedT) latest = replayLatestIssuedSignal(closed,evaluate);
       else if (lastClosedT > previousIssued.closedT) {
         for (let i = 0; i < closed.length; i++) {
           if (closed[i]!.time <= previousIssued.closedT) continue;
@@ -593,15 +575,12 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
       // Retain live risk/exit observations, never live entry evidence. processedT
       // still identifies the last closed bar so the next rollover is replayed.
       const live = latest ? advanceIssuedSignal(latest,closed.map(toClosed),forming?toClosed(forming):null) : null;
-      issuedSignal.current = {series,closedT:lastClosedT,signal:live,newsVersion:entryNewsVersion};
+      issuedSignal.current = {series,closedT:lastClosedT,signal:live};
       result.lastSignal = live?.trade ?? null;
       result.swingBreak = live?.trade ?? null;
     }
-    if (STRICT_SWING_CONFIRMATION_SECONDS.has(stepSeconds) && (!entryNewsReady || newsEntryPaused(now, asset, entryNews))) {
-      result.entryPause = 'News pause · Wait';
-    }
     return result;
-  }, [bars, rawBars, stepSeconds, serverTime, asset, entryNewsQuery.data, entryNewsReady, entryNewsVersion]);
+  }, [bars, rawBars, stepSeconds, serverTime, asset]);
 
   // Fresh-swing exit of the High / Low strategy: notice above the chart plus a
   // sound when it appears while the chart is open (never for one present on load).

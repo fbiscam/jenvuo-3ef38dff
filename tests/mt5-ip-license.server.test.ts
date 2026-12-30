@@ -5,14 +5,13 @@ const IP = "203.0.113.25";
 let binding = IP;
 let lookupFailed = false;
 let planFailed = false;
-let overCap = false;
 const updates: Record<string, unknown>[] = [];
 const reports: Record<string, unknown>[] = [];
 const sessions: Record<string, unknown>[] = [];
 const db = {
   from(table: string) {
     const query: any = {
-      select(fields: string) { query.capLookup = fields === "id"; return query; },
+      select() { return query; },
       is() { return query; },
       or() { return query; },
       eq() { return query; },
@@ -22,7 +21,7 @@ const db = {
       limit() { return query; },
       insert(values: Record<string, unknown>) { sessions.push(values); return query; },
       upsert(values: Record<string, unknown>) { reports.push(values); return query; },
-      then(resolve: (value: unknown) => unknown) { return Promise.resolve({ error: lookupFailed && table === "mt5_licenses" ? { message: "temporary failure" } : null, data: table === "mt5_licenses" ? [{ id: overCap && query.capLookup ? "older-ip" : "license", user_id: "user", mt5_account: binding, revoked_at: null, last_validated_at: null }] : null }).then(resolve); },
+      then(resolve: (value: unknown) => unknown) { return Promise.resolve({ error: lookupFailed && table === "mt5_licenses" ? { message: "temporary failure" } : null, data: table === "mt5_licenses" ? [{ id: "license", user_id: "user", mt5_account: binding, revoked_at: null, last_validated_at: null }] : null }).then(resolve); },
       maybeSingle: async () => ({ error: planFailed && table === "user_subscriptions" ? { message: "temporary failure" } : null, data: table === "user_subscriptions" ? { plan_id: "ultra", status: "active", is_trial: false, current_period_end: "2099-01-01T00:00:00Z" } : null }),
     };
     return query;
@@ -41,15 +40,6 @@ const report = (reportRoute.options as unknown as ApiOptions).server.handlers.PO
 const request = (path: string, body: Record<string, unknown>) => new Request(`https://jenvu.com/api/public/licenses/${path}`, { method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": IP }, body: JSON.stringify(body) });
 
 describe("MT5 account payload compatibility", () => {
-  it("a legacy IP outside the oldest two cannot validate or bind", async () => {
-    overCap = true;
-    const before = updates.length;
-    try {
-      const result = await checkBotByIp({ ip: IP, account: "12345678" }, headers);
-      expect(result.r).toEqual({ valid: false, reason: "no_plan" });
-      expect(updates.length).toBe(before);
-    } finally { overCap = false; }
-  });
   it("database failure is retryable server_error, never IP not registered", async () => {
     lookupFailed = true;
     try {

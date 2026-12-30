@@ -1,8 +1,8 @@
-import { botDistributionAllowed, botRegistrationAllowed } from "./bot-retirement";
+import { botDistributionAllowed } from "./bot-retirement";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { botAccessFor, botPlanFor, isGoldBotSymbol, isPaidBotSub, licenseLimit, newLicenseKey, countIpLicenses, normalizeIp, parseBinding, targetsFor } from "./mt5-licenses";
+import { botAccessFor, botPlanFor, isPaidBotSub, licenseLimit, newLicenseKey, normalizeIp, parseBinding, targetsFor } from "./mt5-licenses";
 
 export type Mt5LicenseRow = { id: string; license_key: string; mt5_account: string | null; plan_id: string; revoked_at: string | null; last_validated_at: string | null; created_at: string };
 
@@ -12,9 +12,9 @@ async function readPlan(userId: string) {
   const { data: sub } = await db.from("user_subscriptions").select("plan_id,status,is_trial,current_period_end,bot_included").eq("user_id", userId).maybeSingle();
   const { foundingBotFor } = await import("./mt5-ip-license.server");
   const founding = await foundingBotFor(db, userId);
-  // Paid non-trial entitlement only; founding state is retained for account display.
+  // JX Bot runs for every active paid plan and active Founding months; everyone else runs the Free tier.
   const paid = isPaidBotSub(sub ?? null);
-  const viaFounding = false;
+  const viaFounding = !paid && founding.state === "active";
   const access = botAccessFor(sub ?? null, founding.state === "active");
   const plan = botPlanFor(sub ?? null, founding.state === "active");
   const t = targetsFor(plan, userId);
@@ -58,7 +58,7 @@ export const createMt5License = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ ip: z.string().trim().refine((v) => !!normalizeIp(v), "Enter a valid IP address") }).parse(d))
   .handler(async ({ context, data }) => {
-    if (!botRegistrationAllowed()) throw new Error("Bot registration is unavailable.");
+    if (!botDistributionAllowed()) throw new Error("Bot distribution has been discontinued.");
     const { db, allowed, limit, plan } = await readPlan(context.userId);
     if (!allowed) return { ok: false as const, error: "JX Bot is not available on this account." };
     const { data: rows } = await db.from("mt5_licenses").select("id,mt5_account").eq("user_id", context.userId).is("revoked_at", null);
@@ -69,11 +69,11 @@ export const createMt5License = createServerFn({ method: "POST" })
     if (await findLicenseByIp(db, ip)) return { ok: false as const, error: "This IP address already has a license." };
     // Fill an unbound license (no IP yet, incl. old MT5-account licenses) first.
     const free = list.find((r: any) => !parseBinding(r.mt5_account).ip);
-    if (countIpLicenses(list) >= limit) return { ok: false as const, error: "Maximum 2 IPs per account. Remove an IP first." };
     if (free) {
-      const { error } = await db.from("mt5_licenses").update({ mt5_account: ip, plan_id: plan }).eq("id", free.id).eq("user_id", context.userId);
-      return error ? { ok: false as const, error: "Could not register IP. Maximum 2 active IPs are allowed." } : { ok: true as const };
+      await db.from("mt5_licenses").update({ mt5_account: ip, plan_id: plan }).eq("id", free.id);
+      return { ok: true as const };
     }
+    if (list.length >= limit) return { ok: false as const, error: `Your plan allows ${limit} license${limit > 1 ? "s" : ""}. Delete one or upgrade.` };
     const { error } = await db.from("mt5_licenses").insert({ user_id: context.userId, license_key: newLicenseKey(), mt5_account: ip, plan_id: plan });
     return error ? { ok: false as const, error: "Could not create the license." } : { ok: true as const };
   });
@@ -92,7 +92,7 @@ export const revokeMt5License = createServerFn({ method: "POST" })
 export const getBotDownloadUrl = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    if (!botDistributionAllowed()) throw new Error("M30 download awaits a compiled, demo-tested release.");
+    if (!botDistributionAllowed()) throw new Error("Bot distribution has been discontinued.");
     const { db, allowed } = await readPlan(context.userId);
     if (!allowed) return { ok: false as const, error: "JX Bot is not available on this account." };
     const { CUSTOMER_BOT_RELEASE } = await import("@/lib/bot-release");
@@ -116,7 +116,7 @@ export const getBotUsage = createServerFn({ method: "POST" })
       .gte("day", since)
       .order("day", { ascending: true });
     const { percentageDailyTarget } = await import("./mt5-licenses");
-    const rows = ((data ?? []) as any[]).map((r) => ({ ...r, balance: Number(r.balance), equity: Number(r.equity), today_profit: Number(r.today_profit), open_lots: Number(r.open_lots), daily_target: access.dailyTargetPct === null ? null : percentageDailyTarget(access.dailyTargetPct, Number(r.start_balance) || Math.max(0, Number(r.equity) - Number(r.today_profit))) })).filter((r) => isGoldBotSymbol(r.symbol)) as BotReportRow[];
+    const rows = ((data ?? []) as any[]).map((r) => ({ ...r, balance: Number(r.balance), equity: Number(r.equity), today_profit: Number(r.today_profit), open_lots: Number(r.open_lots), daily_target: access.dailyTargetPct === null ? null : percentageDailyTarget(access.dailyTargetPct, Number(r.start_balance) || Math.max(0, Number(r.equity) - Number(r.today_profit))) })) as BotReportRow[];
     const since3 = new Date(Date.now() - 3 * 86400000).toISOString();
     const { data: ses } = await (context.supabase as any)
       .from("mt5_bot_sessions")
@@ -126,8 +126,7 @@ export const getBotUsage = createServerFn({ method: "POST" })
       .limit(200);
     const { botAccountDeleteBlock } = await import("./mt5-licenses");
     const { data: lic } = await _db.from("mt5_licenses").select("id,mt5_account,revoked_at").eq("user_id", context.userId);
-    const goldAccounts = new Set(rows.map((r) => r.mt5_account));
-    const sessions = ((ses ?? []) as BotSessionRow[]).filter((s) => goldAccounts.has(s.mt5_account));
+    const sessions = (ses ?? []) as BotSessionRow[];
     const deleteBlock: Record<string, "live_license" | "running" | null> = {};
     for (const acc of new Set([...rows.map((r) => r.mt5_account), ...sessions.map((s) => s.mt5_account)])) deleteBlock[acc] = botAccountDeleteBlock(acc, lic ?? [], rows, sessions);
     return { plan: access.plan, allowed: access.allowed, limit: access.limit, dailyTarget: access.dailyTarget, dailyTargetPct: access.dailyTargetPct, rows, sessions, deleteBlock };

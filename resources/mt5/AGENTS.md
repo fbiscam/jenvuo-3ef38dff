@@ -27,6 +27,3 @@
 
 - License requests trim MyIP for both validation and reports, use bounded transient-only retry with forced attach check, and retain protection-only attachment on transient failure; explicit refusals cannot use cached grace.
 - Render status inline in Comment HUD and use a separate top-right compact badge to avoid DPI-dependent row collisions.
-
-- Gold M30 uses the separate Jenvu M30 EA and pure engine, compared natively to Terminal modules; preserve H1 sources and keep customer download locked until MetaEditor/demo verification. Why: source parity checks are not broker execution certification.
-- M30 identifies as m30-1.00 for the entitlement-only license/report protocol, with IP/account checks unchanged; never use a legacy remote-command response. Why: licensing must not replace the local strategy.

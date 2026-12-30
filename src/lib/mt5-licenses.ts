@@ -2,10 +2,10 @@ import { FUNDED_TARGETS } from "./funded-tiers";
 /** MT5 JX Bot plans: profit targets and license (MT5 account) limits per plan. */
 export const MT5_PLANS = {
   pro: { name: "Pro", monthlyTarget: 100, licenses: 2 },
-  elite: { name: "Elite", monthlyTarget: 200, licenses: 2 },
-  ultra: { name: "Ultra", monthlyTarget: 400, licenses: 2 },
-  premium: { name: "Premium", monthlyTarget: 400, licenses: 2 },
-  vip: { name: "VIP", monthlyTarget: 400, licenses: 2 },
+  elite: { name: "Elite", monthlyTarget: 200, licenses: 3 },
+  ultra: { name: "Ultra", monthlyTarget: 400, licenses: 4 },
+  premium: { name: "Premium", monthlyTarget: 400, licenses: 5 },
+  vip: { name: "VIP", monthlyTarget: 400, licenses: 6 },
 } as const;
 
 export type Mt5PlanId = keyof typeof MT5_PLANS;
@@ -14,19 +14,14 @@ export function isMt5Plan(id: string | null | undefined): id is Mt5PlanId {
   return !!id && Object.hasOwn(MT5_PLANS, id);
 }
 
-/** Bot Usage is Gold-only; broker suffixes such as XAUUSDm remain visible. */
-export function isGoldBotSymbol(symbol: unknown): boolean {
-  return typeof symbol === "string" && /XAU|GOLD/i.test(symbol);
-}
-
 /** Base daily target for a $2,500 account (see DAILY_TARGET_USD). */
 export function dailyTarget(plan: Mt5PlanId) {
   return DAILY_TARGET_USD[plan];
 }
 
 /**
- * Historical Free target constants remain for legacy telemetry only;
- * they do not grant registration, validation or downloads.
+ * Free bot tier: every signed-in Free account runs JX Bot on 1 IP with a fixed $5 daily
+ * profit stop per $2,500 (paid plans: $5/$10/$20 per $2,500).
  */
 export const FREE_BOT = { name: "Free", dailyTargetUsd: 5, licenses: 1 } as const;
 export type BotPlanId = Mt5PlanId | "free";
@@ -57,17 +52,20 @@ export function isPaidBotSub(sub: Sub, now = Date.now()) {
 }
 
 export function licenseLimit(plan: string | null | undefined) {
-  if (plan === "free") return 0;
+  if (plan === "free") return FREE_BOT.licenses;
   return isMt5Plan(plan) ? MT5_PLANS[plan].licenses : 0;
 }
 
 /**
  * Which JX Bot plan a user runs, or null when they have no bot: an active paid plan gives its
- * own tier, Free, expired and trial accounts have no access.
+ * own tier, an active Founding month gives the Founding plan, every other account gets the
+ * Free tier.
  */
 export function botAccessFor(sub: Sub, foundingActive = false, now = Date.now()): BotPlanId | null {
   if (sub && isPaidBotSub(sub, now)) return String(sub.plan_id).toLowerCase() as Mt5PlanId;
-  return null; // Free, expired and trial accounts cannot unlock customer Bot access.
+  if (foundingActive) return String(sub?.plan_id || "").toLowerCase() === "elite" ? "elite" : "pro";
+  // Every account (Free, trial or lapsed) falls back to the Free bot tier: 1 IP, $10/day.
+  return sub ? "free" : null;
 }
 
 /** Display plan for the bot pages: the bot tier, else "free" (shown as no bot access). */
@@ -95,11 +93,6 @@ export const IPV6_RE = /^[0-9a-f:]{2,39}$/i;
 export function normalizeIp(v: string | null | undefined) {
   const s = String(v ?? "").split(",")[0].trim().toLowerCase().replace(/^::ffff:/, "");
   return IPV4_RE.test(s) || (s.includes(":") && IPV6_RE.test(s)) ? s : "";
-}
-
-/** Older over-cap registrations are retained but only the oldest two may run. */
-export function withinBotIpCap(oldestActive: readonly {id: string}[], licenseId: string): boolean {
-  return oldestActive.slice(0, 2).some(row => row.id === licenseId);
 }
 
 /** Read a license binding. Legacy digit-only values (old MT5-account licenses) have no IP. */
@@ -130,7 +123,7 @@ export type ValidateResult =
 /**
  * Pure license check. `enteredIp` is what the user typed in the bot, `callerIp` is the IP the server sees.
  * Both must equal the IP registered on the website; the first MT5 account on that IP is locked in.
- * Only active paid non-trial plans pass; the plan decides the daily target %.
+ * Only active paid plans and active Founding months pass; the plan decides the daily target %.
  */
 export function evaluateIpLicense(enteredIp: string, callerIp: string, account: string, lic: Lic | null, sub: Sub, now = Date.now(), foundingBot = false): ValidateResult {
   const ip = normalizeIp(enteredIp);
@@ -140,7 +133,7 @@ export function evaluateIpLicense(enteredIp: string, callerIp: string, account: 
   const b = parseBinding(lic.mt5_account);
   if (b.ip !== ip || normalizeIp(callerIp) !== ip) return { valid: false, reason: "ip_mismatch" };
   if (b.account && b.account !== account) return { valid: false, reason: "account_mismatch" };
-  // Active paid plan only; an old Founding flag cannot bypass entitlement.
+  // Active paid plan → its tier; active Founding month → the Founding plan; otherwise no bot.
   const plan = botAccessFor(sub, foundingBot, now);
   if (!plan) return { valid: false, reason: "no_plan" };
   const t = targetsFor(plan, lic.user_id);

@@ -109,7 +109,6 @@ export default function SiteHeader() {
               )}
             </div>
             <Link to="/platform" activeProps={ACTIVE}>API Platform</Link>
-            <Link to="/jx-bot" activeProps={ACTIVE}>JX Bot</Link>
             <Link to="/pricing" activeProps={ACTIVE}>Pricing</Link>
           </nav>
           )}
@@ -248,8 +247,7 @@ export default function SiteHeader() {
                 { to: "/about", label: "About" },
                 { to: "/docs", label: "Docs" },
                 { to: "/status", label: "Status" },
-                { to: "/platform", label: "API Platform" },
-                { to: "/jx-bot", label: "JX Bot" },
+                { to: "/platform", label: "Platform" },
                 { to: "/pricing", label: "Pricing" },
                 ...RESOURCES,
               ].map((it) => (

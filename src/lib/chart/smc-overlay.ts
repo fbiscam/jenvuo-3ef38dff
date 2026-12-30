@@ -1,4 +1,3 @@
-import type { EntryNewsEvent } from './news-entry-pause';
 /**
  * Jenvu SMC overlays for the chart. Uses exactly the same deterministic
  * engines and the same 400-closed-candle structure window as the Terminal AI evidence,
@@ -493,7 +492,7 @@ export function computeSmcOverlay(
   bars: OhlcvBar[],
   currentPrice: number | null,
   forming: OhlcvBar | null = null,
-  opts: { useVolume?: boolean; seriesKey?: string; fractalRadius?: number; strict30m?: boolean; includeTradeHistory?: boolean; signalAsset?: string; decisionTime?: number; intervalSeconds?: number; stepTrailing?: boolean; newsEvents?: readonly EntryNewsEvent[] } = {},
+  opts: { useVolume?: boolean; seriesKey?: string; fractalRadius?: number; strict30m?: boolean; includeTradeHistory?: boolean; signalAsset?: string; decisionTime?: number; intervalSeconds?: number; stepTrailing?: boolean } = {},
 ): SmcOverlay {
   const R = opts.fractalRadius ?? FRACTAL_RADIUS;
   // Gold spot has no central volume; different feeds report different (or zero)
@@ -936,10 +935,10 @@ export function computeSmcOverlay(
   // Entry at the confirming close, SL at the entry-confirming candle's extreme, exit at the first
   // displayed opposite High/Low. No estimated target on these intervals.
   const confirmationTrades = opts.includeTradeHistory ? [] as SwingEntryTrade[] : undefined;
-  if (confirmation) swingBreak = confirmationTrade(fractalBars, confirmation.anchors, [...displayed.confirmed, ...livePivots], forming ? toCandle(forming) : null, R, opts.stepTrailing === true || (bars.length>1 && Math.round((bars[1]!.time-bars[0]!.time))===1800), confirmationTrades, opts.signalAsset, opts.stepTrailing === true, opts.intervalSeconds, opts.newsEvents);
+  if (confirmation) swingBreak = confirmationTrade(fractalBars, confirmation.anchors, [...displayed.confirmed, ...livePivots], forming ? toCandle(forming) : null, R, opts.stepTrailing === true || (bars.length>1 && Math.round((bars[1]!.time-bars[0]!.time))===1800), confirmationTrades, opts.signalAsset, opts.stepTrailing === true, opts.intervalSeconds);
   // Hide only strategy evidence vetoed at its original observation time;
   // structural High/Low labels and existing trade exits remain untouched.
-  const pause = opts.signalAsset ? entryPause(fractalBars, confirmation?.anchors ?? [], opts.signalAsset, opts.decisionTime, opts.intervalSeconds, opts.newsEvents) : null;
+  const pause = opts.signalAsset ? entryPause(fractalBars, confirmation?.anchors ?? [], opts.signalAsset, opts.decisionTime, opts.intervalSeconds) : null;
   // Keep original observed evidence: filtering anchors must not erase the
   // alternating turns needed to veto later PA/Sweep badges on the same prefix.
   const pauseAnchors = [...(confirmation?.anchors ?? displayed.evidence.anchors)];
@@ -973,7 +972,7 @@ export function computeSmcOverlay(
   if (opts.signalAsset && confirmation) {
     const allAnchors = pauseAnchors;
     confirmation.anchors = confirmation.anchors.filter(a => {
-      const blocked = entryPause(fractalBars.filter(b => b.t <= a.confirmedT), allAnchors, opts.signalAsset!, undefined, opts.intervalSeconds, opts.newsEvents);
+      const blocked = entryPause(fractalBars.filter(b => b.t <= a.confirmedT), allAnchors, opts.signalAsset!, undefined, opts.intervalSeconds);
       if (blocked) { delete confirmation.priceAction[a.t]; delete confirmation.swingSweeps[a.t]; }
       return !blocked;
     });
@@ -981,12 +980,12 @@ export function computeSmcOverlay(
   if (opts.signalAsset && watchEvidence) {
     swingWatches = swingWatches.filter(w => {
       const a = watchEvidence.anchors.find(a => a.t === w.t && a.kind === w.kind);
-      return a && !entryPause(fractalBars.filter(b => b.t <= a.confirmedT), watchEvidence.anchors, opts.signalAsset!, undefined, opts.intervalSeconds, opts.newsEvents);
+      return a && !entryPause(fractalBars.filter(b => b.t <= a.confirmedT), watchEvidence.anchors, opts.signalAsset!, undefined, opts.intervalSeconds);
     });
     for (const readings of [confirmation?.priceAction ?? priceAction, confirmation?.swingSweeps ?? swingSweeps]) {
       for (const [time, reading] of Object.entries(readings)) {
         const index = fractalBars.findIndex(b => b.t === Number(time));
-        if (index >= 0 && entryPause(fractalBars.slice(0, index + (reading.reactionBars ?? 0) + 1), pauseAnchors, opts.signalAsset, undefined, opts.intervalSeconds, opts.newsEvents)) delete readings[Number(time)];
+        if (index >= 0 && entryPause(fractalBars.slice(0, index + (reading.reactionBars ?? 0) + 1), pauseAnchors, opts.signalAsset, undefined, opts.intervalSeconds)) delete readings[Number(time)];
       }
     }
   }

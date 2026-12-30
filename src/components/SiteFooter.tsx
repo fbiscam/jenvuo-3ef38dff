@@ -19,7 +19,6 @@ const columns: FooterGroup[] = [
     links: [
       { to: "/dashboard/terminal", label: "Jenvu Terminal" },
       { to: "/signals", label: "Signals" },
-      { to: "/jx-bot", label: "JX Bot" },
       { to: "/dashboard/api", label: "API Keys" },
       { to: "/download", label: "Jenvu App" },
       { to: "/founding", label: "Founding Program" },

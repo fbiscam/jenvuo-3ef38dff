@@ -42,14 +42,6 @@ export type Collection = {
 };
 
 export const collections: Collection[] = [
-  { slug: "jx-bot", title: "JX Bot", description: "Gold M30 setup, IP access and release status.", icon: "Puzzle", articles: [
-    { slug: "gold-m30-setup", title: "Set up JX Bot on MT5", summary: "Paid-plan Gold M30 automation with two IP slots and only two inputs.", updatedAt: "2026-12-30", body: [
-      { type: "p", content: "JX Bot is included in the active paid plan at $199 per 30-day month with $47 API credit. Free, expired and trial accounts cannot unlock the Bot. Maximum 2 active IPs per user; each IP binds to one MT5 account." },
-      { type: "ol", items: ["Register your public PC or VPS IP on the dashboard JX Bot page.", "Download the source-free setup preset and PDF from jenvu.com/jx-bot.", "Wait for the verified M30 EX5 release. Never install MQ5/MQH source from a customer package.", "Attach the verified EA to your broker Gold XAUUSD M30 chart. Allow WebRequest to https://jenvu.com.", "Set MyIP to your registered public IP and InpMagic to a unique number. No other strategy settings are exposed.", "Demo-test before using real funds; keep MT5 or your VPS running."] },
-      { type: "p", content: "The compiled engine keeps its entry and protection rules private. Broker prices, spreads, commission and volume steps can differ from Terminal. No profit or identical-fill guarantee." },
-      { type: "note", tone: "warn", content: "The M30 compiled customer download is not released yet. Setup files do not contain a trading binary. Internal strategy rules are proprietary; no absolute reverse-engineering-proof claim is made." }
-    ] }
-  ] },
   {
     slug: "getting-started",
     title: "Getting Started",

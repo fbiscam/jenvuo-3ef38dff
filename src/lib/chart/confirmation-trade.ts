@@ -1,4 +1,3 @@
-import type { EntryNewsEvent } from './news-entry-pause';
 import { advanceBreakeven } from "./breakeven";
 import { entryPause } from './entry-pause';
 import { isConfirmationEntrySpike } from './entry-spike';
@@ -47,12 +46,11 @@ export function confirmationTrade(
   signalAsset?: string,
   trailing = false,
   intervalSeconds?: number,
-  newsEvents: readonly EntryNewsEvent[] = [],
 ): SwingEntryTrade | null {
   // Select entries using the original strategy, never a shortened BE exit.
   if (breakeven) {
     const baselines: SwingEntryTrade[] = [];
-    const baseline = confirmationTrade(closed, anchors, shown, forming, radius, false, baselines, signalAsset, false, intervalSeconds, newsEvents);
+    const baseline = confirmationTrade(closed, anchors, shown, forming, radius, false, baselines, signalAsset, false, intervalSeconds);
     if (!baseline) return null;
     const guidedTrades = (history ? baselines : [baseline]).map(baseline => {
     const guided: SwingEntryTrade = { t: baseline.t, entryT: baseline.entryT, side: baseline.side, entry: baseline.entry, sl: baseline.sl };
@@ -80,7 +78,7 @@ export function confirmationTrade(
     const index = closed.findIndex(c => c.t === a.confirmedT);
     const bar = closed[index];
     if (!bar) continue;
-    if (signalAsset && entryPause(closed.slice(0, index + 1), anchors, signalAsset, undefined, intervalSeconds, newsEvents)) continue;
+    if (signalAsset && entryPause(closed.slice(0, index + 1), anchors, signalAsset, undefined, intervalSeconds)) continue;
     const side = a.kind === "low" ? "BUY" : "SELL";
     const pivotIndex = closed.findIndex(c => c.t === a.t);
     const reference = pivotIndex >= 0 ? closed[pivotIndex + 1] : undefined;
