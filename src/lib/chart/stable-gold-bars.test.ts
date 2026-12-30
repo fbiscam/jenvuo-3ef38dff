@@ -19,7 +19,9 @@ describe("stable Gold chart", () => {
     const result = stabilizeGoldBars(bars, incoming, step, now);
     assert.deepEqual(result.slice(0, -1), bars.slice(0, -1));
     assert.equal(result[5].open, bars[5].open);
-    assert.equal(result[5].close, incoming[5].close);
+    assert.ok(Math.abs(result[5].close - bars[5].close) < 1e-8);
+    assert.ok(Math.abs(result[5].high - bars[5].high) < 1e-8);
+    assert.ok(Math.abs(result[5].low - bars[5].low) < 1e-8);
   });
   it("retains observed forming extrema when price retraces or a poll arrives", () => {
     const observed = bars.map((b, i) => i === 5 ? { ...b, high: 4020, low: 3980 } : b);

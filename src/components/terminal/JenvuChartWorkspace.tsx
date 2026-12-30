@@ -483,7 +483,7 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
   // Never draw EURUSDT ticks into interbank EUR/USD candles: that creates
   // artificial jumps/wicks. Forex candles update with their own 15s payload.
   const streamMatchesHistory = liveStreamMatchesHistory(asset, payload?.provider);
-  const livePrice = useLivePriceStream(goldClosed || !streamMatchesHistory ? undefined : asset, rawBars.at(-1)?.close ?? null, undefined, { intervalMs: 1000, exchangeStream: asset !== "XAUUSD", smooth: asset !== "XAUUSD" });
+  const livePrice = useLivePriceStream(goldClosed || !streamMatchesHistory ? undefined : asset, rawBars.at(-1)?.close ?? null, undefined, { intervalMs: asset === "XAUUSD" ? 15_000 : 1000, exchangeStream: asset !== "XAUUSD", smooth: asset !== "XAUUSD", gateStream: asset === "XAUUSD" && payload?.provider === "Gate" });
   const stepSeconds = payload?.stepSeconds ?? 1800;
   // Advance the forming candle on a time boundary even if the quote is unchanged.
   // This clock adds no network requests and does not touch closed history.

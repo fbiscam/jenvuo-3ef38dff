@@ -18,7 +18,9 @@ export function stabilizeGoldBars(previous: OhlcvBar[], incoming: OhlcvBar[], st
     const p = old.get(b.time);
     const forming = (b.time + step) * 1000 > now;
     if (!forming && uniformScale && p && p.volume > 0 && p !== previous.at(-1)) return p;
-    const close = forming ? b.close : b.close * scale;
+    // The forming close must use the same retained scale as its wicks. Leaving
+    // it on the incoming scale creates a false body/colour change on refresh.
+    const close = b.close * scale;
     const open = forming && p && p.volume > 0 ? p.open : b.open * scale;
     return {
       ...b, open, close,
