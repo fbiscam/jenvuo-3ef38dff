@@ -869,13 +869,6 @@
       "when": 1798604822674,
       "tag": "0123_admin_email_known_recipient",
       "breakpoints": true
-    },
-    {
-      "idx": 124,
-      "version": "7",
-      "when": 1798640697691,
-      "tag": "0124_terminal_bot_signals",
-      "breakpoints": true
     }
   ]
 }

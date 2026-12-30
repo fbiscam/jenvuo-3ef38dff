@@ -27,4 +27,3 @@
 
 - License requests trim MyIP for both validation and reports, use bounded transient-only retry with forced attach check, and retain protection-only attachment on transient failure; explicit refusals cannot use cached grace.
 - Render status inline in Comment HUD and use a separate top-right compact badge to avoid DPI-dependent row collisions.
-- `Jenvu Terminal Copier.mq5` has no strategy: it polls `/api/public/licenses/signal` (same IP proof, paid plans only) and copies the Gold 30M Terminal trade with a lot input; the server's `enter` flag is the only permission to open and closes are latched, so pauses/news rules stay in one place and a trade cannot reopen.

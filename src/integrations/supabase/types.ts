@@ -4224,25 +4224,6 @@ export type Database = {
         }
         Relationships: []
       }
-      terminal_bot_signals: {
-        Row: {
-          key: string
-          payload: Json | null
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          key: string
-          payload?: Json | null
-          updated_at?: string
-        }
-        Update: {
-          key?: string
-          payload?: Json | null
-          updated_at?: string
-        }
-        Relationships: []
-      }
       terminal_entry_email_deliveries: {
         Row: {
           entry_at: string

@@ -33,12 +33,6 @@ export async function processTerminalEntryEmails() {
   console.info('[terminal-emails] Snapshot', { provider: payload.provider, bars: open.length,
     latestBarAt: current ? new Date(current.time * 1000).toISOString() : null,
     trades: trades.length, latestEntryAt: trades.at(-1) ? new Date(trades.at(-1)!.entryT + 1800000).toISOString() : null });
-  // MT5 copier reads this shared snapshot; a failed save only makes it stale (no new bot entries).
-  const { BOT_SIGNAL_KEY, botSignalSnapshot } = await import('./terminal-bot-signal');
-  try {
-    const saved = await (db as any).from('terminal_bot_signals').upsert({ key: BOT_SIGNAL_KEY, payload: botSignalSnapshot(trades, now, events), updated_at: new Date(now).toISOString() }, { onConflict: 'key' });
-    if (saved.error) console.error('[terminal-emails] Bot signal snapshot not saved');
-  } catch { console.error('[terminal-emails] Bot signal snapshot not saved'); }
   if (!trades.length) {
     console.info('[terminal-emails]', { outcome: 'no-confirmed-trades', sent: 0 });
     return { sent: 0 };
