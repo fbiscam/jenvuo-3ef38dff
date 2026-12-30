@@ -19,7 +19,7 @@ async function archived(db:Db,minDay:string,original=false):Promise<GoldSignal[]
 }
 export async function readGoldSignals(): Promise<GoldSignalSnapshot> {
  const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');
- const now=Date.now(),days=signalDays(now),minDay=signalResultsStart(signalWindowStart(now)),maxDay=days[0]!;
+ const now=Date.now(),days=signalDays(now,10),minDay=signalResultsStart(signalWindowStart(now)),maxDay=days[0]!;
  const failed='Candle history is unavailable. Results are not verified; try refreshing.';
  try {
   const [cached,trades,originalTrades]=await Promise.all([
@@ -38,7 +38,7 @@ export async function readGoldSignals(): Promise<GoldSignalSnapshot> {
 }
 export async function refreshGoldSignals(): Promise<GoldSignalSnapshot> {
  const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');
- const now=Date.now(),days=signalDays(now),minDay=signalResultsStart(signalWindowStart(now)),maxDay=days[0]!;
+ const now=Date.now(),days=signalDays(now,10),minDay=signalResultsStart(signalWindowStart(now)),maxDay=days[0]!;
  const cached=await db.from('gold_signal_snapshots').select('data,updated_at').eq('key',KEY).maybeSingle();
  const meta=(cached.data?.data??{}) as unknown as Partial<Meta>;
  const base={days,minDay,maxDay,updatedAt:meta.updatedAt??'',provider:meta.provider??'',coverageStart:meta.coverageStart??null};

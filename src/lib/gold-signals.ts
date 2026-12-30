@@ -82,21 +82,22 @@ export function stepTrailedSignal(row: GoldSignal, bars: SwingHistoryBar[]): Gol
 }
 export function signalCounts(rows: GoldSignal[]) { return {All:rows.length,Win:rows.filter(t=>t.result==='Win').length,Loss:rows.filter(t=>t.result==='Loss').length,Breakeven:rows.filter(t=>t.result==='Breakeven').length,Open:rows.filter(t=>t.result==='Open').length,'1:1':rows.filter(t=>t.r1).length,'1:2':rows.filter(t=>t.r2).length,'1:3':rows.filter(t=>t.r3).length}; }
 
-export const SIGNAL_PERIODS = [7,30,44,45,90] as const;
+export const SIGNAL_PERIODS = [7,30,45,90] as const;
 const UTC_DAY = 86400000;
-/** Day the current strategy results started counting; longer periods unlock as real days accumulate. */
-export const SIGNAL_TRACKING_START = '2026-11-15';
+/** First day the page shows (owner-monitored results from Dec 21, 2026); older rows stay archived but hidden. Longer periods unlock as real days accumulate. */
+export const SIGNAL_TRACKING_START = '2026-12-21';
 const dayShift=(day:string,by:number)=>new Date(Date.parse(day+'T00:00:00Z')+by*UTC_DAY).toISOString().slice(0,10);
 /** Last 7 days is always offered; 30/45/90 appear once that many days have passed since tracking started. */
 export function signalPeriods(maxDay:string):number[] { const passed=Math.round((Date.parse(maxDay+'T00:00:00Z')-Date.parse(SIGNAL_TRACKING_START+'T00:00:00Z'))/UTC_DAY);return SIGNAL_PERIODS.filter(p=>p===7||passed>=p); }
 /** Oldest day the page shows: the first Last-7-days window (six days before tracking started), inside the archive window. */
 export function signalResultsStart(windowStart:string):string { const first=SIGNAL_TRACKING_START;return first>windowStart?first:windowStart; }
-/** Inclusive UTC calendar-day range; never expands beyond the public archive window. */
+/** Inclusive UTC calendar-day range; never expands beyond the public archive window. With no valid choice it covers every shown day since tracking started (period 0). */
 export function signalRange(search: {day?:string|undefined;from?:string|undefined;to?:string|undefined;period?:string|undefined},minDay:string,maxDay:string) {
   if(signalDayAllowed(search.day,minDay,maxDay))return {from:search.day,to:search.day,days:1,period:null};
   if(signalDayAllowed(search.from,minDay,maxDay)&&signalDayAllowed(search.to,minDay,maxDay)&&search.from<=search.to)
     return {from:search.from,to:search.to,days:Math.round((Date.parse(search.to)-Date.parse(search.from))/UTC_DAY)+1,period:null};
-  const requested=Number(search.period??7),period=signalPeriods(maxDay).find(p=>p===requested)??7;
+  const period=signalPeriods(maxDay).find(p=>p===Number(search.period))??0;
+  if(!period)return {from:minDay,to:maxDay,days:Math.round((Date.parse(maxDay)-Date.parse(minDay))/UTC_DAY)+1,period:0};
   const from=new Date(Date.parse(maxDay+'T00:00:00Z')-(period-1)*UTC_DAY).toISOString().slice(0,10);
   const bounded=from<minDay?minDay:from;
   return {from:bounded,to:maxDay,days:Math.round((Date.parse(maxDay)-Date.parse(bounded))/UTC_DAY)+1,period};

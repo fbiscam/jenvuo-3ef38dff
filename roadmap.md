@@ -1,3 +1,6 @@
+# Dec 30 Signals from Dec 21
+- [x] Signals page shows only Dec 21, 2026 onward by default (older archive hidden, not deleted); 70/30 profit unchanged; new days keep counting.
+
 # Dec 29 Signals current-rule archive and Terminal intervals
 - [x] Timeframe menu titles larger/bold; real 2D/3D candles; paused-time entries/tags suppressed on Terminal, valid signals kept.
 - [x] Current-rule replay saved separately (since 28 Oct; last 44 days: 50 trades, 33 Win/BE+Win, 17 Loss, none in paused hours); 40 original issued rows untouched. Snapshot key constraint widened (migration 0122). Hourly workflow starts after publish.
