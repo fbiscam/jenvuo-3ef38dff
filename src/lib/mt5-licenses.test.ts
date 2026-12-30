@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import { expect } from "./chart/test-expect";
-import { cleanBotTarget, reportDayProfit, reportDayStart, countIpLicenses, dailyTarget, evaluateIpLicense, licenseLimit, newLicenseKey, LICENSE_KEY_RE } from "./mt5-licenses";
+import { cleanBotTarget, reportDayProfit, reportDayStart, countIpLicenses, dailyTarget, evaluateIpLicense, isGoldBotSymbol, licenseLimit, newLicenseKey, LICENSE_KEY_RE } from "./mt5-licenses";
 
 const key = "JENV-ABCD-EFGH-JKLM-NPQR";
 const paid = (plan: string) => ({ plan_id: plan, status: "active", is_trial: false, current_period_end: "2099-01-01T00:00:00Z" });
@@ -12,6 +12,14 @@ describe("mt5 licenses", () => {
     expect(dailyTarget("pro")).toBe(5);
     expect(dailyTarget("elite")).toBe(10);
     expect(dailyTarget("ultra")).toBe(20);
+  });
+  it("Bot Usage includes Gold symbols and excludes other markets", () => {
+    expect(isGoldBotSymbol("XAUUSD")).toBe(true);
+    expect(isGoldBotSymbol("XAUUSDm")).toBe(true);
+    expect(isGoldBotSymbol("GOLD")).toBe(true);
+    expect(isGoldBotSymbol("EURUSD")).toBe(false);
+    expect(isGoldBotSymbol("BTCUSD")).toBe(false);
+    expect(isGoldBotSymbol("")).toBe(false);
   });
   it("license limits: each paid tier 2 IPs, Free 0", () => {
     expect(licenseLimit("pro")).toBe(2);

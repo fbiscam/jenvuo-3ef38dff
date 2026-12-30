@@ -1,8 +1,9 @@
 # Dec 30 dashboard Bot presentation and usage
-- [ ] Use the blinking JX Bot mascot in dashboard navigation and page headers; keep Gold M30 only and hide strategy internals.
-- [ ] Add a locked Gold M30 download control without serving the old H1 archive; preserve paid-only, two-IP and first-account binding.
-- [ ] Restore the old API-Usage-style Bot Usage page with Gold M30 profit/loss, trades, balance/equity, floating P/L, live status and ON/OFF log; add Settings navigation.
-- [ ] Run focused tests, build checks and desktop/phone browser checks; signed-in coverage depends on an approved session.
+- [x] Use the blinking JX Bot mascot in dashboard navigation and page headers; keep Gold M30 only and hide strategy internals.
+- [x] Add a locked Gold M30 download control without serving the old H1 archive; preserve paid-only, two-IP and first-account binding.
+- [x] Restore the old API-Usage-style Bot Usage page with Gold M30 profit/loss, trades, balance/equity, floating P/L, live status and ON/OFF log; add Settings navigation.
+- [x] Run focused tests, build checks and public desktop/phone browser checks; mascot animation and Gold-only filtering are covered.
+- [ ] Signed-in dashboard Bot/Bot Usage visual verification requires an app-approved session; the temporary test user redirects to sign-in.
 
 # Dec 30 Bot presentation and locked distribution
 - [x] Restore old mascot, coding illustration, four square visual sections and FAQs; header beside API Platform; homepage/Pricing information.

@@ -2,7 +2,7 @@ import { botDistributionAllowed, botRegistrationAllowed } from "./bot-retirement
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { botAccessFor, botPlanFor, isPaidBotSub, licenseLimit, newLicenseKey, countIpLicenses, normalizeIp, parseBinding, targetsFor } from "./mt5-licenses";
+import { botAccessFor, botPlanFor, isGoldBotSymbol, isPaidBotSub, licenseLimit, newLicenseKey, countIpLicenses, normalizeIp, parseBinding, targetsFor } from "./mt5-licenses";
 
 export type Mt5LicenseRow = { id: string; license_key: string; mt5_account: string | null; plan_id: string; revoked_at: string | null; last_validated_at: string | null; created_at: string };
 
@@ -116,7 +116,7 @@ export const getBotUsage = createServerFn({ method: "POST" })
       .gte("day", since)
       .order("day", { ascending: true });
     const { percentageDailyTarget } = await import("./mt5-licenses");
-    const rows = ((data ?? []) as any[]).map((r) => ({ ...r, balance: Number(r.balance), equity: Number(r.equity), today_profit: Number(r.today_profit), open_lots: Number(r.open_lots), daily_target: access.dailyTargetPct === null ? null : percentageDailyTarget(access.dailyTargetPct, Number(r.start_balance) || Math.max(0, Number(r.equity) - Number(r.today_profit))) })).filter((r) => /XAU|GOLD/i.test(String(r.symbol ?? ""))) as BotReportRow[];
+    const rows = ((data ?? []) as any[]).map((r) => ({ ...r, balance: Number(r.balance), equity: Number(r.equity), today_profit: Number(r.today_profit), open_lots: Number(r.open_lots), daily_target: access.dailyTargetPct === null ? null : percentageDailyTarget(access.dailyTargetPct, Number(r.start_balance) || Math.max(0, Number(r.equity) - Number(r.today_profit))) })).filter((r) => isGoldBotSymbol(r.symbol)) as BotReportRow[];
     const since3 = new Date(Date.now() - 3 * 86400000).toISOString();
     const { data: ses } = await (context.supabase as any)
       .from("mt5_bot_sessions")

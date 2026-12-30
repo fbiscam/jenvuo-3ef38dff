@@ -14,6 +14,11 @@ export function isMt5Plan(id: string | null | undefined): id is Mt5PlanId {
   return !!id && Object.hasOwn(MT5_PLANS, id);
 }
 
+/** Bot Usage is Gold-only; broker suffixes such as XAUUSDm remain visible. */
+export function isGoldBotSymbol(symbol: unknown): boolean {
+  return typeof symbol === "string" && /XAU|GOLD/i.test(symbol);
+}
+
 /** Base daily target for a $2,500 account (see DAILY_TARGET_USD). */
 export function dailyTarget(plan: Mt5PlanId) {
   return DAILY_TARGET_USD[plan];
