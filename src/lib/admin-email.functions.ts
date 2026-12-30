@@ -29,6 +29,29 @@ export const sendAdminEmail = createServerFn({ method: "POST" })
     const sender = boxSender(data.box);
     const id = crypto.randomUUID();
 
+    // The recipient must be someone Jenvu already knows; a reply must go to the
+    // person who wrote that message. Checked here because the page is bypassable.
+    const { adminRecipientAllowed, ADMIN_EMAIL_UNKNOWN_RECIPIENT_MESSAGE } = await import("./admin-email");
+    let replyEmail: string | null | undefined;
+    if (data.contactMessageId) {
+      const { data: msg, error: msgError } = await supabaseAdmin
+        .from("contact_messages").select("email").eq("id", data.contactMessageId).maybeSingle();
+      if (msgError) {
+        console.error("[admin-email] message lookup failed", msgError.code);
+        return { ok: false, message: "The email could not be sent. Please try again." };
+      }
+      replyEmail = msg?.email ?? null;
+    }
+    const { data: known, error: knownError } = await supabaseAdmin.rpc("admin_email_recipient_known", { _email: data.to });
+    if (knownError) {
+      console.error("[admin-email] recipient check failed", knownError.code);
+      return { ok: false, message: "The email could not be sent. Please try again." };
+    }
+    const allowed = replyEmail === undefined
+      ? adminRecipientAllowed({ to: data.to, known: known === true })
+      : adminRecipientAllowed({ to: data.to, known: known === true, replyEmail });
+    if (!allowed) return { ok: false, message: ADMIN_EMAIL_UNKNOWN_RECIPIENT_MESSAGE };
+
     // Counts and records the attempt before anything is sent, one sender at a time.
     const { data: reserved, error: reserveError } = await supabaseAdmin.rpc("reserve_admin_email", {
       p_id: id,

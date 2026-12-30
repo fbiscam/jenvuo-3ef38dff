@@ -33,3 +33,16 @@ export function boxSender(box: EmailBox) {
 /** Each team member may send this many emails in any one hour (owner's choice, enforced by DB `reserve_admin_email`). */
 export const ADMIN_EMAIL_HOURLY_LIMIT = 30;
 export const ADMIN_EMAIL_LIMIT_MESSAGE = `You have reached the limit of ${ADMIN_EMAIL_HOURLY_LIMIT} emails per hour. Please try again later.`;
+
+/**
+ * Who the Email box may write to: a reply goes only to the person who sent that
+ * contact message; any other email only to an address Jenvu already knows
+ * (an account, or one given in a message, chat, application, sign-up or order).
+ */
+export function adminRecipientAllowed(input: { to: string; known: boolean; replyEmail?: string | null }): boolean {
+  const to = input.to.trim().toLowerCase();
+  if (input.replyEmail !== undefined) return !!input.replyEmail && input.replyEmail.trim().toLowerCase() === to;
+  return input.known;
+}
+export const ADMIN_EMAIL_UNKNOWN_RECIPIENT_MESSAGE =
+  "You can only email people who have a Jenvu account or have contacted Jenvu. Check the address.";

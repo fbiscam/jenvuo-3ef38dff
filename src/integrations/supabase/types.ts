@@ -4997,6 +4997,10 @@ export type Database = {
           status: string
         }[]
       }
+      admin_email_recipient_known: {
+        Args: { _email: string }
+        Returns: boolean
+      }
       apply_referral_code: { Args: { _code: string }; Returns: Json }
       approve_payment_order_atomic: {
         Args: { _by: string; _expected_hash?: string; _order_id: string }

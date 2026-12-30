@@ -862,6 +862,13 @@
       "when": 1798533957249,
       "tag": "0122_allow_versioned_gold_signal_snapshot",
       "breakpoints": true
+    },
+    {
+      "idx": 123,
+      "version": "7",
+      "when": 1798604822674,
+      "tag": "0123_admin_email_known_recipient",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import { expect } from "./chart/test-expect";
-import { ADMIN_EMAIL_HOURLY_LIMIT, ADMIN_EMAIL_LIMIT_MESSAGE, adminEmailInput, boxSender } from "./admin-email";
+import { adminRecipientAllowed, ADMIN_EMAIL_HOURLY_LIMIT, ADMIN_EMAIL_LIMIT_MESSAGE, adminEmailInput, boxSender } from "./admin-email";
 
 const base = { box: "support", subject: "Hi", body: "Hello" };
 
@@ -23,5 +23,16 @@ describe("admin email box", () => {
   it("each team member may send 30 emails per hour", () => {
     expect(ADMIN_EMAIL_HOURLY_LIMIT).toBe(30);
     expect(ADMIN_EMAIL_LIMIT_MESSAGE.includes("30 emails per hour")).toBe(true);
+  });
+  it("refuses an address Jenvu does not know", () => {
+    expect(adminRecipientAllowed({ to: "stranger@x.com", known: false })).toBe(false);
+  });
+  it("allows an address Jenvu already knows", () => {
+    expect(adminRecipientAllowed({ to: "member@x.com", known: true })).toBe(true);
+  });
+  it("a reply goes only to the person who wrote the message", () => {
+    expect(adminRecipientAllowed({ to: "A@x.com", known: true, replyEmail: "a@x.com" })).toBe(true);
+    expect(adminRecipientAllowed({ to: "other@x.com", known: true, replyEmail: "a@x.com" })).toBe(false);
+    expect(adminRecipientAllowed({ to: "a@x.com", known: true, replyEmail: null })).toBe(false);
   });
 });
