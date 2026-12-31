@@ -483,6 +483,7 @@ function UsagePage() {
     <div className="mx-auto min-w-0 w-full max-w-[1100px] pb-10 text-foreground">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-[30px] font-normal tracking-tight text-foreground sm:text-[34px]">Usage limits</h1>
+        <Link to="/dashboard/bot-usage" search={{page:0,days:7}} className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm text-foreground">Bot Usage</Link>
       </div>
 
       <p className="revival-settings-lead">See your available API credit and what you’ve used with Jenvu. Your detailed request history is below.</p>

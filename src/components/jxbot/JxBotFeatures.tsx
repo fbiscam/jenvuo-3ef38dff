@@ -7,8 +7,8 @@ import * as React from "react";
 export function JxFace({ className = "", eyes = "bg-background" }: { className?: string; eyes?: string }) {
   return (
     <span className={`relative inline-block rounded-full ${/(^| )bg-/.test(className) ? "" : "bg-foreground"} ${className}`} aria-hidden>
-      <span className={`jx-eye absolute left-[24%] top-[14%] h-[30%] w-[17%] rotate-[28deg] rounded-full ${eyes}`} />
-      <span className={`jx-eye absolute left-[56%] top-[20%] h-[30%] w-[17%] rotate-[28deg] rounded-full ${eyes}`} />
+      <span className={`jx-eye absolute left-[38%] top-[14%] h-[30%] w-[17%] rotate-[28deg] rounded-full ${eyes}`} />
+      <span className={`jx-eye absolute left-[68%] top-[20%] h-[30%] w-[17%] rotate-[28deg] rounded-full ${eyes}`} />
     </span>
   );
 }
@@ -113,4 +113,4 @@ export function JxBotFeatures() {
 }
 
 /** Original dashboard mark: black outline, white center; public pages use product artwork. */
-export function JxDashboardMark(){return <span className="jx-dashboard-mark" aria-hidden="true"><i/><i/></span>;}
+export function JxDashboardMark(){return <svg className="jx-dashboard-mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="var(--background)" stroke="currentColor" strokeWidth="1.25"/><g className="jx-dashboard-eyes"><path d="M12 6.5l-1.5 5M18 7.5l-1.5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></g></svg>;}

@@ -1,0 +1,188 @@
+#property strict
+#property copyright "Jenvu Inc."
+#property link "https://jenvu.com"
+#property version "4.09"
+#property description "Jenvu Inc. — JX V4.09 Gold M30 Terminal Engine"
+#include <Trade/Trade.mqh>
+input string LicenseKey = ""; // Private license from Jenvu Bot page
+input string MyIP = "";       // Registered PC/VPS public IP
+input double FixedLot = 0.0;   // 0 = 0.05 lot per $2,500 balance; >0 = fixed lot
+const ulong MAGIC = 310026;
+const string BASE = "https://jenvu.com/api/public/terminal/";
+CTrade tx;
+string status="Checking license",scope="";
+string connectionKey="",connectionIP="",lastWarning="";
+bool configurationReady=false;
+void Warn(string message){status=message;Comment("Jenvu Inc. | JX V4.09\n",message);if(lastWarning!=message){lastWarning=message;Print("JX V4.09: ",message);PlaySound("alert.wav");Alert("Jenvu Inc. | JX V4.09\n",message);}}
+bool GoldSymbol(string symbol){StringToUpper(symbol);int prefix=StringFind(symbol,"XAUUSD")==0?6:StringFind(symbol,"GOLD")==0?4:0;if(prefix==0)return false;for(int i=prefix;i<StringLen(symbol);i++){ushort c=StringGetCharacter(symbol,i);if(!((c>=65&&c<=90)||(c>=48&&c<=57)||c==46||c==95||c==45))return false;}return true;}
+string signal="",side="";
+double initial=0,risk=0,remoteSL=0;
+bool authorized=false,ready=false;
+datetime lastPoll=0,lastReport=0;
+
+string Escape(string s){StringReplace(s,"\\","\\\\");StringReplace(s,"\"","\\\"");return s;}
+string Value(string json,string key){
+ int p=StringFind(json,"\""+key+"\"");if(p<0)return "";
+ p=StringFind(json,":",p);if(p<0)return "";p++;
+ while(p<StringLen(json)&&StringGetCharacter(json,p)==32)p++;
+ if(StringGetCharacter(json,p)==34){int e=StringFind(json,"\"",p+1);if(e<0)return "";return StringSubstr(json,p+1,e-p-1);}
+ int e=p;while(e<StringLen(json)){ushort c=StringGetCharacter(json,e);if(c==44||c==125||c==10)break;e++;}return StringSubstr(json,p,e-p);
+}
+bool Post(string path,string payload,string &response){
+ char body[],result[];string headers;
+ StringToCharArray(payload,body,0,WHOLE_ARRAY,CP_UTF8);if(ArraySize(body)>0)ArrayResize(body,ArraySize(body)-1);
+ ResetLastError();int code=WebRequest("POST",BASE+path,"Content-Type: application/json\r\n",3500,body,result,headers);
+ int error=GetLastError();
+ response=CharArrayToString(result,0,WHOLE_ARRAY,CP_UTF8);
+ bool valid=code==200 && Value(response,"valid")=="true";
+ if(!valid){
+  if(code==-1&&error==4014)Warn("WebRequest is not allowed. MT5: Tools -> Options -> Expert Advisors -> Allow WebRequest for listed URL: https://jenvu.com. Click OK, then reattach JX V4.09.");
+  else if(code==403)Warn("IP or license verification failed. Copy your private license from Jenvu, enter the registered public IP, and check your active Ultra plan and linked MT5 account. No new trades are allowed.");
+  else if(code==400)Warn("Invalid connection details. Check the private license and registered public IP, then reattach JX V4.09.");
+  else Warn("Connection unavailable. Check internet and MT5 WebRequest permission for https://jenvu.com. The bot will retry; no new entries until verified. Existing broker SL and local protection remain active.");
+ }
+ return valid;
+}
+string Auth(){return "\"license_key\":\""+Escape(connectionKey)+"\",\"ip\":\""+Escape(connectionIP)+"\",\"mt5_account\":\""+(string)AccountInfoInteger(ACCOUNT_LOGIN)+"\",\"symbol\":\""+Escape(_Symbol)+"\",\"timeframe\":30";}
+string Key(string s){return scope+s;}
+double Stored(string s){return GlobalVariableCheck(Key(s))?GlobalVariableGet(Key(s)):0;}
+void Save(string s,double n){GlobalVariableSet(Key(s),n);GlobalVariablesFlush();}
+bool Owned(ulong ticket){return PositionSelectByTicket(ticket)&&PositionGetString(POSITION_SYMBOL)==_Symbol&&(ulong)PositionGetInteger(POSITION_MAGIC)==MAGIC;}
+ulong Position(){for(int i=PositionsTotal()-1;i>=0;i--){ulong t=PositionGetTicket(i);if(Owned(t))return t;}return 0;}
+bool Filled(){uint r=tx.ResultRetcode();return r==TRADE_RETCODE_DONE||r==TRADE_RETCODE_DONE_PARTIAL;}
+double Volume(double wanted){
+ double step=SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_STEP),min=SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_MIN),max=SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_MAX);
+ if(step<=0||min<=0||max<min||wanted<=0)return 0;
+ double lot=NormalizeDouble(MathFloor((MathMin(wanted,max)+1e-10)/step)*step,8);
+ return lot+1e-10>=min?lot:0;
+}
+double Lot(){return Volume(FixedLot>0?FixedLot:AccountInfoDouble(ACCOUNT_BALANCE)*0.05/2500.0);}
+double Partial(double volume){
+ double min=SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_MIN),step=SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_STEP);
+ if(step<=0)return 0;double part=NormalizeDouble(MathFloor((volume*0.7+1e-10)/step)*step,8);
+ return part+1e-10>=min&&volume-part+1e-10>=min?part:0;
+}
+double RoundStop(double price,bool buy){double tick=SymbolInfoDouble(_Symbol,SYMBOL_TRADE_TICK_SIZE);if(tick<=0)return 0;return NormalizeDouble((buy?MathFloor(price/tick):MathCeil(price/tick))*tick,(int)SymbolInfoInteger(_Symbol,SYMBOL_DIGITS));}
+bool ValidStop(double price,bool buy){
+ MqlTick q;if(!SymbolInfoTick(_Symbol,q)||price<=0)return false;
+ double gap=MathMax(SymbolInfoInteger(_Symbol,SYMBOL_TRADE_STOPS_LEVEL),SymbolInfoInteger(_Symbol,SYMBOL_TRADE_FREEZE_LEVEL))*_Point;
+ return buy?price<q.bid-gap:price>q.ask+gap;
+}
+void CloseOwned(){
+ for(int i=PositionsTotal()-1;i>=0;i--){ulong ticket=PositionGetTicket(i);if(!Owned(ticket))continue;
+  Save("exit",1);if(!tx.PositionClose(ticket)||!Filled())status="Exit pending — retrying";
+ }
+ if(Position()==0){Save("exit",0);status="Closed — waiting for next signal";}
+}
+void Protect(){
+ ulong ticket=Position();if(ticket==0)return;
+ if(Stored("exit")>0){CloseOwned();return;}
+ if(!Owned(ticket))return;
+ bool buy=PositionGetInteger(POSITION_TYPE)==POSITION_TYPE_BUY;
+ double sl=PositionGetDouble(POSITION_SL),tp=PositionGetDouble(POSITION_TP),volume=PositionGetDouble(POSITION_VOLUME);
+ double entry=Stored("entry"),r=Stored("risk");if(entry<=0||r<=0){status="Existing position — broker SL retained";return;}
+ MqlTick q;if(!SymbolInfoTick(_Symbol,q))return;double px=buy?q.bid:q.ask;
+ // Only observed post-entry executable broker quotes arm the local ladder.
+ double attained=(buy?px-entry:entry-px)/r;
+ double highest=MathMax(Stored("rr"),MathFloor(attained+1e-8));
+ if(highest>Stored("rr"))Save("rr",highest);
+ double best=Stored("bestSL");
+ if(highest>=1){double candidate=entry+(buy?1:-1)*(highest-1)*r;best=best<=0?candidate:(buy?MathMax(best,candidate):MathMin(best,candidate));}
+ if(remoteSL>0)best=best<=0?remoteSL:(buy?MathMax(best,remoteSL):MathMin(best,remoteSL));
+ if(best>0){Save("bestSL",best);if((buy&&px<=best)||(!buy&&px>=best)){Save("exit",1);CloseOwned();return;}}
+ // Persist partial intent before submission, reconcile actual volume after crash/restart.
+ if(highest>=1&&Stored("partialDone")==0){
+  double original=Stored("volume"),part=Partial(original);
+  if(part<=0){Save("partialDone",1);status="Lot step prevents partial — full runner protected";}
+  else if(volume<=original-part+1e-8)Save("partialDone",1);
+  else {
+   double remaining=NormalizeDouble(volume-(original-part),8);Save("partialIntent",1);
+   bool ok=false;
+   if(AccountInfoInteger(ACCOUNT_MARGIN_MODE)==ACCOUNT_MARGIN_MODE_RETAIL_HEDGING)ok=tx.PositionClosePartial(ticket,remaining);
+   else ok=buy?tx.Sell(remaining,_Symbol):tx.Buy(remaining,_Symbol);
+   if(ok&&Filled()&&Owned(ticket)&&PositionGetDouble(POSITION_VOLUME)<=original-part+1e-8){Save("partialDone",1);Save("partialIntent",0);}
+  }
+ }
+ if(!Owned(ticket))return;
+ double target=RoundStop(best,buy);
+ if(target>0&&(sl==0||(buy?target>sl+_Point/2:target<sl-_Point/2))&&ValidStop(target,buy)){
+  if(!tx.PositionModify(ticket,target,tp)||!Filled())status="SL update pending — local protection active";
+ }
+}
+void Poll(){
+ string result;bool ok=Post("state","{"+Auth()+"}",result);
+ if(!ok){authorized=false;return;}
+ lastWarning="";
+ authorized=true;long server=StringToInteger(Value(result,"server_time"));if(MathAbs((double)(TimeGMT()-server))>20){status="Stale state — no new entries";return;}
+ string id=Value(result,"signal_id"),state=Value(result,"state"),direction=Value(result,"side");
+ double idNum=(double)StringToInteger(id);
+ ulong ticket=Position();
+ if(ticket>0){
+  if(state=="closed"&&idNum==Stored("active")||idNum>Stored("active")){Save("exit",1);CloseOwned();}
+  else if(idNum==Stored("active")){remoteSL=StringToDouble(Value(result,"sl"));if(Value(result,"partial")=="true")Save("rr",MathMax(1,Stored("rr")));Protect();}
+  return;
+ }
+ if(!ready){ready=true;}
+ if(state!="open"||Value(result,"entry_allowed")!="true"||idNum<=0||idNum<=Stored("consumed")){status="Connected — waiting for a fresh Gold M30 entry";return;}
+ if(direction!="BUY"&&direction!="SELL")return;
+ // Do not interfere with manual/other-EA netting exposure.
+ if(AccountInfoInteger(ACCOUNT_MARGIN_MODE)!=ACCOUNT_MARGIN_MODE_RETAIL_HEDGING&&PositionSelect(_Symbol)){status="Other position exists — entry skipped";Save("consumed",idNum);return;}
+ double lot=Lot(),entry=StringToDouble(Value(result,"entry")),r=StringToDouble(Value(result,"risk"));bool buy=direction=="BUY";
+ double stop=RoundStop(StringToDouble(Value(result,"initial_sl")),buy);MqlTick q;
+ if(!SymbolInfoTick(_Symbol,q)||lot<=0||r<=0||!ValidStop(stop,buy)){status="Broker volume/stop invalid — entry skipped";return;}
+ // Avoid late/chased entries. Broker prices can differ from the Terminal feed.
+ if(MathAbs((buy?q.ask:q.bid)-entry)>0.25*r){Save("consumed",idNum);status="Entry price moved — signal skipped";return;}
+ if(!TerminalInfoInteger(TERMINAL_TRADE_ALLOWED)||!MQLInfoInteger(MQL_TRADE_ALLOWED)){status="Enable Algo Trading";return;}
+ // Server reservation prevents two MT5 installations copying the same licensed entry.
+ string claim;if(!Post("claim","{"+Auth()+",\"signal_id\":\""+id+"\"}",claim)||Value(claim,"claimed")!="true"){Save("consumed",idNum);status="Entry already claimed or unavailable — no duplicate order";return;}
+ // Consume BEFORE submitting: ambiguous timeouts must never duplicate an order.
+ Save("consumed",idNum);Save("active",idNum);Save("entry",entry);Save("risk",r);Save("volume",lot);Save("rr",0);Save("partialDone",0);Save("exit",0);Save("bestSL",stop);
+ bool sent=buy?tx.Buy(lot,_Symbol,0,stop,0,"JV:"+id):tx.Sell(lot,_Symbol,0,stop,0,"JV:"+id);
+ if(!sent||!Filled()){status="Order not confirmed — no automatic duplicate retry";return;}
+ status=direction+" active";remoteSL=StringToDouble(Value(result,"sl"));Protect();
+}
+string Iso(datetime t){MqlDateTime d;TimeToStruct(t,d);return StringFormat("%04d-%02d-%02dT%02d:%02d:%02dZ",d.year,d.mon,d.day,d.hour,d.min,d.sec);}
+string Number(double n){return DoubleToString(n,8);}
+void Report(string event="tick",string reason=""){
+ string trades="",sep="";int count=0,opened=0,closedToday=0;double lots=0,profit=0;double ack=Stored("reportAck"),nextAck=ack;
+ datetime now=TimeCurrent(),midnight=now-now%86400;
+ for(int i=PositionsTotal()-1;i>=0&&count<50;i--){ulong ticket=PositionGetTicket(i);if(!Owned(ticket))continue;
+  bool buy=PositionGetInteger(POSITION_TYPE)==POSITION_TYPE_BUY;double v=PositionGetDouble(POSITION_VOLUME);opened++;lots+=v;
+  trades+=sep+"{\"ticket\":\""+(string)ticket+"\",\"signal_id\":\""+DoubleToString(Stored("active"),0)+"\",\"side\":\""+(buy?"BUY":"SELL")+"\",\"status\":\"open\",\"volume\":"+Number(v)+",\"entry\":"+Number(PositionGetDouble(POSITION_PRICE_OPEN))+",\"exit\":null,\"profit\":"+Number(PositionGetDouble(POSITION_PROFIT))+",\"commission\":0,\"swap\":"+Number(PositionGetDouble(POSITION_SWAP))+",\"occurred_at\":\""+Iso(TimeGMT())+"\"}";sep=",";count++;
+ }
+ if(HistorySelect(0,now)){
+  for(int i=0;i<HistoryDealsTotal();i++){ulong deal=HistoryDealGetTicket(i);if(deal==0||HistoryDealGetString(deal,DEAL_SYMBOL)!=_Symbol||(ulong)HistoryDealGetInteger(deal,DEAL_MAGIC)!=MAGIC)continue;
+   long type=HistoryDealGetInteger(deal,DEAL_ENTRY);datetime at=(datetime)HistoryDealGetInteger(deal,DEAL_TIME);
+   double net=HistoryDealGetDouble(deal,DEAL_PROFIT)+HistoryDealGetDouble(deal,DEAL_COMMISSION)+HistoryDealGetDouble(deal,DEAL_SWAP);if(at>=midnight)profit+=net;
+   if(type!=DEAL_ENTRY_OUT&&type!=DEAL_ENTRY_OUT_BY)continue;if(at>=midnight)closedToday++;if(count>=50||(double)deal<=ack)continue;
+   ulong pos=(ulong)HistoryDealGetInteger(deal,DEAL_POSITION_ID);double entry=0,openingCommission=0,openingVolume=0;string sig="";
+   // Find the opening deal for this exact position (not the latest account signal).
+   for(int j=0;j<HistoryDealsTotal();j++){ulong first=HistoryDealGetTicket(j);if((ulong)HistoryDealGetInteger(first,DEAL_POSITION_ID)==pos&&HistoryDealGetInteger(first,DEAL_ENTRY)==DEAL_ENTRY_IN){entry=HistoryDealGetDouble(first,DEAL_PRICE);openingCommission=HistoryDealGetDouble(first,DEAL_COMMISSION);openingVolume=HistoryDealGetDouble(first,DEAL_VOLUME);string c=HistoryDealGetString(first,DEAL_COMMENT);if(StringFind(c,"JV:")==0)sig=StringSubstr(c,3);break;}}
+   if(entry<=0||sig=="")continue;
+   bool originalBuy=HistoryDealGetInteger(deal,DEAL_TYPE)==DEAL_TYPE_SELL;
+   datetime utc=at+(TimeGMT()-TimeCurrent());
+   trades+=sep+"{\"ticket\":\""+(string)deal+"\",\"signal_id\":\""+sig+"\",\"side\":\""+(originalBuy?"BUY":"SELL")+"\",\"status\":\"closed\",\"volume\":"+Number(HistoryDealGetDouble(deal,DEAL_VOLUME))+",\"entry\":"+Number(entry)+",\"exit\":"+Number(HistoryDealGetDouble(deal,DEAL_PRICE))+",\"profit\":"+Number(HistoryDealGetDouble(deal,DEAL_PROFIT))+",\"commission\":"+Number(HistoryDealGetDouble(deal,DEAL_COMMISSION)+(openingVolume>0?openingCommission*HistoryDealGetDouble(deal,DEAL_VOLUME)/openingVolume:0))+",\"swap\":"+Number(HistoryDealGetDouble(deal,DEAL_SWAP))+",\"occurred_at\":\""+Iso(utc)+"\"}";sep=",";count++;nextAck=MathMax(nextAck,(double)deal);
+  }
+ }
+ string payload="{"+Auth()+",\"balance\":"+Number(AccountInfoDouble(ACCOUNT_BALANCE))+",\"equity\":"+Number(AccountInfoDouble(ACCOUNT_EQUITY))+",\"today_profit\":"+Number(profit)+",\"open_trades\":"+(string)opened+",\"open_lots\":"+Number(lots)+",\"trades_today\":"+(string)closedToday+",\"event\":\""+event+"\",\"reason\":\""+reason+"\",\"trades\":["+trades+"]}";
+ string response;if(Post("report",payload,response)){if(event!="stop")Save("reportAck",nextAck);}else Print("Jenvu: usage report not confirmed; will retry. No credentials logged.");
+}
+void Hud(){Comment("Jenvu Inc. | JX V4.09 · Gold M30\n",status,"\nLot: ",DoubleToString(Lot(),2)," · ",FixedLot>0?"Fixed":"Balance scaled","\n",Position()>0?"Trade active — broker SL and local protection":"No owned position");}
+int OnInit(){
+ connectionKey=LicenseKey;StringTrimLeft(connectionKey);StringTrimRight(connectionKey);
+ connectionIP=MyIP;StringTrimLeft(connectionIP);StringTrimRight(connectionIP);
+ if(!GoldSymbol(_Symbol)){Warn("Invalid symbol. JX V4.09 works only on Gold: XAUUSD or GOLD, including broker suffixes. Open a Gold M30 chart and reattach the bot.");return INIT_SUCCEEDED;}
+ if(_Period!=PERIOD_M30){Warn("Invalid timeframe. JX V4.09 requires M30 (30 minutes). Select M30 and reattach the bot.");return INIT_SUCCEEDED;}
+ if(AccountInfoString(ACCOUNT_CURRENCY)!="USD"){Warn("Invalid account currency. JX V4.09 currently requires a USD-denominated MT5 account.");return INIT_SUCCEEDED;}
+ if(StringLen(connectionKey)!=24||connectionIP==""||FixedLot<0){Warn("Invalid license, IP or lot setting. Copy the private license from the Jenvu Bot page, enter your registered public IP and use FixedLot = 0 for automatic lots, or a positive fixed lot.");return INIT_SUCCEEDED;}
+ string broker=AccountInfoString(ACCOUNT_SERVER);uint hash=2166136261;
+ for(int j=0;j<StringLen(broker);j++)hash=(hash^StringGetCharacter(broker,j))*16777619;
+ scope="JV."+(string)AccountInfoInteger(ACCOUNT_LOGIN)+"."+(string)hash+"."+_Symbol+".";
+ tx.SetExpertMagicNumber(MAGIC);tx.SetDeviationInPoints(30);tx.SetTypeFillingBySymbol(_Symbol);tx.SetAsyncMode(false);
+ configurationReady=true;
+ Poll();
+ EventSetTimer(1);if(authorized)Report("start");lastReport=TimeLocal();Hud();return INIT_SUCCEEDED;
+}
+void OnTick(){if(!configurationReady)return;Protect();Hud();}
+void OnTimer(){if(!configurationReady)return;Protect();if(TimeLocal()-lastPoll>=2){lastPoll=TimeLocal();Poll();}if(TimeLocal()-lastReport>=60){lastReport=TimeLocal();Report();}Hud();}
+void OnDeinit(const int reason){EventKillTimer();if(configurationReady&&reason!=REASON_INITFAILED){string r=reason==REASON_REMOVE?"remove":reason==REASON_CHARTCLOSE?"chartclose":reason==REASON_ACCOUNT?"account":"parameters";Report("stop",r);}Comment("");}

@@ -1,7 +1,7 @@
 param([Parameter(Mandatory=$true)][string]$MetaEditorPath)
 $ErrorActionPreference = "Stop"
-$source = Join-Path $PSScriptRoot "Jenvu Terminal Copier.mq5"
-$output = Join-Path $PSScriptRoot "Jenvu Terminal Copier.ex5"
+$source = Join-Path $PSScriptRoot "JX V4.09.mq5"
+$output = Join-Path $PSScriptRoot "JX V4.09.ex5"
 $log = Join-Path $PSScriptRoot "Copier-compile.log"
 if (!(Test-Path $MetaEditorPath)) { throw "Select the installed MT5 MetaEditor executable." }
 if (Test-Path $output) { Remove-Item $output }

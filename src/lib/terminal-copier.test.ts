@@ -11,7 +11,7 @@ it('0.05 lots per $2500, with fixed override and no round-up',()=>{
 it('70 percent partial respects the broker step and leaves a valid runner',()=>{
  assert.equal(copierPartial(.05,.01,.01),.03);assert.equal(copierPartial(.1,.01,.01),.07);assert.equal(copierPartial(.01,.01,.01),0);
 });
-it('Gold M30 only, broker suffix allowed',()=>{assert.equal(copierChartAllowed('XAUUSD',30),true);assert.equal(copierChartAllowed('XAUUSDm',30),true);for(const [symbol,timeframe] of [['EURUSD',30],['BTCUSD',30],['XAUUSD',60],['XAUUSD',15]] as const)assert.equal(copierChartAllowed(symbol,timeframe),false);});
+it('Gold M30 only, broker suffix allowed',()=>{assert.equal(copierChartAllowed('XAUUSD',30),true);assert.equal(copierChartAllowed('XAUUSDm',30),true);assert.equal(copierChartAllowed('GOLD',30),true);assert.equal(copierChartAllowed('GOLD.pro',30),true);assert.equal(copierChartAllowed('GOLD',60),false);for(const [symbol,timeframe] of [['EURUSD',30],['BTCUSD',30],['XAUUSD',60],['XAUUSD',15]] as const)assert.equal(copierChartAllowed(symbol,timeframe),false);});
 it('Ultra-only active paid plan; two IP slots; no Free/trial/missing-expiry',()=>{
  const now=Date.parse('2026-12-31T10:00Z');const sub={plan_id:'ultra',status:'active',is_trial:false,current_period_end:'2027-01-31T10:00Z'};
  assert.equal(botAccessFor(sub,false,now),'ultra');assert.equal(licenseLimit('ultra'),2);

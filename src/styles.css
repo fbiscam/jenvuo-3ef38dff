@@ -4696,10 +4696,10 @@ html body :is(.revival-dashboard,.api-create-dialog,.jenvu-themed-dialog,.reviva
 }
 
 /* Original Bot navigation mark: deliberately white inside its black outline. */
-.jx-dashboard-mark { position:relative; display:inline-block; flex-shrink:0; width:22px; height:22px; border:1px solid currentColor; border-radius:50%; background:var(--background); }
-.jx-dashboard-mark i { position:absolute; top:5px; width:3px; height:7px; border-radius:2px; background:currentColor; transform:rotate(25deg); }
-.jx-dashboard-mark i:first-child { left:5px; }
-.jx-dashboard-mark i:last-child { right:4px; top:6px; }
+.jx-dashboard-mark { display:inline-block; flex-shrink:0; width:22px; height:22px; overflow:visible; }
+.jx-dashboard-eyes { transform-box:fill-box; transform-origin:center; animation:jx-dashboard-blink 4.5s infinite; }
+@keyframes jx-dashboard-blink { 0%,92%,100% { transform:scaleY(1); } 95% { transform:scaleY(.12); } }
+@media(prefers-reduced-motion:reduce) { .jx-dashboard-eyes { animation:none; } }
 .jx-public-features .jx-feature-card { border:1px solid var(--border); border-radius:0; background:var(--card); }
 .terminal-bot-page { --gc-ink:var(--foreground); --gc-ink-muted:var(--muted-foreground); --gc-line:var(--border); --gc-blue:var(--primary); --gc-blue-deep:var(--foreground); --gc-on-blue:var(--primary-foreground); --gc-blue-hover:var(--primary); --gc-surface:var(--muted); }
 html body .terminal-bot-page .text-gc-ink { color:var(--foreground)!important; }

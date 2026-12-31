@@ -117,7 +117,7 @@ export const getBotUsage = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     const { db: _db, ...access } = await readPlan(context.userId);
     const since = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
-    const { data } = await (context.supabase as any)
+    const { data, error: reportError } = await (context.supabase as any)
       .from("mt5_bot_reports")
       .select("license_id,day,mt5_account,symbol,balance,equity,start_balance,today_profit,trades_today,open_trades,open_lots,target_hit,updated_at")
       .gte("day", since)
@@ -125,14 +125,15 @@ export const getBotUsage = createServerFn({ method: "POST" })
     const { percentageDailyTarget } = await import("./mt5-licenses");
     const rows = ((data ?? []) as any[]).map((r) => ({ ...r, balance: Number(r.balance), equity: Number(r.equity), today_profit: Number(r.today_profit), open_lots: Number(r.open_lots), daily_target: access.dailyTargetPct === null ? null : percentageDailyTarget(access.dailyTargetPct, Number(r.start_balance) || Math.max(0, Number(r.equity) - Number(r.today_profit))) })) as BotReportRow[];
     const since3 = new Date(Date.now() - 3 * 86400000).toISOString();
-    const { data: ses } = await (context.supabase as any)
+    const { data: ses, error: sessionError } = await (context.supabase as any)
       .from("mt5_bot_sessions")
       .select("id,mt5_account,started_at,last_seen_at,ended_at,end_reason")
       .or(`started_at.gte.${since3},last_seen_at.gte.${since3}`)
       .order("started_at", { ascending: false })
       .limit(200);
     const { botAccountDeleteBlock } = await import("./mt5-licenses");
-    const { data: lic } = await _db.from("mt5_licenses").select("id,mt5_account,revoked_at").eq("user_id", context.userId);
+    const { data: lic, error: licenseError } = await _db.from("mt5_licenses").select("id,mt5_account,revoked_at").eq("user_id", context.userId);
+    if (reportError || sessionError || licenseError) throw new Error("Could not load bot activity. Please try again.");
     const sessions = (ses ?? []) as BotSessionRow[];
     const deleteBlock: Record<string, "live_license" | "running" | null> = {};
     for (const acc of new Set([...rows.map((r) => r.mt5_account), ...sessions.map((s) => s.mt5_account)])) deleteBlock[acc] = botAccountDeleteBlock(acc, lic ?? [], rows, sessions);
@@ -144,21 +145,8 @@ export const deleteBotAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ account: z.string().trim().regex(/^\d{3,20}$/) }).parse(d))
   .handler(async ({ context, data }) => {
-    const { botAccountDeleteBlock } = await import("./mt5-licenses");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const db = supabaseAdmin as any;
-    const uid = context.userId;
-    const [{ data: lic }, { data: rep }, { data: ses }] = await Promise.all([
-      db.from("mt5_licenses").select("id,mt5_account,revoked_at").eq("user_id", uid),
-      db.from("mt5_bot_reports").select("license_id,mt5_account,updated_at").eq("user_id", uid).eq("mt5_account", data.account),
-      db.from("mt5_bot_sessions").select("mt5_account,last_seen_at,ended_at").eq("user_id", uid).eq("mt5_account", data.account),
-    ]);
-    if (!(rep ?? []).length && !(ses ?? []).length) return { ok: false as const, error: "Account not found." };
-    const block = botAccountDeleteBlock(data.account, lic ?? [], rep ?? [], ses ?? []);
-    if (block === "live_license") return { ok: false as const, error: "This account is live on your JX Bot plan. Delete its IP on the JX Bot page first." };
-    if (block === "running") return { ok: false as const, error: "This account's bot is running. Remove the bot from the chart first." };
-    const r1 = await db.from("mt5_bot_reports").delete().eq("user_id", uid).eq("mt5_account", data.account);
-    const r2 = await db.from("mt5_bot_sessions").delete().eq("user_id", uid).eq("mt5_account", data.account);
-    if (r1.error || r2.error) return { ok: false as const, error: "Could not delete the account." };
-    return { ok: true as const };
+    const result = await supabaseAdmin.rpc("remove_inactive_mt5_account", { _owner: context.userId, _account: data.account });
+    if (result.error) throw new Error("Could not remove the account. Please try again.");
+    return z.object({ ok: z.boolean(), error: z.string().optional() }).parse(result.data);
   });

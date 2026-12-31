@@ -5454,6 +5454,10 @@ export type Database = {
         Args: { _id: string; _user_id: string }
         Returns: number
       }
+      remove_inactive_mt5_account: {
+        Args: { _account: string; _owner: string }
+        Returns: Json
+      }
       renew_founding_plan: {
         Args: { _plan_id: string; _user_id: string }
         Returns: undefined

@@ -28,4 +28,4 @@
 - License requests trim MyIP for both validation and reports, use bounded transient-only retry with forced attach check, and retain protection-only attachment on transient failure; explicit refusals cannot use cached grace.
 - Render status inline in Comment HUD and use a separate top-right compact badge to avoid DPI-dependent row collisions.
 
-- `Jenvu Terminal Copier.mq5` is a separate Gold M30 receiver, not a replacement H1 engine: private license + registered IP, broker-rounded balance/fixed lots, once-only server order claim and persisted local exits. Keep it owner-only until MetaEditor/demo verification; native checks are not an MT5 compile.
+- `JX V4.09.mq5` (compatibility include `Jenvu Terminal Copier.mq5`) is a separate Gold M30 receiver, not a replacement H1 engine: private license + registered IP, broker-rounded balance/fixed lots, once-only server order claim and persisted local exits. Keep it owner-only until MetaEditor/demo verification; native checks are not an MT5 compile.

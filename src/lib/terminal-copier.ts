@@ -14,7 +14,7 @@ export function copierPartial(volume: number, minimum: number, step: number): nu
   return partial + 1e-10 >= minimum && volume - partial + 1e-10 >= minimum ? Number(partial.toFixed(8)) : 0;
 }
 export function copierChartAllowed(symbol: string, timeframe: number): boolean {
-  return /^XAUUSD(?:[._-]?[A-Za-z0-9]+)?$/.test(symbol.toUpperCase()) && timeframe === 30;
+  return /^(?:XAUUSD|GOLD)(?:[._-]?[A-Za-z0-9]+)?$/.test(symbol.toUpperCase()) && timeframe === 30;
 }
 /** Existing accepted entries and exits cannot be undone by a later recomputed overlay. */
 export function retainCopierSignal(previous: IssuedSignal | null, next: IssuedSignal | null): IssuedSignal | null {

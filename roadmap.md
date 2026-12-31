@@ -1,3 +1,11 @@
+# Current final Bot request
+- [ ] Restore homepage two columns; simplify public Bot overview; remove footer App link.
+- [ ] Right-facing blinking Bot logo, visible collapsed Terminal rail; move Usage navigation.
+- [ ] Protected MT5 account deletion with confirmation.
+- [ ] JX V4.09/Jenvu Inc branding and audible English attach/network errors; deliver owner source.
+- [ ] Run regression and browser checks.
+- [ ] Customer download requires owner returned tested EX5; prior demo reported done.
+
 # Dec 31 Bot finishing
 - [x] Public/home Bot photo removed; Platform dotted artwork, header eye logo and slim sidebar icons restored, including mobile Bot navigation.
 - [x] API Usage-style Bot Usage with 7-day default / 40-day owner-scoped profit, daily history and fresh active positions. Parallel list/totals reads and 15-second browser freshness reduce repeated waits; speed benchmark not measured.
