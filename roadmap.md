@@ -1,9 +1,11 @@
 # Dec 31 Bot finishing
-- [ ] Remove public Bot photo, restore Platform artwork and header eye logo; slim sidebar icons.
-- [ ] API Usage-style Bot Usage with 7-day default and 40-day profit/history; cached fast return.
-- [ ] Pricing: two licenses/IPs, no imposed minimum balance; broker rules unchanged.
-- [ ] Deliver owner MT5 source and compile/demo instructions; customer download awaits tested EX5.
-- [ ] Focused tests, browser checks and clean build.
+- [x] Public/home Bot photo removed; Platform dotted artwork, header eye logo and slim sidebar icons restored, including mobile Bot navigation.
+- [x] API Usage-style Bot Usage with 7-day default / 40-day owner-scoped profit, daily history and fresh active positions. Parallel list/totals reads and 15-second browser freshness reduce repeated waits; speed benchmark not measured.
+- [x] Pricing shows two licenses/IPs and no imposed minimum balance; broker minimum volume remains.
+- [x] Owner MQ5 and source ZIP delivered in Files with compile/demo checklist. Customer download stays locked.
+- [x] 53 focused tests and native actual-MQL lot check pass; public/home/Pricing and illustrative Usage controls tested at 1280/390px. Build clean; temporary fixture removed. Independent review unavailable.
+- [ ] Full signed-in Bot/Usage navigation waits on app-approved session: disposable test account redirected to login; no guard bypassed.
+- [ ] Customer download waits on owner's MetaEditor compilation, MT5 demo entry/partial/SL checks and returned tested EX5.
 
 # Current: Ultra Gold M30 Terminal Copier
 - [x] Ultra-only licensing, atomic two-IP limit and one MT5 account per IP; no Free bot access.

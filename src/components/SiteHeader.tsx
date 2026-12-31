@@ -251,6 +251,7 @@ export default function SiteHeader() {
                 { to: "/docs", label: "Docs" },
                 { to: "/status", label: "Status" },
                 { to: "/platform", label: "Platform" },
+                { to: "/jx-bot", label: "JX Bot" },
                 { to: "/pricing", label: "Pricing" },
                 ...RESOURCES,
               ].map((it) => (
@@ -260,9 +261,9 @@ export default function SiteHeader() {
                   to={it.to}
                   activeProps={ACTIVE}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-none px-3 py-3 hover:bg-muted"
+                  className="inline-flex items-center gap-2 rounded-none px-3 py-3 hover:bg-muted"
                 >
-                  {it.label}
+                  {it.to === "/jx-bot" && <JxFace className="size-5"/>}{it.label}
                 </Link>
               ))}
               {isAuthed ? (
