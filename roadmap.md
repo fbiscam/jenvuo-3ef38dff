@@ -1,4 +1,5 @@
 # Dec 31 Bot Usage layout
+- [x] Keep the page description directly above the refresh status; MT5 account rows show ON/OFF to the left of the account number, with no Connected suffix on ON.
 - [x] Move period selector left of API Usage and use an accessible icon-only delete button; retain account protection.
 - [x] Separate last-30-day profit history using reported daily aggregates and API Usage chart cards; selected-period list remains unchanged.
 - [x] 52 focused regression tests pass; latest build OK.
