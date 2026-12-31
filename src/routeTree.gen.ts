@@ -150,6 +150,7 @@ import { Route as ApiPublicHooksTerminalEntryEmailsRouteImport } from './routes/
 import { Route as ApiPublicInsightImageSplatRouteImport } from './routes/api/public/insight-image.$'
 import { Route as ApiPublicLicensesReportRouteImport } from './routes/api/public/licenses/report'
 import { Route as ApiPublicLicensesValidateRouteImport } from './routes/api/public/licenses/validate'
+import { Route as ApiPublicTerminalClaimRouteImport } from './routes/api/public/terminal/claim'
 import { Route as ApiPublicTerminalReportRouteImport } from './routes/api/public/terminal/report'
 import { Route as ApiPublicTerminalStateRouteImport } from './routes/api/public/terminal/state'
 import { Route as ApiPublicV1ModelsRouteImport } from './routes/api/public/v1/models'
@@ -930,6 +931,11 @@ const ApiPublicLicensesValidateRoute =
     path: '/api/public/licenses/validate',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicTerminalClaimRoute = ApiPublicTerminalClaimRouteImport.update({
+  id: '/api/public/terminal/claim',
+  path: '/api/public/terminal/claim',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicTerminalReportRoute = ApiPublicTerminalReportRouteImport.update({
   id: '/api/public/terminal/report',
   path: '/api/public/terminal/report',
@@ -1115,6 +1121,7 @@ export interface FileRoutesByFullPath {
   '/api/public/insight-image/$': typeof ApiPublicInsightImageSplatRoute
   '/api/public/licenses/report': typeof ApiPublicLicensesReportRoute
   '/api/public/licenses/validate': typeof ApiPublicLicensesValidateRoute
+  '/api/public/terminal/claim': typeof ApiPublicTerminalClaimRoute
   '/api/public/terminal/report': typeof ApiPublicTerminalReportRoute
   '/api/public/terminal/state': typeof ApiPublicTerminalStateRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
@@ -1261,6 +1268,7 @@ export interface FileRoutesByTo {
   '/api/public/insight-image/$': typeof ApiPublicInsightImageSplatRoute
   '/api/public/licenses/report': typeof ApiPublicLicensesReportRoute
   '/api/public/licenses/validate': typeof ApiPublicLicensesValidateRoute
+  '/api/public/terminal/claim': typeof ApiPublicTerminalClaimRoute
   '/api/public/terminal/report': typeof ApiPublicTerminalReportRoute
   '/api/public/terminal/state': typeof ApiPublicTerminalStateRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
@@ -1413,6 +1421,7 @@ export interface FileRoutesById {
   '/api/public/insight-image/$': typeof ApiPublicInsightImageSplatRoute
   '/api/public/licenses/report': typeof ApiPublicLicensesReportRoute
   '/api/public/licenses/validate': typeof ApiPublicLicensesValidateRoute
+  '/api/public/terminal/claim': typeof ApiPublicTerminalClaimRoute
   '/api/public/terminal/report': typeof ApiPublicTerminalReportRoute
   '/api/public/terminal/state': typeof ApiPublicTerminalStateRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
@@ -1565,6 +1574,7 @@ export interface FileRouteTypes {
     | '/api/public/insight-image/$'
     | '/api/public/licenses/report'
     | '/api/public/licenses/validate'
+    | '/api/public/terminal/claim'
     | '/api/public/terminal/report'
     | '/api/public/terminal/state'
     | '/api/public/v1/models'
@@ -1711,6 +1721,7 @@ export interface FileRouteTypes {
     | '/api/public/insight-image/$'
     | '/api/public/licenses/report'
     | '/api/public/licenses/validate'
+    | '/api/public/terminal/claim'
     | '/api/public/terminal/report'
     | '/api/public/terminal/state'
     | '/api/public/v1/models'
@@ -1862,6 +1873,7 @@ export interface FileRouteTypes {
     | '/api/public/insight-image/$'
     | '/api/public/licenses/report'
     | '/api/public/licenses/validate'
+    | '/api/public/terminal/claim'
     | '/api/public/terminal/report'
     | '/api/public/terminal/state'
     | '/api/public/v1/models'
@@ -1941,6 +1953,7 @@ export interface RootRouteChildren {
   ApiPublicInsightImageSplatRoute: typeof ApiPublicInsightImageSplatRoute
   ApiPublicLicensesReportRoute: typeof ApiPublicLicensesReportRoute
   ApiPublicLicensesValidateRoute: typeof ApiPublicLicensesValidateRoute
+  ApiPublicTerminalClaimRoute: typeof ApiPublicTerminalClaimRoute
   ApiPublicTerminalReportRoute: typeof ApiPublicTerminalReportRoute
   ApiPublicTerminalStateRoute: typeof ApiPublicTerminalStateRoute
   ApiPublicV1ModelsRoute: typeof ApiPublicV1ModelsRoute
@@ -2940,6 +2953,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicLicensesValidateRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/terminal/claim': {
+      id: '/api/public/terminal/claim'
+      path: '/api/public/terminal/claim'
+      fullPath: '/api/public/terminal/claim'
+      preLoaderRoute: typeof ApiPublicTerminalClaimRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/terminal/report': {
       id: '/api/public/terminal/report'
       path: '/api/public/terminal/report'
@@ -3287,6 +3307,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicInsightImageSplatRoute: ApiPublicInsightImageSplatRoute,
   ApiPublicLicensesReportRoute: ApiPublicLicensesReportRoute,
   ApiPublicLicensesValidateRoute: ApiPublicLicensesValidateRoute,
+  ApiPublicTerminalClaimRoute: ApiPublicTerminalClaimRoute,
   ApiPublicTerminalReportRoute: ApiPublicTerminalReportRoute,
   ApiPublicTerminalStateRoute: ApiPublicTerminalStateRoute,
   ApiPublicV1ModelsRoute: ApiPublicV1ModelsRoute,

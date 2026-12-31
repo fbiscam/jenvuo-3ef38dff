@@ -55,16 +55,12 @@ export function licenseLimit(plan: string | null | undefined) {
   return plan === "ultra" ? 2 : 0;
 }
 
-/**
- * Which JX Bot plan a user runs, or null when they have no bot: an active paid plan gives its
- * own tier, an active Founding month gives the Founding plan, every other account gets the
- * Free tier.
- */
+/** Active non-trial Ultra only; credits and Founding trials cannot grant receiver access. */
 export function botAccessFor(sub: Sub, _foundingActive = false, now = Date.now()): BotPlanId | null {
   return isPaidBotSub(sub, now) ? "ultra" : null;
 }
 
-/** Display plan for the bot pages: the bot tier, else "free" (shown as no bot access). */
+/** Display Ultra while entitlement is checked separately; never display a Free bot offer. */
 export function botPlanFor(sub: Sub, foundingActive = false, now = Date.now()): BotPlanId {
   return botAccessFor(sub, foundingActive, now) ?? "ultra";
 }

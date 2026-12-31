@@ -1,9 +1,10 @@
 # Current: Ultra Gold M30 Terminal Copier
-- [ ] Ultra-only licensing, atomic two-IP limit and one MT5 account per IP; no Free bot access.
-- [ ] Private authenticated Terminal receiver endpoint and durable closed trade state; no webhook/Muse.
-- [ ] Separate owner EA source, broker-valid lot sizing, restart-safe execution and trade reports.
-- [ ] Restore dashboard Bot/Usage, public Bot page and homepage/header links using original artwork.
-- [ ] Regression tests, fresh typecheck, independent security review and browser checks.
+- [x] Ultra-only licensing, atomic two-IP limit and one MT5 account per IP; no Free bot access.
+- [x] Private authenticated Terminal receiver state/claim/report endpoints, durable closed trade state and once-only entry claim; no webhook/Muse.
+- [x] Separate owner receiver source, broker-valid lot/partial/stop calculations, persisted protection and acknowledged report batches; compilation and actual MT5 executions not verified.
+- [x] Restored dashboard Bot/Usage, public Bot page and homepage/header links using original artwork; source-free customer release locked.
+- [x] 568 TypeScript checks (59 product/access + 2 receiver claims + 12 legacy API + 495 chart/Signals) and actual MQL calculation native mock check passed; fresh build OK. Public desktop/phone navigation and synthetic Bot/Usage UI checks passed. Real receiver endpoint rejects wrong IP/key/pair/timeframe/MT5 account, stores idempotent reports and returns authenticated shared Terminal state; third IP refused. Independent review tool unavailable.
+- [ ] Full signed-in real Bot/Usage navigation check waits on an app-approved session: temporary session shows initial Bot then redirects/stalls at access check; no guard bypassed. Broker fills, real news-time execution and live partial/SL orders remain for MT5 demo verification.
 - [ ] Customer EX5 release waits on owner MetaEditor compilation and MT5 demo verification; never publish source as customer download.
 
 # Dec 30 trade email safety and RR updates

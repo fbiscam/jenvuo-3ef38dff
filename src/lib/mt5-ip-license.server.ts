@@ -1,4 +1,4 @@
-import { parseBinding, evaluateIpLicense, formatBinding, licenseCheckDue, normalizeIp, requestIp, type ValidateResult } from "@/lib/mt5-licenses";
+import { evaluateIpLicense, formatBinding, licenseCheckDue, normalizeIp, requestIp, type ValidateResult } from "@/lib/mt5-licenses";
 import type { FoundingBotState } from "@/lib/founding-bot";
 
 export type FoundingBotInfo = { state: FoundingBotState; profit: number; review_at: string | null; verified_at: string | null; locked_at: string | null; milestone: boolean };
@@ -44,6 +44,12 @@ export async function checkBotByIp(body: any, headers: Headers): Promise<{ r: Va
     foundingBot = (await foundingBotFor(db, lic.user_id)).state === "active";
   }
   const r = evaluateIpLicense(enteredIp, requestIp(headers), account, lic, sub, Date.now(), foundingBot);
+  if(r.valid){
+    const slots=await db.from("mt5_licenses").select("id,mt5_account").eq("user_id",lic.user_id).is("revoked_at",null).or('mt5_account.like.*.*,mt5_account.like.*:*').order("created_at").order("id").limit(2);
+    if(slots.error)throw new Error("License slots unavailable");
+    if(!(slots.data??[]).some((slot:any)=>slot.id===lic.id))return {r:{valid:false,reason:"no_plan"},lic,account};
+  }
+
   // Skip the per-minute rewrite: only bind a new account or refresh "last check" every few minutes.
   if (r.valid && (r.bind || licenseCheckDue(lic.last_validated_at))) {
     const update = await db.from("mt5_licenses").update({ last_validated_at: new Date().toISOString(), ...(r.bind ? { mt5_account: formatBinding(enteredIp, account) } : {}) })

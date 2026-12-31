@@ -2639,6 +2639,33 @@ export type Database = {
         }
         Relationships: []
       }
+      mt5_copier_claims: {
+        Row: {
+          created_at: string
+          license_id: string
+          signal_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          license_id: string
+          signal_id: string
+        }
+        Update: {
+          created_at?: string
+          license_id?: string
+          signal_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mt5_copier_claims_license_id_fkey"
+            columns: ["license_id"]
+            isOneToOne: false
+            referencedRelation: "mt5_licenses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mt5_copier_trades: {
         Row: {
           commission: number

@@ -18,7 +18,7 @@ export async function receiverCaller(input: z.infer<typeof receiverInput>, heade
   return { db, lic: lic.data };
 }
 
-type Snapshot = { signal: IssuedSignal | null; entryAllowed: boolean; observedAt: number };
+type Snapshot = { signal: IssuedSignal | null; entryAllowed: boolean; observedAt: number; news?: {country:string;impact:string;date:string}[] };
 export async function receiverState() {
   const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
   const current = await db.from('terminal_copier_snapshot').select('data,updated_at').eq('key','gold-m30-v1').single();
@@ -46,7 +46,7 @@ export async function receiverState() {
       // Feed must be current. A missing calendar fails closed for entry only.
       const latest = bars.at(-1);
       const fresh = !!latest && now-(latest.time+1800)*1000<60000 && !isMarketClosed(new Date(now));
-      snapshot = {signal, observedAt:now, entryAllowed: fresh && !!signal && terminalEntryAllowed(signal.trade,now,events)};
+      snapshot = {signal, observedAt:now, entryAllowed: fresh && !!signal && terminalEntryAllowed(signal.trade,now,events), ...(events?{news:events.filter(e=>e.country==='USD'&&e.impact.toLowerCase()==='high').map(e=>({country:e.country,impact:e.impact,date:e.date}))}:{})};
       const saved = await db.rpc('save_terminal_copier_snapshot',{_lease:lease,_data:snapshot as any});
       if (saved.error || !saved.data) throw new Error('Terminal state changed; retry');
     } catch (error) {
@@ -55,7 +55,10 @@ export async function receiverState() {
     }
   }
   if (!snapshot || Date.now()-snapshot.observedAt>5000) throw new Error('Terminal state refreshing');
-  return {...copierWire(snapshot.signal?.trade ?? null,Date.now(),snapshot.entryAllowed),valid:true,server_time:Math.floor(Date.now()/1000),symbol:'XAUUSD',timeframe:30};
+  const {scheduledEntryPause,mondayOpenPause}=await import('./chart/entry-pause');
+  const now=Date.now();
+  const boundaryAllowed=!scheduledEntryPause(now,'XAUUSD',1800)&&!mondayOpenPause(now,'XAUUSD')&&!snapshot.news?.some(e=>Math.abs(now-Date.parse(e.date))<=1800000);
+  return {...copierWire(snapshot.signal?.trade ?? null,now,snapshot.entryAllowed&&boundaryAllowed),valid:true,server_time:Math.floor(Date.now()/1000),symbol:'XAUUSD',timeframe:30};
 }
 
 const tradeInput = z.object({ticket:z.string().regex(/^\d{1,20}$/),signal_id:z.string().regex(/^\d{1,15}$/),side:z.enum(['BUY','SELL']),status:z.enum(['open','closed']),volume:z.number().positive().max(10000),entry:z.number().positive(),exit:z.number().nonnegative().nullable(),profit:z.number().finite(),commission:z.number().finite(),swap:z.number().finite(),occurred_at:z.string().datetime()});
@@ -78,4 +81,14 @@ export async function receiverReport(data: z.infer<typeof receiverReportInput>,h
   const cleared=await db.from('mt5_copier_trades').delete().eq('license_id',lic.id).eq('status','open');if(cleared.error)throw new Error('Report unavailable');
   if(data.trades.length){const t=await db.from('mt5_copier_trades').upsert(data.trades.map(t=>({...t,license_id:lic.id,user_id:lic.user_id,mt5_account:lic.account,symbol:data.symbol,updated_at:now})),{onConflict:'license_id,ticket,status'});if(t.error)throw new Error('Report unavailable');}
   return {valid:true,recorded:true};
+}
+
+export const receiverClaimInput=receiverInput.extend({signal_id:z.string().regex(/^\d{1,15}$/)});
+export async function receiverClaim(data:z.infer<typeof receiverClaimInput>,headers:Headers){
+ const {db,lic}=await receiverCaller(data,headers);
+ const state=await receiverState();
+ if(!state.entry_allowed||state.state!=='open'||state.signal_id!==data.signal_id)return {valid:true,claimed:false};
+ const claim=await db.from('mt5_copier_claims').insert({license_id:lic.id,signal_id:data.signal_id});
+ if(claim.error&&claim.error.code!=='23505')throw new Error('Order claim unavailable');
+ return {valid:true,claimed:!claim.error};
 }

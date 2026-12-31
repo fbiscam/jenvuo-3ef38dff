@@ -20,7 +20,7 @@ describe("mt5 licenses", () => {
     expect(licenseLimit("free")).toBe(0);
     expect(licenseLimit("none")).toBe(0);
   });
-  it("Pro allows a second active IP but blocks a third", () => {
+  it("Ultra allows a second active IP but blocks a third", () => {
     const first = [{ mt5_account: IP, revoked_at: null }];
     expect(countIpLicenses(first)).toBe(1);
     expect(countIpLicenses(first) < licenseLimit("ultra")).toBe(true);
@@ -28,7 +28,7 @@ describe("mt5 licenses", () => {
     expect(countIpLicenses(second)).toBe(2);
     expect(countIpLicenses(second) < licenseLimit("ultra")).toBe(false);
   });
-  it("a Pro legacy account-only license leaves its IP slot available", () => {
+  it("an Ultra legacy account-only license leaves its IP slot available", () => {
     const legacy = [{ mt5_account: "12345678", revoked_at: null }];
     expect(countIpLicenses(legacy)).toBe(0);
     expect(countIpLicenses(legacy) < licenseLimit("ultra")).toBe(true);
@@ -65,11 +65,11 @@ describe("mt5 licenses", () => {
     expect(licenseLimit("free")).toBe(0);
     expect(evaluateIpLicense(IP, IP, "12345678", lic, null)).toEqual({ valid: false, reason: "no_plan" });
   });
-  it("every paid plan runs its tier, even one once sold without the bot", () => {
+  it("Ultra access uses its active subscription, not the legacy bot flag", () => {
     const r = evaluateIpLicense(IP, IP, "12345678", lic, { ...paid("ultra"), bot_included: false });
     expect(r.valid && r.plan).toBe("ultra");
   });
-  it("an active Founding month runs its Founding plan", () => {
+  it("a Founding trial cannot grant receiver access", () => {
     const f = evaluateIpLicense(IP, IP, "12345678", lic, { ...paid("ultra"), is_trial: true }, Date.now(), true);
     expect(f).toEqual({valid:false,reason:"no_plan"});
   });

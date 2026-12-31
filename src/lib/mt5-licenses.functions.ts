@@ -66,7 +66,8 @@ export const createMt5License = createServerFn({ method: "POST" })
     if (!botDistributionAllowed()) throw new Error("Bot distribution has been discontinued.");
     const { db, allowed, limit, plan } = await readPlan(context.userId);
     if (!allowed) return { ok: false as const, error: "JX Bot is not available on this account." };
-    const { data: rows } = await db.from("mt5_licenses").select("id,mt5_account").eq("user_id", context.userId).is("revoked_at", null);
+    const { data: rows, error: rowsError } = await db.from("mt5_licenses").select("id,mt5_account").eq("user_id", context.userId).is("revoked_at", null);
+    if (rowsError) throw new Error("Could not check your registered IPs.");
     const list = rows ?? [];
     const ip = normalizeIp(data.ip);
     // 1 IP = 1 license across every user.
@@ -78,7 +79,7 @@ export const createMt5License = createServerFn({ method: "POST" })
       const { error } = await db.from("mt5_licenses").update({ mt5_account: ip, plan_id: plan }).eq("id", free.id);
       return error ? { ok: false as const, error: "Could not register this IP. Maximum two IPs; each IP belongs to one account." } : { ok: true as const };
     }
-    if (list.length >= limit) return { ok: false as const, error: `Your plan allows ${limit} license${limit > 1 ? "s" : ""}. Delete one or upgrade.` };
+    if (list.filter((r:any)=>!!parseBinding(r.mt5_account).ip).length >= limit) return { ok: false as const, error: `Your plan allows ${limit} license${limit > 1 ? "s" : ""}. Delete one or upgrade.` };
     const { error } = await db.from("mt5_licenses").insert({ user_id: context.userId, license_key: newLicenseKey(), mt5_account: ip, plan_id: plan });
     return error ? { ok: false as const, error: "Could not create the license." } : { ok: true as const };
   });

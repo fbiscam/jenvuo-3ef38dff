@@ -118,6 +118,8 @@ void Poll(){
  // Avoid late/chased entries. Broker prices can differ from the Terminal feed.
  if(MathAbs((buy?q.ask:q.bid)-entry)>0.25*r){Save("consumed",idNum);status="Entry price moved — signal skipped";return;}
  if(!TerminalInfoInteger(TERMINAL_TRADE_ALLOWED)||!MQLInfoInteger(MQL_TRADE_ALLOWED)){status="Enable Algo Trading";return;}
+ // Server reservation prevents two MT5 installations copying the same licensed entry.
+ string claim;if(!Post("claim","{"+Auth()+",\"signal_id\":\""+id+"\"}",claim)||Value(claim,"claimed")!="true"){Save("consumed",idNum);status="Entry already claimed or unavailable — no duplicate order";return;}
  // Consume BEFORE submitting: ambiguous timeouts must never duplicate an order.
  Save("consumed",idNum);Save("active",idNum);Save("entry",entry);Save("risk",r);Save("volume",lot);Save("rr",0);Save("partialDone",0);Save("exit",0);Save("bestSL",stop);
  bool sent=buy?tx.Buy(lot,_Symbol,0,stop,0,"JV:"+id):tx.Sell(lot,_Symbol,0,stop,0,"JV:"+id);
@@ -127,35 +129,38 @@ void Poll(){
 string Iso(datetime t){MqlDateTime d;TimeToStruct(t,d);return StringFormat("%04d-%02d-%02dT%02d:%02d:%02dZ",d.year,d.mon,d.day,d.hour,d.min,d.sec);}
 string Number(double n){return DoubleToString(n,8);}
 void Report(string event="tick",string reason=""){
- string trades="",sep="";int count=0,opened=0,closedToday=0;double lots=0,profit=0;
+ string trades="",sep="";int count=0,opened=0,closedToday=0;double lots=0,profit=0;double ack=Stored("reportAck"),nextAck=ack;
  datetime now=TimeCurrent(),midnight=now-now%86400;
  for(int i=PositionsTotal()-1;i>=0&&count<50;i--){ulong ticket=PositionGetTicket(i);if(!Owned(ticket))continue;
   bool buy=PositionGetInteger(POSITION_TYPE)==POSITION_TYPE_BUY;double v=PositionGetDouble(POSITION_VOLUME);opened++;lots+=v;
   trades+=sep+"{\"ticket\":\""+(string)ticket+"\",\"signal_id\":\""+DoubleToString(Stored("active"),0)+"\",\"side\":\""+(buy?"BUY":"SELL")+"\",\"status\":\"open\",\"volume\":"+Number(v)+",\"entry\":"+Number(PositionGetDouble(POSITION_PRICE_OPEN))+",\"exit\":null,\"profit\":"+Number(PositionGetDouble(POSITION_PROFIT))+",\"commission\":0,\"swap\":"+Number(PositionGetDouble(POSITION_SWAP))+",\"occurred_at\":\""+Iso(TimeGMT())+"\"}";sep=",";count++;
  }
- if(HistorySelect(now-7*86400,now)){
-  for(int i=HistoryDealsTotal()-1;i>=0&&count<50;i--){ulong deal=HistoryDealGetTicket(i);if(deal==0||HistoryDealGetString(deal,DEAL_SYMBOL)!=_Symbol||(ulong)HistoryDealGetInteger(deal,DEAL_MAGIC)!=MAGIC)continue;
+ if(HistorySelect(0,now)){
+  for(int i=0;i<HistoryDealsTotal();i++){ulong deal=HistoryDealGetTicket(i);if(deal==0||HistoryDealGetString(deal,DEAL_SYMBOL)!=_Symbol||(ulong)HistoryDealGetInteger(deal,DEAL_MAGIC)!=MAGIC)continue;
    long type=HistoryDealGetInteger(deal,DEAL_ENTRY);datetime at=(datetime)HistoryDealGetInteger(deal,DEAL_TIME);
    double net=HistoryDealGetDouble(deal,DEAL_PROFIT)+HistoryDealGetDouble(deal,DEAL_COMMISSION)+HistoryDealGetDouble(deal,DEAL_SWAP);if(at>=midnight)profit+=net;
-   if(type!=DEAL_ENTRY_OUT&&type!=DEAL_ENTRY_OUT_BY)continue;if(at>=midnight)closedToday++;
-   ulong pos=(ulong)HistoryDealGetInteger(deal,DEAL_POSITION_ID);double entry=0;string sig="";
+   if(type!=DEAL_ENTRY_OUT&&type!=DEAL_ENTRY_OUT_BY)continue;if(at>=midnight)closedToday++;if(count>=50||(double)deal<=ack)continue;
+   ulong pos=(ulong)HistoryDealGetInteger(deal,DEAL_POSITION_ID);double entry=0,openingCommission=0,openingVolume=0;string sig="";
    // Find the opening deal for this exact position (not the latest account signal).
-   for(int j=0;j<HistoryDealsTotal();j++){ulong first=HistoryDealGetTicket(j);if((ulong)HistoryDealGetInteger(first,DEAL_POSITION_ID)==pos&&HistoryDealGetInteger(first,DEAL_ENTRY)==DEAL_ENTRY_IN){entry=HistoryDealGetDouble(first,DEAL_PRICE);string c=HistoryDealGetString(first,DEAL_COMMENT);if(StringFind(c,"JV:")==0)sig=StringSubstr(c,3);break;}}
+   for(int j=0;j<HistoryDealsTotal();j++){ulong first=HistoryDealGetTicket(j);if((ulong)HistoryDealGetInteger(first,DEAL_POSITION_ID)==pos&&HistoryDealGetInteger(first,DEAL_ENTRY)==DEAL_ENTRY_IN){entry=HistoryDealGetDouble(first,DEAL_PRICE);openingCommission=HistoryDealGetDouble(first,DEAL_COMMISSION);openingVolume=HistoryDealGetDouble(first,DEAL_VOLUME);string c=HistoryDealGetString(first,DEAL_COMMENT);if(StringFind(c,"JV:")==0)sig=StringSubstr(c,3);break;}}
    if(entry<=0||sig=="")continue;
    bool originalBuy=HistoryDealGetInteger(deal,DEAL_TYPE)==DEAL_TYPE_SELL;
    datetime utc=at+(TimeGMT()-TimeCurrent());
-   trades+=sep+"{\"ticket\":\""+(string)deal+"\",\"signal_id\":\""+sig+"\",\"side\":\""+(originalBuy?"BUY":"SELL")+"\",\"status\":\"closed\",\"volume\":"+Number(HistoryDealGetDouble(deal,DEAL_VOLUME))+",\"entry\":"+Number(entry)+",\"exit\":"+Number(HistoryDealGetDouble(deal,DEAL_PRICE))+",\"profit\":"+Number(HistoryDealGetDouble(deal,DEAL_PROFIT))+",\"commission\":"+Number(HistoryDealGetDouble(deal,DEAL_COMMISSION))+",\"swap\":"+Number(HistoryDealGetDouble(deal,DEAL_SWAP))+",\"occurred_at\":\""+Iso(utc)+"\"}";sep=",";count++;
+   trades+=sep+"{\"ticket\":\""+(string)deal+"\",\"signal_id\":\""+sig+"\",\"side\":\""+(originalBuy?"BUY":"SELL")+"\",\"status\":\"closed\",\"volume\":"+Number(HistoryDealGetDouble(deal,DEAL_VOLUME))+",\"entry\":"+Number(entry)+",\"exit\":"+Number(HistoryDealGetDouble(deal,DEAL_PRICE))+",\"profit\":"+Number(HistoryDealGetDouble(deal,DEAL_PROFIT))+",\"commission\":"+Number(HistoryDealGetDouble(deal,DEAL_COMMISSION)+(openingVolume>0?openingCommission*HistoryDealGetDouble(deal,DEAL_VOLUME)/openingVolume:0))+",\"swap\":"+Number(HistoryDealGetDouble(deal,DEAL_SWAP))+",\"occurred_at\":\""+Iso(utc)+"\"}";sep=",";count++;nextAck=MathMax(nextAck,(double)deal);
   }
  }
  string payload="{"+Auth()+",\"balance\":"+Number(AccountInfoDouble(ACCOUNT_BALANCE))+",\"equity\":"+Number(AccountInfoDouble(ACCOUNT_EQUITY))+",\"today_profit\":"+Number(profit)+",\"open_trades\":"+(string)opened+",\"open_lots\":"+Number(lots)+",\"trades_today\":"+(string)closedToday+",\"event\":\""+event+"\",\"reason\":\""+reason+"\",\"trades\":["+trades+"]}";
- string response;if(!Post("report",payload,response))Print("Jenvu: usage report not confirmed; will retry. No credentials logged.");
+ string response;if(Post("report",payload,response)){if(event!="stop")Save("reportAck",nextAck);}else Print("Jenvu: usage report not confirmed; will retry. No credentials logged.");
 }
 void Hud(){Comment("Jenvu · Gold M30\n",status,"\nLot: ",DoubleToString(Lot(),2)," · ",FixedLot>0?"Fixed":"Balance scaled","\n",Position()>0?"Trade active — broker SL and local protection":"No owned position");}
 int OnInit(){
  string symbol=_Symbol;StringToUpper(symbol);
  if(StringFind(symbol,"XAUUSD")!=0||_Period!=PERIOD_M30){Print("Jenvu: XAUUSD M30 only. Other symbols/timeframes are refused.");return INIT_PARAMETERS_INCORRECT;}
+ if(AccountInfoString(ACCOUNT_CURRENCY)!="USD"){Print("Jenvu: USD MT5 accounts only; non-USD sizing is not released.");return INIT_PARAMETERS_INCORRECT;}
  if(StringLen(LicenseKey)!=24||MyIP==""||FixedLot<0){Print("Jenvu: enter private license and registered IP, with a valid lot.");return INIT_PARAMETERS_INCORRECT;}
- scope="JV."+(string)AccountInfoInteger(ACCOUNT_LOGIN)+"."+_Symbol+".";
+ string broker=AccountInfoString(ACCOUNT_SERVER);uint hash=2166136261;
+ for(int j=0;j<StringLen(broker);j++)hash=(hash^StringGetCharacter(broker,j))*16777619;
+ scope="JV."+(string)AccountInfoInteger(ACCOUNT_LOGIN)+"."+(string)hash+"."+_Symbol+".";
  tx.SetExpertMagicNumber(MAGIC);tx.SetDeviationInPoints(30);tx.SetTypeFillingBySymbol(_Symbol);tx.SetAsyncMode(false);
  Poll();if(!authorized&&Position()==0){Print("Jenvu: license/state unavailable. Check plan, IP and WebRequest URL.");return INIT_FAILED;}
  EventSetTimer(1);Report("start");lastReport=TimeLocal();Hud();return INIT_SUCCEEDED;

@@ -3,7 +3,7 @@
 - Founding availability is controlled only by `FOUNDING_APPLICATIONS_OPEN` in `founding-seats.ts`; the public page and submission handler share it so closing intake does not change existing members.
 
 - Customer-facing JX Bot daily target and drawdown copy must interpolate DAILY_TARGET_PCT and DAILY_DRAWDOWN_PCT from mt5-licenses.ts, not duplicate rates or display legacy fixed-dollar daily targets: keeps pricing, guides and AI knowledge aligned with server enforcement.
-- JX Bot access is `botAccessFor` in `mt5-licenses.ts` (tested): any active non-trial paid plan gives its tier, an active Founding month (DB `founding_bot_check()`) its plan, every other account the Free tier (1 IP, fixed USD daily stop); `readPlan` and `checkBotByIp` both use it, and the sidebar always opens the JX Bot page (it locks download/IPs server-side): one rule for the EA validator and page.
+- JX Bot uses `botAccessFor`: active non-trial Ultra only, two IPs maximum; the receiver verifies private license + caller IP + one MT5 account atomically. Dashboard and legacy validator share this entitlement; no Free fallback.
 - A Founding trial plan ends at `trial_ends_at` in `process_founding_renewals()` with no grace and its `founding_trial_grant` credit is zeroed: the Founding month is a fixed term, not a renewal.
 - Billing plan bullets come from `planFeatures` in `plan-features.ts` and the JX Bot page button from `jxBotAction` in `founding-bot.ts` (both tested): plans list JX Bot only when the purchase includes it; Free/Founding-month users see Upgrade.
 - Plan prices live only in `plan-pricing.ts`/`bot-seats.ts` (tested), one price set with JX Bot in every paid plan (no seat cap); `createTopupOrder` prices plan orders server-side and stores `with_bot` true, approval copies it to `bot_included`: the browser amount and DB `plans.price_usd` are never used for charging.
@@ -81,3 +81,5 @@
 
 - Gold Signals uses bounded closed-candle Terminal replay after a saved cursor and a service-owned append-only trade archive (closed results never rewritten, only the page window is limited); expose only trade DTOs, never strategy internals or broker-fill claims. Why: one sourced public result set without changing chart rules.
 - Normal Chat drafts live in owner-only chat_drafts, media stays in owner conversation JSON and public shares remain text-only; temporary chats never persist. Why: survive refresh without widening upload access.
+
+- Terminal Copier modules persist server-authoritative Gold M30 state and once-only licensed order claims; strategy remains server-side and customer EX5 is gated on owner compilation/demo verification. No webhook/Muse integration.

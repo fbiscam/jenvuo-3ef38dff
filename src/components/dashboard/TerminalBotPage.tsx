@@ -19,7 +19,7 @@ export default function TerminalBotPage(){
  const create=useMutation({mutationFn:add,onSuccess:r=>{if(!r.ok){toast.error(r.error);return;}setIp('');refresh();toast.success('IP registered.');},onError:e=>toast.error(e.message)});
  const revoke=useMutation({mutationFn:remove,onSuccess:()=>{setConfirm(null);refresh();toast.success('IP removed.');},onError:e=>toast.error(e.message)});
  const data=access.data;const used=countIpLicenses(data?.licenses??[]);
- return <section className="mx-auto w-full max-w-5xl space-y-6 px-5 py-8 sm:px-8" aria-label="JX Bot management">
+ return <section className="terminal-bot-page mx-auto w-full max-w-5xl space-y-6 px-5 py-8 sm:px-8" aria-label="JX Bot management">
   <div className="flex flex-wrap items-center justify-between gap-4"><div className="flex items-center gap-3"><JxDashboardMark/><div><h1 className="text-2xl font-medium">JX Bot</h1><p className="mt-1 text-sm text-muted-foreground">Gold M30 Terminal receiver · Ultra</p></div></div><Link to="/dashboard/bot-usage" className={settingsBtn}>Bot Usage</Link></div>
   {access.isError?<div role="alert"><p>Could not load your bot access.</p><button className={settingsBtn} onClick={()=>void access.refetch()}>Try again</button></div>:!data?<p role="status">Checking bot access…</p>:<>
   {!data.allowed&&<div className="border border-border bg-card p-5"><h2 className="font-medium">Active Ultra required</h2><p className="my-3 text-sm text-muted-foreground">Bot downloads and IP registration are available only with an active, non-trial Ultra subscription.</p><Link className={settingsBtnPrimary} to="/dashboard/billing">Manage subscription</Link></div>}
