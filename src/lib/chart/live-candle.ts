@@ -60,12 +60,15 @@ export function buildLiveBars(rawBars: OhlcvBar[], livePrice: number | null, liv
 }
 
 /** Server closed OHLC wins; only the current bucket retains observed ticks. */
-export function reconcileLiveBars(server: OhlcvBar[], previous: OhlcvBar[], bucket: number): OhlcvBar[] {
+export function reconcileLiveBars(server: OhlcvBar[], previous: OhlcvBar[], bucket: number, verifiedClosedThrough = Infinity): OhlcvBar[] {
   if (!server.length) return previous;
   const old = new Map(previous.map(bar => [bar.time, bar]));
   const lastTime = server.at(-1)!.time;
   const merged = server.map(bar => {
     const live = old.get(bar.time);
+    // A pre-boundary snapshot is not a final close. Keep the observed candle
+    // until a post-boundary server snapshot supplies authoritative closed OHLC.
+    if (live && bar.time < bucket && bar.time > verifiedClosedThrough) return live;
     if (!live || bar.time !== bucket) return bar;
     // An exchange candle replaces a locally synthesized opening quote. Never
     // preserve the stale close over newer server evidence during a quote gap.

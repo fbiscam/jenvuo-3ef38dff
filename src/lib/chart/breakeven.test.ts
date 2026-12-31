@@ -74,3 +74,16 @@ for (const side of ['BUY','SELL'] as const) {
   assert.equal(t.exitReason,'Trailing stop');
  });
 }
+for (const side of ['BUY','SELL'] as const) {
+ it(`${side}: closed wick below a previously armed stop cannot be discarded as an unchanged live wick`,()=>{
+  const buy=side==='BUY', t=trade(side);
+  advanceBreakeven(t,{t:2000,o:100,h:buy?121:105,l:buy?95:79,c:buy?119:81},false,true);
+  const touch={t:3000,o:buy?118:82,h:buy?119:90,l:buy?110:81,c:buy?118:82};
+  // A retained tick observation is not grounds to discard the finalized OHLC.
+  t.liveRiskBar={t:3000,h:touch.h,l:touch.l};
+  advanceBreakeven(t,touch,false,true);
+  assert.equal(t.exitReason,'Trailing stop');assert.equal(t.exit,buy?110:90);
+  advanceBreakeven(t,{...touch,c:buy?125:75},true,true);
+  assert.equal(t.exitT,3000);
+ });
+}

@@ -104,3 +104,18 @@ it('signalRisk computes SL points and 0.05-lot USD risk; open trades show locked
   assert.equal(signalLockedProfit(openLocked),65);
   assert.equal(signalProfit(openLocked),null);
 });
+it('selected lot scales all 70/30 dollars, not points or realized R',async()=>{
+ const {signalProfitBreakdown,signalLot}=await import('./gold-signals');
+ const row=saved({side:'BUY',entry:100,sl:90,tp1:110,exit:110});
+ for(const lot of [0.01,0.02,0.05,0.10]){
+  const b=signalProfitBreakdown(row,lot)!;
+  assert.equal(b.total,1000*lot);assert.equal(b.booked,700*lot);assert.equal(b.runner,300*lot);
+  assert.equal(b.points,10);assert.equal(b.realizedR,1);
+  assert.equal(signalRisk(row,lot).usd,1000*lot);
+  assert.equal(signalPerformance([row],7,lot).profit,b.total);
+ }
+ const be=signalProfitBreakdown({...row,exit:100,result:'Breakeven'},0.05)!;
+ assert.equal(be.total,35);assert.equal(be.realizedR,0.7);assert.equal(be.runner,0);
+ assert.equal(signalLot('0.02'),0.02);assert.equal(signalLot('100'),0.05);
+ assert.equal(signalLot(undefined),0.05);
+});

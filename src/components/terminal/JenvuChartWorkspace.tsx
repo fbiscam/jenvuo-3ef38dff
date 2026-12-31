@@ -502,12 +502,20 @@ export const JenvuChartWorkspace = forwardRef<JenvuChartHandle, Props>(function 
     document.addEventListener("visibilitychange", advance);
     return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", advance); };
   }, [asset, stepSeconds, goldClosed, streamMatchesHistory]);
+  const refreshedBucket = useRef<{ key: string; bucket: number } | null>(null);
+  useEffect(() => {
+    if (!liveBucket || goldClosed || !streamMatchesHistory) return;
+    const key = `${asset}:${timeframe.key}`;
+    const previous = refreshedBucket.current;
+    refreshedBucket.current = { key, bucket: liveBucket };
+    if (previous?.key === key && liveBucket > previous.bucket) void chartQuery.refetch();
+  }, [asset, timeframe.key, liveBucket, goldClosed, streamMatchesHistory, chartQuery.refetch]);
   const liveBarsRef = useRef<{ key: string; bars: OhlcvBar[] } | null>(null);
   const bars = useMemo(() => {
     if (goldClosed || !streamMatchesHistory) return rawBars;
     const key = `${asset}:${timeframe.key}:${payload?.provider ?? ""}`;
     const previous = liveBarsRef.current?.key === key ? liveBarsRef.current.bars : [];
-    const base = reconcileLiveBars(rawBars, previous, liveBucket);
+    const base = reconcileLiveBars(rawBars, previous, liveBucket, (payload?.serverTime ?? 0) / 1000 - stepSeconds);
     const next = buildLiveBars(base, livePrice, liveBucket);
     liveBarsRef.current = { key, bars: next };
     return next;

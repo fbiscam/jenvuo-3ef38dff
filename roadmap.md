@@ -269,3 +269,9 @@
 - [x] Settle accepted Signals trades rather than deleting them when a provisional swing vanishes; morning SELL recovered from Terminal candles (00:30 UTC entry, 01:30 UTC SL, estimated −$36.98).
 - [x] 448 chart/Signals tests pass; public Signals morning row survives reload; real chart renderer retains Last SELL / Closed SL across phone/desktop, light/dark and reload. Build OK.
 - [ ] Full signed-in Terminal check awaits a usable app session: temporary test account is redirected to login; no guards bypassed.
+
+# Dec 31 approved chart and Signals fixes (no webhook/Muse)
+- [ ] Stop-touch closure survives closed-candle replay and a bounce, excluding pre-arm wicks.
+- [ ] Retain the final observed candle until authoritative rollover history arrives; refresh at the boundary.
+- [ ] Selectable lot size, directional points/weighted realized R and 70/30 profit breakdown; preserve archive and trading rules.
+- [ ] Focused regressions, fresh typecheck and running Signals/Terminal checks.

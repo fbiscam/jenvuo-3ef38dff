@@ -6,7 +6,8 @@ export function advanceBreakeven(trade: SwingEntryTrade, bar: SwingHistoryBar, l
   const initial=trade.initialSl ?? trade.sl;
   trade.initialSl=initial;
   const wasArmed=trade.breakevenT !== undefined;
-  const previous = trade.liveRiskBar?.t === bar.t ? trade.liveRiskBar : undefined;
+  const previous = trade.liveRiskBar?.t === bar.t && (live || trade.stopArmedT === bar.t) ? trade.liveRiskBar : undefined;
+  const oldStop = trade.sl;
   // Once armed, a newly observed wick touch counts even if price bounced before
   // this update. An unchanged pre-arm wick must not close the trade retroactively.
   const low = previous && bar.l >= previous.l ? bar.c : bar.l;
@@ -41,6 +42,7 @@ export function advanceBreakeven(trade: SwingEntryTrade, bar: SwingHistoryBar, l
     trade.sl = buy ? Math.max(trade.sl, stop) : Math.min(trade.sl, stop);
     trade.lockedR = locked;
   }
+  if (trade.sl !== oldStop) trade.stopArmedT = bar.t;
   // The close follows both extrema: don't claim the earlier wick hit a stop
   // promoted on this same candle, but a close beyond the new stop proves exit.
   if(buy?bar.c<=trade.sl:bar.c>=trade.sl){
@@ -57,6 +59,7 @@ export function retainTrailingStop(trade: SwingEntryTrade, previous: SwingEntryT
   if (previous.breakevenT === undefined) return trade;
   return { ...trade, initialSl: previous.initialSl ?? trade.initialSl ?? trade.sl,
     ...(previous.liveRiskBar ? { liveRiskBar: { ...previous.liveRiskBar } } : {}),
+    ...(previous.stopArmedT !== undefined ? { stopArmedT: previous.stopArmedT } : {}),
     ...(previous.rrMilestones ? { rrMilestones: previous.rrMilestones.map(m => ({ ...m })) } : {}),
     sl: trade.side === 'BUY' ? Math.max(trade.sl, previous.sl) : Math.min(trade.sl, previous.sl),
     breakevenT: previous.breakevenT, lockedR: Math.max(trade.lockedR ?? 0, previous.lockedR ?? 0),

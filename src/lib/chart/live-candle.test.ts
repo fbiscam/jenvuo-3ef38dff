@@ -123,3 +123,15 @@ describe("forming candle recovery", () => {
     assert.equal(recovered.at(-1)?.open, last.open);
   });
 });
+it('rollover keeps the observed final close until a post-boundary server snapshot arrives',()=>{
+ const last=bars.at(-1)!,bucket=last.time+1800;
+ const observed=buildLiveBars(bars,last.close+5,last.time);
+ const rollover=reconcileLiveBars(bars,observed,bucket,last.time-1);
+ assert.equal(rollover.at(-1)?.close,last.close+5);
+ const opened=buildLiveBars(rollover,last.close+5,bucket);
+ assert.equal(opened.at(-2)?.close,opened.at(-1)?.open);
+ const actual={...last,close:last.close+4,high:last.close+6};
+ const corrected=reconcileLiveBars([...bars.slice(0,-1),actual],opened,bucket,last.time);
+ assert.equal(corrected.at(-2)?.close,actual.close);
+ assert.equal(corrected.at(-2)?.high,actual.high);
+});

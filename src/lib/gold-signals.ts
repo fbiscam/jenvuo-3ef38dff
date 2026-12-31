@@ -29,9 +29,9 @@ export function signalRow(t: SwingEntryTrade, strategies: string[], bars: SwingH
   return {id:`${t.entryT}-${t.side}`,strategies,side:t.side,entryAt:iso(t.entryT),entry:t.entry,sl,currentSl:t.sl,tp1:t.entry+sign*risk,tp2:t.entry+sign*2*risk,tp3:t.entry+sign*3*risk,breakevenAt:t.breakevenT===undefined?null:iso(t.breakevenT),exitAt:t.exitT===undefined?null:iso(t.exitT),exit:t.exit??null,result,r1:maxR>=1,r2:maxR>=2,r3:maxR>=3,maxR:Math.round(Math.max(0,maxR)*100)/100};
 }
 /** Initial SL distance in price points and 0.05-lot (5 oz) dollar risk. */
-export function signalRisk(t:Pick<GoldSignal,'entry'|'sl'>) {
+export function signalRisk(t:Pick<GoldSignal,'entry'|'sl'>, lot = 0.05) {
   const raw=Math.abs(t.entry-t.sl);
-  return {points:Math.round(raw*100)/100,usd:Math.round(raw*5*100)/100};
+  return {points:Math.round(raw*100)/100,usd:Math.round(raw*100*lot*100)/100};
 }
 /** Uncapped highest reached risk multiple, with exit/step-stop fallback for older stored rows. */
 export function signalMaxR(t:Pick<GoldSignal,'side'|'entry'|'sl'|'currentSl'|'exit'|'r1'|'r2'|'r3'|'maxR'>):number {
@@ -53,11 +53,11 @@ export function formatRR(r:number):string {
   return '1:'+(Number.isInteger(rounded)?String(rounded):rounded.toFixed(1));
 }
 /** Minimum locked 0.05-lot profit on an open trade once 1:1 is reached (70% at 1R + 30% at current SL). */
-export function signalLockedProfit(t:Pick<GoldSignal,'side'|'entry'|'currentSl'|'result'|'tp1'|'r1'>):number|null {
+export function signalLockedProfit(t:Pick<GoldSignal,'side'|'entry'|'currentSl'|'result'|'tp1'|'r1'>, lot = 0.05):number|null {
   if(t.result!=='Open'||!t.r1||!Number.isFinite(t.entry)||!Number.isFinite(t.currentSl)||!Number.isFinite(t.tp1))return null;
   const sign=t.side==='BUY'?1:-1;
   const lockedMove=Math.max(0,(t.currentSl-t.entry)*sign);
-  return Math.round((Math.abs(t.tp1-t.entry)*3.5+lockedMove*1.5)*100)/100;
+  return Math.round((Math.abs(t.tp1-t.entry)*0.7+lockedMove*0.3)*100*lot*100)/100;
 }
 /**
  * Owner-approved archive repair (Dec 28): replay the Terminal step-up stop (2R locks 1R, 3R locks 2R, ...)
@@ -103,16 +103,27 @@ export function signalRange(search: {day?:string|undefined;from?:string|undefine
   return {from:bounded,to:maxDay,days:Math.round((Date.parse(maxDay)-Date.parse(bounded))/UTC_DAY)+1,period};
 }
 /** Standard-contract simulation only: 100 oz/lot × 0.05 lot = 5 oz. Actual exits, not peak R milestones. */
-export function signalProfit(t:Pick<GoldSignal,'side'|'entry'|'exit'|'result'>&Partial<Pick<GoldSignal,'tp1'|'r1'>>):number|null {
+export const SIGNAL_LOTS = [0.01, 0.02, 0.05, 0.10] as const;
+export function signalLot(value: string | undefined): number {
+  return SIGNAL_LOTS.find(lot => lot === Number(value)) ?? 0.05;
+}
+/** Weighted realized points, not the highest price excursion; standard 100 oz/lot. */
+export function signalProfitBreakdown(t:Pick<GoldSignal,'side'|'entry'|'exit'|'result'>&Partial<Pick<GoldSignal,'tp1'|'r1'>>, lot = 0.05) {
   if(t.result==='Open'||t.exit===null||!Number.isFinite(t.exit)||!Number.isFinite(t.entry))return null;
   const move=(t.exit-t.entry)*(t.side==='BUY'?1:-1);
-  // Every reached-1R closed trade: 70% (3.5 oz) at 1R, 30% (1.5 oz) at its recorded exit.
-  // Apply at read time so archived outcomes remain intact while their displayed profit is corrected.
-  if(t.r1&&t.tp1!==undefined&&Number.isFinite(t.tp1))return Math.round((Math.abs(t.tp1-t.entry)*3.5+move*1.5)*100)/100;
-  return Math.round(move*5*100)/100;
+  const risk=t.tp1!==undefined&&Number.isFinite(t.tp1)?Math.abs(t.tp1-t.entry):0;
+  const partial=!!t.r1&&risk>0;
+  const bookedPoints=partial?risk*0.7:0,runnerPoints=move*(partial?0.3:1);
+  const points=bookedPoints+runnerPoints;
+  const round=(value:number)=>Math.round(value*100)/100;
+  return {partial,points:round(points),exitPoints:round(move),realizedR:risk>0?points/risk:null,
+    booked:round(bookedPoints*100*lot),runner:round(runnerPoints*100*lot),total:round(points*100*lot)};
 }
-export function signalPerformance(rows:GoldSignal[],selectedDays:number) {
-  const winRate=signalWinRate(rows),profits=rows.map(signalProfit).filter((p):p is number=>p!==null);
+export function signalProfit(t:Pick<GoldSignal,'side'|'entry'|'exit'|'result'>&Partial<Pick<GoldSignal,'tp1'|'r1'>>, lot = 0.05):number|null {
+  return signalProfitBreakdown(t,lot)?.total ?? null;
+}
+export function signalPerformance(rows:GoldSignal[],selectedDays:number, lot = 0.05) {
+  const winRate=signalWinRate(rows),profits=rows.map(row=>signalProfit(row,lot)).filter((p):p is number=>p!==null);
   return {...winRate,rate:selectedDays>=7?winRate.rate:null,total:rows.length,profit:Math.round(profits.reduce((sum,p)=>sum+p,0)*100)/100,priced:profits.length};
 }
 /** Only month/year options intersecting the permitted rolling three-month date window. */

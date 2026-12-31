@@ -55,3 +55,13 @@ it('a live trailing touch remains closed through bounce, refresh and next candle
  const bounced=observeIssuedSignal(rollover,buy,[{t:2000,o:100,h:121,l:95,c:118},{t:3000,o:118,h:130,l:110,c:129}]);
  assert.equal(bounced?.trade.exit,110);assert.equal(bounced?.trade.exitT,3000);
 });
+it('cold replay closes the +6R stop on its wick even when the candle closes back above it',()=>{
+ const buy:IssuedSignal={trade:{t:0,entryT:1000,side:'BUY',entry:3533.41,sl:3526.92},strategies:['Price action']};
+ const stop=3533.41+6*(3533.41-3526.92);
+ const closed=[{t:2000,o:3534,h:3580,l:3534,c:3578},{t:3000,o:3578,h:3579,l:3572.03,c:3575}];
+ const fresh=advanceIssuedSignal(buy,closed);
+ assert.equal(fresh.trade.exitReason,'Trailing stop');assert.equal(fresh.trade.exit,stop);
+ assert.equal(fresh.trade.exitT,3000);
+ const refreshed=advanceIssuedSignal(buy,closed,{t:4000,o:3575,h:3593,l:3574,c:3593});
+ assert.equal(refreshed.trade.exit,stop);assert.equal(refreshed.trade.exitT,3000);
+});
