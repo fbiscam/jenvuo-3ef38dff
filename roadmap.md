@@ -1,3 +1,9 @@
+# Dec 31 Bot Usage layout
+- [x] Move period selector left of API Usage and use an accessible icon-only delete button; retain account protection.
+- [x] Separate last-30-day profit history using reported daily aggregates and API Usage chart cards; selected-period list remains unchanged.
+- [x] 52 focused regression tests pass; latest build OK.
+- [ ] Signed-in Bot Usage visual check waits on an app-approved session: temporary test user redirected to login.
+
 # Dec 31 customer release and PDF
 - [x] Owner-returned JX V4.09 EX5 packaged unchanged with a four-page XVF white-theme setup PDF; all PDF pages inspected after fixing unwanted page breaks.
 - [x] Private archive uploaded and byte-verified; dashboard download points to the licensed server action.
