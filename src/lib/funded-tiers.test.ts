@@ -23,8 +23,8 @@ it("new paid tiers preserve Ultra entitlements and existing binary wire names", 
   const expiry = new Date(now + 30 * 86_400_000).toISOString();
   for (const id of ["premium","vip"]) {
     assert.equal(botWirePlan(id), "ultra");
-    assert.equal(licenseLimit(id), id === "premium" ? 5 : 6);
-    assert.equal(isPaidBotSub({ plan_id:id,status:"active",is_trial:false,current_period_end:null }), true);
+    assert.equal(licenseLimit(id), 0);
+    assert.equal(isPaidBotSub({ plan_id:id,status:"active",is_trial:false,current_period_end:null }), false);
     assert.equal(dailyLimitSeconds(strategyTier("paid",id)), null);
     assert.equal(getPlanCapabilities(id).primaryAnalysis,true);
     assert.equal(evaluatePlanAccess({ plan_id:id,status:"active",is_trial:false,current_period_end:expiry,trial_ends_at:null }, now).allowed,true);

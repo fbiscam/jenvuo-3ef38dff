@@ -1,4 +1,4 @@
-import { evaluateIpLicense, formatBinding, licenseCheckDue, normalizeIp, requestIp, type ValidateResult } from "@/lib/mt5-licenses";
+import { parseBinding, evaluateIpLicense, formatBinding, licenseCheckDue, normalizeIp, requestIp, type ValidateResult } from "@/lib/mt5-licenses";
 import type { FoundingBotState } from "@/lib/founding-bot";
 
 export type FoundingBotInfo = { state: FoundingBotState; profit: number; review_at: string | null; verified_at: string | null; locked_at: string | null; milestone: boolean };
@@ -38,7 +38,7 @@ export async function checkBotByIp(body: any, headers: Headers): Promise<{ r: Va
   let foundingBot = false;
   if (lic) {
     const { data, error } = await db.from("user_subscriptions").select("plan_id,status,is_trial,current_period_end,bot_included").eq("user_id", lic.user_id).maybeSingle();
-    // Only a plan bought with a bot seat or an active Founding month runs the bot; the plan sets the daily target.
+    // Active non-trial Ultra only, including legacy validator callers.
     if (error) throw new Error("Plan lookup unavailable");
     sub = data ?? null;
     foundingBot = (await foundingBotFor(db, lic.user_id)).state === "active";
@@ -46,7 +46,10 @@ export async function checkBotByIp(body: any, headers: Headers): Promise<{ r: Va
   const r = evaluateIpLicense(enteredIp, requestIp(headers), account, lic, sub, Date.now(), foundingBot);
   // Skip the per-minute rewrite: only bind a new account or refresh "last check" every few minutes.
   if (r.valid && (r.bind || licenseCheckDue(lic.last_validated_at))) {
-    await db.from("mt5_licenses").update({ last_validated_at: new Date().toISOString(), ...(r.bind ? { mt5_account: formatBinding(enteredIp, account) } : {}) }).eq("id", lic.id);
+    const update = await db.from("mt5_licenses").update({ last_validated_at: new Date().toISOString(), ...(r.bind ? { mt5_account: formatBinding(enteredIp, account) } : {}) })
+      .eq("id", lic.id).eq("mt5_account",lic.mt5_account).is("revoked_at",null).select("id");
+    if(update.error)throw new Error("License binding unavailable");
+    if(!update.data?.length)return {r:{valid:false,reason:"account_mismatch"},lic,account};
   }
   return { r, lic, account };
 }

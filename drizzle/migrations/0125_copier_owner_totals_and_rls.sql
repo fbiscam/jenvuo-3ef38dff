@@ -1,0 +1,4 @@
+ALTER POLICY "Owners read receiver trades" ON public.mt5_copier_trades USING ((SELECT auth.uid())=user_id);
+CREATE FUNCTION public.copier_trade_totals(_account text DEFAULT NULL) RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path=public AS $$ SELECT jsonb_build_object('net',COALESCE(sum(profit+commission+swap) FILTER(WHERE status='closed'),0),'closed_deals',count(*) FILTER(WHERE status='closed'),'open_positions',count(*) FILTER(WHERE status='open'),'floating',COALESCE(sum(profit+swap) FILTER(WHERE status='open'),0)) FROM mt5_copier_trades WHERE user_id=(SELECT auth.uid()) AND (_account IS NULL OR mt5_account=_account) $$;
+REVOKE ALL ON FUNCTION public.copier_trade_totals(text) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.copier_trade_totals(text) TO authenticated;

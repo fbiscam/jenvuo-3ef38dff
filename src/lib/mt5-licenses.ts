@@ -44,16 +44,15 @@ export function targetsFor(plan: BotPlanId, _userId?: string | null) {
   return { daily: dailyTarget(plan), monthly: MT5_PLANS[plan].monthlyTarget };
 }
 
-/** JX Bot unlocks on every active, paid (non-trial) plan; there is no seat limit. */
+/** Only active non-trial Ultra subscriptions unlock the bot. */
 export function isPaidBotSub(sub: Sub, now = Date.now()) {
   if (!sub || sub.is_trial || sub.status !== "active") return false;
   if (sub.current_period_end && Date.parse(sub.current_period_end) <= now) return false;
-  return isMt5Plan(String(sub.plan_id || "").toLowerCase());
+  return String(sub.plan_id || "").toLowerCase() === "ultra" && !!sub.current_period_end && Number.isFinite(Date.parse(sub.current_period_end));
 }
 
 export function licenseLimit(plan: string | null | undefined) {
-  if (plan === "free") return FREE_BOT.licenses;
-  return isMt5Plan(plan) ? MT5_PLANS[plan].licenses : 0;
+  return plan === "ultra" ? 2 : 0;
 }
 
 /**
@@ -61,16 +60,13 @@ export function licenseLimit(plan: string | null | undefined) {
  * own tier, an active Founding month gives the Founding plan, every other account gets the
  * Free tier.
  */
-export function botAccessFor(sub: Sub, foundingActive = false, now = Date.now()): BotPlanId | null {
-  if (sub && isPaidBotSub(sub, now)) return String(sub.plan_id).toLowerCase() as Mt5PlanId;
-  if (foundingActive) return String(sub?.plan_id || "").toLowerCase() === "elite" ? "elite" : "pro";
-  // Every account (Free, trial or lapsed) falls back to the Free bot tier: 1 IP, $10/day.
-  return sub ? "free" : null;
+export function botAccessFor(sub: Sub, _foundingActive = false, now = Date.now()): BotPlanId | null {
+  return isPaidBotSub(sub, now) ? "ultra" : null;
 }
 
 /** Display plan for the bot pages: the bot tier, else "free" (shown as no bot access). */
 export function botPlanFor(sub: Sub, foundingActive = false, now = Date.now()): BotPlanId {
-  return botAccessFor(sub, foundingActive, now) ?? "free";
+  return botAccessFor(sub, foundingActive, now) ?? "ultra";
 }
 
 export const LICENSE_KEY_RE = /^JENV-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;

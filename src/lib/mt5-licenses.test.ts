@@ -13,28 +13,28 @@ describe("mt5 licenses", () => {
     expect(dailyTarget("elite")).toBe(10);
     expect(dailyTarget("ultra")).toBe(20);
   });
-  it("license limits per plan: Free 1, Pro 2, Elite 3, Ultra 4 IPs", () => {
-    expect(licenseLimit("pro")).toBe(2);
-    expect(licenseLimit("elite")).toBe(3);
-    expect(licenseLimit("ultra")).toBe(4);
-    expect(licenseLimit("free")).toBe(1);
+  it("only Ultra allows two IPs", () => {
+    expect(licenseLimit("pro")).toBe(0);
+    expect(licenseLimit("elite")).toBe(0);
+    expect(licenseLimit("ultra")).toBe(2);
+    expect(licenseLimit("free")).toBe(0);
     expect(licenseLimit("none")).toBe(0);
   });
   it("Pro allows a second active IP but blocks a third", () => {
     const first = [{ mt5_account: IP, revoked_at: null }];
     expect(countIpLicenses(first)).toBe(1);
-    expect(countIpLicenses(first) < licenseLimit("pro")).toBe(true);
+    expect(countIpLicenses(first) < licenseLimit("ultra")).toBe(true);
     const second = [...first, { mt5_account: "198.51.100.7#87654321", revoked_at: null }];
     expect(countIpLicenses(second)).toBe(2);
-    expect(countIpLicenses(second) < licenseLimit("pro")).toBe(false);
+    expect(countIpLicenses(second) < licenseLimit("ultra")).toBe(false);
   });
   it("a Pro legacy account-only license leaves its IP slot available", () => {
     const legacy = [{ mt5_account: "12345678", revoked_at: null }];
     expect(countIpLicenses(legacy)).toBe(0);
-    expect(countIpLicenses(legacy) < licenseLimit("pro")).toBe(true);
+    expect(countIpLicenses(legacy) < licenseLimit("ultra")).toBe(true);
     const migrated = [{ ...legacy[0], mt5_account: IP }, { mt5_account: "198.51.100.7", revoked_at: null }];
     expect(countIpLicenses(migrated)).toBe(2);
-    expect(countIpLicenses(migrated) < licenseLimit("pro")).toBe(false);
+    expect(countIpLicenses(migrated) < licenseLimit("ultra")).toBe(false);
   });
   it("counts IP-only and account-bound IPs, but not revoked or empty rows", () => {
     expect(countIpLicenses([
@@ -46,37 +46,36 @@ describe("mt5 licenses", () => {
     ])).toBe(2);
   });
   it("valid IP on paid plan returns targets", () => {
-    const r = evaluateIpLicense(IP, IP, "12345678", lic, paid("elite"));
-    expect(r.valid && [r.plan, r.daily_target, r.monthly_target]).toEqual(["elite", 10, 200]);
+    const r = evaluateIpLicense(IP, IP, "12345678", lic, paid("ultra"));
+    expect(r.valid && [r.plan, r.daily_target, r.monthly_target]).toEqual(["ultra", 20, 400]);
   });
   it("rejects when the bot's real IP differs from the entered IP", () => {
-    expect(evaluateIpLicense(IP, "198.51.100.7", "12345678", lic, paid("pro"))).toEqual({ valid: false, reason: "ip_mismatch" });
+    expect(evaluateIpLicense(IP, "198.51.100.7", "12345678", lic, paid("ultra"))).toEqual({ valid: false, reason: "ip_mismatch" });
   });
   it("1 IP = 1 MT5 account: first account locks in, others are rejected", () => {
-    const first = evaluateIpLicense(IP, IP, "111", { mt5_account: IP, revoked_at: null }, paid("pro"));
+    const first = evaluateIpLicense(IP, IP, "111", { mt5_account: IP, revoked_at: null }, paid("ultra"));
     expect(first.valid && first.bind).toBe(true);
-    expect(evaluateIpLicense(IP, IP, "222", lic, paid("pro"))).toEqual({ valid: false, reason: "account_mismatch" });
+    expect(evaluateIpLicense(IP, IP, "222", lic, paid("ultra"))).toEqual({ valid: false, reason: "account_mismatch" });
   });
-  it("Free accounts, trials and expired plans retain the legacy Free tier: $5/day, 1 IP", () => {
-    for (const sub of [{ plan_id: "free", status: "active", is_trial: false, current_period_end: null }, { ...paid("pro"), is_trial: true }, { ...paid("pro"), current_period_end: "2000-01-01T00:00:00Z" }]) {
+  it("Free accounts, trials and expired plans cannot run the bot", () => {
+    for (const sub of [{ plan_id: "free", status: "active", is_trial: false, current_period_end: null }, { ...paid("ultra"), is_trial: true }, { ...paid("ultra"), current_period_end: "2000-01-01T00:00:00Z" }]) {
       const r = evaluateIpLicense(IP, IP, "12345678", lic, sub);
-      expect(r.valid && r.plan).toBe("free");
-      expect(r.valid && r.daily_target).toBe(5);
+      expect(r).toEqual({valid:false,reason:"no_plan"});
     }
-    expect(licenseLimit("free")).toBe(1);
+    expect(licenseLimit("free")).toBe(0);
     expect(evaluateIpLicense(IP, IP, "12345678", lic, null)).toEqual({ valid: false, reason: "no_plan" });
   });
   it("every paid plan runs its tier, even one once sold without the bot", () => {
-    const r = evaluateIpLicense(IP, IP, "12345678", lic, { ...paid("elite"), bot_included: false });
-    expect(r.valid && r.plan).toBe("elite");
+    const r = evaluateIpLicense(IP, IP, "12345678", lic, { ...paid("ultra"), bot_included: false });
+    expect(r.valid && r.plan).toBe("ultra");
   });
   it("an active Founding month runs its Founding plan", () => {
-    const f = evaluateIpLicense(IP, IP, "12345678", lic, { ...paid("elite"), is_trial: true }, Date.now(), true);
-    expect(f.valid && f.plan).toBe("elite");
+    const f = evaluateIpLicense(IP, IP, "12345678", lic, { ...paid("ultra"), is_trial: true }, Date.now(), true);
+    expect(f).toEqual({valid:false,reason:"no_plan"});
   });
   it("malformed and revoked", () => {
-    expect(evaluateIpLicense("bad", IP, "1", lic, paid("pro"))).toEqual({ valid: false, reason: "malformed" });
-    expect(evaluateIpLicense(IP, IP, "12345678", { ...lic, revoked_at: "x" }, paid("pro"))).toEqual({ valid: false, reason: "revoked" });
+    expect(evaluateIpLicense("bad", IP, "1", lic, paid("ultra"))).toEqual({ valid: false, reason: "malformed" });
+    expect(evaluateIpLicense(IP, IP, "12345678", { ...lic, revoked_at: "x" }, paid("ultra"))).toEqual({ valid: false, reason: "revoked" });
   });
   it("generates keys in the bot's format", () => {
     expect(LICENSE_KEY_RE.test(newLicenseKey())).toBe(true);
@@ -116,7 +115,7 @@ describe('owner follows plan target', () => {
     const { targetsFor, evaluateIpLicense } = await import('./mt5-licenses')
     expect(targetsFor('ultra', '5af751fb-de3b-4a24-aefd-aed53ef44378').daily).toBe(20)
     expect(targetsFor('ultra', 'someone-else').daily).toBe(20)
-    const r = evaluateIpLicense('203.0.113.25', '203.0.113.25', '12345', { mt5_account: '203.0.113.25#12345', revoked_at: null, user_id: '5af751fb-de3b-4a24-aefd-aed53ef44378' }, { plan_id: 'ultra', status: 'active', is_trial: false, current_period_end: null })
+    const r = evaluateIpLicense('203.0.113.25', '203.0.113.25', '12345', { mt5_account: '203.0.113.25#12345', revoked_at: null, user_id: '5af751fb-de3b-4a24-aefd-aed53ef44378' }, { plan_id: 'ultra', status: 'active', is_trial: false, current_period_end: "2099-01-01T00:00:00Z" })
     expect(r.valid && r.daily_target).toBe(20)
   })
 })
@@ -178,11 +177,11 @@ describe("Free JX Bot daily stop", () => {
     expect(dailyStopFor("free", 104.99, 4.99).stop).toBe(false);
     expect(dailyStopFor("free", 5005, 5).target).toBe(10);
   });
-  it("allows exactly one registered IP on Free", () => {
+  it("allows no registered IP on Free", () => {
     const licenses = [{ mt5_account: IP, revoked_at: null }];
-    expect(licenseLimit("free")).toBe(1);
+    expect(licenseLimit("free")).toBe(0);
     expect(countIpLicenses(licenses) < licenseLimit("free")).toBe(false);
-    expect(countIpLicenses([]) < licenseLimit("free")).toBe(true);
+    expect(countIpLicenses([]) < licenseLimit("free")).toBe(false);
   });
 });
 describe("fixed USD daily target per $2,500 and drawdown", () => {
@@ -248,14 +247,14 @@ describe("daily drawdown from the day's peak closed balance", () => {
   });
 });
 
-it("Premium allows five IPs but not a sixth", () => {
-  expect(licenseLimit("premium")).toBe(5);
-  expect(4 < licenseLimit("premium")).toBe(true);
+it("Premium has no receiver access", () => {
+  expect(licenseLimit("premium")).toBe(0);
+  expect(4 < licenseLimit("premium")).toBe(false);
   expect(5 < licenseLimit("premium")).toBe(false);
 });
-it("VIP allows six IPs but not a seventh", () => {
-  expect(licenseLimit("vip")).toBe(6);
-  expect(5 < licenseLimit("vip")).toBe(true);
+it("VIP has no receiver access", () => {
+  expect(licenseLimit("vip")).toBe(0);
+  expect(5 < licenseLimit("vip")).toBe(false);
   expect(6 < licenseLimit("vip")).toBe(false);
 });
 

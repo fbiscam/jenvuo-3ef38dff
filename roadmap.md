@@ -1,3 +1,11 @@
+# Current: Ultra Gold M30 Terminal Copier
+- [ ] Ultra-only licensing, atomic two-IP limit and one MT5 account per IP; no Free bot access.
+- [ ] Private authenticated Terminal receiver endpoint and durable closed trade state; no webhook/Muse.
+- [ ] Separate owner EA source, broker-valid lot sizing, restart-safe execution and trade reports.
+- [ ] Restore dashboard Bot/Usage, public Bot page and homepage/header links using original artwork.
+- [ ] Regression tests, fresh typecheck, independent security review and browser checks.
+- [ ] Customer EX5 release waits on owner MetaEditor compilation and MT5 demo verification; never publish source as customer download.
+
 # Dec 30 trade email safety and RR updates
 - [x] Match Gold entry session/weekly-open rules and fail-closed USD high-impact news blackout ±30 minutes.
 - [x] Send all stop/swing exits and each attained integer RR once with protective SL guidance; no stale entry for an already closed trade; preserve 70/30 and existing one-minute schedule.

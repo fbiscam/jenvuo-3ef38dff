@@ -25,7 +25,7 @@ export function accountAccessFor(sub: SubscriptionAccessRow | null, now = Date.n
   return { expired, endsAt, planActive: live };
 }
 
-const OPEN_PATHS = ["settings", "profile", "security", "personal-intelligence", "task-settings", "browser", "public-links", "billing", "pay", "payment", "documents", "assistant-help"];
+const OPEN_PATHS = ["settings", "profile", "security", "personal-intelligence", "task-settings", "browser", "public-links", "billing", "pay", "payment", "documents", "assistant-help", "jx-bot", "bot-usage"];
 export function isExpiryOpenPath(path: string): boolean {
   return OPEN_PATHS.some(p => path === `/dashboard/${p}` || path.startsWith(`/dashboard/${p}/`));
 }

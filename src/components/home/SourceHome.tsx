@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { SiBinance, SiTradingview } from "react-icons/si";
 
+import realBot from "@/assets/home/real-bot.jpg";
 import metaTraderLogo from "@/assets/metatrader5-logo.png.asset.json";
 import openAiLogo from "@/assets/model-logos/openai.svg";
 import claudeLogo from "@/assets/model-logos/claude-color.svg";
@@ -197,7 +198,7 @@ function LatestNews({ articles }: { articles: HomeArticle[] }) {
           <h2 className="text-[28px] font-normal tracking-[-0.045em] sm:text-[32px]" id="news-title">From the Jenvu desk.</h2>
           <InternalActionLink to="/insights" showArrow={false} variant="outline">All posts ›</InternalActionLink>
         </div>
-        <div className={`relative mt-4 grid border-l border-t md:grid-cols-2 ${NOTCH}`}>
+        <div className={`relative mt-4 grid border-l border-t md:grid-cols-3 ${NOTCH}`}>
           {articles.slice(0, 3).map((article, index) => (
             <Link
               key={article.id}
@@ -260,7 +261,7 @@ function Organization() {
       <section className="mx-auto mt-28 max-w-[1232px] px-6 sm:mt-36" aria-labelledby="organization-title">
         <SectionLabel icon={<Building2 className="size-2.5" />}>Workspace &amp; developers</SectionLabel>
         <h2 className="mt-2 text-[28px] font-normal tracking-[-0.045em] sm:text-[32px]" id="organization-title">Jenvu for your organization.</h2>
-        <div className={`relative mt-4 grid border-l border-t md:grid-cols-2 ${NOTCH}`}>
+        <div className={`relative mt-4 grid border-l border-t md:grid-cols-3 ${NOTCH}`}>
           <article className="group relative min-h-[232px] overflow-hidden border-b border-r bg-card p-6">
             <OrbitArtwork />
             <div className="relative z-10 flex min-h-[184px] flex-col">
@@ -275,6 +276,14 @@ function Organization() {
               <h3 className="text-xl font-medium">API Platform</h3>
               <p className="mt-4 max-w-[360px] text-sm leading-6 text-feature-foreground lg:max-w-[300px]">Bring reasoning, coding and conversational models into your own tools and products.</p>
               <InternalActionLink className="mt-auto self-start" to="/platform" showArrow={false}>Explore the API</InternalActionLink>
+            </div>
+          </article>
+          <article className="relative min-h-[232px] overflow-hidden border-b border-r bg-card p-6">
+            <div className="relative z-10 flex min-h-[184px] flex-col">
+              <h3 className="text-xl font-medium">JX Bot</h3>
+              <p className="mt-4 max-w-[230px] text-sm leading-6 text-muted-foreground">Gold M30 Terminal receiver for your MT5. Ultra only, two registered IPs.</p>
+              <img src={realBot} alt="Jenvu Bot product illustration" width={96} height={96} loading="lazy" className="absolute bottom-0 right-0 h-24 w-24 object-contain"/>
+              <InternalActionLink className="mt-auto self-start" to="/jx-bot" showArrow={false}>Explore JX Bot</InternalActionLink>
             </div>
           </article>
         </div>

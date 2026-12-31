@@ -9,10 +9,11 @@ export type Mt5LicenseRow = { id: string; license_key: string; mt5_account: stri
 async function readPlan(userId: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const db = supabaseAdmin as any;
-  const { data: sub } = await db.from("user_subscriptions").select("plan_id,status,is_trial,current_period_end,bot_included").eq("user_id", userId).maybeSingle();
+  const { data: sub, error: planError } = await db.from("user_subscriptions").select("plan_id,status,is_trial,current_period_end,bot_included").eq("user_id", userId).maybeSingle();
+  if (planError) throw new Error("Could not check your plan.");
   const { foundingBotFor } = await import("./mt5-ip-license.server");
   const founding = await foundingBotFor(db, userId);
-  // JX Bot runs for every active paid plan and active Founding months; everyone else runs the Free tier.
+  // All Bot surfaces share the active Ultra entitlement.
   const paid = isPaidBotSub(sub ?? null);
   const viaFounding = !paid && founding.state === "active";
   const access = botAccessFor(sub ?? null, founding.state === "active");
@@ -27,8 +28,12 @@ async function readPlan(userId: string) {
 export const getMt5Access = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const { secondStepBlock } = await import('./two-factor.server');
+    const blocked=await secondStepBlock({userId:context.userId,claims:context.claims as Record<string,unknown>});
+    if(blocked)throw new Error(blocked);
     const { db, ...access } = await readPlan(context.userId);
-    const { data } = await db.from("mt5_licenses").select("id,license_key,mt5_account,plan_id,revoked_at,last_validated_at,created_at").eq("user_id", context.userId).order("created_at", { ascending: false });
+    const { data, error } = await db.from("mt5_licenses").select("id,license_key,mt5_account,plan_id,revoked_at,last_validated_at,created_at").eq("user_id", context.userId).order("created_at", { ascending: false });
+    if (error) throw new Error("Could not load registered IPs.");
     return { ...access, licenses: (access.allowed ? data ?? [] : []) as Mt5LicenseRow[] };
   });
 
@@ -70,8 +75,8 @@ export const createMt5License = createServerFn({ method: "POST" })
     // Fill an unbound license (no IP yet, incl. old MT5-account licenses) first.
     const free = list.find((r: any) => !parseBinding(r.mt5_account).ip);
     if (free) {
-      await db.from("mt5_licenses").update({ mt5_account: ip, plan_id: plan }).eq("id", free.id);
-      return { ok: true as const };
+      const { error } = await db.from("mt5_licenses").update({ mt5_account: ip, plan_id: plan }).eq("id", free.id);
+      return error ? { ok: false as const, error: "Could not register this IP. Maximum two IPs; each IP belongs to one account." } : { ok: true as const };
     }
     if (list.length >= limit) return { ok: false as const, error: `Your plan allows ${limit} license${limit > 1 ? "s" : ""}. Delete one or upgrade.` };
     const { error } = await db.from("mt5_licenses").insert({ user_id: context.userId, license_key: newLicenseKey(), mt5_account: ip, plan_id: plan });
@@ -95,7 +100,8 @@ export const getBotDownloadUrl = createServerFn({ method: "POST" })
     if (!botDistributionAllowed()) throw new Error("Bot distribution has been discontinued.");
     const { db, allowed } = await readPlan(context.userId);
     if (!allowed) return { ok: false as const, error: "JX Bot is not available on this account." };
-    const { CUSTOMER_BOT_RELEASE } = await import("@/lib/bot-release");
+    const { TERMINAL_COPIER_RELEASE: CUSTOMER_BOT_RELEASE } = await import("@/lib/bot-release");
+    if (!CUSTOMER_BOT_RELEASE.verified) return { ok: false as const, error: "The Gold M30 receiver is awaiting MT5 compilation and demo verification. Customer download is not released yet." };
     const { data, error } = await db.storage.from("bot-files").createSignedUrl(CUSTOMER_BOT_RELEASE.storagePath, 300, { download: CUSTOMER_BOT_RELEASE.filename });
     return error || !data ? { ok: false as const, error: "Download unavailable." } : { ok: true as const, url: data.signedUrl as string, filename: CUSTOMER_BOT_RELEASE.filename };
   });

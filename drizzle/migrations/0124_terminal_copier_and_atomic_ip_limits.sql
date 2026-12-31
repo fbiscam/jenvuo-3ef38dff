@@ -1,0 +1,40 @@
+CREATE TABLE public.terminal_copier_snapshot (key text PRIMARY KEY, data jsonb, updated_at timestamptz, lease_until timestamptz, lease_id uuid);
+GRANT ALL ON public.terminal_copier_snapshot TO service_role;
+ALTER TABLE public.terminal_copier_snapshot ENABLE ROW LEVEL SECURITY;
+INSERT INTO public.terminal_copier_snapshot(key) VALUES ('gold-m30-v1');
+CREATE FUNCTION public.claim_terminal_copier_snapshot(_lease uuid) RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path=public AS $$ WITH got AS (UPDATE terminal_copier_snapshot SET lease_until=now()+interval '25 seconds', lease_id=_lease WHERE key='gold-m30-v1' AND (updated_at IS NULL OR updated_at<now()-interval '3 seconds') AND (lease_until IS NULL OR lease_until<now()) RETURNING key) SELECT EXISTS(SELECT 1 FROM got) $$;
+CREATE FUNCTION public.save_terminal_copier_snapshot(_lease uuid,_data jsonb) RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path=public AS $$ WITH got AS (UPDATE terminal_copier_snapshot SET data=_data,updated_at=now(),lease_until=NULL,lease_id=NULL WHERE key='gold-m30-v1' AND lease_id=_lease AND lease_until>now() RETURNING key) SELECT EXISTS(SELECT 1 FROM got) $$;
+REVOKE ALL ON FUNCTION public.claim_terminal_copier_snapshot(uuid), public.save_terminal_copier_snapshot(uuid,jsonb) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.claim_terminal_copier_snapshot(uuid), public.save_terminal_copier_snapshot(uuid,jsonb) TO service_role;
+CREATE TABLE public.mt5_copier_trades (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, license_id uuid NOT NULL REFERENCES public.mt5_licenses(id) ON DELETE CASCADE, mt5_account text NOT NULL, ticket text NOT NULL, signal_id text NOT NULL, symbol text NOT NULL, side text NOT NULL CHECK(side IN ('BUY','SELL')), status text NOT NULL CHECK(status IN ('open','closed')), volume numeric NOT NULL CHECK(volume>0), entry numeric NOT NULL, exit numeric, profit numeric NOT NULL DEFAULT 0, commission numeric NOT NULL DEFAULT 0, swap numeric NOT NULL DEFAULT 0, occurred_at timestamptz NOT NULL, updated_at timestamptz NOT NULL DEFAULT now(), UNIQUE(license_id,ticket,status));
+CREATE INDEX mt5_copier_trades_owner_date ON public.mt5_copier_trades(user_id,occurred_at DESC,id);
+CREATE INDEX mt5_copier_trades_license ON public.mt5_copier_trades(license_id);
+GRANT SELECT ON public.mt5_copier_trades TO authenticated;
+GRANT ALL ON public.mt5_copier_trades TO service_role;
+ALTER TABLE public.mt5_copier_trades ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Owners read receiver trades" ON public.mt5_copier_trades FOR SELECT TO authenticated USING(auth.uid()=user_id);
+CREATE FUNCTION public.guard_mt5_ip_slots() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ DECLARE v_ip inet; BEGIN
+ IF NEW.revoked_at IS NOT NULL OR NEW.mt5_account IS NULL OR split_part(NEW.mt5_account,'#',1) !~ '[.:]' THEN RETURN NEW; END IF;
+ v_ip:=split_part(NEW.mt5_account,'#',1)::inet;
+ PERFORM pg_advisory_xact_lock(hashtextextended(NEW.user_id::text,773));
+ PERFORM pg_advisory_xact_lock(hashtextextended(v_ip::text,774));
+ IF TG_OP='INSERT' OR NEW.user_id IS DISTINCT FROM OLD.user_id OR OLD.revoked_at IS NOT NULL OR split_part(COALESCE(OLD.mt5_account,''),'#',1) IS DISTINCT FROM split_part(NEW.mt5_account,'#',1) THEN
+ IF (SELECT count(*) FROM mt5_licenses WHERE user_id=NEW.user_id AND revoked_at IS NULL AND id<>NEW.id AND split_part(COALESCE(mt5_account,''),'#',1) ~ '[.:]') >=2 THEN RAISE EXCEPTION 'Maximum two active IPs per account'; END IF;
+ END IF;
+ IF EXISTS(SELECT 1 FROM mt5_licenses WHERE id<>NEW.id AND revoked_at IS NULL AND split_part(COALESCE(mt5_account,''),'#',1) ~ '[.:]' AND split_part(mt5_account,'#',1)::inet=v_ip) THEN RAISE EXCEPTION 'IP already registered'; END IF;
+ RETURN NEW; END $$;
+CREATE TRIGGER guard_mt5_ip_slots BEFORE INSERT OR UPDATE OF mt5_account,user_id,revoked_at ON public.mt5_licenses FOR EACH ROW EXECUTE FUNCTION public.guard_mt5_ip_slots();
+REVOKE ALL ON FUNCTION public.guard_mt5_ip_slots() FROM PUBLIC,anon,authenticated;
+CREATE FUNCTION public.bind_terminal_receiver(_key text,_ip text,_account text) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ DECLARE l mt5_licenses%rowtype; n integer; BEGIN
+ IF _account !~ '^\d{3,15}$' OR _key !~ '^JENV-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$' THEN RETURN NULL; END IF;
+ SELECT * INTO l FROM mt5_licenses WHERE license_key=_key AND revoked_at IS NULL FOR UPDATE;
+ IF NOT FOUND OR split_part(COALESCE(l.mt5_account,''),'#',1) !~ '[.:]' OR split_part(l.mt5_account,'#',1)::inet<>_ip::inet THEN RETURN NULL; END IF;
+ IF split_part(l.mt5_account,'#',2)<>'' AND split_part(l.mt5_account,'#',2)<>_account THEN RETURN NULL; END IF;
+ IF NOT EXISTS(SELECT 1 FROM user_subscriptions WHERE user_id=l.user_id AND plan_id='ultra' AND status='active' AND is_trial IS NOT TRUE AND current_period_end>now()) THEN RETURN NULL; END IF;
+ SELECT count(*) INTO n FROM mt5_licenses WHERE user_id=l.user_id AND revoked_at IS NULL AND split_part(COALESCE(mt5_account,''),'#',1) ~ '[.:]' AND (created_at,id)<=(l.created_at,l.id);
+ IF n>2 THEN RETURN NULL; END IF;
+ UPDATE mt5_licenses SET mt5_account=host(_ip::inet)||'#'||_account,last_validated_at=CASE WHEN last_validated_at IS NULL OR last_validated_at<now()-interval '5 minutes' THEN now() ELSE last_validated_at END WHERE id=l.id;
+ RETURN jsonb_build_object('id',l.id,'user_id',l.user_id,'account',_account);
+ END $$;
+REVOKE ALL ON FUNCTION public.bind_terminal_receiver(text,text,text) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.bind_terminal_receiver(text,text,text) TO service_role;

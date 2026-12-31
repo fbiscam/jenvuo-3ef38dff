@@ -150,6 +150,8 @@ import { Route as ApiPublicHooksTerminalEntryEmailsRouteImport } from './routes/
 import { Route as ApiPublicInsightImageSplatRouteImport } from './routes/api/public/insight-image.$'
 import { Route as ApiPublicLicensesReportRouteImport } from './routes/api/public/licenses/report'
 import { Route as ApiPublicLicensesValidateRouteImport } from './routes/api/public/licenses/validate'
+import { Route as ApiPublicTerminalReportRouteImport } from './routes/api/public/terminal/report'
+import { Route as ApiPublicTerminalStateRouteImport } from './routes/api/public/terminal/state'
 import { Route as ApiPublicV1ModelsRouteImport } from './routes/api/public/v1/models'
 import { Route as ApiWorkflowsWorkflowIdStepsRouteImport } from './routes/api/workflows/$workflowId/steps'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
@@ -928,6 +930,16 @@ const ApiPublicLicensesValidateRoute =
     path: '/api/public/licenses/validate',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicTerminalReportRoute = ApiPublicTerminalReportRouteImport.update({
+  id: '/api/public/terminal/report',
+  path: '/api/public/terminal/report',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTerminalStateRoute = ApiPublicTerminalStateRouteImport.update({
+  id: '/api/public/terminal/state',
+  path: '/api/public/terminal/state',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicV1ModelsRoute = ApiPublicV1ModelsRouteImport.update({
   id: '/api/public/v1/models',
   path: '/api/public/v1/models',
@@ -1103,6 +1115,8 @@ export interface FileRoutesByFullPath {
   '/api/public/insight-image/$': typeof ApiPublicInsightImageSplatRoute
   '/api/public/licenses/report': typeof ApiPublicLicensesReportRoute
   '/api/public/licenses/validate': typeof ApiPublicLicensesValidateRoute
+  '/api/public/terminal/report': typeof ApiPublicTerminalReportRoute
+  '/api/public/terminal/state': typeof ApiPublicTerminalStateRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
   '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -1247,6 +1261,8 @@ export interface FileRoutesByTo {
   '/api/public/insight-image/$': typeof ApiPublicInsightImageSplatRoute
   '/api/public/licenses/report': typeof ApiPublicLicensesReportRoute
   '/api/public/licenses/validate': typeof ApiPublicLicensesValidateRoute
+  '/api/public/terminal/report': typeof ApiPublicTerminalReportRoute
+  '/api/public/terminal/state': typeof ApiPublicTerminalStateRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
   '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -1397,6 +1413,8 @@ export interface FileRoutesById {
   '/api/public/insight-image/$': typeof ApiPublicInsightImageSplatRoute
   '/api/public/licenses/report': typeof ApiPublicLicensesReportRoute
   '/api/public/licenses/validate': typeof ApiPublicLicensesValidateRoute
+  '/api/public/terminal/report': typeof ApiPublicTerminalReportRoute
+  '/api/public/terminal/state': typeof ApiPublicTerminalStateRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
   '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -1547,6 +1565,8 @@ export interface FileRouteTypes {
     | '/api/public/insight-image/$'
     | '/api/public/licenses/report'
     | '/api/public/licenses/validate'
+    | '/api/public/terminal/report'
+    | '/api/public/terminal/state'
     | '/api/public/v1/models'
     | '/api/workflows/$workflowId/steps'
     | '/lovable/email/auth/preview'
@@ -1691,6 +1711,8 @@ export interface FileRouteTypes {
     | '/api/public/insight-image/$'
     | '/api/public/licenses/report'
     | '/api/public/licenses/validate'
+    | '/api/public/terminal/report'
+    | '/api/public/terminal/state'
     | '/api/public/v1/models'
     | '/api/workflows/$workflowId/steps'
     | '/lovable/email/auth/preview'
@@ -1840,6 +1862,8 @@ export interface FileRouteTypes {
     | '/api/public/insight-image/$'
     | '/api/public/licenses/report'
     | '/api/public/licenses/validate'
+    | '/api/public/terminal/report'
+    | '/api/public/terminal/state'
     | '/api/public/v1/models'
     | '/api/workflows/$workflowId/steps'
     | '/lovable/email/auth/preview'
@@ -1917,6 +1941,8 @@ export interface RootRouteChildren {
   ApiPublicInsightImageSplatRoute: typeof ApiPublicInsightImageSplatRoute
   ApiPublicLicensesReportRoute: typeof ApiPublicLicensesReportRoute
   ApiPublicLicensesValidateRoute: typeof ApiPublicLicensesValidateRoute
+  ApiPublicTerminalReportRoute: typeof ApiPublicTerminalReportRoute
+  ApiPublicTerminalStateRoute: typeof ApiPublicTerminalStateRoute
   ApiPublicV1ModelsRoute: typeof ApiPublicV1ModelsRoute
   ApiWorkflowsWorkflowIdStepsRoute: typeof ApiWorkflowsWorkflowIdStepsRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
@@ -2914,6 +2940,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicLicensesValidateRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/terminal/report': {
+      id: '/api/public/terminal/report'
+      path: '/api/public/terminal/report'
+      fullPath: '/api/public/terminal/report'
+      preLoaderRoute: typeof ApiPublicTerminalReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/terminal/state': {
+      id: '/api/public/terminal/state'
+      path: '/api/public/terminal/state'
+      fullPath: '/api/public/terminal/state'
+      preLoaderRoute: typeof ApiPublicTerminalStateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/v1/models': {
       id: '/api/public/v1/models'
       path: '/api/public/v1/models'
@@ -3247,6 +3287,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicInsightImageSplatRoute: ApiPublicInsightImageSplatRoute,
   ApiPublicLicensesReportRoute: ApiPublicLicensesReportRoute,
   ApiPublicLicensesValidateRoute: ApiPublicLicensesValidateRoute,
+  ApiPublicTerminalReportRoute: ApiPublicTerminalReportRoute,
+  ApiPublicTerminalStateRoute: ApiPublicTerminalStateRoute,
   ApiPublicV1ModelsRoute: ApiPublicV1ModelsRoute,
   ApiWorkflowsWorkflowIdStepsRoute: ApiWorkflowsWorkflowIdStepsRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,

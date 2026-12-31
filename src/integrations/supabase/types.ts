@@ -2639,6 +2639,75 @@ export type Database = {
         }
         Relationships: []
       }
+      mt5_copier_trades: {
+        Row: {
+          commission: number
+          entry: number
+          exit: number | null
+          id: string
+          license_id: string
+          mt5_account: string
+          occurred_at: string
+          profit: number
+          side: string
+          signal_id: string
+          status: string
+          swap: number
+          symbol: string
+          ticket: string
+          updated_at: string
+          user_id: string
+          volume: number
+        }
+        ComputedFields: never
+        Insert: {
+          commission?: number
+          entry: number
+          exit?: number | null
+          id?: string
+          license_id: string
+          mt5_account: string
+          occurred_at: string
+          profit?: number
+          side: string
+          signal_id: string
+          status: string
+          swap?: number
+          symbol: string
+          ticket: string
+          updated_at?: string
+          user_id: string
+          volume: number
+        }
+        Update: {
+          commission?: number
+          entry?: number
+          exit?: number | null
+          id?: string
+          license_id?: string
+          mt5_account?: string
+          occurred_at?: string
+          profit?: number
+          side?: string
+          signal_id?: string
+          status?: string
+          swap?: number
+          symbol?: string
+          ticket?: string
+          updated_at?: string
+          user_id?: string
+          volume?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mt5_copier_trades_license_id_fkey"
+            columns: ["license_id"]
+            isOneToOne: false
+            referencedRelation: "mt5_licenses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mt5_licenses: {
         Row: {
           created_at: string
@@ -4243,6 +4312,31 @@ export type Database = {
         }
         Relationships: []
       }
+      terminal_copier_snapshot: {
+        Row: {
+          data: Json | null
+          key: string
+          lease_id: string | null
+          lease_until: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          data?: Json | null
+          key: string
+          lease_id?: string | null
+          lease_until?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          data?: Json | null
+          key?: string
+          lease_id?: string | null
+          lease_until?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       terminal_entry_email_deliveries: {
         Row: {
           entry_at: string
@@ -5037,6 +5131,10 @@ export type Database = {
         Args: { _user_id: string }
         Returns: undefined
       }
+      bind_terminal_receiver: {
+        Args: { _account: string; _ip: string; _key: string }
+        Returns: Json
+      }
       bug_notify_dispatch: {
         Args: { _fingerprint: string; _kind: string; _occurrences: number }
         Returns: undefined
@@ -5070,6 +5168,10 @@ export type Database = {
       }
       claim_free_trial: { Args: Record<PropertyKey, never>; Returns: Json }
       claim_purchase_promo: { Args: { _order_id: string }; Returns: undefined }
+      claim_terminal_copier_snapshot: {
+        Args: { _lease: string }
+        Returns: boolean
+      }
       claim_terminal_entry_email: {
         Args: { _entry_at: string; _user_id: string }
         Returns: boolean
@@ -5087,6 +5189,7 @@ export type Database = {
         Returns: boolean
       }
       convert_referral: { Args: { _user_id: string }; Returns: undefined }
+      copier_trade_totals: { Args: { _account?: string }; Returns: Json }
       create_chat_session: {
         Args: { _email: string; _name: string; _user_agent?: string }
         Returns: {
@@ -5348,6 +5451,10 @@ export type Database = {
       revoke_pro_trial: {
         Args: { _reason?: string; _user_id: string }
         Returns: undefined
+      }
+      save_terminal_copier_snapshot: {
+        Args: { _data: Json; _lease: string }
+        Returns: boolean
       }
       seed_default_setups: { Args: { _user_id: string }; Returns: undefined }
       service_status_daily_history: {

@@ -46,7 +46,7 @@ function WorksCard() {
       <div className="jx-preview-window">
         <WindowBar title="MetaTrader 5" />
         <div className="jx-preview-heading"><span>Account connection</span><span className="jx-status-pill"><ShieldCheck size={12} /> Verified</span></div>
-        <div className="jx-check-list"><CheckRow>Registered IP</CheckRow><CheckRow>MT5 account linked</CheckRow><CheckRow>Plan matched</CheckRow><CheckRow>EUR/USD · H1</CheckRow></div>
+        <div className="jx-check-list"><CheckRow>Registered IP</CheckRow><CheckRow>MT5 account linked</CheckRow><CheckRow>Plan matched</CheckRow><CheckRow>XAUUSD · M30</CheckRow></div>
       </div>
     </Card>
   );
@@ -54,11 +54,11 @@ function WorksCard() {
 
 function CandlesCard() {
   return (
-    <Card title="Checks every candle" text="It confirms fresh H1 swings using sweeps or price action, with broker-session, daily-risk and news checks before placing new orders.">
+    <Card title="Checks every candle" text="It receives Gold M30 Terminal entries and stop updates. The strategy stays on Jenvu; your broker credentials stay in MT5.">
       <div className="jx-scanner-stage"><div className="jx-preview-window">
         <WindowBar title="Candle scanner" />
-        <div className="jx-preview-heading"><span>EUR/USD <small>H1</small></span><span className="jx-status-pill"><TrendingUp size={12} /> H1 trend</span></div>
-        <svg className="jx-candle-chart" viewBox="0 0 420 125" role="img" aria-label="Illustrative EUR/USD candle scan">
+        <div className="jx-preview-heading"><span>XAUUSD <small>M30</small></span><span className="jx-status-pill"><TrendingUp size={12} /> Terminal receiver</span></div>
+        <svg className="jx-candle-chart" viewBox="0 0 420 125" role="img" aria-label="Illustrative Gold M30 receiver">
           {[25,55,85,115].map(y => <path key={y} d={`M0 ${y} H420`} className="jx-chart-grid" />)}
           {[82,94,72,78,55,64,40,49,28,35,18].map((y,i) => <g key={i} className={i % 3 === 1 ? 'jx-candle-down' : 'jx-candle-up'}><path d={`M${20+i*37} ${y-15} v48`} /><rect x={13+i*37} y={y} width="14" height={i%3===1 ? 19 : 25} rx="2" /></g>)}
           <path className="jx-chart-scan" d="M385 0 V125" />
@@ -71,12 +71,12 @@ function CandlesCard() {
 
 function StopCard() {
   return (
-    <Card title="Stops at your target" text={`Pro caps at ${DAILY_TARGET_PCT.pro}%, Elite at ${DAILY_TARGET_PCT.elite}% and higher tiers at ${DAILY_TARGET_PCT.ultra}% of day-start balance per account. The ${DAILY_DRAWDOWN_PCT}% drawdown guard cannot guarantee fills.`}>
+    <Card title="Your broker, your control" text="Ultra includes two registered IPs. Each IP links to one MT5 account. View balances, active trades and reported profit in Bot Usage.">
       <div className="jx-target-stage">
-        <div className="jx-target-bubble">Daily target reached <Check size={14} /></div>
-        <div className="jx-guard-caption"><ShieldCheck size={15} /> Your limits stay in control</div>
-        <div className="jx-target-panel"><div className="jx-preview-heading"><span>Daily safety cap</span><span className="jx-status-pill">Pro · {DAILY_TARGET_PCT.pro}%</span></div><div className="jx-target-progress"><span /></div><div className="jx-target-bottom"><div><strong>Trading paused</strong><p>No new trades today</p></div><CirclePause size={27} /></div></div>
-        <div className="jx-guard-footer"><ShieldCheck size={13} /> {DAILY_DRAWDOWN_PCT}% drawdown protection</div>
+        <div className="jx-target-bubble">MT5 connected <Check size={14} /></div>
+        <div className="jx-guard-caption"><ShieldCheck size={15} /> Your account stays in MT5</div>
+        <div className="jx-target-panel"><div className="jx-preview-heading"><span>Licensed connection</span><span className="jx-status-pill">Ultra · 2 IPs</span></div><div className="jx-target-progress"><span /></div><div className="jx-target-bottom"><div><strong>Gold M30 ready</strong><p>Awaiting a fresh entry</p></div><CirclePause size={27} /></div></div>
+        <div className="jx-guard-footer"><ShieldCheck size={13} /> No broker passwords on Jenvu</div>
       </div>
     </Card>
   );
@@ -84,10 +84,10 @@ function StopCard() {
 
 function HoursCard() {
   return (
-    <Card title="Trades at safe hours" text="BTC can enter weekends when its broker permits. Gold/EURUSD keep weekend shields; server outages pause entries while local protection.">
-      <div className="jx-preview-window jx-schedule-window"><WindowBar title="Market schedule · UTC" /><div className="jx-preview-heading"><span><Clock3 size={14} /> Market availability</span><span className="jx-status-pill">Broker guard</span></div>
-        <div className="jx-session-row"><span className="jx-session-icon"><Clock3 size={15} /></span><div><strong>BTCUSD</strong><p>Weekend entries</p></div><span className="jx-session-tag">Allowed</span></div>
-        <div className="jx-session-row"><span className="jx-session-icon"><Clock3 size={15} /></span><div><strong>Gold/EURUSD</strong><p>Weekend shield · UTC</p></div><span className="jx-session-tag">Filtered</span></div>
+    <Card title="Trades at safe hours" text="Gold M30 only, with session and high-impact USD news entry pauses. Open trades retain broker SL and local protection when the connection drops.">
+      <div className="jx-preview-window jx-schedule-window"><WindowBar title="Entry availability · PKT" /><div className="jx-preview-heading"><span><Clock3 size={14} /> Market availability</span><span className="jx-status-pill">Broker guard</span></div>
+        <div className="jx-session-row"><span className="jx-session-icon"><Clock3 size={15} /></span><div><strong>Gold M30</strong><p>00:00–06:00 PKT pause</p></div><span className="jx-session-tag">Paused</span></div>
+        <div className="jx-session-row"><span className="jx-session-icon"><Clock3 size={15} /></span><div><strong>Gold M30</strong><p>12:00–15:00 PKT pause</p></div><span className="jx-session-tag">Filtered</span></div>
         <div className="jx-session-row"><span className="jx-session-icon"><CirclePause size={15} /></span><div><strong>Server offline</strong><p>New entries · paused</p></div><span className="jx-session-tag">Off</span></div>
         <div className="jx-schedule-footer">Open trades remain managed <ArrowUpRight size={13} /></div>
       </div>
@@ -112,3 +112,6 @@ export function JxBotFeatures() {
     </section>
   );
 }
+
+/** Original dashboard mark: black outline, white center; public pages use product artwork. */
+export function JxDashboardMark(){return <span className="jx-dashboard-mark" aria-hidden="true"><i/><i/></span>;}

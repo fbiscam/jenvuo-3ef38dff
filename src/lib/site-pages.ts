@@ -7,6 +7,7 @@ export const SITE_PAGES: SitePage[] = [
   { to: "/products", label: "Products", keywords: "ai engine features terminal api ict smc gold trading news bot" },
   { to: "/status", label: "Service Status", keywords: "operational outage availability uptime health" },
   { to: "/models", label: "Models", keywords: "ai models claude gpt gemini grok deepseek qwen llm api catalog" },
+  { to: "/jx-bot", label: "JX Bot", keywords: "gold xauusd m30 mt5 terminal receiver ultra ip bot usage" },
   { to: "/pricing", label: "Pricing", keywords: "plans price pro elite ultra buy upgrade cost" },
   { to: "/insights", label: "Blog", keywords: "articles insights news posts" },
   { to: "/help", label: "Support", keywords: "help center support guides faq questions" },

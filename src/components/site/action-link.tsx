@@ -22,6 +22,7 @@ export type PublicRoute =
   | "/founding"
   | "/help"
   | "/insights"
+  | "/jx-bot"
   | "/killzones"
   | "/models"
   | "/platform"
