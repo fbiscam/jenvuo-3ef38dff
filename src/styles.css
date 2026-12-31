@@ -4696,8 +4696,8 @@ html body :is(.revival-dashboard,.api-create-dialog,.jenvu-themed-dialog,.reviva
 }
 
 /* Original Bot navigation mark: deliberately white inside its black outline. */
-.jx-dashboard-mark { position:relative; display:inline-block; flex-shrink:0; width:22px; height:22px; border:2px solid #111; border-radius:50%; background:#fff; }
-.jx-dashboard-mark i { position:absolute; top:5px; width:3px; height:7px; border-radius:2px; background:#111; transform:rotate(25deg); }
+.jx-dashboard-mark { position:relative; display:inline-block; flex-shrink:0; width:22px; height:22px; border:1px solid currentColor; border-radius:50%; background:var(--background); }
+.jx-dashboard-mark i { position:absolute; top:5px; width:3px; height:7px; border-radius:2px; background:currentColor; transform:rotate(25deg); }
 .jx-dashboard-mark i:first-child { left:5px; }
 .jx-dashboard-mark i:last-child { right:4px; top:6px; }
 .jx-public-features .jx-feature-card { border:1px solid var(--border); border-radius:0; background:var(--card); }

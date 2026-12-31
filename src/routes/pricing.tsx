@@ -12,7 +12,7 @@ import { PLAN_API_RPM, PLAN_DAILY_TOKEN_LIMITS } from "@/lib/plan-entitlements";
 
 const plan = TERMINAL_PLANS[0]!;
 export const FAQ = [
-  ["What is included in the plan?", "Ultra is $199 per 30-day month, with 24/7 Terminal access, all technical indicators, market-structure tools, news for Gold, Bitcoin and EUR/USD, and $47 of API credit. Gold M30 receiver access includes two IPs; the compiled release is pending owner demo verification."],
+  ["What is included in the plan?", "Ultra is $199 per 30-day month, with 24/7 Terminal access, all technical indicators, market-structure tools, news for Gold, Bitcoin and EUR/USD, and $47 of API credit. JX Bot Gold M30 receiver access includes two license keys / registered IPs, with no Jenvu minimum account balance; broker minimum lots still apply; the compiled release is pending owner demo verification."],
   ["Does 24/7 access mean markets are always open?", "No. Your Terminal tools have no daily time cap while your paid plan is active. Market trading hours and provider availability still apply; Gold and forex close on weekends."],
   ["How does the $47 API credit work?", "Each approved monthly plan payment adds $47 of API credit. AI usage costs $9.57 per million actual tokens. API requests and daily token limits still apply; AI needs sufficient credit."],
   ["Are all indicators included?", "Yes. Use trend, momentum, volume and volatility indicators, plus High/Low, BOS/CHoCH, Swing price action and Fresh sweep. Fresh FVG remains an optional indicator, not a separate strategy. Your chart starts clean; enable the tools you need."],
@@ -69,7 +69,7 @@ function PricingPage() {
           </div>
           <div className="border-b border-r bg-card p-7 sm:p-10">
             <h3 className="text-xl font-medium">Everything you need, included.</h3>
-            <CheckList items={["24/7 Terminal · No daily indicator time cap", "All technical indicators and SMC tools", "High/Low, Price Action and Liquidity Sweep", "Chart-aware AI desk", "Gold, Bitcoin and EUR/USD news", "Gold M30 receiver · 2 IPs (release pending)", `$${plan.credit} monthly API credit`, `${PLAN_API_KEYS.ultra} API keys`, "Docs, Help Center and desk support"]} />
+            <CheckList items={["24/7 Terminal · No daily indicator time cap", "All technical indicators and SMC tools", "High/Low, Price Action and Liquidity Sweep", "Chart-aware AI desk", "Gold, Bitcoin and EUR/USD news", "JX Bot · 2 license keys / registered IPs (release pending)", "No minimum account balance · Broker lot limits apply", `$${plan.credit} monthly API credit`, `${PLAN_API_KEYS.ultra} API keys`, "Docs, Help Center and desk support"]} />
             <dl className="mt-8 border-t text-sm">
               {[["API credit", `$${plan.credit} / month`], ["AI usage", "$9.57 / 1M tokens"], ["Request limit", `${PLAN_API_RPM.ultra} RPM`], ["Daily token limit", `${(PLAN_DAILY_TOKEN_LIMITS.ultra ?? 0) / 1_000_000}M tokens`]].map(([label, value]) => <div className="flex justify-between gap-4 border-b py-3" key={label}><dt>{label}</dt><dd className="text-right" data-testid={label === "API credit" ? "selected-credit" : undefined}>{value}</dd></div>)}
             </dl>

@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { SiBinance, SiTradingview } from "react-icons/si";
 
-import realBot from "@/assets/home/real-bot.jpg";
 import metaTraderLogo from "@/assets/metatrader5-logo.png.asset.json";
 import openAiLogo from "@/assets/model-logos/openai.svg";
 import claudeLogo from "@/assets/model-logos/claude-color.svg";
@@ -27,6 +26,7 @@ import {
   BiosecurityArtwork,
   ColossusArtwork,
   FunnelArtwork,
+  FieldWave,
   HeroWave,
   OrbitArtwork,
   PartnerArtwork,
@@ -279,10 +279,10 @@ function Organization() {
             </div>
           </article>
           <article className="relative min-h-[232px] overflow-hidden border-b border-r bg-card p-6">
+            <FieldWave />
             <div className="relative z-10 flex min-h-[184px] flex-col">
               <h3 className="text-xl font-medium">JX Bot</h3>
               <p className="mt-4 max-w-[230px] text-sm leading-6 text-muted-foreground">Gold M30 Terminal receiver for your MT5. Ultra only, two registered IPs.</p>
-              <img src={realBot} alt="Jenvu Bot product illustration" width={96} height={96} loading="lazy" className="absolute bottom-0 right-0 h-24 w-24 object-contain"/>
               <InternalActionLink className="mt-auto self-start" to="/jx-bot" showArrow={false}>Explore JX Bot</InternalActionLink>
             </div>
           </article>

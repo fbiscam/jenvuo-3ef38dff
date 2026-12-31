@@ -1,3 +1,10 @@
+# Dec 31 Bot finishing
+- [ ] Remove public Bot photo, restore Platform artwork and header eye logo; slim sidebar icons.
+- [ ] API Usage-style Bot Usage with 7-day default and 40-day profit/history; cached fast return.
+- [ ] Pricing: two licenses/IPs, no imposed minimum balance; broker rules unchanged.
+- [ ] Deliver owner MT5 source and compile/demo instructions; customer download awaits tested EX5.
+- [ ] Focused tests, browser checks and clean build.
+
 # Current: Ultra Gold M30 Terminal Copier
 - [x] Ultra-only licensing, atomic two-IP limit and one MT5 account per IP; no Free bot access.
 - [x] Private authenticated Terminal receiver state/claim/report endpoints, durable closed trade state and once-only entry claim; no webhook/Muse.

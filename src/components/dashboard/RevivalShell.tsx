@@ -8,6 +8,7 @@ import { shareChat, sharedChatUrl, sharedLinksKey } from "@/lib/chat-sharing";
 import { RevivalChatContext } from "./RevivalChatContext";
 import { RevivalNewChatIcon } from "./RevivalNewChatIcon";
 import { JxDashboardMark } from "@/components/jxbot/JxBotFeatures";
+import { ChartNoAxesCombined } from "lucide-react";
 import JenvuMark from "@/components/JenvuMark";
 import RevivalAccountMenu from "./RevivalAccountMenu";
 import SubscriptionAccessBoundary from "./SubscriptionAccessBoundary";
@@ -100,7 +101,7 @@ export default function RevivalShell({ pathname, name, email, avatar, userId, pl
         <Link to="/dashboard/api" aria-label="API Keys" title="API Keys" className={`nav-item ${pathname === "/dashboard/api" ? "active" : ""}`} onClick={closeMobile}><KeyRound size={20} /><span>API Keys</span></Link>
         <Link to="/dashboard/terminal" aria-label="Terminal" title="Terminal" className={`nav-item ${pathname === "/dashboard/terminal" ? "active" : ""}`} onClick={closeMobile}><Terminal size={20} /><span>Terminal</span></Link>
         <Link to="/dashboard/jx-bot" aria-label="JX Bot" title="JX Bot" className={`nav-item ${pathname === "/dashboard/jx-bot" ? "active" : ""}`} onClick={closeMobile}><JxDashboardMark/><span>JX Bot</span></Link>
-        <Link to="/dashboard/bot-usage" search={{page:0}} aria-label="Bot Usage" title="Bot Usage" className={`nav-item ${pathname === "/dashboard/bot-usage" ? "active" : ""}`} onClick={closeMobile}><JxDashboardMark/><span>Bot Usage</span></Link>
+        <Link to="/dashboard/bot-usage" search={{page:0}} aria-label="Bot Usage" title="Bot Usage" className={`nav-item ${pathname === "/dashboard/bot-usage" ? "active" : ""}`} onClick={closeMobile}><ChartNoAxesCombined strokeWidth={1.5}/><span>Bot Usage</span></Link>
         <Link to="/dashboard/news" aria-label="News" title="News" className={`nav-item ${pathname === "/dashboard/news" ? "active" : ""}`} onClick={closeMobile}><Newspaper size={20}/><span>News</span></Link>
         <Link to="/dashboard/code" aria-label="Code" title="Code" className={`nav-item ${pathname === "/dashboard/code" ? "active" : ""}`} onClick={closeMobile}><Code2 size={20}/><span>Code</span></Link>
       </nav>

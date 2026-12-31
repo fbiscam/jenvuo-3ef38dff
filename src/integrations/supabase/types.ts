@@ -5217,6 +5217,10 @@ export type Database = {
       }
       convert_referral: { Args: { _user_id: string }; Returns: undefined }
       copier_trade_totals: { Args: { _account?: string }; Returns: Json }
+      copier_usage_totals: {
+        Args: { _account?: string; _days?: number }
+        Returns: Json
+      }
       create_chat_session: {
         Args: { _email: string; _name: string; _user_agent?: string }
         Returns: {
