@@ -32,7 +32,7 @@ export default function TerminalBotPage(){
   </SettingsCard>
   <SettingsCard id="bot-download" title="MT5 receiver" description="JX V4.09 is ready to download. Compiled EX5 with setup guide; no strategy source files.">
    <SettingsRow label="JX V4.09" hint="Compiled MT5 receiver and four-page setup guide PDF & setup."><button className={settingsBtn} disabled={!data.allowed||release.isPending} onClick={()=>release.mutate({})}><Download size={16}/>{release.isPending?'Preparing download…':'Download JX V4.09'}</button></SettingsRow>
-   <SettingsRow label="Lot size" hint={<>Auto: 0.05 lot per $2,500 balance. Fixed lot is optional in MT5.<br />Broker volume steps are rounded down.</>}><span>Balance scaled / Fixed</span></SettingsRow>
+   <SettingsRow label="Lot size" hint={<>Auto: 0.05 lot per $2,500 balance.<br />Fixed lot is optional in MT5. Broker volume steps are rounded down.</>}><span>Balance scaled / Fixed</span></SettingsRow>
    <SettingsRow label="Connect securely" hint={'Allow https://jenvu.com in MT5 Web Request. \nEnter your private license and the registered IP. Never share broker passwords.'}><ShieldCheck size={20}/></SettingsRow>
   </SettingsCard>
   <p className="text-sm leading-6 text-muted-foreground">{"\n"}</p>
