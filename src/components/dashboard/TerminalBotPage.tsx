@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Copy, Plus, ShieldCheck, Trash2 } from 'lucide-react';
+import { Copy, Download, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { getMt5Access, createMt5License, revokeMt5License } from '@/lib/mt5-licenses.functions';
+import { getMt5Access, createMt5License, revokeMt5License, getBotDownloadUrl } from '@/lib/mt5-licenses.functions';
 import { countIpLicenses, parseBinding } from '@/lib/mt5-licenses';
 import { useAuthUser } from '@/hooks/useAuthUser';
 import { SettingsCard, SettingsRow, settingsBtn, settingsBtnPrimary, settingsField } from '@/components/settings/SettingsCard';
@@ -12,12 +12,13 @@ import { JxFace } from '@/components/jxbot/JxBotFeatures';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 
 export default function TerminalBotPage(){
- const {user}=useAuthUser();const client=useQueryClient();const read=useServerFn(getMt5Access),add=useServerFn(createMt5License),remove=useServerFn(revokeMt5License);
+ const {user}=useAuthUser();const client=useQueryClient();const read=useServerFn(getMt5Access),add=useServerFn(createMt5License),remove=useServerFn(revokeMt5License),download=useServerFn(getBotDownloadUrl);
  const access=useQuery({queryKey:['mt5-access',user?.id],queryFn:()=>read(),enabled:!!user,staleTime:10000});
  const [ip,setIp]=useState(''),[confirm,setConfirm]=useState<string|null>(null);
  const refresh=()=>{void client.invalidateQueries({queryKey:['mt5-access']});void client.invalidateQueries({queryKey:['bot-usage']});};
  const create=useMutation({mutationFn:add,onSuccess:r=>{if(!r.ok){toast.error(r.error);return;}setIp('');refresh();toast.success('IP registered.');},onError:e=>toast.error(e.message)});
  const revoke=useMutation({mutationFn:remove,onSuccess:()=>{setConfirm(null);refresh();toast.success('IP removed.');},onError:e=>toast.error(e.message)});
+ const release=useMutation({mutationFn:download,onSuccess:r=>{if(!r.ok){toast.error(r.error);return;}window.location.assign(r.url);},onError:e=>toast.error(e.message)});
  const data=access.data;const used=countIpLicenses(data?.licenses??[]);
  return <section className="terminal-bot-page mx-auto w-full max-w-5xl space-y-6 px-5 py-8 sm:px-8" aria-label="JX Bot management">
   <div className="flex flex-wrap items-center justify-between gap-4"><div className="flex items-center gap-3"><div><h1 className="flex items-center gap-3 text-2xl font-medium">JX Bot <JxFace className="size-7"/></h1><p className="mt-1 text-sm text-muted-foreground">Gold M30 Terminal receiver · Ultra</p></div></div><Link to="/dashboard/bot-usage" className={settingsBtn}>Bot Usage</Link></div>
@@ -30,7 +31,7 @@ export default function TerminalBotPage(){
    {!used&&<SettingsRow label="No IP registered" hint="Your MT5 account appears here after a verified connection."/>}
   </SettingsCard>
   <SettingsCard id="bot-download" title="MT5 receiver" description="Only the compiled EX5 will be distributed. No customer strategy source files.">
-   <SettingsRow label="Gold M30 release" hint="Awaiting owner MetaEditor compilation and MT5 demo verification."><button className={settingsBtn} disabled>Download pending verification</button></SettingsRow>
+   <SettingsRow label="JX V4.09" hint="Compiled MT5 receiver and four-page setup guide PDF. Extract the ZIP before installation."><button className={settingsBtn} disabled={!data.allowed||release.isPending} onClick={()=>release.mutate({})}><Download size={16}/>{release.isPending?'Preparing download…':'Download JX V4.09'}</button></SettingsRow>
    <SettingsRow label="Lot size" hint="Auto: 0.05 lot per $2,500 balance. Fixed lot is optional in MT5. Broker volume steps are rounded down."><span>Balance scaled / Fixed</span></SettingsRow>
    <SettingsRow label="Connect securely" hint="Allow https://jenvu.com in MT5 WebRequest. Enter your private license and the registered IP. Never share broker passwords."><ShieldCheck size={20}/></SettingsRow>
   </SettingsCard>

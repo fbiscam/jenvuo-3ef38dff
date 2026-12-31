@@ -1,3 +1,9 @@
+# Dec 31 customer release and PDF
+- [x] Owner-returned JX V4.09 EX5 packaged unchanged with a four-page XVF white-theme setup PDF; all PDF pages inspected after fixing unwanted page breaks.
+- [x] Private archive uploaded and byte-verified; dashboard download points to the licensed server action.
+- [x] Private signed download exercised in Chromium; ZIP filename and exact bytes verified. 51 Bot tests and 3 native source checks pass; build clean.
+- [ ] Actual signed-in dashboard click remains unverified: restored preview session redirects to login; no access guards bypassed. Broker execution is based on owner demo confirmation, not an independent EX5 test.
+
 # Current final Bot request
 - [x] Restore homepage two columns and remove footer App link.
 - [x] Restore previous public Bot specifications, feature cards and setup sections; desktop/phone browser checks pass.
@@ -6,7 +12,7 @@
 - [x] JX V4.09/Jenvu Inc branding and audible English errors are saved; refreshed MQ5 and owner ZIP delivered in Files. Actual MT5 attachment/audio awaits owner compilation.
 - [x] 51 Bot regression tests and 2 native source checks pass; restored public page checked at 1280/390px.
 - [ ] Signed-in Bot/Usage/Terminal checks need an app-approved session; current requester has no matching app account.
-- [ ] Customer download requires owner returned tested EX5; prior demo reported done.
+- [x] Owner-returned EX5 received; private JX V4.09 package includes the setup PDF.
 
 # Dec 31 Bot finishing
 - [x] Public/home Bot photo removed; Platform dotted artwork, header eye logo and slim sidebar icons restored, including mobile Bot navigation.
@@ -15,7 +21,7 @@
 - [x] Owner MQ5 and source ZIP delivered in Files with compile/demo checklist. Customer download stays locked.
 - [x] 53 focused tests and native actual-MQL lot check pass; public/home/Pricing and illustrative Usage controls tested at 1280/390px. Build clean; temporary fixture removed. Independent review unavailable.
 - [ ] Full signed-in Bot/Usage navigation waits on app-approved session: disposable test account redirected to login; no guard bypassed.
-- [ ] Customer download waits on owner's MetaEditor compilation, MT5 demo entry/partial/SL checks and returned tested EX5.
+- [x] Customer package released from the owner-returned EX5 and earlier owner demo confirmation; broker execution not independently verified.
 
 # Current: Ultra Gold M30 Terminal Copier
 - [x] Ultra-only licensing, atomic two-IP limit and one MT5 account per IP; no Free bot access.
@@ -24,7 +30,7 @@
 - [x] Restored dashboard Bot/Usage, public Bot page and homepage/header links using original artwork; source-free customer release locked.
 - [x] 568 TypeScript checks (59 product/access + 2 receiver claims + 12 legacy API + 495 chart/Signals) and actual MQL calculation native mock check passed; fresh build OK. Public desktop/phone navigation and synthetic Bot/Usage UI checks passed. Real receiver endpoint rejects wrong IP/key/pair/timeframe/MT5 account, stores idempotent reports and returns authenticated shared Terminal state; third IP refused. Independent review tool unavailable.
 - [ ] Full signed-in real Bot/Usage navigation check waits on an app-approved session: temporary session shows initial Bot then redirects/stalls at access check; no guard bypassed. Broker fills, real news-time execution and live partial/SL orders remain for MT5 demo verification.
-- [ ] Customer EX5 release waits on owner MetaEditor compilation and MT5 demo verification; never publish source as customer download.
+- [x] Customer EX5 release uses the owner-returned binary and PDF only; no source distributed.
 
 # Dec 30 trade email safety and RR updates
 - [x] Match Gold entry session/weekly-open rules and fail-closed USD high-impact news blackout ±30 minutes.
