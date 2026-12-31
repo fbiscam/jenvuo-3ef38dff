@@ -1,9 +1,11 @@
 # Current final Bot request
-- [ ] Restore homepage two columns; simplify public Bot overview; remove footer App link.
-- [ ] Right-facing blinking Bot logo, visible collapsed Terminal rail; move Usage navigation.
-- [ ] Protected MT5 account deletion with confirmation.
-- [ ] JX V4.09/Jenvu Inc branding and audible English attach/network errors; deliver owner source.
-- [ ] Run regression and browser checks.
+- [x] Restore homepage two columns and remove footer App link.
+- [x] Restore previous public Bot specifications, feature cards and setup sections; desktop/phone browser checks pass.
+- [x] Right-facing blinking Bot logo and Usage navigation changes are saved; real signed-in Terminal remains unverified.
+- [x] Protected MT5 account deletion with confirmation is saved and rule-tested; real signed-in deletion remains unverified.
+- [x] JX V4.09/Jenvu Inc branding and audible English errors are saved; refreshed MQ5 and owner ZIP delivered in Files. Actual MT5 attachment/audio awaits owner compilation.
+- [x] 51 Bot regression tests and 2 native source checks pass; restored public page checked at 1280/390px.
+- [ ] Signed-in Bot/Usage/Terminal checks need an app-approved session; current requester has no matching app account.
 - [ ] Customer download requires owner returned tested EX5; prior demo reported done.
 
 # Dec 31 Bot finishing
