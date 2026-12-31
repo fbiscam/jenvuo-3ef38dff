@@ -83,7 +83,7 @@ function StopCard() {
 
 function HoursCard() {
   return (
-    <Card title="Trades at safe hours" text="Gold M30 only, with session and high-impact USD news entry pauses. Open trades retain broker SL and local protection when the connection drops.">
+    <Card title="Trades at safe hours" text="Gold M30 only, with session and high-impact USD news entry pauses. Open trades retain broker SL and protection when connection drops.">
       <div className="jx-preview-window jx-schedule-window"><WindowBar title="Entry availability · PKT" /><div className="jx-preview-heading"><span><Clock3 size={14} /> Market availability</span><span className="jx-status-pill">Broker guard</span></div>
         <div className="jx-session-row"><span className="jx-session-icon"><Clock3 size={15} /></span><div><strong>Gold M30</strong><p>00:00–06:00 PKT pause</p></div><span className="jx-session-tag">Paused</span></div>
         <div className="jx-session-row"><span className="jx-session-icon"><Clock3 size={15} /></span><div><strong>Gold M30</strong><p>12:00–15:00 PKT pause</p></div><span className="jx-session-tag">Filtered</span></div>
