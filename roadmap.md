@@ -271,7 +271,8 @@
 - [ ] Full signed-in Terminal check awaits a usable app session: temporary test account is redirected to login; no guards bypassed.
 
 # Dec 31 approved chart and Signals fixes (no webhook/Muse)
-- [ ] Stop-touch closure survives closed-candle replay and a bounce, excluding pre-arm wicks.
-- [ ] Retain the final observed candle until authoritative rollover history arrives; refresh at the boundary.
-- [ ] Selectable lot size, directional points/weighted realized R and 70/30 profit breakdown; preserve archive and trading rules.
-- [ ] Focused regressions, fresh typecheck and running Signals/Terminal checks.
+- [x] Stop-touch replay retains prior-armed closed-candle wicks even with stale live extrema; cold +6R replay and BUY/SELL bounce regressions pass. Same-candle pre-arm wicks remain excluded.
+- [x] Retain the final observed candle until authoritative rollover history arrives; one boundary refresh added, genuine server corrections retained. Rollover regression passes.
+- [x] Selectable 0.01/0.02/0.05/0.10 lots, directional price points/weighted realized R and 70/30 breakdown; archive and trading rules unchanged. Pip conventions are broker-specific, so use price points without assuming a universal pip.
+- [x] 500 chart/Signals tests pass, fresh build OK; running public Signals lot changes and reload pass at 1280/390px. Current utils helper returns string; reported line-8 error absent.
+- [ ] Full signed-in Terminal refresh/tab-return/rollover check awaits a valid app-approved session; disposable test login redirects to auth. No guard bypassed. Same-candle wick order cannot be reconstructed from closed OHLC, so no promise of exact tick history or broker execution.
