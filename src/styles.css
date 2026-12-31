@@ -4721,3 +4721,6 @@ html body .terminal-bot-page :is(.text-gc-ink-muted,.text-gc-ink-muted\/80) { co
 html body .terminal-bot-page .text-gc-blue-deep { color:var(--foreground)!important; }
 html body .terminal-bot-page .bg-gc-blue { background:var(--foreground)!important; color:var(--background)!important; }
 html body .terminal-bot-page .border-gc-line { border-color:var(--border)!important; }
+
+/* Bot Usage: explicit profit/loss and connection colours; zero stays neutral. */
+.terminal-bot-page .bot-connection-pill { border-color: color-mix(in srgb, currentColor 35%, transparent); background: color-mix(in srgb, currentColor 9%, transparent); font-weight: 600; }
