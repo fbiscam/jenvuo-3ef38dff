@@ -32,7 +32,7 @@ export default function TerminalBotPage(){
   </SettingsCard>
   <SettingsCard id="bot-download" title="MT5 receiver" description="Only the compiled EX5 will be distributed. No customer strategy source files.">
    <SettingsRow label="JX V4.09" hint="Compiled MT5 receiver and four-page setup guide PDF & setup."><button className={settingsBtn} disabled={!data.allowed||release.isPending} onClick={()=>release.mutate({})}><Download size={16}/>{release.isPending?'Preparing download…':'Download JX V4.09'}</button></SettingsRow>
-   <SettingsRow label="Lot size" hint="Auto: 0.05 lot per $2,500 balance. Fixed lot is optional in MT5. Broker volume steps are rounded down."><span>Balance scaled / Fixed</span></SettingsRow>
+   <SettingsRow label="Lot size" hint={<>Auto: 0.05 lot per $2,500 balance. Fixed lot is optional in MT5.<br />Broker volume steps are rounded down.</>}><span>Balance scaled / Fixed</span></SettingsRow>
    <SettingsRow label="Connect securely" hint="Allow https://jenvu.com in MT5 WebRequest. Enter your private license and the registered IP. Never share broker passwords."><ShieldCheck size={20}/></SettingsRow>
   </SettingsCard>
   <p className="text-sm leading-6 text-muted-foreground">XAUUSD M30 only. Other symbols and timeframes are refused. Polling, internet and broker acceptance affect execution; identical fills or no missed trades cannot be guaranteed. MT5 or your VPS must remain running.</p>
