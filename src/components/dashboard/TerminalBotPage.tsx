@@ -35,7 +35,7 @@ export default function TerminalBotPage(){
    <SettingsRow label="Lot size" hint={<>Auto: 0.05 lot per $2,500 balance. Fixed lot is optional in MT5.<br />Broker volume steps are rounded down.</>}><span>Balance scaled / Fixed</span></SettingsRow>
    <SettingsRow label="Connect securely" hint="Allow https://jenvu.com in MT5 WebRequest. Enter your private license and the registered IP. Never share broker passwords."><ShieldCheck size={20}/></SettingsRow>
   </SettingsCard>
-  <p className="text-sm leading-6 text-muted-foreground">XAUUSD M30 only. Other symbols and timeframes are refused. Polling, internet and broker acceptance affect execution; identical fills or no missed trades cannot be guaranteed. MT5 or your VPS must remain running.</p>
+  <p className="text-sm leading-6 text-muted-foreground">{"\n"}</p>
   </>}
   <Dialog open={!!confirm} onOpenChange={v=>{if(!v)setConfirm(null);}}><DialogContent><DialogTitle>Remove this IP?</DialogTitle><p className="text-sm text-muted-foreground">This stops new licensed entries from this IP. Existing positions keep their broker SL; monitor them in MT5.</p><div className="flex justify-end gap-2"><button className={settingsBtn} onClick={()=>setConfirm(null)}>Cancel</button><button className={settingsBtnPrimary} disabled={revoke.isPending} onClick={()=>{if(confirm)revoke.mutate({data:{id:confirm}});}}>Remove IP</button></div></DialogContent></Dialog>
  </section>;
