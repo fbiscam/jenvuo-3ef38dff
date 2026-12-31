@@ -4,21 +4,33 @@
 #property version "4.09"
 #property description "Jenvu Inc. — JX V4.09 Gold M30 Terminal Engine"
 #include <Trade/Trade.mqh>
-input string LicenseKey = ""; // Private license from Jenvu Bot page
-input string MyIP = "";       // Registered PC/VPS public IP
+
+input string LicenseKey = "";  // Private license from Jenvu Bot page
+input string MyIP = "";        // Registered PC/VPS public IP
 input double FixedLot = 0.0;   // 0 = 0.05 lot per $2,500 balance; >0 = fixed lot
+
 const ulong MAGIC = 310026;
 const string BASE = "https://jenvu.com/api/public/terminal/";
+
 CTrade tx;
 string status="Checking license",scope="";
 string connectionKey="",connectionIP="",lastWarning="";
-bool configurationReady=false;
-void Warn(string message){status=message;Comment("Jenvu Inc. | JX V4.09\n",message);if(lastWarning!=message){lastWarning=message;Print("JX V4.09: ",message);PlaySound("alert.wav");Alert("Jenvu Inc. | JX V4.09\n",message);}}
+bool configurationReady=false,connected=false;
+datetime lastPoll=0,lastReport=0;
+
+// Hard configuration problem: one popup + beep, then the HUD keeps the detail.
+void Warn(string shortText,string detail){
+ status=shortText;
+ if(lastWarning!=detail){lastWarning=detail;Print("JX V4.09: ",detail);PlaySound("alert.wav");Alert("Jenvu Inc. | JX V4.09\n",detail);}
+}
+// Temporary network blip: journal only. No popup, no beep, the bot keeps retrying.
+void Note(string detail){Print("JX V4.09: ",detail);}
+
 bool GoldSymbol(string symbol){StringToUpper(symbol);int prefix=StringFind(symbol,"XAUUSD")==0?6:StringFind(symbol,"GOLD")==0?4:0;if(prefix==0)return false;for(int i=prefix;i<StringLen(symbol);i++){ushort c=StringGetCharacter(symbol,i);if(!((c>=65&&c<=90)||(c>=48&&c<=57)||c==46||c==95||c==45))return false;}return true;}
+
 string signal="",side="";
 double initial=0,risk=0,remoteSL=0;
 bool authorized=false,ready=false;
-datetime lastPoll=0,lastReport=0;
 
 string Escape(string s){StringReplace(s,"\\","\\\\");StringReplace(s,"\"","\\\"");return s;}
 string Value(string json,string key){
@@ -31,17 +43,17 @@ string Value(string json,string key){
 bool Post(string path,string payload,string &response){
  char body[],result[];string headers;
  StringToCharArray(payload,body,0,WHOLE_ARRAY,CP_UTF8);if(ArraySize(body)>0)ArrayResize(body,ArraySize(body)-1);
- ResetLastError();int code=WebRequest("POST",BASE+path,"Content-Type: application/json\r\n",3500,body,result,headers);
+ ResetLastError();int code=WebRequest("POST",BASE+path,"Content-Type: application/json\r\n",5000,body,result,headers);
  int error=GetLastError();
  response=CharArrayToString(result,0,WHOLE_ARRAY,CP_UTF8);
  bool valid=code==200 && Value(response,"valid")=="true";
- if(!valid){
-  if(code==-1&&error==4014)Warn("WebRequest is not allowed. MT5: Tools -> Options -> Expert Advisors -> Allow WebRequest for listed URL: https://jenvu.com. Click OK, then reattach JX V4.09.");
-  else if(code==403)Warn("IP or license verification failed. Copy your private license from Jenvu, enter the registered public IP, and check your active Ultra plan and linked MT5 account. No new trades are allowed.");
-  else if(code==400)Warn("Invalid connection details. Check the private license and registered public IP, then reattach JX V4.09.");
-  else Warn("Connection unavailable. Check internet and MT5 WebRequest permission for https://jenvu.com. The bot will retry; no new entries until verified. Existing broker SL and local protection remain active.");
- }
- return valid;
+ if(valid){connected=true;return true;}
+ connected=false;
+ if(code==-1&&error==4014)Warn("WebRequest blocked — allow https://jenvu.com","Allow WebRequest for https://jenvu.com in MT5: Tools -> Options -> Expert Advisors -> Allow WebRequest for listed URL. Click OK, then reattach JX V4.09.");
+ else if(code==403)Warn("License or IP not accepted","License or IP not accepted. Copy your private license from the Jenvu Bot page, enter your registered public IP, and check your active Ultra plan and linked MT5 account.");
+ else if(code==400)Warn("Check license and IP","Invalid connection details. Check the private license and registered public IP, then reattach JX V4.09.");
+ else Note("Connection unavailable (HTTP "+IntegerToString(code)+", error "+IntegerToString(error)+"). Retrying automatically; open trades keep their SL, TP and local trailing.");
+ return false;
 }
 string Auth(){return "\"license_key\":\""+Escape(connectionKey)+"\",\"ip\":\""+Escape(connectionIP)+"\",\"mt5_account\":\""+(string)AccountInfoInteger(ACCOUNT_LOGIN)+"\",\"symbol\":\""+Escape(_Symbol)+"\",\"timeframe\":30";}
 string Key(string s){return scope+s;}
@@ -72,15 +84,16 @@ void CloseOwned(){
  for(int i=PositionsTotal()-1;i>=0;i--){ulong ticket=PositionGetTicket(i);if(!Owned(ticket))continue;
   Save("exit",1);if(!tx.PositionClose(ticket)||!Filled())status="Exit pending — retrying";
  }
- if(Position()==0){Save("exit",0);status="Closed — waiting for next signal";}
+ if(Position()==0){Save("exit",0);status="Waiting for the next Gold M30 signal";}
 }
+// Runs on every tick and every second with or without a server connection.
 void Protect(){
  ulong ticket=Position();if(ticket==0)return;
  if(Stored("exit")>0){CloseOwned();return;}
  if(!Owned(ticket))return;
  bool buy=PositionGetInteger(POSITION_TYPE)==POSITION_TYPE_BUY;
  double sl=PositionGetDouble(POSITION_SL),tp=PositionGetDouble(POSITION_TP),volume=PositionGetDouble(POSITION_VOLUME);
- double entry=Stored("entry"),r=Stored("risk");if(entry<=0||r<=0){status="Existing position — broker SL retained";return;}
+ double entry=Stored("entry"),r=Stored("risk");if(entry<=0||r<=0){status="Open trade held — broker SL retained";return;}
  MqlTick q;if(!SymbolInfoTick(_Symbol,q))return;double px=buy?q.bid:q.ask;
  // Only observed post-entry executable broker quotes arm the local ladder.
  double attained=(buy?px-entry:entry-px)/r;
@@ -111,7 +124,12 @@ void Protect(){
 }
 void Poll(){
  string result;bool ok=Post("state","{"+Auth()+"}",result);
- if(!ok){authorized=false;return;}
+ if(!ok){
+  authorized=false;
+  // Emergency behaviour: no new entries, but the open trade stays fully protected locally.
+  status="No new trades until connection returns";
+  return;
+ }
  lastWarning="";
  authorized=true;long server=StringToInteger(Value(result,"server_time"));if(MathAbs((double)(TimeGMT()-server))>20){status="Stale state — no new entries";return;}
  string id=Value(result,"signal_id"),state=Value(result,"state"),direction=Value(result,"side");
@@ -123,7 +141,7 @@ void Poll(){
   return;
  }
  if(!ready){ready=true;}
- if(state!="open"||Value(result,"entry_allowed")!="true"||idNum<=0||idNum<=Stored("consumed")){status="Connected — waiting for a fresh Gold M30 entry";return;}
+ if(state!="open"||Value(result,"entry_allowed")!="true"||idNum<=0||idNum<=Stored("consumed")){status="Waiting for the next Gold M30 signal";return;}
  if(direction!="BUY"&&direction!="SELL")return;
  // Do not interfere with manual/other-EA netting exposure.
  if(AccountInfoInteger(ACCOUNT_MARGIN_MODE)!=ACCOUNT_MARGIN_MODE_RETAIL_HEDGING&&PositionSelect(_Symbol)){status="Other position exists — entry skipped";Save("consumed",idNum);return;}
@@ -167,14 +185,24 @@ void Report(string event="tick",string reason=""){
  string payload="{"+Auth()+",\"balance\":"+Number(AccountInfoDouble(ACCOUNT_BALANCE))+",\"equity\":"+Number(AccountInfoDouble(ACCOUNT_EQUITY))+",\"today_profit\":"+Number(profit)+",\"open_trades\":"+(string)opened+",\"open_lots\":"+Number(lots)+",\"trades_today\":"+(string)closedToday+",\"event\":\""+event+"\",\"reason\":\""+reason+"\",\"trades\":["+trades+"]}";
  string response;if(Post("report",payload,response)){if(event!="stop")Save("reportAck",nextAck);}else Print("Jenvu: usage report not confirmed; will retry. No credentials logged.");
 }
-void Hud(){Comment("Jenvu Inc. | JX V4.09 · Gold M30\n",status,"\nLot: ",DoubleToString(Lot(),2)," · ",FixedLot>0?"Fixed":"Balance scaled","\n",Position()>0?"Trade active — broker SL and local protection":"No owned position");}
+// Compact, left-aligned HUD. The connection word always sits on its own first line.
+void Hud(){
+ bool hasTrade=Position()>0;
+ string out="Jenvu Inc. | JX V4.09 · Gold M30\n";
+ out+=connected?"Status:  Connected\n":"Status:  Offline — reconnecting automatically\n";
+ out+="Mode:    "+status+"\n";
+ out+="Lot:     "+DoubleToString(Lot(),2)+" · "+(FixedLot>0?"Fixed":"Balance scaled")+"\n";
+ out+=hasTrade?"Trade:   Open — SL, TP and local trailing running\n":"Trade:   No open trade\n";
+ out+="Safety:  Broker SL + local trailing always active";
+ Comment(out);
+}
 int OnInit(){
  connectionKey=LicenseKey;StringTrimLeft(connectionKey);StringTrimRight(connectionKey);
  connectionIP=MyIP;StringTrimLeft(connectionIP);StringTrimRight(connectionIP);
- if(!GoldSymbol(_Symbol)){Warn("Invalid symbol. JX V4.09 works only on Gold: XAUUSD or GOLD, including broker suffixes. Open a Gold M30 chart and reattach the bot.");return INIT_SUCCEEDED;}
- if(_Period!=PERIOD_M30){Warn("Invalid timeframe. JX V4.09 requires M30 (30 minutes). Select M30 and reattach the bot.");return INIT_SUCCEEDED;}
- if(AccountInfoString(ACCOUNT_CURRENCY)!="USD"){Warn("Invalid account currency. JX V4.09 currently requires a USD-denominated MT5 account.");return INIT_SUCCEEDED;}
- if(StringLen(connectionKey)!=24||connectionIP==""||FixedLot<0){Warn("Invalid license, IP or lot setting. Copy the private license from the Jenvu Bot page, enter your registered public IP and use FixedLot = 0 for automatic lots, or a positive fixed lot.");return INIT_SUCCEEDED;}
+ if(!GoldSymbol(_Symbol)){Warn("Gold symbol required","Invalid symbol. JX V4.09 works only on Gold: XAUUSD or GOLD, including broker suffixes. Open a Gold M30 chart and reattach the bot.");return INIT_SUCCEEDED;}
+ if(_Period!=PERIOD_M30){Warn("M30 timeframe required","Invalid timeframe. JX V4.09 requires M30 (30 minutes). Select M30 and reattach the bot.");return INIT_SUCCEEDED;}
+ if(AccountInfoString(ACCOUNT_CURRENCY)!="USD"){Warn("USD account required","Invalid account currency. JX V4.09 currently requires a USD-denominated MT5 account.");return INIT_SUCCEEDED;}
+ if(StringLen(connectionKey)!=24||connectionIP==""||FixedLot<0){Warn("Check license and IP","Invalid license, IP or lot setting. Copy the private license from the Jenvu Bot page, enter your registered public IP and use FixedLot = 0 for automatic lots, or a positive fixed lot.");return INIT_SUCCEEDED;}
  string broker=AccountInfoString(ACCOUNT_SERVER);uint hash=2166136261;
  for(int j=0;j<StringLen(broker);j++)hash=(hash^StringGetCharacter(broker,j))*16777619;
  scope="JV."+(string)AccountInfoInteger(ACCOUNT_LOGIN)+"."+(string)hash+"."+_Symbol+".";

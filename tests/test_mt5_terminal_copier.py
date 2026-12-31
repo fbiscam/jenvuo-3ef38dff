@@ -59,8 +59,7 @@ int main(){
             subprocess.run(['g++','-std=c++17',str(source),'-o',str(binary)],check=True,capture_output=True,text=True)
             subprocess.run([str(binary)],check=True)
 
-
-    def test_actual_gold_symbol_and_audible_connection_errors(self):
+    def test_only_configuration_faults_reach_the_trader(self):
         stubs = r"""
 #include <cassert>
 #include <cmath>
@@ -68,33 +67,103 @@ int main(){
 #include <vector>
 #include <algorithm>
 using string=std::string;using ushort=unsigned short;
-const int CP_UTF8=1,WHOLE_ARRAY=-1;int code=200,error=0,sounds=0,alerts=0;string bodyText="{\"valid\":true}",status,lastWarning,BASE="https://jenvu.com/";
+const int CP_UTF8=1,WHOLE_ARRAY=-1;
+int code=200,error=0,sounds=0,alerts=0;
+string bodyText="{\"valid\":true}",status,lastWarning,lastAlert,BASE="https://jenvu.com/";
+bool connected=false;
 void StringToUpper(string &s){std::transform(s.begin(),s.end(),s.begin(),::toupper);}
 int StringFind(string s,string part,int p=0){auto n=s.find(part,p);return n==string::npos?-1:n;}
 int StringLen(string s){return s.size();}ushort StringGetCharacter(string s,int i){return s.at(i);}
 string StringSubstr(string s,int i,int n){return s.substr(i,n);}
+string IntegerToString(long n){return std::to_string(n);}
 void StringToCharArray(string s,std::vector<char>&v,int,int,int){v.assign(s.begin(),s.end());v.push_back(0);}
 int ArraySize(std::vector<char> v){return v.size();}void ArrayResize(std::vector<char>&v,int n){v.resize(n);}
 void ResetLastError(){}int GetLastError(){return error;}
 int WebRequest(string,string,string,int,std::vector<char>,std::vector<char>&r,string&){r.assign(bodyText.begin(),bodyText.end());return code;}
 string CharArrayToString(std::vector<char> v,int,int,int){return string(v.begin(),v.end());}
-template<typename... T>void Comment(T...){ }template<typename... T>void Print(T...){ }
-template<typename... T>void Alert(T...){alerts++;}bool PlaySound(string){sounds++;return true;}
+template<typename... T>void Comment(T...){ }
+template<typename... T>void Print(T...){ }
+void alertAdd(){}
+void alertAdd(const char* s){lastAlert+=s;}
+void alertAdd(const string& s){lastAlert+=s;}
+template<typename A,typename...R>void alertAdd(A a,R... r){alertAdd(a);alertAdd(r...);}
+template<typename... T>void Alert(T... t){alerts++;lastAlert="";alertAdd(t...);}
+bool PlaySound(string){sounds++;return true;}
 """
         main = r"""
 int main(){
  assert(GoldSymbol("XAUUSD"));assert(GoldSymbol("XAUUSDm"));assert(GoldSymbol("GOLD.pro"));assert(!GoldSymbol("EURUSD"));assert(!GoldSymbol("BTCUSD"));assert(!GoldSymbol("XAUUSD!"));
- string response;assert(Post("state","{}",response));
- code=-1;error=4014;assert(!Post("state","{}",response));assert(status.find("Tools -> Options -> Expert Advisors")!=string::npos);assert(status.find("https://jenvu.com")!=string::npos);assert(sounds==1&&alerts==1);
+ string response;
+ // A healthy answer marks the bot connected.
+ assert(Post("state","{}",response));assert(connected);
+ // WebRequest blocked: one popup + beep, and the popup names the URL to allow.
+ code=-1;error=4014;
+ assert(!Post("state","{}",response));assert(!connected);
+ assert(lastAlert.find("https://jenvu.com")!=string::npos);
+ assert(lastAlert.find("Expert Advisors")!=string::npos);
+ assert(sounds==1&&alerts==1);
+ // The same fault repeating must not spam the trader.
  assert(!Post("state","{}",response));assert(sounds==1&&alerts==1);
- code=403;error=0;assert(!Post("state","{}",response));assert(status.find("IP or license verification failed")!=string::npos);assert(sounds==2&&alerts==2);
- code=503;assert(!Post("state","{}",response));assert(status.find("will retry")!=string::npos);assert(sounds==3&&alerts==3);
+ // License or IP refused: a different, still short popup.
+ code=403;error=0;
+ assert(!Post("state","{}",response));assert(alerts==2&&sounds==2);
+ assert(lastAlert.find("License or IP not accepted")!=string::npos);
+ assert(status.find("License or IP not accepted")!=string::npos);
+ // A plain network blip stays silent: no popup, no beep, the bot just retries.
+ code=503;
+ assert(!Post("state","{}",response));assert(alerts==2&&sounds==2);
+ assert(!connected);
+ // Recovery restores the connected flag.
+ code=200;bodyText="{\"valid\":true}";
+ assert(Post("state","{}",response));assert(connected);
 }
 """
-        functions = '\n'.join(function(n) for n in ['Warn','GoldSymbol','Value','Post']).replace('char body[],result[];','std::vector<char> body,result;')
+        functions = '\n'.join(function(n) for n in ['Warn','Note','GoldSymbol','Value','Post']).replace('char body[],result[];','std::vector<char> body,result;')
         with tempfile.TemporaryDirectory() as path:
             path=pathlib.Path(path);source=path/'errors.cpp';binary=path/'errors'
             source.write_text(stubs+functions+main)
+            subprocess.run(['g++','-std=c++17',str(source),'-o',str(binary)],check=True,capture_output=True,text=True)
+            subprocess.run([str(binary)],check=True)
+
+    def test_hud_puts_the_connection_word_first(self):
+        stubs = r"""
+#include <cassert>
+#include <cstdio>
+#include <string>
+using string=std::string;
+string status,hudText;
+bool connected=false;
+double FixedLot=0;
+string DoubleToString(double n,int d){char b[64];snprintf(b,sizeof b,"%.*f",d,n);return string(b);}
+double Lot(){return 0.05;}
+int positionCount=0;
+unsigned long Position(){return positionCount;}
+void hudAdd(){}
+void hudAdd(const char* s){hudText+=s;}
+void hudAdd(const string& s){hudText+=s;}
+template<typename A,typename...R>void hudAdd(A a,R... r){hudAdd(a);hudAdd(r...);}
+template<typename... T>void Comment(T... t){hudText+="\n";hudAdd(t...);}
+"""
+        main = r"""
+int main(){
+ connected=true;status="Waiting for the next Gold M30 signal";positionCount=0;
+ Hud();
+ assert(hudText.find("Status:  Connected")!=string::npos);
+ // "Connected" must be the first connection word on the chart, not buried in a sentence.
+ assert(hudText.find("Connected")==hudText.find("Status:  ")+9);
+ assert(hudText.find("Mode:    Waiting for the next Gold M30 signal")!=string::npos);
+ assert(hudText.find("Trade:   No open trade")!=string::npos);
+ assert(hudText.find("Safety:  Broker SL + local trailing always active")!=string::npos);
+ hudText="";positionCount=1;Hud();
+ assert(hudText.find("Trade:   Open — SL, TP and local trailing running")!=string::npos);
+ hudText="";connected=false;Hud();
+ assert(hudText.find("Status:  Offline — reconnecting automatically")!=string::npos);
+ assert(hudText.find("Connected")==string::npos);
+}
+"""
+        with tempfile.TemporaryDirectory() as path:
+            path=pathlib.Path(path);source=path/'hud.cpp';binary=path/'hud'
+            source.write_text(stubs+function('Hud')+main)
             subprocess.run(['g++','-std=c++17',str(source),'-o',str(binary)],check=True,capture_output=True,text=True)
             subprocess.run([str(binary)],check=True)
 
