@@ -4,9 +4,10 @@ import * as React from "react";
 /* JX Bot feature cards ("Works inside MetaTrader 5" + 3 more) — shared by /jx-bot and the homepage. */
 
 /** JX Bot mascot: round face with two slanted, blinking eyes. */
-export function JxFace({ className = "", eyes = "bg-background" }: { className?: string; eyes?: string }) {
+export type JxFaceMotion = "roam" | "look" | "nod" | "tilt" | "bounce";
+export function JxFace({ className = "", eyes = "bg-background", motion }: { className?: string; eyes?: string; motion?: JxFaceMotion }) {
   return (
-    <span className={`relative inline-block rounded-full ${/(^| )bg-/.test(className) ? "" : "bg-foreground"} ${className}`} aria-hidden>
+    <span className={`relative inline-block shrink-0 rounded-full ${motion ? `jx-face-${motion}` : ""} ${/(^| )bg-/.test(className) ? "" : "bg-foreground"} ${className}`} aria-hidden>
       <span className={`jx-eye absolute left-[38%] top-[14%] h-[30%] w-[17%] rotate-[28deg] rounded-full ${eyes}`} />
       <span className={`jx-eye absolute left-[68%] top-[20%] h-[30%] w-[17%] rotate-[28deg] rounded-full ${eyes}`} />
     </span>
@@ -41,7 +42,7 @@ function CheckRow({ children }: { children: React.ReactNode }) {
 function WorksCard() {
   return (
     <Card title="Works inside MetaTrader 5" text="Add your PC or RDP's IP once. The bot checks it with Jenvu on start and trades only while the IP and your plan match.">
-      <div className="jx-note"><JxFace className="size-5" /><div><div className="jx-note-byline">JX Bot <span>Just now</span></div><p>IP verified. Your MetaTrader workspace is ready.</p></div></div>
+      <div className="jx-note"><JxFace className="size-5" motion="tilt" /><div><div className="jx-note-byline">JX Bot <span>Just now</span></div><p>IP verified. Your MetaTrader workspace is ready.</p></div></div>
       <div className="jx-preview-window">
         <WindowBar title="MetaTrader 5" />
         <div className="jx-preview-heading"><span>Account connection</span><span className="jx-status-pill"><ShieldCheck size={12} /> Verified</span></div>
@@ -113,4 +114,4 @@ export function JxBotFeatures() {
 }
 
 /** Original dashboard mark: black outline, white center; public pages use product artwork. */
-export function JxDashboardMark(){return <svg className="jx-dashboard-mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="var(--background)" stroke="currentColor" strokeWidth="1.25"/><g className="jx-dashboard-eyes"><path d="M12 6.5l-1.5 5M18 7.5l-1.5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></g></svg>;}
+export function JxDashboardMark(){return <svg className="jx-dashboard-mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#ffffff" stroke="#000000" strokeWidth="1.25"/><g className="jx-dashboard-eyes"><path d="M12 6.5l-1.5 5M18 7.5l-1.5 5" stroke="#000000" strokeWidth="2" strokeLinecap="round"/></g></svg>;}

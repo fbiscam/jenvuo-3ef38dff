@@ -110,7 +110,7 @@ export default function SiteHeader() {
               )}
             </div>
             <Link to="/platform" activeProps={ACTIVE}>API Platform</Link>
-            <Link to="/jx-bot" activeProps={ACTIVE} className="inline-flex items-center gap-2"><JxFace className="size-5"/>JX Bot</Link>
+            <Link to="/jx-bot" activeProps={ACTIVE} className="inline-flex items-center gap-2"><JxFace className="size-5" motion="roam"/>JX Bot</Link>
             <Link to="/pricing" activeProps={ACTIVE}>Pricing</Link>
           </nav>
           )}
@@ -197,7 +197,7 @@ export default function SiteHeader() {
                       { to: "/download", label: "Download app" },
                     ].map((it) => (
                       <Link key={it.label} to={it.to} role="menuitem" onClick={() => setTryOpen(false)} className="flex items-center justify-between rounded-none px-3 py-2.5 text-foreground hover:bg-muted">
-                        <span className="inline-flex items-center gap-2">{it.to === "/jx-bot" && <JxFace className="size-5"/>}{it.label}</span> <span className="text-[11px] text-muted-foreground">↗</span>
+                        <span className="inline-flex items-center gap-2">{it.to === "/jx-bot" && <JxFace className="size-5" motion="roam"/>}{it.label}</span> <span className="text-[11px] text-muted-foreground">↗</span>
                       </Link>
                     ))}
                     {isAuthed && (
@@ -263,7 +263,7 @@ export default function SiteHeader() {
                   onClick={() => setMobileMenuOpen(false)}
                   className="inline-flex items-center gap-2 rounded-none px-3 py-3 hover:bg-muted"
                 >
-                  {it.to === "/jx-bot" && <JxFace className="size-5"/>}{it.label}
+                  {it.to === "/jx-bot" && <JxFace className="size-5" motion="roam"/>}{it.label}
                 </Link>
               ))}
               {isAuthed ? (

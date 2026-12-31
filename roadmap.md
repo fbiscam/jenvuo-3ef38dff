@@ -310,3 +310,8 @@
 - [x] Selectable 0.01/0.02/0.05/0.10 lots, directional price points/weighted realized R and 70/30 breakdown; archive and trading rules unchanged. Pip conventions are broker-specific, so use price points without assuming a universal pip.
 - [x] 500 chart/Signals tests pass, fresh build OK; running public Signals lot changes and reload pass at 1280/390px. Current utils helper returns string; reported line-8 error absent.
 - [ ] Full signed-in Terminal refresh/tab-return/rollover check awaits a valid app-approved session; disposable test login redirects to auth. No guard bypassed. Same-candle wick order cannot be reconstructed from closed OHLC, so no promise of exact tick history or broker execution.
+
+# Dec 31 logo, release info and closed-label finish
+- [x] Sidebar Bot mark pure white; header mascot roams and winks; distinct motion per placement; homepage mascot on Bot and Bot Usage headings.
+- [x] JX V4.09 shown as available on public Bot page, Pricing, dashboard and Ask Jenvu facts.
+- [x] Closed-at-entry trades print one combined label; near labels are moved apart (7 label tests pass). Header motion verified in browser; signed-in dashboard/Terminal screens not exercised.

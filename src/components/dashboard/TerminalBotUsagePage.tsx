@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { SESSION_GAP_MS, sessionEndCause } from '@/lib/mt5-licenses';
 import { useAuthUser } from '@/hooks/useAuthUser';
 import { settingsBtn } from '@/components/settings/SettingsCard';
-import { JxDashboardMark } from '@/components/jxbot/JxBotFeatures';
+import { JxFace } from '@/components/jxbot/JxBotFeatures';
 import { shouldPoll } from '@/lib/poll';
 
 const usd=(n:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n);
@@ -26,7 +26,7 @@ export default function TerminalBotUsagePage({page,onPage,days=7,onDays}:{page:n
  const daily=total?.daily??[];const chartMax=Math.max(1,...daily.map(d=>Math.abs(d.net)));
  const connected=[...latest.values()].filter(row=>Date.now()-Date.parse(row.updated_at)<=SESSION_GAP_MS).length;
  return <section className="terminal-bot-page mx-auto min-w-0 w-full max-w-[1100px] space-y-6 pb-10 text-foreground" aria-label="Bot Usage">
-  <div className="flex flex-wrap items-center justify-between gap-4"><div className="flex items-center gap-3"><JxDashboardMark/><div><h1 className="text-[30px] font-normal tracking-tight sm:text-[34px]">Bot Usage</h1></div></div><div className="flex gap-2"><Link to="/dashboard/usage" className={settingsBtn}>API Usage</Link><Link to="/dashboard/jx-bot" className={settingsBtn}>Manage IPs</Link></div></div>
+  <div className="flex flex-wrap items-center justify-between gap-4"><div className="flex items-center gap-3"><JxFace className="size-7" motion="nod"/><div><h1 className="text-[30px] font-normal tracking-tight sm:text-[34px]">Bot Usage</h1></div></div><div className="flex gap-2"><Link to="/dashboard/usage" className={settingsBtn}>API Usage</Link><Link to="/dashboard/jx-bot" className={settingsBtn}>Manage IPs</Link></div></div>
   <p className="revival-settings-lead">Your Gold M30 receiver activity, account connection and actual reported profit. Detailed trade history is below.</p>
   <div className="flex flex-wrap items-center justify-between gap-3"><p className="revival-usage-updated" role="status">{usage.isFetching||history.isFetching?"Updating…":"Reports refresh every 15 seconds while this page is visible"}</p><Select value={String(days)} onValueChange={v=>onDays?.(v==='40'?40:7)}><SelectTrigger className="w-40" aria-label="Profit period"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="7">Last 7 days</SelectItem><SelectItem value="40">Last 40 days</SelectItem></SelectContent></Select></div>
   {(usage.isError||history.isError)&&<div role="alert">Could not load bot activity. <button className={settingsBtn} onClick={()=>{void usage.refetch();void history.refetch();}}>Try again</button></div>}

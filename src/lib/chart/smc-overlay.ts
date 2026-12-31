@@ -30,7 +30,7 @@ import { strongSwingKeys } from "./swing-strength";
 import { computeSwingTradePlan, type SwingTradePlan } from "./swing-trade-plan";
 import { confirmationTrade } from "./confirmation-trade";
 import { isConfirmationEntrySpike } from "./entry-spike";
-import { swingRiskLabels } from "./swing-risk-labels";
+import { swingRiskLabels, closedTradeLabels, stackLabelBaselines } from "./swing-risk-labels";
 import { replaySwingEntries, swingLevelsVisible, type SwingEntryTrade } from "./swing-entry-history";
 import { computeEarlyEntry, type EarlyEntry } from "./early-entry";
 import {
@@ -1368,9 +1368,9 @@ export function renderSmcOverlay(
     ctx.save();
     ctx.font = "700 11px 'JetBrains Mono', ui-monospace, monospace";
     ctx.lineWidth = 1.25;
-    for (const [name, price, color] of rows) {
-      const y = pr.y(price);
-      if (y == null) continue;
+    const drawn = rows.flatMap((row) => { const y = pr.y(row[1]); return y == null ? [] : [{ row, y }]; });
+    const baselines = stackLabelBaselines(drawn.map((d) => d.y));
+    for (const [index, { row: [name, price, color], y }] of drawn.entries()) {
       ctx.strokeStyle = color;
       ctx.setLineDash(name === "SL" || name.endsWith("ENTRY") ? [] : [4, 3]);
       ctx.beginPath();
@@ -1723,20 +1723,19 @@ export function renderSmcOverlay(
     ctx.save();
     ctx.font = "11px 'JetBrains Mono', ui-monospace, monospace";
     ctx.lineWidth = 1.25;
-    const rows: Array<[string, number, string]> = b.exitT !== undefined
-      ? [[`Last ${b.side} ENTRY`, b.entry, '#FD5510'], ...((b.exit ?? b.entry) === (b.initialSl ?? b.sl) ? [] : [['Initial SL', b.initialSl ?? b.sl, 'rgb(239,68,68)'] as [string,number,string]]), [`Closed · ${b.exitReason ?? 'Exit'}`, b.exit ?? b.entry, '#888888']]
+    const rows: Array<[string, number, string]> = b.exitT !== undefined ? closedTradeLabels(b)
       : swingRiskLabels(b);
     if (smc.estimatedTp1 != null) rows.push(["Estimated TP1", smc.estimatedTp1, "#089981"]);
-    for (const [name, price, color] of rows) {
-      const y = pr.y(price);
-      if (y == null) continue;
+    const drawn = rows.flatMap((row) => { const y = pr.y(row[1]); return y == null ? [] : [{ row, y }]; });
+    const baselines = stackLabelBaselines(drawn.map((d) => d.y));
+    for (const [index, { row: [name, price, color], y }] of drawn.entries()) {
       const start = Math.max(0, x0), end = Math.min(pr.width, x1);
       ctx.strokeStyle = color; ctx.fillStyle = color;
       ctx.setLineDash(name.startsWith("SL") || name === "Estimated TP1" ? [4, 3] : []);
       ctx.beginPath(); ctx.moveTo(start, y); ctx.lineTo(end, y); ctx.stroke();
       const text = name === "Breakeven" ? name : `${name} ${price.toFixed(price < 10 ? 5 : 2)}`;
       const labelX = Math.max(4, Math.min(end - ctx.measureText(text).width - 4, pr.width - ctx.measureText(text).width - 4));
-      ctx.fillText(text, labelX, y - 5);
+      ctx.fillText(text, labelX, baselines[index] ?? y - 5);
     }
     ctx.restore();
   };
