@@ -2,6 +2,7 @@ import { restrictedTerminalRequest, TERMINAL_STRATEGY_REFUSAL, TERMINAL_STRATEGY
 import { TRADING_KNOWLEDGE } from "./trading-knowledge";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { ASK_JENVU_LIMITS } from "./ask-jenvu-quota";
 import { LOVABLE_DEFAULT_TEXT_SDK_MODEL } from "./lovable-text-models";
 
 const Input = z.object({
@@ -61,13 +62,18 @@ export const askJenvu = createServerFn({ method: "POST" })
     if (history.at(-1)?.role !== "user") return { ok: false, error: "Please type a question." };
 
     if (restrictedTerminalRequest(history.at(-1)?.content ?? "", history.slice(-4, -1).filter(m => m.role === "user").map(m => m.content).join(" "))) return { ok: true, text: TERMINAL_STRATEGY_REFUSAL, followUps: [], showSales: false, agent: false };
+
+    // Durable daily allowance: per visitor address, all visitors together, and per account.
+    const { takeAskJenvuQuota } = await import("@/lib/ask-jenvu-quota.server");
+    const quota = await takeAskJenvuQuota(userId, ip);
+    if (!quota.allowed) return { ok: false, error: quota.error };
     try {
       // Website replies deliberately bypass the shared provider-first chain.
       const stream = await streamResponse({
         model: LOVABLE_DEFAULT_TEXT_SDK_MODEL,
         instructions: SYSTEM(publicTerminalKnowledge(getRelevantJenvuKnowledge(history.slice(-3).filter((m) => m.role === "user").map((m) => m.content).join(" ")))),
         input: [toServerOwnedMessage(history)],
-        max_output_tokens: 4000,
+        max_output_tokens: userId ? ASK_JENVU_LIMITS.accountMaxOutputTokens : ASK_JENVU_LIMITS.visitorMaxOutputTokens,
         reasoning: { effort: "none" },
       });
       let content = "";
