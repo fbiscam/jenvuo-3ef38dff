@@ -59,6 +59,93 @@ int main(){
             subprocess.run(['g++','-std=c++17',str(source),'-o',str(binary)],check=True,capture_output=True,text=True)
             subprocess.run([str(binary)],check=True)
 
+    def test_actual_remote_risk_lot_and_double_confirmation(self):
+        stubs = r"""
+#include <cassert>
+#include <cmath>
+#include <algorithm>
+#include <string>
+using string=std::string;
+const string _Symbol="XAUUSD";
+const int SYMBOL_VOLUME_MIN=1,SYMBOL_VOLUME_STEP=2,SYMBOL_VOLUME_MAX=3,ACCOUNT_BALANCE=6,ORDER_TYPE_BUY=1,ORDER_TYPE_SELL=2;
+double balance=2500,balanceUnit=2500,lotPerUnit=.05,riskPerUnit=50,minimum=.01,step=.01,maximum=100;
+bool calc=true;
+double SymbolInfoDouble(string,int f){return f==1?minimum:f==2?step:maximum;}
+double AccountInfoDouble(int){return balance;}
+double MathFloor(double x){return std::floor(x);}double MathMin(double a,double b){return std::min(a,b);}double MathAbs(double x){return std::abs(x);}
+double NormalizeDouble(double x,int d){double p=std::pow(10,d);return std::round(x*p)/p;}
+bool OrderCalcProfit(int type,string,double lots,double entry,double stop,double &loss){loss=(type==ORDER_TYPE_BUY?stop-entry:entry-stop)*100*lots;return calc;}
+"""
+        main = r"""
+int main(){
+ assert(std::abs(RiskLot(100,90,true)-.05)<1e-8);
+ assert(std::abs(RiskLot(100,85.23,true)-.03)<1e-8);
+ balance=10000;assert(std::abs(RiskLot(100,85.23,true)-.13)<1e-8);
+ balance=200000;assert(std::abs(RiskLot(100,114.77,false)-2.70)<1e-8);
+ calc=false;assert(RiskLot(100,90,true)==0);
+ string previous="";long last=0;int count=0;
+ assert(!ConfirmCommand("BUY:1",1000,2,previous,last,count));
+ assert(!ConfirmCommand("BUY:1",1000,2,previous,last,count));
+ assert(ConfirmCommand("BUY:1",2000,2,previous,last,count));
+ assert(!ConfirmCommand("SELL:2",3000,2,previous,last,count));
+ assert(!ConfirmCommand("",0,2,previous,last,count));assert(count==0);
+ assert(!ConfirmCommand("EXIT:1",4000,2,previous,last,count));
+ assert(ConfirmCommand("EXIT:1",5000,2,previous,last,count));
+}
+"""
+        with tempfile.TemporaryDirectory() as path:
+            path=pathlib.Path(path);source=path/'risk.cpp';binary=path/'risk'
+            source.write_text(stubs+'\n'.join(function(n) for n in ['Volume','RiskLot','ConfirmCommand'])+main)
+            subprocess.run(['g++','-std=c++17',str(source),'-o',str(binary)],check=True,capture_output=True,text=True)
+            subprocess.run([str(binary)],check=True)
+
+    def test_actual_broker_only_rr_ladder_and_offline_protection(self):
+        stubs = r"""
+#include <cassert>
+#include <cmath>
+#include <algorithm>
+#include <string>
+#include <map>
+using string=std::string;using ulong=unsigned long;
+const string _Symbol="XAUUSD";
+const int SYMBOL_VOLUME_MIN=1,SYMBOL_VOLUME_STEP=2,SYMBOL_TRADE_TICK_SIZE=3,SYMBOL_DIGITS=4,SYMBOL_TRADE_STOPS_LEVEL=5,SYMBOL_TRADE_FREEZE_LEVEL=6;
+const int POSITION_TYPE=1,POSITION_TYPE_BUY=0,POSITION_SL=2,POSITION_TP=3,POSITION_VOLUME=4,ACCOUNT_MARGIN_MODE=7,ACCOUNT_MARGIN_MODE_RETAIL_HEDGING=2;
+double _Point=.01,sl=90,tp=0,volume=.05,quote=100;bool buy=true,present=true;int closes=0,partials=0;
+string status;std::map<string,double> store;
+struct MqlTick{double bid,ask;};
+bool SymbolInfoTick(string,MqlTick &q){q.bid=quote;q.ask=quote;return true;}
+double SymbolInfoDouble(string,int f){return f==1||f==2||f==3?.01:0;}
+long SymbolInfoInteger(string,int f){return f==SYMBOL_DIGITS?2:0;}
+long PositionGetInteger(int){return buy?POSITION_TYPE_BUY:1;}
+double PositionGetDouble(int f){return f==POSITION_SL?sl:f==POSITION_TP?tp:volume;}
+long AccountInfoInteger(int){return ACCOUNT_MARGIN_MODE_RETAIL_HEDGING;}
+ulong Position(){return present?1:0;}bool Owned(ulong){return present;}
+double Stored(string k){return store[k];}void Save(string k,double v){store[k]=v;}
+double MathFloor(double x){return std::floor(x);}double MathCeil(double x){return std::ceil(x);}
+double MathMax(double a,double b){return std::max(a,b);}double MathMin(double a,double b){return std::min(a,b);}
+double NormalizeDouble(double x,int d){double p=std::pow(10,d);return std::round(x*p)/p;}
+bool Filled(){return true;}void CloseOwned(){closes++;present=false;}
+struct Trader{bool PositionClosePartial(ulong,double n){volume-=n;partials++;return true;}bool Buy(double,string){return false;}bool Sell(double,string){return false;}bool PositionModify(ulong,double n,double){sl=n;return true;}}tx;
+void reset(bool b){buy=b;present=true;closes=0;partials=0;sl=b?90:110;volume=.05;quote=100;store.clear();store["entry"]=100;store["risk"]=10;store["volume"]=.05;store["bestSL"]=sl;}
+"""
+        main = r"""
+int main(){
+ reset(true);quote=109;Protect();assert(partials==0&&sl==90);
+ quote=110;Protect();assert(partials==1&&std::abs(volume-.02)<1e-8&&sl==100);
+ quote=120;Protect();assert(partials==1&&sl==110);
+ quote=119;Protect();assert(sl==110&&closes==0);
+ quote=110;Protect();assert(closes==1);
+ reset(false);quote=90;Protect();assert(partials==1&&sl==100);
+ quote=80;Protect();assert(sl==90);quote=70;Protect();assert(sl==80);
+ quote=79;Protect();assert(sl==80&&closes==0);quote=80;Protect();assert(closes==1);
+}
+"""
+        with tempfile.TemporaryDirectory() as path:
+            path=pathlib.Path(path);source=path/'ladder.cpp';binary=path/'ladder'
+            source.write_text(stubs+'\n'.join(function(n) for n in ['Partial','RoundStop','ValidStop','Protect'])+main)
+            subprocess.run(['g++','-std=c++17',str(source),'-o',str(binary)],check=True,capture_output=True,text=True)
+            subprocess.run([str(binary)],check=True)
+
     def test_only_configuration_faults_reach_the_trader(self):
         stubs = r"""
 #include <cassert>

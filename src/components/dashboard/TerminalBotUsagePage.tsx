@@ -38,7 +38,7 @@ export default function TerminalBotUsagePage({page,onPage,days=7,onDays,account,
  const rangeLabel=hydrated?formatDay(range.from)+' – '+formatDay(range.to):'Selected UTC dates';
  const connected=[...latest.values()].filter(row=>(!account||row.mt5_account===account)&&Date.now()-Date.parse(row.updated_at)<=SESSION_GAP_MS).length;
  return <section className="terminal-bot-page mx-auto min-w-0 w-full max-w-[1100px] space-y-6 pb-10 text-foreground" aria-label="Bot Usage">
-  <div className="flex flex-wrap items-center justify-between gap-4"><div className="flex items-center gap-3"><JxFace className="size-7" motion="nod"/><div><h1 className="text-[30px] font-normal tracking-tight sm:text-[34px]">Bot Usage</h1></div></div><div className="flex flex-wrap items-center gap-2"><Select value={String(days)} onValueChange={v=>{if(v==='month'){const month=copierPreviousMonth();onFilter?.(month);}else onDays?.(v==='9'?9:v==='30'?30:7);}}><SelectTrigger className="w-40" aria-label="Profit period"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="7">Last 7 days</SelectItem><SelectItem value="9">Last 9 days</SelectItem><SelectItem value="30">Last 30 days</SelectItem><SelectItem value="month">Last calendar month</SelectItem></SelectContent></Select><Link to="/dashboard/usage" className={settingsBtn}>API Usage</Link><Link to="/dashboard/jx-bot" className={settingsBtn}>Manage IPs</Link></div></div>
+  <div className="flex flex-wrap items-center justify-between gap-4"><div className="flex items-center gap-3"><JxFace className="size-7" motion="nod"/><div><h1 className="text-[30px] font-normal tracking-tight sm:text-[34px]">Bot Usage</h1></div></div><div className="flex flex-wrap items-center gap-2"><Select value={from||to?(from===copierPreviousMonth().from&&to===copierPreviousMonth().to?"month":"custom"):String(days)} onValueChange={v=>{if(v==='month'){const month=copierPreviousMonth();onFilter?.(month);}else onDays?.(v==='9'?9:v==='30'?30:7);}}><SelectTrigger className="w-40" aria-label="Profit period"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="7">Last 7 days</SelectItem><SelectItem value="9">Last 9 days</SelectItem><SelectItem value="30">Last 30 days</SelectItem><SelectItem value="month">Last calendar month</SelectItem><SelectItem value="custom" disabled>Custom dates</SelectItem></SelectContent></Select><Link to="/dashboard/usage" className={settingsBtn}>API Usage</Link><Link to="/dashboard/jx-bot" className={settingsBtn}>Manage IPs</Link></div></div>
   <div className="space-y-2">
    <p className="revival-settings-lead !mt-0">Your Gold M30 receiver activity, account connection and actual reported profit. Detailed trade history is below.</p>
    <p className="revival-usage-updated !mt-0" role="status">{usage.isFetching||history.isFetching||profitHistory.isFetching?"Updating…":"Reports refresh every 15 seconds while this page is visible"}</p>
@@ -51,7 +51,7 @@ export default function TerminalBotUsagePage({page,onPage,days=7,onDays,account,
   </div>
   <div className="revival-usage-cards">
    <section className="revival-usage-card"><div className="revival-usage-row"><h2>Net closed P/L</h2><strong className={total?plTone(total.net):'text-muted-foreground'}>{total?usd(total.net):'—'}</strong></div><p>{rangeLabel} · Includes commission and swap</p></section>
-   <section className="revival-usage-card"><div className="revival-usage-row"><h2>Bot connection</h2><strong className={usage.isPending?'text-muted-foreground':connected?'pl-up':'pl-down'}>{usage.isPending?'Checking…':connected?'ON':'OFF'}</strong></div><p>{connected} connected account{connected===1?'':'s'} · {latest.size} reported</p></section>
+   <section className="revival-usage-card"><div className="revival-usage-row"><h2>Bot connection</h2><strong className={usage.isPending?'text-muted-foreground':connected?'pl-up':'pl-down'}>{usage.isPending?'Checking…':connected?'ON':'OFF'}</strong></div><p>{connected} connected account{connected===1?'':'s'} · {account?1:latest.size} reported</p></section>
    <section className="revival-usage-card"><h2>Made in this period</h2><dl className="revival-usage-made">{[['Closed deals',total?.closed_deals??'—'],['Active positions',total?.open_positions??'—'],['Floating P/L',total?usd(total.floating):'—']].map(([title,value])=><div key={title}><dt>{title}</dt><dd className={title==='Floating P/L'&&total?plTone(total.floating):undefined}>{value}</dd></div>)}</dl></section>
   </div>
   <section aria-label="Profit history">
@@ -77,7 +77,7 @@ export default function TerminalBotUsagePage({page,onPage,days=7,onDays,account,
  </section>;
 }
 
-function BotDatePicker({from,to,minDay,onApply}:{from:string;to:string;minDay:string;onApply:(from:string,to:string)=>void}){
+export function BotDatePicker({from,to,minDay,onApply}:{from:string;to:string;minDay:string;onApply:(from:string,to:string)=>void}){
  const local=(s:string)=>{const [y,m,d]=s.split('-').map(Number);return new Date(y??2027,(m??1)-1,d??1);};
  const key=(d:Date)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
  const [dates,setDates]=useState<DateRange|undefined>({from:local(from),to:local(to)}),[month,setMonth]=useState(local(to));

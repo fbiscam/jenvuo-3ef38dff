@@ -58,7 +58,7 @@ bool Post(string path,string payload,string &response){
  else Note("Connection unavailable (HTTP "+IntegerToString(code)+", error "+IntegerToString(error)+"). Retrying automatically; open trades keep their SL, TP and local trailing.");
  return false;
 }
-string Auth(){return "\"license_key\":\""+Escape(connectionKey)+"\",\"ip\":\""+Escape(connectionIP)+"\",\"mt5_account\":\""+(string)AccountInfoInteger(ACCOUNT_LOGIN)+"\",\"symbol\":\""+Escape(_Symbol)+"\",\"timeframe\":30";}
+string Auth(){return "\"license_key\":\""+Escape(connectionKey)+"\",\"ip\":\""+Escape(connectionIP)+"\",\"mt5_account\":\""+(string)AccountInfoInteger(ACCOUNT_LOGIN)+"\",\"symbol\":\""+Escape(_Symbol)+"\",\"timeframe\":30,\"protocol\":2";}
 string Key(string s){return scope+s;}
 double Stored(string s){return GlobalVariableCheck(Key(s))?GlobalVariableGet(Key(s)):0;}
 void Save(string s,double n){GlobalVariableSet(Key(s),n);GlobalVariablesFlush();}
@@ -172,6 +172,10 @@ void Poll(){
  string claim;
  if(!Post("claim","{"+Auth()+",\"signal_id\":\""+id+"\"}",claim)){ResetChecks();status="Entry claim unavailable — retrying verification";return;}
  if(Value(claim,"claimed")!="true"){Save("consumed",idNum);status="Signal already claimed or no longer eligible";return;}
+ // Re-read the executable quote AFTER the claim network call; no stale pre-request stop/lot.
+ if(!SymbolInfoTick(_Symbol,q)||TimeCurrent()-q.time>5){Save("consumed",idNum);status="Claimed signal requires a fresh broker quote — entry not sent";return;}
+ entry=buy?q.ask:q.bid;stop=RoundStop(entry+(buy?-r:r),buy);lot=RiskLot(entry,stop,buy);
+ if(lot<=0||!ValidStop(stop,buy)){Save("consumed",idNum);status="Claimed signal has invalid broker stop/volume — entry not sent";return;}
  // Consume before submission: broker timeout outcomes must never create duplicate exposure.
  Save("consumed",idNum);Save("active",idNum);Save("entry",entry);Save("risk",MathAbs(entry-stop));Save("volume",lot);Save("rr",0);Save("partialDone",0);Save("partialIntent",0);Save("exit",0);Save("bestSL",stop);
  bool sent=buy?tx.Buy(lot,_Symbol,0,stop,0,"JV:"+id):tx.Sell(lot,_Symbol,0,stop,0,"JV:"+id);

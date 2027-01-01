@@ -2,10 +2,12 @@ import { it } from "node:test";
 import assert from "node:assert/strict";
 import { BOT_DEFAULTS, botSettingsSchema, effectiveBotControls, botTargetUsd, botTargetPct, botNewsWindow, botCalendarCurrent, requireBotDbResult } from "./bot-controls";
 import { botControlsFor } from "./bot-controls.server";
-import { readBotAdmin, writeBotAdmin, writeBotLicense } from "./bot-controls-admin.server";
+import { readBotAdmin, writeBotAdmin, writeBotLicense, writeCopierAdmin } from "./bot-controls-admin.server";
 
 it("locked Ops cannot read controls or write global/individual commands", async () => {
   await assert.rejects(readBotAdmin(), /locked/);
+  const {COPIER_DEFAULTS}=await import("./copier-settings");
+  await assert.rejects(writeCopierAdmin({settings:COPIER_DEFAULTS,expected_updated_at:"2027-01-01T00:00:00Z"}),/locked/);
   await assert.rejects(writeBotAdmin({ settings: BOT_DEFAULTS, expected_updated_at: "2026-12-06T00:00:00Z" }), /locked/);
   await assert.rejects(writeBotLicense({ license_id: "id", admin_halt: true, close_positions: true }), /locked/);
 });

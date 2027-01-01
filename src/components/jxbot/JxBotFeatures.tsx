@@ -54,7 +54,7 @@ function WorksCard() {
 
 function CandlesCard() {
   return (
-    <Card title="Checks every candle" text="It receives Gold M30 Terminal entries and stop updates. The strategy stays on Jenvu; your broker credentials stay in MT5.">
+    <Card title="Checks every candle" text="It receives Gold M30 Terminal entries; the updated receiver uses broker prices for SL and RR trailing. The strategy stays on Jenvu; your broker credentials stay in MT5.">
       <div className="jx-scanner-stage"><div className="jx-preview-window">
         <WindowBar title="Candle scanner" />
         <div className="jx-preview-heading"><span>XAUUSD <small>M30</small></span><span className="jx-status-pill"><TrendingUp size={12} /> Terminal receiver</span></div>
@@ -89,7 +89,7 @@ function HoursCard() {
         <div className="jx-session-row"><span className="jx-session-icon"><Clock3 size={15} /></span><div><strong>Gold M30</strong><p>00:00–06:00 PKT pause</p></div><span className="jx-session-tag">Paused</span></div>
         <div className="jx-session-row"><span className="jx-session-icon"><Clock3 size={15} /></span><div><strong>Gold M30</strong><p>12:00–15:00 PKT pause</p></div><span className="jx-session-tag">Filtered</span></div>
         <div className="jx-session-row"><span className="jx-session-icon"><CirclePause size={15} /></span><div><strong>Server offline</strong><p>New entries · paused</p></div><span className="jx-session-tag">Off</span></div>
-        <div className="jx-schedule-footer">Open trades remain managed <ArrowUpRight size={13} /></div>
+        <div className="jx-schedule-footer">MT5 must stay online <ArrowUpRight size={13} /></div>
       </div>
     </Card>
   );
@@ -101,7 +101,7 @@ export function JxBotFeatures() {
       <h2 id="jx-features-title" className="text-center text-[30px] font-medium text-foreground md:text-[36px]">Everything you want in a trading bot</h2>
       <p className="mx-auto mt-4 max-w-[650px] text-center text-[17px] leading-relaxed text-foreground md:text-[18px]">
         Download the bot, add your IP and let it run. Each IP works with one MT5 account, and your dashboard shows every
-        trade, the daily target & ON/OFF.
+        trade, reported profit & ON/OFF.
       </p>
       <div className="mx-auto mt-12 grid max-w-[1200px] gap-6 md:grid-cols-2 md:gap-8">
         <WorksCard />
