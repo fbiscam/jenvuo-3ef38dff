@@ -1,4 +1,5 @@
 # JX V4.09 customer release
+- [x] Online Friday/holiday-eve extra pause disabled; Gold daily 00–06 and 12–15 PKT pauses preserved, with boundary regression coverage. No customer binary changed.
 - [x] Owner-returned EX5 (78,006 bytes) packaged unchanged with updated four-page XVF white-theme guide; all PDF pages visually checked.
 - [x] Previous customer release privately archived; new dated private ZIP uploaded and byte-verified. Browser signed download returned exact new ZIP with correct name; access rules unchanged.
 - [x] Bot hints and Bot Usage lead shortened to one-line presentation; clean dash.jenvu.com/botlist address maps to existing guarded page, old links preserved and regression-tested.

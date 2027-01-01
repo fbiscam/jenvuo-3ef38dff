@@ -3,6 +3,14 @@ import assert from 'node:assert/strict';
 import { COPIER_DEFAULTS,copierRiskLot,copierEvePause,confirmCopierCommand,copierSettingsSchema } from './copier-settings';
 import {advanceCopierStructure} from './copier-structure';
 import {copierDateRange,copierPreviousMonth,copierRangeHistory} from './copier-usage';
+import {scheduledEntryPause} from './chart/entry-pause';
+it('owner online setting opens Friday and holiday-eve 21–24 PKT but keeps Gold daily pauses',()=>{
+ const settings={...COPIER_DEFAULTS,eve_pause:false};
+ const paused=(time:string)=>copierEvePause(Date.parse(time),settings)||scheduledEntryPause(Date.parse(time),'XAUUSD',1800);
+ for(const time of ['2027-01-08T16:00Z','2027-01-08T18:59Z','2026-12-31T16:00Z','2026-12-31T18:59Z'])assert.equal(paused(time),false,time);
+ for(const time of ['2027-01-08T19:00Z','2027-01-08T20:00Z','2027-01-08T21:59Z','2027-01-09T00:59Z','2027-01-09T07:00Z','2027-01-09T09:59Z'])assert.equal(paused(time),true,time);
+ for(const time of ['2027-01-09T01:00Z','2027-01-09T06:59Z','2027-01-09T10:00Z'])assert.equal(paused(time),false,time);
+});
 it('owner auto sizing scales from $2500 through $200000 and above',()=>{for(const [b,lot] of [[2500,.05],[5000,.1],[10000,.2],[25000,.5],[50000,1],[100000,2],[200000,4],[1000000,20]])assert.equal(copierRiskLot(b!,500,.01,.01,100),lot);});
 it('wide broker SL risk reduces volume proportionally, without exceeding cash allowance',()=>{for(const [b,lot] of [[2500,.03],[10000,.13],[50000,.67],[100000,1.35],[200000,2.70]]){const actual=copierRiskLot(b!,1477,.01,.01,100);assert.equal(actual,lot);assert.ok(actual*1477<=b!/2500*50);}assert.equal(copierRiskLot(499,500,.01,.01,100),0);assert.equal(copierRiskLot(2500,NaN,.01,.01,100),0);});
 it('remote sizing changes apply mathematically without a fixed-lot override',()=>{assert.equal(copierRiskLot(2500,500,.01,.01,100,{...COPIER_DEFAULTS,lot_per_unit:.03}),.03);assert.equal(copierSettingsSchema.safeParse({...COPIER_DEFAULTS,entry_checks:1}).success,false);});
