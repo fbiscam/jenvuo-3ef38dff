@@ -1,10 +1,9 @@
-# Current JX V4.09 update
-- [x] Updated protocol-2 receiver requests fresh state every second, double-confirms entry/structural exits, removes user lot override and feed-SL close/stop hints; broker RR ladder retained.
-- [x] Admin-only online lot/risk/confirmation/fresh-entry-window and Friday/holiday-eve timing settings; global and individual pause/resume/emergency-close commands. Existing Terminal daily/news/weekly-open rules remain.
-- [x] Friday/verified dated Gold holiday-eve 21:00–03:00 PKT entry pause; existing positions keep protection.
-- [x] Bot Usage selected account/date charts and trade history, 7/9/30 days, previous month/custom month/year calendar, eligible-only delete icon; owner-scoped SQL aggregates and durable existing trades.
-- [x] Pricing (both availability sections), public Bot, Docs, Support, Help and Ask Jenvu bot information updated; current $199/$47 terms unchanged.
-- [x] 87 focused rule tests and 5 actual-MQL native broker-mock checks pass; fresh build OK. Shared calendar and public Pricing/Help/Bot checked at 1280/390px. Temporary QA route removed.
-- [x] Updated owner MQ5 and checked source ZIP delivered in Files; customer EX5/archive unchanged.
-- [ ] Owner compiles/demo-tests protocol-2 MQ5 in MT5 and returns EX5 before customer archive replacement. Native checks are not a MetaEditor compile or real broker test.
-- [ ] Full signed-in real Bot/Ops screens require an app-approved session: temporary test account initially opened Bot Usage and changed to nine days, then app session guard redirected to login. No guard bypassed. Shared calendar checked separately.
+# JX V4.09 customer release
+- [x] Owner-returned EX5 (78,006 bytes) packaged unchanged with updated four-page XVF white-theme guide; all PDF pages visually checked.
+- [x] Previous customer release privately archived; new dated private ZIP uploaded and byte-verified. Browser signed download returned exact new ZIP with correct name; access rules unchanged.
+- [x] Bot hints and Bot Usage lead shortened to one-line presentation; clean dash.jenvu.com/botlist address maps to existing guarded page, old links preserved and regression-tested.
+- [x] Pricing, Docs, Help/Support and Ask Jenvu updated for current receiver and download; desktop/mobile public pages checked.
+- [x] Current and legacy 30-day archive rows separated; report and per-trade CSV delivered with fixed-lot/risk-scaled assumptions. Previous mixed-version performance claim corrected. No archive records changed.
+- [x] 92 distinct focused TS tests and 5 native MQL checks pass; latest build OK, utils.ts error not present.
+- [ ] Full signed-in real Bot/Usage screens and actual customer button need an app-approved preview session: temporary test account was redirected to sign-in. No guard bypassed; private signed download checked separately.
+- [ ] Actual uploaded EX5 broker/tick backtest needs MT5 Strategy Tester plus historical Terminal responses and broker tick data; archive estimate is not an EX5 backtest.
