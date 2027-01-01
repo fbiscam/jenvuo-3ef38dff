@@ -48,6 +48,12 @@ export const collections: Collection[] = [
     description: "New to Jenvu? Start here for the basics.",
     icon: "Compass",
     articles: [
+      {slug:'jx-bot-setup',title:'JX Bot Gold M30 receiver',summary:'Ultra bot access, installation, connection and broker protection.',updatedAt:'2027-01-01',body:[
+       {type:'p',content:'An active, non-trial Ultra subscription includes JX V4.09 Gold M30 receiver access and two licensed IP registrations. Each IP links to one MT5 account. There is no Jenvu minimum account balance; broker minimum volume still applies.'},
+       {type:'ol',items:['Open the dashboard Bot page and register the public IP of the MT5 computer or VPS.','Download the compiled EX5 and setup PDF. Install in MT5, open XAUUSD (broker suffixes supported) on M30 and enable Algo Trading.','Allow https://jenvu.com in MT5 WebRequest and enter the private license and registered IP. Never share broker passwords.','Check the Connected status and Bot Usage account report. A connection outage pauses new entries; broker stops remain in place. Local modifications require MT5 and broker connectivity.']},
+       {type:'p',content:'The updated protocol-2 receiver checks every second when requests permit and confirms a matching entry or Terminal structural Exit Now twice. Web-feed SL touches do not close broker positions. Broker prices manage SL, 70% partial at 1R where broker lot steps allow, breakeven and one-R-behind trailing. Online sizing and session settings are admin-only; installing new software capabilities can still require an updated compiled receiver.'},
+       {type:'note',tone:'warn',content:'The earlier compiled customer release stays available until the updated receiver is compiled and demo-tested. No guarantee of instant fills, no missed trades, exact 70/30 volume, zero loss or uninterrupted connectivity.'}
+      },
       {
         slug: "what-is-jenvu",
         title: "What is Jenvu AI?",

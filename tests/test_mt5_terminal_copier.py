@@ -30,7 +30,7 @@ class CopierBrokerRules(unittest.TestCase):
 using string=std::string;
 const string _Symbol="XAUUSD";
 const int SYMBOL_VOLUME_MIN=1,SYMBOL_VOLUME_STEP=2,SYMBOL_VOLUME_MAX=3,SYMBOL_TRADE_TICK_SIZE=4,SYMBOL_DIGITS=5,ACCOUNT_BALANCE=6;
-double minimum=.01,step=.01,maximum=10,tick=.01,balance=2500,FixedLot=0;
+double minimum=.01,step=.01,maximum=10,tick=.01,balance=2500,balanceUnit=2500,lotPerUnit=.05,riskPerUnit=50;
 double SymbolInfoDouble(string,int f){return f==1?minimum:f==2?step:f==3?maximum:tick;}
 long SymbolInfoInteger(string,int){return 2;}
 double AccountInfoDouble(int){return balance;}
@@ -43,8 +43,8 @@ void eq(double a,double b){assert(std::abs(a-b)<1e-8);}
         main = r'''
 int main(){
  eq(Lot(),.05);balance=5000;eq(Lot(),.10);balance=1000;eq(Lot(),.02);
- balance=499;eq(Lot(),0);balance=2500;FixedLot=.03;eq(Lot(),.03);
- FixedLot=0;balance=100000;maximum=1;eq(Lot(),1);
+ balance=499;eq(Lot(),0);balance=2500;eq(Lot(),.05);
+ balance=100000;maximum=1;eq(Lot(),1);
  eq(Partial(.05),.03);eq(Partial(.10),.07);eq(Partial(.01),0);
  minimum=.1;step=.1;eq(Partial(.1),0);eq(Partial(.3),.2);
  eq(RoundStop(3572.359,true),3572.35);eq(RoundStop(3572.351,false),3572.36);
@@ -133,7 +133,7 @@ int main(){
 using string=std::string;
 string status,hudText;
 bool connected=false;
-double FixedLot=0;
+double balanceUnit=2500,lotPerUnit=.05;
 string DoubleToString(double n,int d){char b[64];snprintf(b,sizeof b,"%.*f",d,n);return string(b);}
 double Lot(){return 0.05;}
 int positionCount=0;
@@ -153,9 +153,9 @@ int main(){
  assert(hudText.find("Connected")==hudText.find("Status:  ")+9);
  assert(hudText.find("Mode:    Waiting for the next Gold M30 signal")!=string::npos);
  assert(hudText.find("Trade:   No open trade")!=string::npos);
- assert(hudText.find("Safety:  Broker SL + local trailing always active")!=string::npos);
+ assert(hudText.find("Safety:  Broker SL retained; trailing requires MT5 and broker online")!=string::npos);
  hudText="";positionCount=1;Hud();
- assert(hudText.find("Trade:   Open — SL, TP and local trailing running")!=string::npos);
+ assert(hudText.find("Trade:   Open — broker SL and local RR trailing")!=string::npos);
  hudText="";connected=false;Hud();
  assert(hudText.find("Status:  Offline — reconnecting automatically")!=string::npos);
  assert(hudText.find("Connected")==string::npos);

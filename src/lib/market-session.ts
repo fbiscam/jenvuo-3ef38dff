@@ -35,3 +35,6 @@ export function marketSession(now: Date, asset: string = "XAUUSD"): MarketSessio
   const weekend = day === "Sat" || (day === "Fri" && minute >= 17 * 60) || (day === "Sun" && minute < 17 * 60);
   return { closed: weekend, holiday: false, reason: weekend ? "Weekend" : null };
 }
+
+/** Only published Gold exceptions, not generic bank holidays. Date is YYYY-MM-DD. */
+export function isVerifiedGoldHoliday(date:string):boolean { return EXCEPTIONS.some(e=>e.date===date&&e.gold<1440); }

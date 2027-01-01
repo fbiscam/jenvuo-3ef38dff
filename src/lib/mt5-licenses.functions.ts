@@ -114,17 +114,18 @@ export type BotSessionRow = { id: string; mt5_account: string; started_at: strin
 /** Bot Usage page: last 30 days of reports for the signed-in user's bots (RLS: own rows only). */
 export const getBotUsage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .inputValidator((d:unknown)=>z.object({from:z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),to:z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional()}).parse(d??{}))
+  .handler(async ({ context,data:filter }) => {
     const { db: _db, ...access } = await readPlan(context.userId);
     const since = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
     const { data, error: reportError } = await (context.supabase as any)
       .from("mt5_bot_reports")
       .select("license_id,day,mt5_account,symbol,balance,equity,start_balance,today_profit,trades_today,open_trades,open_lots,target_hit,updated_at")
-      .gte("day", since)
+      .gte("day", filter.from&&filter.from<since?filter.from:since)
       .order("day", { ascending: true });
     const { percentageDailyTarget } = await import("./mt5-licenses");
     const rows = ((data ?? []) as any[]).map((r) => ({ ...r, balance: Number(r.balance), equity: Number(r.equity), today_profit: Number(r.today_profit), open_lots: Number(r.open_lots), daily_target: access.dailyTargetPct === null ? null : percentageDailyTarget(access.dailyTargetPct, Number(r.start_balance) || Math.max(0, Number(r.equity) - Number(r.today_profit))) })) as BotReportRow[];
-    const since3 = new Date(Date.now() - 3 * 86400000).toISOString();
+    const since3 = filter.from ? filter.from+"T00:00:00.000Z" : new Date(Date.now() - 3 * 86400000).toISOString();
     const { data: ses, error: sessionError } = await (context.supabase as any)
       .from("mt5_bot_sessions")
       .select("id,mt5_account,started_at,last_seen_at,ended_at,end_reason")

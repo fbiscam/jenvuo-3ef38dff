@@ -7,7 +7,12 @@
 
 input string LicenseKey = "";  // Private license from Jenvu Bot page
 input string MyIP = "";        // Registered PC/VPS public IP
-input double FixedLot = 0.0;   // 0 = 0.05 lot per $2,500 balance; >0 = fixed lot
+// Sizing is controlled only by verified Jenvu admin settings. No user lot input.
+double balanceUnit=2500,lotPerUnit=0.05,riskPerUnit=50;
+int entryChecks=2,exitChecks=2;
+string entryCommand="",exitCommand="";
+long entryObserved=0,exitObserved=0;
+int entryCount=0,exitCount=0;
 
 const ulong MAGIC = 310026;
 const string BASE = "https://jenvu.com/api/public/terminal/";
@@ -28,9 +33,7 @@ void Note(string detail){Print("JX V4.09: ",detail);}
 
 bool GoldSymbol(string symbol){StringToUpper(symbol);int prefix=StringFind(symbol,"XAUUSD")==0?6:StringFind(symbol,"GOLD")==0?4:0;if(prefix==0)return false;for(int i=prefix;i<StringLen(symbol);i++){ushort c=StringGetCharacter(symbol,i);if(!((c>=65&&c<=90)||(c>=48&&c<=57)||c==46||c==95||c==45))return false;}return true;}
 
-string signal="",side="";
-double initial=0,risk=0,remoteSL=0;
-bool authorized=false,ready=false;
+bool authorized=false;
 
 string Escape(string s){StringReplace(s,"\\","\\\\");StringReplace(s,"\"","\\\"");return s;}
 string Value(string json,string key){
@@ -68,7 +71,19 @@ double Volume(double wanted){
  double lot=NormalizeDouble(MathFloor((MathMin(wanted,max)+1e-10)/step)*step,8);
  return lot+1e-10>=min?lot:0;
 }
-double Lot(){return Volume(FixedLot>0?FixedLot:AccountInfoDouble(ACCOUNT_BALANCE)*0.05/2500.0);}
+double Lot(){return balanceUnit>0?Volume(AccountInfoDouble(ACCOUNT_BALANCE)*lotPerUnit/balanceUnit):0;}
+double RiskLot(double entry,double stop,bool buy){
+ double loss=0;if(balanceUnit<=0||riskPerUnit<=0||!OrderCalcProfit(buy?ORDER_TYPE_BUY:ORDER_TYPE_SELL,_Symbol,1.0,entry,stop,loss)||loss>=0)return 0;
+ double cap=AccountInfoDouble(ACCOUNT_BALANCE)/balanceUnit*riskPerUnit;
+ return Volume(MathMin(AccountInfoDouble(ACCOUNT_BALANCE)/balanceUnit*lotPerUnit,cap/MathAbs(loss)));
+}
+bool ConfirmCommand(string command,long observed,int required,string &previous,long &last,int &count){
+ if(command==""||observed<=0){previous="";last=0;count=0;return false;}
+ if(command==previous&&observed<=last)return false;
+ count=command==previous&&observed-last<=5000?count+1:1;previous=command;last=observed;
+ return count>=required;
+}
+void ResetChecks(){entryCommand="";exitCommand="";entryObserved=0;exitObserved=0;entryCount=0;exitCount=0;}
 double Partial(double volume){
  double min=SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_MIN),step=SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_STEP);
  if(step<=0)return 0;double part=NormalizeDouble(MathFloor((volume*0.7+1e-10)/step)*step,8);
@@ -101,7 +116,7 @@ void Protect(){
  if(highest>Stored("rr"))Save("rr",highest);
  double best=Stored("bestSL");
  if(highest>=1){double candidate=entry+(buy?1:-1)*(highest-1)*r;best=best<=0?candidate:(buy?MathMax(best,candidate):MathMin(best,candidate));}
- if(remoteSL>0)best=best<=0?remoteSL:(buy?MathMax(best,remoteSL):MathMin(best,remoteSL));
+
  if(best>0){Save("bestSL",best);if((buy&&px<=best)||(!buy&&px>=best)){Save("exit",1);CloseOwned();return;}}
  // Persist partial intent before submission, reconcile actual volume after crash/restart.
  if(highest>=1&&Stored("partialDone")==0){
@@ -124,40 +139,45 @@ void Protect(){
 }
 void Poll(){
  string result;bool ok=Post("state","{"+Auth()+"}",result);
- if(!ok){
-  authorized=false;
-  // Emergency behaviour: no new entries, but the open trade stays fully protected locally.
-  status="No new trades until connection returns";
-  return;
- }
+ if(!ok){authorized=false;ResetChecks();status="No new trades until connection returns";return;}
  lastWarning="";
- authorized=true;long server=StringToInteger(Value(result,"server_time"));if(MathAbs((double)(TimeGMT()-server))>20){status="Stale state — no new entries";return;}
- string id=Value(result,"signal_id"),state=Value(result,"state"),direction=Value(result,"side");
- double idNum=(double)StringToInteger(id);
+ long server=StringToInteger(Value(result,"server_time")),observed=StringToInteger(Value(result,"observed_at"));
+ if(Value(result,"protocol")!="2"||MathAbs((double)(TimeGMT()-server))>5||observed<=0||MathAbs((double)(server*1000-observed))>5000){authorized=false;ResetChecks();status="Fresh state required — retrying";return;}
+ double unit=StringToDouble(Value(result,"balance_unit")),lots=StringToDouble(Value(result,"lot_per_unit")),cap=StringToDouble(Value(result,"risk_per_unit"));
+ int ec=(int)StringToInteger(Value(result,"entry_checks")),xc=(int)StringToInteger(Value(result,"exit_checks"));
+ if(unit<100||lots<=0||cap<1||ec<2||ec>5||xc<2||xc>5){authorized=false;ResetChecks();status="Valid online settings required";return;}
+ authorized=true;balanceUnit=unit;lotPerUnit=lots;riskPerUnit=cap;entryChecks=ec;exitChecks=xc;
+ string id=Value(result,"signal_id"),state=Value(result,"state"),direction=Value(result,"side");double idNum=(double)StringToInteger(id);
  ulong ticket=Position();
+ if(Value(result,"close_positions")=="true"){ResetChecks();if(ticket>0){Save("exit",1);CloseOwned();}status="Admin emergency close — new entries paused";return;}
  if(ticket>0){
-  if(state=="closed"&&idNum==Stored("active")||idNum>Stored("active")){Save("exit",1);CloseOwned();}
-  else if(idNum==Stored("active")){remoteSL=StringToDouble(Value(result,"sl"));if(Value(result,"partial")=="true")Save("rr",MathMax(1,Stored("rr")));Protect();}
+  string command="";double active=Stored("active");
+  if(Value(result,"exit_now")=="true"&&(double)StringToInteger(Value(result,"exit_signal_id"))==active)command=DoubleToString(active,0)+":structural";
+  // A newer confirmed opposite entry also means Terminal Exit Now. Same-side replacement does not.
+  if(idNum>active&&state=="open"&&direction!=(PositionGetInteger(POSITION_TYPE)==POSITION_TYPE_BUY?"BUY":"SELL")&&(direction=="BUY"||direction=="SELL"))command=DoubleToString(active,0)+":opposite:"+id;
+  if(ConfirmCommand(command,observed,exitChecks,exitCommand,exitObserved,exitCount)){Save("exit",1);CloseOwned();}
+  else {status=command==""?"Trade running — broker SL and local RR trailing":"Confirming Terminal Exit Now";Protect();}
   return;
  }
- if(!ready){ready=true;}
- if(state!="open"||Value(result,"entry_allowed")!="true"||idNum<=0||idNum<=Stored("consumed")){status="Waiting for the next Gold M30 signal";return;}
- if(direction!="BUY"&&direction!="SELL")return;
- // Do not interfere with manual/other-EA netting exposure.
+ if(Value(result,"admin_halt")=="true"){ResetChecks();status="Admin Paused — existing protection retained";return;}
+ if(state!="open"||Value(result,"entry_allowed")!="true"||idNum<=0||idNum<=Stored("consumed")){ResetChecks();status=Value(result,"session_paused")=="true"?"Session paused — next eligible signal awaited":"Waiting for the next Gold M30 signal";return;}
+ if(direction!="BUY"&&direction!="SELL"){ResetChecks();return;}
+ if(!ConfirmCommand(id+":"+direction,observed,entryChecks,entryCommand,entryObserved,entryCount)){status="Confirming fresh Terminal entry";return;}
  if(AccountInfoInteger(ACCOUNT_MARGIN_MODE)!=ACCOUNT_MARGIN_MODE_RETAIL_HEDGING&&PositionSelect(_Symbol)){status="Other position exists — entry skipped";Save("consumed",idNum);return;}
- double lot=Lot(),entry=StringToDouble(Value(result,"entry")),r=StringToDouble(Value(result,"risk"));bool buy=direction=="BUY";
- double stop=RoundStop(StringToDouble(Value(result,"initial_sl")),buy);MqlTick q;
- if(!SymbolInfoTick(_Symbol,q)||lot<=0||r<=0||!ValidStop(stop,buy)){status="Broker volume/stop invalid — entry skipped";return;}
- // Avoid late/chased entries. Broker prices can differ from the Terminal feed.
- if(MathAbs((buy?q.ask:q.bid)-entry)>0.25*r){Save("consumed",idNum);status="Entry price moved — signal skipped";return;}
+ bool buy=direction=="BUY";double r=StringToDouble(Value(result,"risk"));MqlTick q;
+ if(!SymbolInfoTick(_Symbol,q)||r<=0||TimeCurrent()-q.time>5){status="Fresh broker quote required";return;}
+ double entry=buy?q.ask:q.bid,stop=RoundStop(entry+(buy?-r:r),buy),lot=RiskLot(entry,stop,buy);
+ if(lot<=0||!ValidStop(stop,buy)){status="Broker minimum lot or stop prevents safe entry";return;}
  if(!TerminalInfoInteger(TERMINAL_TRADE_ALLOWED)||!MQLInfoInteger(MQL_TRADE_ALLOWED)){status="Enable Algo Trading";return;}
- // Server reservation prevents two MT5 installations copying the same licensed entry.
- string claim;if(!Post("claim","{"+Auth()+",\"signal_id\":\""+id+"\"}",claim)||Value(claim,"claimed")!="true"){Save("consumed",idNum);status="Entry already claimed or unavailable — no duplicate order";return;}
- // Consume BEFORE submitting: ambiguous timeouts must never duplicate an order.
- Save("consumed",idNum);Save("active",idNum);Save("entry",entry);Save("risk",r);Save("volume",lot);Save("rr",0);Save("partialDone",0);Save("exit",0);Save("bestSL",stop);
+ string claim;
+ if(!Post("claim","{"+Auth()+",\"signal_id\":\""+id+"\"}",claim)){ResetChecks();status="Entry claim unavailable — retrying verification";return;}
+ if(Value(claim,"claimed")!="true"){Save("consumed",idNum);status="Signal already claimed or no longer eligible";return;}
+ // Consume before submission: broker timeout outcomes must never create duplicate exposure.
+ Save("consumed",idNum);Save("active",idNum);Save("entry",entry);Save("risk",MathAbs(entry-stop));Save("volume",lot);Save("rr",0);Save("partialDone",0);Save("partialIntent",0);Save("exit",0);Save("bestSL",stop);
  bool sent=buy?tx.Buy(lot,_Symbol,0,stop,0,"JV:"+id):tx.Sell(lot,_Symbol,0,stop,0,"JV:"+id);
- if(!sent||!Filled()){status="Order not confirmed — no automatic duplicate retry";return;}
- status=direction+" active";remoteSL=StringToDouble(Value(result,"sl"));Protect();
+ if(!sent||!Filled()){status="Order not confirmed — check broker journal; duplicate retry blocked";return;}
+ ticket=Position();if(ticket>0&&Owned(ticket)){double fill=PositionGetDouble(POSITION_PRICE_OPEN);Save("entry",fill);Save("risk",MathAbs(fill-stop));Save("volume",PositionGetDouble(POSITION_VOLUME));}
+ status=direction+" active — broker protection running";ResetChecks();Protect();
 }
 string Iso(datetime t){MqlDateTime d;TimeToStruct(t,d);return StringFormat("%04d-%02d-%02dT%02d:%02d:%02dZ",d.year,d.mon,d.day,d.hour,d.min,d.sec);}
 string Number(double n){return DoubleToString(n,8);}
@@ -191,9 +211,9 @@ void Hud(){
  string out="Jenvu Inc. | JX V4.09 · Gold M30\n";
  out+=connected?"Status:  Connected\n":"Status:  Offline — reconnecting automatically\n";
  out+="Mode:    "+status+"\n";
- out+="Lot:     "+DoubleToString(Lot(),2)+" · "+(FixedLot>0?"Fixed":"Balance scaled")+"\n";
- out+=hasTrade?"Trade:   Open — SL, TP and local trailing running\n":"Trade:   No open trade\n";
- out+="Safety:  Broker SL + local trailing always active";
+ out+="Lot:     "+DoubleToString(Lot(),2)+" · "+"Admin-managed auto sizing"+"\n";
+ out+=hasTrade?"Trade:   Open — broker SL and local RR trailing\n":"Trade:   No open trade\n";
+ out+="Safety:  Broker SL retained; trailing requires MT5 and broker online";
  Comment(out);
 }
 int OnInit(){
@@ -202,15 +222,19 @@ int OnInit(){
  if(!GoldSymbol(_Symbol)){Warn("Gold symbol required","Invalid symbol. JX V4.09 works only on Gold: XAUUSD or GOLD, including broker suffixes. Open a Gold M30 chart and reattach the bot.");return INIT_SUCCEEDED;}
  if(_Period!=PERIOD_M30){Warn("M30 timeframe required","Invalid timeframe. JX V4.09 requires M30 (30 minutes). Select M30 and reattach the bot.");return INIT_SUCCEEDED;}
  if(AccountInfoString(ACCOUNT_CURRENCY)!="USD"){Warn("USD account required","Invalid account currency. JX V4.09 currently requires a USD-denominated MT5 account.");return INIT_SUCCEEDED;}
- if(StringLen(connectionKey)!=24||connectionIP==""||FixedLot<0){Warn("Check license and IP","Invalid license, IP or lot setting. Copy the private license from the Jenvu Bot page, enter your registered public IP and use FixedLot = 0 for automatic lots, or a positive fixed lot.");return INIT_SUCCEEDED;}
+ if(StringLen(connectionKey)!=24||connectionIP==""){Warn("Check license and IP","Invalid license or IP. Copy the private license from the Jenvu Bot page and enter your registered public IP. Lot sizing is automatic and admin-managed.");return INIT_SUCCEEDED;}
  string broker=AccountInfoString(ACCOUNT_SERVER);uint hash=2166136261;
  for(int j=0;j<StringLen(broker);j++)hash=(hash^StringGetCharacter(broker,j))*16777619;
  scope="JV."+(string)AccountInfoInteger(ACCOUNT_LOGIN)+"."+(string)hash+"."+_Symbol+".";
  tx.SetExpertMagicNumber(MAGIC);tx.SetDeviationInPoints(30);tx.SetTypeFillingBySymbol(_Symbol);tx.SetAsyncMode(false);
  configurationReady=true;
+ // Upgrade an existing owned position without importing a web-feed stop or RR hint.
+ ulong existing=Position();if(existing>0&&Owned(existing)&&Stored("protocol")<2){
+  Save("entry",PositionGetDouble(POSITION_PRICE_OPEN));Save("bestSL",PositionGetDouble(POSITION_SL));Save("rr",0);Save("protocol",2);
+ }
  Poll();
  EventSetTimer(1);if(authorized)Report("start");lastReport=TimeLocal();Hud();return INIT_SUCCEEDED;
 }
 void OnTick(){if(!configurationReady)return;Protect();Hud();}
-void OnTimer(){if(!configurationReady)return;Protect();if(TimeLocal()-lastPoll>=2){lastPoll=TimeLocal();Poll();}if(TimeLocal()-lastReport>=60){lastReport=TimeLocal();Report();}Hud();}
+void OnTimer(){if(!configurationReady)return;Protect();if(TimeLocal()-lastPoll>=1){lastPoll=TimeLocal();Poll();Protect();}if(TimeLocal()-lastReport>=60){lastReport=TimeLocal();Report();}Hud();}
 void OnDeinit(const int reason){EventKillTimer();if(configurationReady&&reason!=REASON_INITFAILED){string r=reason==REASON_REMOVE?"remove":reason==REASON_CHARTCLOSE?"chartclose":reason==REASON_ACCOUNT?"account":"parameters";Report("stop",r);}Comment("");}

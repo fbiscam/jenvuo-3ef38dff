@@ -2,6 +2,7 @@
 export type SupportGuide = { id: string; title: string; text: string };
 
 export const SUPPORT_GUIDES: SupportGuide[] = [
+  { id: "jx-bot", title: "JX Bot setup", text: "Active non-trial Ultra includes JX V4.09 for Gold M30: two licensed IPs, one MT5 account per IP. Download EX5 and the setup guide from Bot; allow https://jenvu.com in MT5 WebRequest. MT5 and broker must stay online for protection updates." },
   { id: "trading-risk", title: "Trade at own risk", text: "Trading can lose all your capital. Jenvu is educational research, not financial advice or broker execution. You make every trading decision; Jenvu is not liable for trading losses to the fullest extent permitted by law." },
   { id: "refund-policy", title: "No refunds", text: "Plan purchases and renewals are non-refundable, even for unused access, cancellation or trading losses, except where applicable law requires a remedy. Read the Refund Policy before paying." },
   { id: "gold-terminal", title: "Non-repainting gold Terminal", text: "Swing labels, BOS and CHoCH lock in once a candle closes, so the chart history you see never redraws and drag drop." },

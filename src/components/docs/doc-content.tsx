@@ -33,6 +33,7 @@ export const DOC_GROUPS: DocGroup[] = [
             <ul>
               <li><strong>Terminal</strong> — the live Gold, Bitcoin or EUR/USD chart with structure, zones, fair value gaps, sweeps and volume.</li>
               <li><strong>AI chat</strong> — ask questions about the chart and get a short, direct answer.</li>
+              <li><strong>JX Bot</strong> — JX V4.09 Gold M30 MT5 receiver, included with an active non-trial Ultra plan. Two registered IPs, one MT5 account per IP. Download the compiled EX5 and setup guide from the Bot dashboard; allow https://jenvu.com in MT5 WebRequest. No Jenvu-imposed minimum balance; broker minimum lots still apply.</li>
               <li><strong>Dashboard</strong> — your account, usage, billing, API keys, notifications and settings.</li>
               <li><strong>Browser extension</strong> — Jenvu analysis next to the charts you already use.</li>
             </ul>

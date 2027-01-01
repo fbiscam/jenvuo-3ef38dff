@@ -911,6 +911,13 @@
       "when": 1798699713597,
       "tag": "0129_protected_mt5_account_history_removal",
       "breakpoints": true
+    },
+    {
+      "idx": 130,
+      "version": "7",
+      "when": 1798781568285,
+      "tag": "0130_copier_online_settings_and_usage_range",
+      "breakpoints": true
     }
   ]
 }

@@ -17,7 +17,7 @@ export const FAQ = [
   ["How does the $47 API credit work?", "Each approved monthly plan payment adds $47 of API credit. AI usage costs $9.57 per million actual tokens. API requests and daily token limits still apply; AI needs sufficient credit."],
   ["Are all indicators included?", "Yes. Use trend, momentum, volume and volatility indicators, plus High/Low, BOS/CHoCH, Swing price action and Fresh sweep. Fresh FVG remains an optional indicator, not a separate strategy. Your chart starts clean; enable the tools you need."],
   ["What happens to my existing plan?", "Previously purchased plans remain readable until their term ends. New purchases use the single Ultra plan; already-created payment orders keep their original terms."],
-  ["Does Jenvu place trades or guarantee profit?", "Jenvu provides research and analysis, not financial advice or guaranteed profit. The optional Gold M30 MT5 receiver is being prepared for Ultra accounts and is not released for customer use yet. Signals, connectivity and broker execution can fail; you remain responsible for every trading decision."],
+  ["Does Jenvu place trades or guarantee profit?", "Jenvu provides research and analysis, not financial advice or guaranteed profit. JX V4.09 is available with an active, non-trial Ultra subscription: two licensed IPs, each linked to one MT5 account. Download the compiled receiver and setup guide from the Bot page. Signals, connectivity and broker execution can fail; you remain responsible for every trading decision."],
   ["Can I cancel?", "Plans last 30 days. Only an approved payment renews access; no yearly subscription or separate credit top-up is offered. Review our cancellation and refund policies before purchasing."],
 ] as const;
 

@@ -1028,6 +1028,25 @@ export type Database = {
         }
         Relationships: []
       }
+      copier_remote_settings: {
+        Row: {
+          id: number
+          settings: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id: number
+          settings: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          id?: number
+          settings?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: []
+      }
       credit_balances: {
         Row: {
           balance: number
@@ -5217,6 +5236,10 @@ export type Database = {
       }
       convert_referral: { Args: { _user_id: string }; Returns: undefined }
       copier_trade_totals: { Args: { _account?: string }; Returns: Json }
+      copier_usage_range: {
+        Args: { _account?: string; _end: string; _start: string }
+        Returns: Json
+      }
       copier_usage_totals: {
         Args: { _account?: string; _days?: number }
         Returns: Json

@@ -28,11 +28,11 @@ export function retainCopierSignal(previous: IssuedSignal | null, next: IssuedSi
     ...(p.breakevenT!==undefined?{breakevenT:p.breakevenT}:{}),
     lockedR:Math.max(p.lockedR??0,n.lockedR??0) } };
 }
-export function copierWire(trade: SwingEntryTrade | null, now: number, allowed: boolean) {
+export function copierWire(trade: SwingEntryTrade | null, now: number, allowed: boolean, entryWindowSeconds = 300) {
   if (!trade) return { signal_id: '', state: 'waiting', entry_allowed: false, side: '', entry: 0, initial_sl: 0, sl: 0, risk: 0, partial: false, rr: 0, exit: 0 };
   const original = trade.initialSl ?? trade.sl;
   return { signal_id: String(trade.entryT / 1000), state: trade.exitT === undefined ? 'open' : 'closed',
-    entry_allowed: allowed && trade.exitT === undefined && now >= trade.entryT + 1800000 && now - (trade.entryT + 1800000) <= 120000,
+    entry_allowed: allowed && trade.exitT === undefined && now >= trade.entryT + 1800000 && now - (trade.entryT + 1800000) <= entryWindowSeconds * 1000,
     side: trade.side, entry: trade.entry, initial_sl: original, sl: trade.sl, risk: Math.abs(trade.entry - original),
     partial: trade.breakevenT !== undefined, rr: trade.lockedR ?? 0, exit: trade.exit ?? 0 };
 }

@@ -28,7 +28,7 @@ it('recomputed state never loosens an armed stop or forgets the partial',()=>{
  const armed={...signal,trade:{...signal.trade,sl:120,lockedR:2,breakevenT:2000}};const kept=retainCopierSignal(armed,signal);
  assert.equal(kept?.trade.sl,120);assert.equal(kept?.trade.breakevenT,2000);assert.equal(kept?.trade.lockedR,2);
 });
-it('late/closed trade never instructs a new entry',()=>{const entryT=Date.parse('2026-12-31T06:00Z');const trade={...signal.trade,entryT};assert.equal(copierWire(trade,entryT+1800001,true).entry_allowed,true);assert.equal(copierWire(trade,entryT+1800000+120001,true).entry_allowed,false);assert.equal(copierWire({...trade,exitT:entryT+1900000},entryT+1900000,true).entry_allowed,false);});
+it('late/closed trade never instructs a new entry',()=>{const entryT=Date.parse('2026-12-31T06:00Z');const trade={...signal.trade,entryT};assert.equal(copierWire(trade,entryT+1800001,true).entry_allowed,true);assert.equal(copierWire(trade,entryT+1800000+300001,true).entry_allowed,false);assert.equal(copierWire({...trade,exitT:entryT+1900000},entryT+1900000,true).entry_allowed,false);});
 it('Gold sessions and USD news pause new entries; calendar failure fails closed',()=>{
  const at=Date.parse('2026-12-31T07:30Z');const trade={...signal.trade,entryT:at-1800000};assert.equal(terminalEntryAllowed(trade,at,[]),false);
  const open=Date.parse('2026-12-31T05:00Z'),t={...signal.trade,entryT:open-1800000};assert.equal(terminalEntryAllowed(t,open,[]),true);assert.equal(terminalEntryAllowed(t,open,null),false);
