@@ -53,6 +53,7 @@ const DASHBOARD_CHILDREN = new Set([
   "settings",
   "usage",
   "bot-usage",
+  "botlist",
   "workspace",
   "extension",
   "models",
@@ -63,6 +64,7 @@ const DASHBOARD_CHILDREN = new Set([
 
 /** Internal dashboard path -> clean dash.jenvu.com path. */
 export function dashExternal(p: string): string {
+  if (p === "/dashboard/jx-bot" || p === "/dashboard/jx-bot/") return "/botlist";
   if (p === "/dashboard" || p === "/dashboard/") return "/overview";
   if (p === "/dashboard/pay") return "/payment";
   if (p.startsWith("/dashboard/")) {
@@ -75,6 +77,7 @@ export function dashExternal(p: string): string {
 
 /** Clean dash.jenvu.com path -> internal dashboard path, or null. */
 export function dashInternal(p: string): string | null {
+  if (p === "/botlist" || p === "/botlist/") return "/dashboard/jx-bot";
   if (p === "/" || p === "" || p === "/overview") return "/dashboard";
   if (p === "/payment") return "/dashboard/pay";
   const first = p.split("/").filter(Boolean)[0];

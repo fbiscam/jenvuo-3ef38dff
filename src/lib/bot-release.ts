@@ -5,5 +5,5 @@ export const CUSTOMER_BOT_RELEASE = {
   filename: "JX_EA_v8.10.zip",
   storagePath: "releases/JX_EA_v8.10.zip",
 } as const;
-/** Owner-returned EX5 with setup PDF; stored privately after owner demo confirmation. */
-export const TERMINAL_COPIER_RELEASE = { verified: true, version: "4.09", title: "JX V4.09", filename: "JX_V4.09.zip", storagePath: "releases/JX_V4.09.zip" } as const;
+/** Updated owner-returned EX5 (78,006 bytes, Jan 1 2027) plus refreshed PDF; previous release privately archived. */
+export const TERMINAL_COPIER_RELEASE = { verified: true, version: "4.09", title: "JX V4.09", filename: "JX_V4.09.zip", storagePath: "releases/2027-01-01/JX_V4.09.zip" } as const;

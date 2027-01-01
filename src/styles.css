@@ -4716,6 +4716,7 @@ html body :is(.revival-dashboard,.api-create-dialog,.jenvu-themed-dialog,.reviva
 @media(prefers-reduced-motion:reduce) { .jx-face-roam, .jx-face-roam .jx-eye, .jx-face-look .jx-eye, .jx-face-nod, .jx-face-tilt, .jx-face-bounce { animation:none; } }
 .jx-public-features .jx-feature-card { border:1px solid var(--border); border-radius:0; background:var(--card); }
 .terminal-bot-page { --gc-ink:var(--foreground); --gc-ink-muted:var(--muted-foreground); --gc-line:var(--border); --gc-blue:var(--primary); --gc-blue-deep:var(--foreground); --gc-on-blue:var(--primary-foreground); --gc-blue-hover:var(--primary); --gc-surface:var(--muted); }
+.bot-single-line .revival-setting-card :is(p:not([role="heading"]), .mt-1) { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 html body .terminal-bot-page .text-gc-ink { color:var(--foreground)!important; }
 html body .terminal-bot-page :is(.text-gc-ink-muted,.text-gc-ink-muted\/80) { color:var(--muted-foreground)!important; }
 html body .terminal-bot-page .text-gc-blue-deep { color:var(--foreground)!important; }

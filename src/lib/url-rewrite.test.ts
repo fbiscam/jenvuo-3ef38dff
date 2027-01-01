@@ -3,6 +3,24 @@ import { describe, it } from "node:test";
 import { expect } from "./chart/test-expect";
 import { apexRedirectTarget, rewriteInput, rewriteOutput } from "./url-rewrite";
 
+describe('JX Bot clean address', () => {
+  it('opens the existing guarded bot page at botlist', () => {
+    expect(rewriteInput(new URL('https://dash.jenvu.com/botlist?ref=bot'))?.pathname).toBe('/dashboard/jx-bot');
+    expect(apexRedirectTarget(new URL('https://dash.jenvu.com/botlist'))).toBe(null);
+  });
+  it('old links converge on the clean address without losing query or hash', () => {
+    for (const host of ['jenvu.com', 'dash.jenvu.com']) {
+      const old = new URL(`https://${host}/dashboard/jx-bot?ref=bot#bot-download`);
+      expect(apexRedirectTarget(old)).toBe('https://dash.jenvu.com/botlist?ref=bot#bot-download');
+      expect(rewriteOutput(old)?.href).toBe('https://dash.jenvu.com/botlist?ref=bot#bot-download');
+    }
+  });
+  it('public JX Bot stays on the public site', () => {
+    expect(apexRedirectTarget(new URL('https://jenvu.com/jx-bot'))).toBe(null);
+    expect(rewriteInput(new URL('https://jenvu.com/jx-bot'))).toBe(undefined);
+  });
+});
+
 describe('Status and Products canonical addresses', () => {
   it('status subdomain root opens only the status overview', () => {
     expect(rewriteInput(new URL('https://status.jenvu.com/'))?.pathname).toBe('/status');
