@@ -8,3 +8,9 @@
 - [x] 92 distinct focused TS tests and 5 native MQL checks pass; latest build OK, utils.ts error not present.
 - [ ] Full signed-in real Bot/Usage screens and actual customer button need an app-approved preview session: temporary test account was redirected to sign-in. No guard bypassed; private signed download checked separately.
 - [ ] Actual uploaded EX5 broker/tick backtest needs MT5 Strategy Tester plus historical Terminal responses and broker tick data; archive estimate is not an EX5 backtest.
+
+# JX V4.09 daily loss guard
+- [ ] Add persistent 4.8% UTC daily local equity guard and remaining-risk entry cap, preserving manual trades and existing strategy.
+- [ ] Add account/license-isolated server daily lock and state/claim enforcement.
+- [ ] Run native MQL and server regression checks; provide same-name owner source package.
+- [ ] Customer compiled update and real funded-broker test wait for owner MetaEditor compile/demo.

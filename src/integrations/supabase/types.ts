@@ -1028,6 +1028,45 @@ export type Database = {
         }
         Relationships: []
       }
+      copier_daily_guard: {
+        Row: {
+          day: string
+          equity: number
+          license_id: string
+          locked: boolean
+          mt5_account: string
+          start_balance: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          equity: number
+          license_id: string
+          locked?: boolean
+          mt5_account: string
+          start_balance: number
+          updated_at?: string
+        }
+        Update: {
+          day?: string
+          equity?: number
+          license_id?: string
+          locked?: boolean
+          mt5_account?: string
+          start_balance?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "copier_daily_guard_license_id_fkey"
+            columns: ["license_id"]
+            isOneToOne: false
+            referencedRelation: "mt5_licenses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       copier_remote_settings: {
         Row: {
           id: number
@@ -5456,6 +5495,16 @@ export type Database = {
         Returns: string
       }
       read_shared_chat: { Args: { link_id: string }; Returns: Json }
+      record_copier_daily_guard: {
+        Args: {
+          _account: string
+          _equity: number
+          _license: string
+          _locked?: boolean
+          _start: number
+        }
+        Returns: Json
+      }
       redeem_api_credit_promo: {
         Args: { _code: string; _user_id: string }
         Returns: Json
