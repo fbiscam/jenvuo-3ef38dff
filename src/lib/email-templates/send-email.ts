@@ -24,8 +24,6 @@ export interface SendTemplateEmailOptions {
   /** Dedupes retries of the same logical send; defaults to a random UUID (no dedupe). */
   idempotencyKey?: string | undefined
   replyTo?: string | undefined
-  /** Legacy caller preference retained for compatibility; Lovable selects the actual sender. */
-  from?: { name: string; local: 'support' | 'sales' | 'noreply' } | undefined
   /**
    * Files to attach, each `{ filename, content, content_type? }` with `content` as bytes (Uint8Array, ArrayBuffer or Blob).
    * A file is a plain attachment, never an inline image. The email is sent with every file or not at all.

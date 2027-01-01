@@ -42,7 +42,6 @@ async function sendGiftEmail(row: PlanGiftRow): Promise<{ sent: boolean; message
         redeemUrl: "https://dash.jenvu.com/billing",
       },
       idempotencyKey: `plan-gift-${row.code}-${Date.now()}`,
-      from: { name: "Jenvu", local: "noreply" },
     });
     if (!r.sent) return { sent: false, message: "This address unsubscribed or bounced before, so the email was not sent. Copy the code instead." };
     return { sent: true, message: "Promo code emailed." };

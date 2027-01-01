@@ -76,7 +76,6 @@ export const sendAdminEmail = createServerFn({ method: "POST" })
         templateData: { subject: data.subject, body: data.body, boxLabel: sender.label, replyAddress: sender.replyTo },
         idempotencyKey: `admin-message-${id}`,
         replyTo: sender.replyTo,
-        from: sender.from,
       });
       if (!r.sent) {
         status = "blocked";

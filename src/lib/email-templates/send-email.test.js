@@ -29,7 +29,6 @@ test("managed sender is selected without from/domain while preserving recipient 
     templateData: { subject: "Test", body: "Test message" },
     idempotencyKey: "test-admin-message",
     replyTo: "support@jenvu.com",
-    from: { name: "Jenvu", local: "support" },
   })).toEqual({ sent: true });
   const message = send.mock.calls[0]?.[0];
   expect(message["from"]).toBeUndefined();
