@@ -4477,6 +4477,28 @@ html body .ops-console .ops-btn:hover { background-color:var(--ops-card)!importa
 html body .ops-console .ops-tab-active { background-color:var(--ops-chip)!important; color:var(--foreground)!important; }
 html body .ops-console :is(.ops-tabs,.ops-tabs button) { color:var(--foreground); }
 html body .ops-console .ops-input::placeholder { color:var(--muted-foreground); opacity:1; }
+/* Ops Console matches the dashboard Usage / Personal Intelligence pages: same font, text sizes and borderless rounded sections. */
+html body .ops-console { --font-sans:"Google Sans Flex","DM Sans",Arial,sans-serif; --font-display:var(--font-sans); font-family:var(--font-sans); --ops-card:#f1f0f0; --ops-line:#e2e1e1; }
+html.dark body .ops-console, html body .dash-dark .ops-console { --ops-card:#272727; --ops-line:#3a3a3a; --ops-chip:#363636; --ops-input:#1c1c1c; }
+html body .ops-console .ops-content { font-size:15px; line-height:1.55; }
+html body .ops-console :is([class~="text-[10px]"],[class~="text-[10.5px]"],[class~="text-[11px]"],[class~="text-[11.5px]"]):not(.ops-count) { font-size:13px; line-height:1.45; }
+html body .ops-console :is([class~="text-xs"],[class~="text-[12px]"],[class~="text-[12.5px]"]):not(.ops-count) { font-size:14px; line-height:1.5; }
+html body .ops-console :is([class~="text-sm"],[class~="text-[13px]"],[class~="text-[13.5px]"],[class~="text-[14px]"]) { font-size:15px; line-height:1.55; }
+html body .ops-console :is([class~="text-[14.5px]"],[class~="text-[15px]"],[class~="text-base"]) { font-size:16px; }
+html body .ops-console h1 { font-size:32px; line-height:1.25; letter-spacing:-.8px; font-weight:400; }
+html body .ops-console h2 { font-size:17px; line-height:1.4; font-weight:500; letter-spacing:0; }
+html body .ops-console h3 { font-size:16px; line-height:1.4; font-weight:600; }
+html body .ops-console .ops-tabs [role='tab'] { font-size:14.5px; padding:9px 18px; }
+html body .ops-console table { font-size:14.5px; }
+html body .ops-console table thead th { font-size:13px; font-weight:500; }
+html body .ops-console .ops-card { border:0; border-radius:28px; box-shadow:none; }
+html body .ops-console .ops-card .ops-card { border:0; border-radius:20px; background-color:var(--ops-chip); }
+html body .ops-console .ops-content :is(section,div,form).rounded-xl.border.border-border:not(.ops-card):not([role="dialog"]),
+html body .ops-console .ops-content :is(section,div,form).rounded-2xl.border.border-border:not(.ops-card):not([role="dialog"]) { border:0; border-radius:28px; }
+html body .ops-console .ops-card :is(section,div,form).rounded-2xl.border.border-border:not([role="dialog"]) { border-radius:20px!important; background-color:var(--ops-chip)!important; }
+html body .ops-console .ops-tabs { border:0; }
+html body .ops-console :is(.ops-input,input,textarea,select):not([type="checkbox"]):not([type="radio"]) { font-size:15px; }
+@media(max-width:700px) { html body .ops-console h1 { font-size:28px; } html body .ops-console .ops-card { border-radius:22px; } }
 
 
 @media(max-width:700px) {
