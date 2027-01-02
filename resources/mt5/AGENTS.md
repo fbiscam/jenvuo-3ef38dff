@@ -29,3 +29,5 @@
 - Render status inline in Comment HUD and use a separate top-right compact badge to avoid DPI-dependent row collisions.
 
 - `JX V4.09.mq5` is the Gold M30 protocol-2 receiver: double-confirm Terminal entries/structural exits, broker-only hard SL/RR and admin-managed risk sizing. Remote settings affect new trades; owner compile/demo is required before replacing customer EX5. Why: web wicks must not close or loosen broker protection.
+
+- Receiver daily loss protection uses fixed UTC account/server day-start capital and whole-account equity, with a persistent account-wide latch; cap new order risk to the remaining budget and close/retry owned Gold positions only. Why: reconnects and manual exposure must not reset the safety budget or cause manual trades to close.

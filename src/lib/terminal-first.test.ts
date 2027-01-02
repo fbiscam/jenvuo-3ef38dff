@@ -13,4 +13,4 @@ it("Pro news is Gold only", () => assert.deepEqual(newsPairsForPlan("pro",true),
 it("Elite news is Gold and Bitcoin", () => assert.deepEqual(newsPairsForPlan("elite",true),["XAUUSD","BTCUSD"]));
 it("Ultra news includes all three pairs", () => assert.deepEqual(newsPairsForPlan("ultra",true),["XAUUSD","BTCUSD","EURUSD"]));
 it("unpaid or expired accounts receive no paid news", () => { assert.deepEqual(newsPairsForPlan("pro",false),[]); assert.deepEqual(newsPairsForPlan("free",true),[]); });
-it("bot cannot be downloaded or newly registered", () => assert.equal(botDistributionAllowed(),false));
+it("bot distribution is restored; eligibility and verified release gates remain separate", () => assert.equal(botDistributionAllowed(),true));

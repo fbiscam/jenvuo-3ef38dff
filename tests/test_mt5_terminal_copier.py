@@ -11,7 +11,7 @@ SOURCE = pathlib.Path(__file__).resolve().parents[1] / 'resources/mt5/JX V4.09.m
 
 def function(name):
     text = SOURCE.read_text()
-    start = re.search(r'(?:double|bool|string|void|int) '+name+r'\(',text).start()
+    start = re.search(r'(?:double|bool|string|void|int|ulong) '+name+r'\(',text).start()
     brace = text.index('{', start)
     depth = 1
     end = brace + 1
@@ -62,6 +62,35 @@ int main(){
         with tempfile.TemporaryDirectory() as path:
             path=pathlib.Path(path);source=path/'daily.cpp';binary=path/'daily'
             source.write_text(stubs+'\n'.join(function(n) for n in ['DailyStored','DailySave','DailyLimit','RefreshDaily','RemainingDailyRisk','DailyProtect'])+main)
+            subprocess.run(['g++','-std=c++17',str(source),'-o',str(binary)],check=True,capture_output=True,text=True)
+            subprocess.run([str(binary)],check=True)
+
+    def test_daily_close_retries_only_actual_owned_positions(self):
+        stubs = r"""
+#include <cassert>
+#include <string>
+#include <vector>
+using string=std::string;using ulong=unsigned long;
+string _Symbol="XAUUSD",status;const ulong MAGIC=310026;
+const int POSITION_SYMBOL=1,POSITION_MAGIC=2;
+struct P{ulong ticket,magic;string symbol;bool open;};
+std::vector<P> positions={{1,MAGIC,_Symbol,true},{2,123,_Symbol,true},{3,MAGIC,"EURUSD",true}};P* selected=nullptr;
+bool fail=true;int attempts=0;double exitIntent=0;
+int PositionsTotal(){return positions.size();}
+ulong PositionGetTicket(int i){selected=&positions[i];return selected->ticket;}
+bool PositionSelectByTicket(ulong ticket){for(auto &p:positions)if(p.ticket==ticket&&p.open){selected=&p;return true;}return false;}
+string PositionGetString(int){return selected->symbol;}long PositionGetInteger(int){return selected->magic;}
+void Save(string,double v){exitIntent=v;}
+bool Filled(){return !fail;}
+struct Trader{bool PositionClose(ulong ticket){attempts++;if(fail)return false;for(auto &p:positions)if(p.ticket==ticket)p.open=false;return true;}}tx;
+"""
+        main = r"""
+int main(){CloseOwned();assert(attempts==1&&exitIntent==1&&positions[0].open&&positions[1].open&&positions[2].open);
+ fail=false;CloseOwned();assert(attempts==2&&!positions[0].open&&positions[1].open&&positions[2].open&&exitIntent==0);}
+"""
+        with tempfile.TemporaryDirectory() as path:
+            path=pathlib.Path(path);source=path/'owned.cpp';binary=path/'owned'
+            source.write_text(stubs+'\n'.join(function(n) for n in ['Owned','Position','CloseOwned'])+main)
             subprocess.run(['g++','-std=c++17',str(source),'-o',str(binary)],check=True,capture_output=True,text=True)
             subprocess.run([str(binary)],check=True)
 
