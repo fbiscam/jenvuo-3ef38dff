@@ -20,6 +20,10 @@ const string BASE = "https://jenvu.com/api/public/terminal/";
 CTrade tx;
 string status="Checking license",scope="";
 string connectionKey="",connectionIP="",lastWarning="";
+string dailyScope="";
+double dailyStart=0;
+bool dailyReady=false,dailyLocked=false;
+const double DAILY_LOSS_RATE=120.0/2500.0;
 bool configurationReady=false,connected=false;
 datetime lastPoll=0,lastReport=0;
 
@@ -72,9 +76,43 @@ double Volume(double wanted){
  return lot+1e-10>=min?lot:0;
 }
 double Lot(){return balanceUnit>0?Volume(AccountInfoDouble(ACCOUNT_BALANCE)*lotPerUnit/balanceUnit):0;}
+// Account-wide equity budget; persistent UTC lock is independent of chart/symbol.
+double DailyStored(string key){return GlobalVariableCheck(dailyScope+key)?GlobalVariableGet(dailyScope+key):0;}
+void DailySave(string key,double value){GlobalVariableSet(dailyScope+key,value);GlobalVariablesFlush();}
+double DailyLimit(double capital){return NormalizeDouble(capital*DAILY_LOSS_RATE,2);}
+bool RefreshDaily(){
+ datetime utc=TimeGMT(),day=utc-utc%86400;
+ if(DailyStored("day")!=(double)day){
+  // MT5 history timestamps use broker time; reconstruct all balance movements.
+  datetime brokerNow=TimeCurrent(),brokerStart=day+(brokerNow-utc);
+  if(!HistorySelect(brokerStart,brokerNow)){dailyReady=false;return false;}
+  double movements=0;
+  for(int i=0;i<HistoryDealsTotal();i++){ulong deal=HistoryDealGetTicket(i);if(deal==0){dailyReady=false;return false;}
+   movements+=HistoryDealGetDouble(deal,DEAL_PROFIT)+HistoryDealGetDouble(deal,DEAL_COMMISSION)+HistoryDealGetDouble(deal,DEAL_SWAP)+HistoryDealGetDouble(deal,DEAL_FEE);
+  }
+  double opening=AccountInfoDouble(ACCOUNT_BALANCE)-movements;
+  if(!MathIsValidNumber(opening)||opening<=0){dailyReady=false;return false;}
+  // Commit marker last so an interrupted reset cannot reuse yesterday's capital.
+  DailySave("day",0);DailySave("start",opening);DailySave("locked",0);DailySave("day",(double)day);
+ }
+ dailyStart=DailyStored("start");dailyReady=MathIsValidNumber(dailyStart)&&dailyStart>0;
+ double equity=AccountInfoDouble(ACCOUNT_EQUITY);
+ if(!MathIsValidNumber(equity)){dailyReady=false;return false;}
+ dailyLocked=DailyStored("locked")>0;
+ if(dailyReady&&equity<=dailyStart-DailyLimit(dailyStart)){DailySave("locked",1);dailyLocked=true;}
+ return dailyReady;
+}
+double RemainingDailyRisk(){
+ if(!RefreshDaily()||dailyLocked)return 0;
+ return MathMax(0,AccountInfoDouble(ACCOUNT_EQUITY)-(dailyStart-DailyLimit(dailyStart)));
+}
+void DailyProtect(){
+ if(!RefreshDaily()){status="Daily accounting unavailable — new entries paused";return;}
+ if(dailyLocked){CloseOwned();status="Daily loss limit — paused until next UTC day";}
+}
 double RiskLot(double entry,double stop,bool buy){
  double loss=0;if(balanceUnit<=0||riskPerUnit<=0||!OrderCalcProfit(buy?ORDER_TYPE_BUY:ORDER_TYPE_SELL,_Symbol,1.0,entry,stop,loss)||loss>=0)return 0;
- double cap=AccountInfoDouble(ACCOUNT_BALANCE)/balanceUnit*riskPerUnit;
+ double cap=MathMin(AccountInfoDouble(ACCOUNT_BALANCE)/balanceUnit*riskPerUnit,RemainingDailyRisk());
  return Volume(MathMin(AccountInfoDouble(ACCOUNT_BALANCE)/balanceUnit*lotPerUnit,cap/MathAbs(loss)));
 }
 bool ConfirmCommand(string command,long observed,int required,string &previous,long &last,int &count){
@@ -138,6 +176,7 @@ void Protect(){
  }
 }
 void Poll(){
+ DailyProtect();
  string result;bool ok=Post("state","{"+Auth()+"}",result);
  if(!ok){authorized=false;ResetChecks();status="No new trades until connection returns";return;}
  lastWarning="";
@@ -149,6 +188,7 @@ void Poll(){
  authorized=true;balanceUnit=unit;lotPerUnit=lots;riskPerUnit=cap;entryChecks=ec;exitChecks=xc;
  string id=Value(result,"signal_id"),state=Value(result,"state"),direction=Value(result,"side");double idNum=(double)StringToInteger(id);
  ulong ticket=Position();
+ if(Value(result,"daily_locked")=="true"){DailySave("locked",1);dailyLocked=true;DailyProtect();ResetChecks();return;}
  if(Value(result,"close_positions")=="true"){ResetChecks();if(ticket>0){Save("exit",1);CloseOwned();}status="Admin emergency close — new entries paused";return;}
  if(ticket>0){
   string command="";double active=Stored("active");
@@ -159,6 +199,7 @@ void Poll(){
   else {status=command==""?"Trade running — broker SL and local RR trailing":"Confirming Terminal Exit Now";Protect();}
   return;
  }
+ if(!RefreshDaily()||dailyLocked){ResetChecks();status="Daily loss protection — new entries paused";return;}
  if(Value(result,"admin_halt")=="true"){ResetChecks();status="Admin Paused — existing protection retained";return;}
  if(state!="open"||Value(result,"entry_allowed")!="true"||idNum<=0||idNum<=Stored("consumed")){ResetChecks();status=Value(result,"session_paused")=="true"?"Session paused — next eligible signal awaited":"Waiting for the next Gold M30 signal";return;}
  if(direction!="BUY"&&direction!="SELL"){ResetChecks();return;}
@@ -172,6 +213,8 @@ void Poll(){
  string claim;
  if(!Post("claim","{"+Auth()+",\"signal_id\":\""+id+"\"}",claim)){ResetChecks();status="Entry claim unavailable — retrying verification";return;}
  if(Value(claim,"claimed")!="true"){Save("consumed",idNum);status="Signal already claimed or no longer eligible";return;}
+ // Check account equity again after the claim call, before submitting any order.
+ DailyProtect();if(!dailyReady||dailyLocked){Save("consumed",idNum);return;}
  // Re-read the executable quote AFTER the claim network call; no stale pre-request stop/lot.
  if(!SymbolInfoTick(_Symbol,q)||TimeCurrent()-q.time>5){Save("consumed",idNum);status="Claimed signal requires a fresh broker quote — entry not sent";return;}
  entry=buy?q.ask:q.bid;stop=RoundStop(entry+(buy?-r:r),buy);lot=RiskLot(entry,stop,buy);
@@ -186,6 +229,7 @@ void Poll(){
 string Iso(datetime t){MqlDateTime d;TimeToStruct(t,d);return StringFormat("%04d-%02d-%02dT%02d:%02d:%02dZ",d.year,d.mon,d.day,d.hour,d.min,d.sec);}
 string Number(double n){return DoubleToString(n,8);}
 void Report(string event="tick",string reason=""){
+ RefreshDaily();
  string trades="",sep="";int count=0,opened=0,closedToday=0;double lots=0,profit=0;double ack=Stored("reportAck"),nextAck=ack;
  datetime now=TimeCurrent(),midnight=now-now%86400;
  for(int i=PositionsTotal()-1;i>=0&&count<50;i--){ulong ticket=PositionGetTicket(i);if(!Owned(ticket))continue;
@@ -206,7 +250,8 @@ void Report(string event="tick",string reason=""){
    trades+=sep+"{\"ticket\":\""+(string)deal+"\",\"signal_id\":\""+sig+"\",\"side\":\""+(originalBuy?"BUY":"SELL")+"\",\"status\":\"closed\",\"volume\":"+Number(HistoryDealGetDouble(deal,DEAL_VOLUME))+",\"entry\":"+Number(entry)+",\"exit\":"+Number(HistoryDealGetDouble(deal,DEAL_PRICE))+",\"profit\":"+Number(HistoryDealGetDouble(deal,DEAL_PROFIT))+",\"commission\":"+Number(HistoryDealGetDouble(deal,DEAL_COMMISSION)+(openingVolume>0?openingCommission*HistoryDealGetDouble(deal,DEAL_VOLUME)/openingVolume:0))+",\"swap\":"+Number(HistoryDealGetDouble(deal,DEAL_SWAP))+",\"occurred_at\":\""+Iso(utc)+"\"}";sep=",";count++;nextAck=MathMax(nextAck,(double)deal);
   }
  }
- string payload="{"+Auth()+",\"balance\":"+Number(AccountInfoDouble(ACCOUNT_BALANCE))+",\"equity\":"+Number(AccountInfoDouble(ACCOUNT_EQUITY))+",\"today_profit\":"+Number(profit)+",\"open_trades\":"+(string)opened+",\"open_lots\":"+Number(lots)+",\"trades_today\":"+(string)closedToday+",\"event\":\""+event+"\",\"reason\":\""+reason+"\",\"trades\":["+trades+"]}";
+ string daily=dailyReady?",\"daily_start_balance\":"+Number(dailyStart)+",\"daily_locked\":"+(dailyLocked?"true":"false"):"";
+ string payload="{"+Auth()+daily+",\"balance\":"+Number(AccountInfoDouble(ACCOUNT_BALANCE))+",\"equity\":"+Number(AccountInfoDouble(ACCOUNT_EQUITY))+",\"today_profit\":"+Number(profit)+",\"open_trades\":"+(string)opened+",\"open_lots\":"+Number(lots)+",\"trades_today\":"+(string)closedToday+",\"event\":\""+event+"\",\"reason\":\""+reason+"\",\"trades\":["+trades+"]}";
  string response;if(Post("report",payload,response)){if(event!="stop")Save("reportAck",nextAck);}else Print("Jenvu: usage report not confirmed; will retry. No credentials logged.");
 }
 // Compact, left-aligned HUD. The connection word always sits on its own first line.
@@ -231,14 +276,15 @@ int OnInit(){
  for(int j=0;j<StringLen(broker);j++)hash=(hash^StringGetCharacter(broker,j))*16777619;
  scope="JV."+(string)AccountInfoInteger(ACCOUNT_LOGIN)+"."+(string)hash+"."+_Symbol+".";
  tx.SetExpertMagicNumber(MAGIC);tx.SetDeviationInPoints(30);tx.SetTypeFillingBySymbol(_Symbol);tx.SetAsyncMode(false);
+ dailyScope="JV.D."+(string)AccountInfoInteger(ACCOUNT_LOGIN)+"."+(string)hash+".";
  configurationReady=true;
  // Upgrade an existing owned position without importing a web-feed stop or RR hint.
  ulong existing=Position();if(existing>0&&Owned(existing)&&Stored("protocol")<2){
   Save("entry",PositionGetDouble(POSITION_PRICE_OPEN));Save("bestSL",PositionGetDouble(POSITION_SL));Save("rr",0);Save("protocol",2);
  }
- Poll();
- EventSetTimer(1);if(authorized)Report("start");lastReport=TimeLocal();Hud();return INIT_SUCCEEDED;
+ DailyProtect();Report("start");Poll();
+ EventSetTimer(1);lastReport=TimeLocal();Hud();return INIT_SUCCEEDED;
 }
-void OnTick(){if(!configurationReady)return;Protect();Hud();}
-void OnTimer(){if(!configurationReady)return;Protect();if(TimeLocal()-lastPoll>=1){lastPoll=TimeLocal();Poll();Protect();}if(TimeLocal()-lastReport>=60){lastReport=TimeLocal();Report();}Hud();}
+void OnTick(){if(!configurationReady)return;DailyProtect();Protect();Hud();}
+void OnTimer(){if(!configurationReady)return;DailyProtect();Protect();if(TimeLocal()-lastPoll>=1){lastPoll=TimeLocal();Poll();Protect();}if(TimeLocal()-lastReport>=60){lastReport=TimeLocal();Report();}Hud();}
 void OnDeinit(const int reason){EventKillTimer();if(configurationReady&&reason!=REASON_INITFAILED){string r=reason==REASON_REMOVE?"remove":reason==REASON_CHARTCLOSE?"chartclose":reason==REASON_ACCOUNT?"account":"parameters";Report("stop",r);}Comment("");}

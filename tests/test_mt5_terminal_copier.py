@@ -21,6 +21,50 @@ def function(name):
     return text[start:end]
 
 class CopierBrokerRules(unittest.TestCase):
+    def test_actual_persistent_daily_equity_guard(self):
+        stubs = r"""
+#include <cassert>
+#include <cmath>
+#include <algorithm>
+#include <string>
+#include <map>
+using string=std::string;using datetime=long;using ulong=unsigned long;
+const int ACCOUNT_BALANCE=1,ACCOUNT_EQUITY=2,DEAL_PROFIT=3,DEAL_COMMISSION=4,DEAL_SWAP=5,DEAL_FEE=6;
+const double DAILY_LOSS_RATE=120.0/2500.0;
+string dailyScope="account1.",status;double dailyStart=0,balance=2500,equity=2500,movement=0;
+bool dailyReady=false,dailyLocked=false,history=true,closeFails=false;long now=1798891200;int owned=1,manual=1,closes=0;
+std::map<string,double> store;
+bool GlobalVariableCheck(string k){return store.count(k)>0;}double GlobalVariableGet(string k){return store[k];}
+void GlobalVariableSet(string k,double v){store[k]=v;}void GlobalVariablesFlush(){}
+datetime TimeGMT(){return now;}datetime TimeCurrent(){return now+7200;}
+bool HistorySelect(datetime,datetime){return history;}int HistoryDealsTotal(){return 1;}ulong HistoryDealGetTicket(int){return 1;}
+double HistoryDealGetDouble(ulong,int field){return field==DEAL_PROFIT?movement:0;}
+double AccountInfoDouble(int field){return field==ACCOUNT_BALANCE?balance:equity;}
+bool MathIsValidNumber(double v){return std::isfinite(v);}double MathMax(double a,double b){return std::max(a,b);}
+double NormalizeDouble(double x,int d){double p=std::pow(10,d);return std::round(x*p)/p;}
+void CloseOwned(){if(owned){closes++;if(!closeFails)owned=0;}}
+"""
+        main = r"""
+int main(){
+ assert(RefreshDaily()&&dailyStart==2500);assert(DailyLimit(dailyStart)==120);
+ equity=2400;assert(RemainingDailyRisk()==20);equity=2380;closeFails=true;DailyProtect();assert(dailyLocked&&closes==1&&owned==1&&manual==1);
+ equity=2600;dailyLocked=false;dailyStart=0;DailyProtect();assert(dailyLocked&&closes==2); // restart/recovery stays stopped
+ closeFails=false;DailyProtect();assert(owned==0&&manual==1&&RemainingDailyRisk()==0);
+ now+=86400;balance=5000;equity=5000;movement=0;assert(RefreshDaily()&&!dailyLocked&&dailyStart==5000&&DailyLimit(dailyStart)==240);
+ dailyScope="account2.";balance=10000;equity=10000;assert(RefreshDaily()&&!dailyLocked&&DailyLimit(dailyStart)==480);
+ // Reattach mid-day reconstructs all account cash changes, then freezes opening capital.
+ dailyScope="account3.";balance=2700;equity=2700;movement=200;assert(RefreshDaily()&&dailyStart==2500);
+ balance=2900;movement=400;assert(RefreshDaily()&&dailyStart==2500);
+ dailyScope="account4.";history=false;assert(!RefreshDaily()&&RemainingDailyRisk()==0);
+ history=true;balance=100000;movement=0;equity=100000;assert(RefreshDaily()&&DailyLimit(dailyStart)==4800);
+}
+"""
+        with tempfile.TemporaryDirectory() as path:
+            path=pathlib.Path(path);source=path/'daily.cpp';binary=path/'daily'
+            source.write_text(stubs+'\n'.join(function(n) for n in ['DailyStored','DailySave','DailyLimit','RefreshDaily','RemainingDailyRisk','DailyProtect'])+main)
+            subprocess.run(['g++','-std=c++17',str(source),'-o',str(binary)],check=True,capture_output=True,text=True)
+            subprocess.run([str(binary)],check=True)
+
     def test_actual_lot_partial_and_stop_functions(self):
         stubs = r'''
 #include <cassert>
@@ -69,6 +113,7 @@ using string=std::string;
 const string _Symbol="XAUUSD";
 const int SYMBOL_VOLUME_MIN=1,SYMBOL_VOLUME_STEP=2,SYMBOL_VOLUME_MAX=3,ACCOUNT_BALANCE=6,ORDER_TYPE_BUY=1,ORDER_TYPE_SELL=2;
 double balance=2500,balanceUnit=2500,lotPerUnit=.05,riskPerUnit=50,minimum=.01,step=.01,maximum=100;
+double remaining=1e9;double RemainingDailyRisk(){return remaining;}
 bool calc=true;
 double SymbolInfoDouble(string,int f){return f==1?minimum:f==2?step:maximum;}
 double AccountInfoDouble(int){return balance;}
@@ -82,6 +127,8 @@ int main(){
  assert(std::abs(RiskLot(100,85.23,true)-.03)<1e-8);
  balance=10000;assert(std::abs(RiskLot(100,85.23,true)-.13)<1e-8);
  balance=200000;assert(std::abs(RiskLot(100,114.77,false)-2.70)<1e-8);
+ balance=2500;remaining=20;assert(std::abs(RiskLot(100,90,true)-.02)<1e-8);
+ remaining=9;assert(RiskLot(100,90,true)==0);remaining=0;assert(RiskLot(100,90,true)==0);
  calc=false;assert(RiskLot(100,90,true)==0);
  string previous="";long last=0;int count=0;
  assert(!ConfirmCommand("BUY:1",1000,2,previous,last,count));
