@@ -56,9 +56,15 @@ export async function secondStepBlock(input: { userId: string; claims: Record<st
     }
   }
 
+  const sessionId = String(claims['session_id'] || '')
+  if (authenticatorOn && !trusted && sessionId) {
+    // A remembered device confirmed by the server for this exact session.
+    const { data: mark } = await admin.from('trusted_device_sessions').select('session_id').eq('session_id', sessionId).eq('user_id', input.userId).maybeSingle()
+    trusted = !!mark
+  }
+
   const { data: emailOn } = await admin.from('account_email_2fa').select('user_id').eq('user_id', input.userId).maybeSingle()
   let emailVerified = false
-  const sessionId = String(claims['session_id'] || '')
   if (emailOn && sessionId) {
     const { data: row } = await admin.from('email_2fa_sessions').select('session_id').eq('session_id', sessionId).eq('user_id', input.userId).maybeSingle()
     emailVerified = !!row

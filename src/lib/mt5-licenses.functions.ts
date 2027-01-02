@@ -72,7 +72,9 @@ export const createMt5License = createServerFn({ method: "POST" })
     const ip = normalizeIp(data.ip);
     // 1 IP = 1 license across every user.
     const { findLicenseByIp } = await import("./mt5-ip-license.server");
-    if (await findLicenseByIp(db, ip)) return { ok: false as const, error: "This IP address already has a license." };
+    // Only the caller's own registration is confirmed; another account's IP gets a neutral answer.
+    const taken = await findLicenseByIp(db, ip);
+    if (taken) return { ok: false as const, error: taken.user_id === context.userId ? "You already added this IP address." : "This IP address can't be added. Check it and try again, or contact support." };
     // Fill an unbound license (no IP yet, incl. old MT5-account licenses) first.
     const free = list.find((r: any) => !parseBinding(r.mt5_account).ip);
     if (free) {

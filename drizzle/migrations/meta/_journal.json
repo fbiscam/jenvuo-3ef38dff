@@ -925,6 +925,13 @@
       "when": 1798785313894,
       "tag": "0131_copier_daily_loss_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 132,
+      "version": "7",
+      "when": 1798870938875,
+      "tag": "0132_selected_security_fixes_jan02",
+      "breakpoints": true
     }
   ]
 }

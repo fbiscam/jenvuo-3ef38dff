@@ -76,6 +76,14 @@ export const verifyTrustedDevice = createServerFn({ method: "POST" })
       .update({ last_used_at: new Date().toISOString() })
       .eq("id", row.id)
       .eq("user_id", context.userId);
+    // Record this session as confirmed so database rules can honour the remembered device.
+    const sessionId = String((context.claims as Record<string, unknown> | undefined)?.["session_id"] ?? "");
+    if (sessionId) {
+      const { error: markError } = await (supabaseAdmin as any)
+        .from("trusted_device_sessions")
+        .upsert({ session_id: sessionId, user_id: context.userId }, { onConflict: "session_id", ignoreDuplicates: true });
+      if (markError) console.error("[trusted-device] session mark failed", markError.code);
+    }
     return { valid: true as const };
   });
 
